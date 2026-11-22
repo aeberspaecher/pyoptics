@@ -1690,12 +1690,13 @@ def _kernel_types():
 
     global _KERNEL_TYPES
     if _KERNEL_TYPES is None:
-        from .qaspheres import Q2DSurface, QbfsSurface, QconSurface
+        from .qaspheres import Q2DSurface, QbfsSurface, QconQ2DSurface, QconSurface
 
         k = _raytrace_numba
         _KERNEL_TYPES = {k.STANDARD: Surface, k.BREAK: CoordinateBreak, k.IDEAL: IdealLens,
                          k.AXICON: Axicon, k.TOROID: ToroidalSurface, k.BICONIC: BiconicSurface,
-                         k.QBFS: QbfsSurface, k.QCON: QconSurface, k.Q2D: Q2DSurface}
+                         k.QBFS: QbfsSurface, k.QCON: QconSurface, k.Q2D: Q2DSurface,
+                         k.QCONQ2D: QconQ2DSurface}
     return _KERNEL_TYPES
 
 
