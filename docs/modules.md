@@ -287,7 +287,12 @@ What each module does and how mature it is. Planned work is listed in
   the ABCD law (also in media), mode matching efficiency; resonator
   stability, eigenmodes and round trip Gouy phase; `collins()` propagates any
   field through an ABCD system (Collins integral, separate x and y matrices
-  for astigmatic systems)
+  for astigmatic systems); general astigmatism with 4x4 matrices: rotated
+  elements and cylindrical lenses, symplectic check, the complex beam
+  matrix Q of Arnaud and Kogelnik with its ABCD law, intensity and phase
+  ellipses of twisted Gaussian beams, and `collins_4x4()` for any field
+  through a 4x4 system (checked against the Q law and element by element
+  propagation; notebook 08, ABCD matrices, sections 11 and 12)
 - `unwrap`: 2D phase unwrapping, tested: least squares unwrapping with a
   DCT Poisson solver (Ghiglia-Romero), weighted least squares with
   modulation or amplitude weights and masks (conjugate gradients
@@ -414,6 +419,18 @@ What each module does and how mature it is. Planned work is listed in
   intensity of the illumination (0.678 NA_obs/NA_ill for large ratios) and
   C² = C∞² + (1 + C∞²)/M for M diffuser positions; checked against wave
   optics simulations (notebook 87, speckle reduction)
+- `cad`: new, tested: export of `raytrace.System` lens systems to STEP with
+  build123d; lenses and mirror substrates as solids (spheres and planes
+  exact, aspheres as B-spline sections, Fresnel facets and risers, toric
+  and cylinder lenses, freeforms and displaced slabs cut from a cylinder by
+  B-spline faces, freeform mirrors), cemented groups as touching solids, a
+  mechanical diameter beyond the clear aperture with the surfaces continued
+  as they are polished (spheres and toroids as themselves, aspheres as their
+  best fit sphere) or flat lands, 45 degree bevels on rim edges in air,
+  edge thickness checks, a barrel with retaining rings, spacers and a stop
+  plate cut to the lenses, ray fans as wires or tubes, names and colours,
+  a section plot, a 3D plot and glTF export; checked against analytic volumes, the traced rays
+  and overlaps of the parts (notebook 162, CAD export of lens systems)
 - `freeform`: new, tested: beam shaping by ray mapping; the radial ray map
   from equal enclosed power, Fermi–Dirac flat tops, the two-lens Gaussian
   to flat-top shaper (Kreuzer, Hoffnagle–Jefferson) from equal optical path
@@ -562,7 +579,11 @@ What each module does and how mature it is. Planned work is listed in
   sensitivities of its elements (`with_axial_shift()`), a water immersion
   ArF lens and a KrF REMA objective and zoom-axicon from patents; cones
   (`Axicon`), surfaces with a Fringe Zernike departure (`ZernikeSurface`:
-  figure errors, mount deformations, freeforms), x-z sections in `draw()`; polarization ray
+  figure errors, mount deformations, freeforms), toroidal and biconic
+  surfaces (`ToroidalSurface`, `BiconicSurface`: toric spectacle lenses,
+  cylinder lenses, anamorphic optics; exact intersections and analytic
+  derivatives for the optimizer, notebook 129, progressive spectacle lenses), x-z
+  sections in `draw()`; polarization ray
   trace with energy (`System.trace_polarization()`, Chipman's 3x3 matrices):
   Fresnel refraction and reflection through thin film coatings on any
   surface (`coatings.Coating`, `coatings.Layer`) with layer thickness
@@ -741,7 +762,17 @@ What each module does and how mature it is. Planned work is listed in
   `galvo_xy()`; an F-theta lens and a telecentric scan lens designed with
   `lens_optimization` (notebook 149, scan lenses)
 - `beam_quality`: beam widths, azimuth and M² after ISO 11146 (second
-  moments, iterated integration window, caustic fit), tested
+  moments, iterated integration window, caustic fit), tested; all ten
+  second moments of a field (ISO 11146-2, general astigmatic beams), the
+  effective and intrinsic M², the intrinsic astigmatism and the twist
+  (orbital angular momentum), checked against HG and LG modes and the 4x4
+  ABCD law (notebook 07, beam quality, section 4)
+- `ince`: new, tested: Ince-Gaussian beams (Bandres and Gutiérrez-Vega
+  2004); Ince polynomials as a finite Fourier eigenproblem, elliptic
+  coordinates, even, odd and helical IG modes normalized to unit power, their
+  exact HG and LG coefficients by Gauss-Hermite quadrature; checked against
+  the Ince equation, orthonormality, the LG and HG limits, Fresnel
+  propagation and the ABCD law (notebook 163, Ince-Gaussian beams)
 - `modes`: mode analysis and fibres, tested: decomposition of any field into
   Hermite-Gaussian or Laguerre-Gaussian modes (given or fitted waist,
   curvature and centre; power fractions, reconstruction error, propagation

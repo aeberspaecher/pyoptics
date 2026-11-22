@@ -53,6 +53,7 @@ Beams, modes and paraxial optics
    pyoptics.beam_quality
    pyoptics.modes
    pyoptics.vortices
+   pyoptics.ince
    pyoptics.ultrafast
    pyoptics.abcd
 
@@ -81,6 +82,7 @@ Imaging and ray tracing
    pyoptics.superresolution
    pyoptics.schlieren
    pyoptics.raytrace
+   pyoptics.cad
    pyoptics.raywave
    pyoptics.billiard
    pyoptics.grin

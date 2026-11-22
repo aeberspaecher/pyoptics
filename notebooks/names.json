@@ -161,5 +161,7 @@
   "159": "phone camera lens with Forbes Q polynomials",
   "160": "image restoration and PSF deconvolution",
   "161": "distortion, lateral colour and lens shading correction",
-  "162": "six-mirror EUV projector"
+  "162": "CAD export of lens systems",
+  "163": "Ince-Gaussian beams",
+  "164": "six-mirror EUV projector"
 }
