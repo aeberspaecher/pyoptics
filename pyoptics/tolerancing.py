@@ -545,9 +545,47 @@ def _fringe_pv(j):
     return _PV_CACHE[j]
 
 
+class _ZernikeDeparture(ZernikeSurface):
+    """A Fringe Zernike departure on top of another surface class (a Q-bfs
+    asphere, say), normalized to its own radius `zernike_radius` so that it
+    leaves the `norm_radius` of the base surface alone. Subclasses with the
+    base class as the second parent are made by `_departure_class()`."""
+
+    def _normalized(self, x, y):
+        x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+
+        return x/self.zernike_radius, y/self.zernike_radius
+
+    def departure_gradient(self, x, y):
+        gx, gy = ZernikeSurface.departure_gradient(self, x, y)
+        # ZernikeSurface divides by norm_radius: undo it
+        k = self.norm_radius/self.zernike_radius
+
+        return gx*k, gy*k
+
+    def __repr__(self):
+        return "{} + Zernike{} on r = {}".format(type(self).__bases__[1].__name__,
+                                                  dict(self.zernike), self.zernike_radius)
+
+
+def _departure_class(base):
+    """The class `_ZernikeDeparture` + base (one per base class, kept in
+    this module so that its instances pickle)."""
+
+    name = "_ZernikeOn" + base.__name__
+    cls = globals().get(name)
+    if cls is None:
+        cls = type(name, (_ZernikeDeparture, base), {"__module__": __name__})
+        globals()[name] = cls
+
+    return cls
+
+
 def _add_departure(system, surface, j, c, norm_radius):
     """Add c*Z_j(x/norm_radius, y/norm_radius) (Fringe) to the sag of a surface;
-    a `raytrace.Surface` becomes a `raytrace.ZernikeSurface`."""
+    a `raytrace.Surface` becomes a `raytrace.ZernikeSurface`, any other
+    rotationally symmetric surface (e.g. `qaspheres.QbfsSurface`) gets the
+    departure on top of its own sag."""
 
     s = system.surfaces[surface]
     if type(s) is Surface:
@@ -555,14 +593,21 @@ def _add_departure(system, surface, j, c, norm_radius):
         z.__dict__.update(s.__dict__)
         z.zernike, z.norm_radius, z.ordering = (), float(norm_radius), "fringe"
         s = z
-    elif type(s) is not ZernikeSurface or s.ordering != "fringe":
+    elif not isinstance(s, (ZernikeSurface, CoordinateBreak, IdealLens)):
+        cls = _departure_class(type(s))
+        z = cls.__new__(cls)
+        z.__dict__.update(s.__dict__)
+        z.zernike, z.zernike_radius, z.ordering, z.centre = (), float(norm_radius), "fringe", (0.0, 0.0)
+        s = z
+    elif not isinstance(s, ZernikeSurface) or s.ordering != "fringe":
         raise ValueError("Surface {} is not a plain Surface or a ZernikeSurface with Fringe "
                          "ordering.".format(surface))
     # rescale to the surface's own normalization radius (exact only for the
     # terms whose radial order does not mix under scaling: use the same rim)
-    if not np.isclose(s.norm_radius, norm_radius):
+    radius = s.zernike_radius if isinstance(s, _ZernikeDeparture) else s.norm_radius
+    if not np.isclose(radius, norm_radius):
         raise ValueError("Surface {} has another Zernike normalization radius ({} against {})."
-                         .format(surface, s.norm_radius, norm_radius))
+                         .format(surface, radius, norm_radius))
     coeffs = dict(s.zernike)
     coeffs[int(j)] = coeffs.get(int(j), 0.0) + float(c)
     s.zernike = tuple(sorted(coeffs.items()))

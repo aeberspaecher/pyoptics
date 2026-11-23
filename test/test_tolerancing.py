@@ -238,6 +238,43 @@ def test_irregularity_peak_to_valley(term, pv):
     assert np.all(np.isfinite(image_points(other, 1.0)))
 
 
+def test_irregularity_on_a_qbfs_asphere():
+    from pyoptics import phone_lens as pl
+    from pyoptics import qaspheres as qa
+
+    s = pl.phone_lens()
+    rim = 0.9
+    other = s.copy()
+    tol.Irregularity(4, 1.0, rim, 9).apply(other, 1.0)
+    tol.Irregularity(4, 1.0, rim, 5).apply(other, 1.0)
+    S0, S1 = s.surfaces[4], other.surfaces[4]
+    # the asphere keeps its own sag and normalization radius, the departure
+    # has its own radius and the peak-to-valley of the fringes
+    assert isinstance(S1, qa.QbfsSurface) and isinstance(S1, rt.ZernikeSurface)
+    assert S1.norm_radius == S0.norm_radius and S1.zernike_radius == rim
+    r, a = np.meshgrid(rim*np.sqrt(np.linspace(0, 1, 101)), np.linspace(0, 2*np.pi, 361))
+    x, y = r*np.cos(a), r*np.sin(a)
+    d = S1.sag_xy(x.ravel(), y.ravel()) - S0.sag(r.ravel()**2)
+    assert np.allclose(d, S1.departure(x.ravel(), y.ravel()), atol=1e-15)
+    z9 = tol.Irregularity(4, 1.0, rim, 9)
+    lone = s.copy()
+    z9.apply(lone, 1.0)
+    d9 = lone.surfaces[4].departure(x, y)
+    assert np.ptp(d9) == pytest.approx(tol.TEST_WAVELENGTH/2, rel=1e-4)
+    # analytic gradient of the full sag
+    h = 1e-6
+    gx, gy = S1._gradient(np.array([0.5]), np.array([0.3]))
+    assert gx[0] == pytest.approx((S1.sag_xy(np.array([0.5 + h]), np.array([0.3]))
+                                   - S1.sag_xy(np.array([0.5 - h]), np.array([0.3])))[0]/(2*h), rel=1e-6)
+    assert gy[0] == pytest.approx((S1.sag_xy(np.array([0.5]), np.array([0.3 + h]))
+                                   - S1.sag_xy(np.array([0.5]), np.array([0.3 - h])))[0]/(2*h), rel=1e-6)
+    # traces, pickles, and leaves the nominal lens alone
+    assert np.isfinite(other.rms_opd(0.7*other.max_field, N=16))
+    import pickle
+    assert pickle.loads(pickle.dumps(other)).surfaces[4].zernike == S1.zernike
+    assert type(s.surfaces[4]) is qa.QbfsSurface
+
+
 def plate():
     S = [rt.Surface(np.inf, 10.0, material=(1.5, 60.0), semi_diameter=10.0),
          rt.Surface(np.inf, 10.0, n_after=1.0, semi_diameter=10.0),
