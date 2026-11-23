@@ -32,6 +32,9 @@ constructive interference of the weak reflections at many interfaces
 - `obscured_pupil()`: a pupil with a central obscuration as an
   apodization for `Projector`.
 - `z_factor()`: the resolution, LWR and sensitivity (RLS) trade-off.
+- `six_mirror_projector()`: an unobscured six-mirror ring field projector
+  (4x, a real NA of 0.29 with Q-con aspheres and Q2D freeforms) (notebook
+  164, six-mirror EUV projector).
 
 Geometry of the mask. The mask lies in the x-y plane, the light comes from
 above (z < 0) and is reflected back. The chief ray of the illumination has
@@ -882,6 +885,248 @@ def feature_center(x, I, threshold, center=0.0, bright=False):
     return (left + right)/2
 
 
+# The six-mirror projector of notebook 164 (six-mirror EUV projector): label, vertex
+# radius, thickness to the next surface, conic constant, Q-con normalization radius
+# and Q-con coefficients a_0 ... a_9 (mm).
+_SIX_MIRROR = (
+    ("M1", -1105.7505271187094, -711.5361092925905, -0.25417814034044806, 405.43114568689083,
+         (+7.8840656495454453e-01, -3.4208615205871618e-01, +8.7235570521466466e-02,
+          -7.5704742352755872e-02, +7.1131164250225320e-03, -2.3664446799733521e-02,
+          -1.0350009875793238e-03, -5.7714884276319368e-03, -3.5490024587187452e-04,
+          -7.2105460649004758e-04)),
+    ("M2", -510.74793942367245, 393.434018135146, 0.6213694385518811, 27.21591646887557,
+         (-2.8716282516895426e-04, -9.2155488089278983e-05, -1.7433025248286149e-05,
+          +4.3568568214026029e-05, +6.7659302203130003e-05, +6.0147574422790162e-05,
+          +3.6576942429937350e-05, +1.5696299711075894e-05, +4.2687741060145651e-06,
+          +5.3562755631658811e-07)),
+    ("M3", 1340.6589119737775, -165.6870389536147, -1.8853356791396179, 179.1655166426476,
+         (-9.2572140155653820e-03, -1.2338366998188313e-01, -4.2382552686296799e-03,
+          +1.3853837901461264e-02, -2.7017894800536197e-03, -5.5907229824354657e-03,
+          +6.6270892033799241e-03, -3.8658798746295580e-03, +1.3332174647729567e-03,
+          -2.2136790489682247e-04)),
+    ("M4", 541.1678506426242, 843.6150884233836, -0.29054751422024117, 258.59049508275587,
+         (-2.0987814199933119e+00, +4.1348378122159124e-01, -2.8484068605647332e-02,
+          -4.5468842059422789e-02, +2.4937504039412500e-02, +5.9271678519225322e-03,
+          -1.8423568887052842e-02, +1.3852123858441879e-02, -5.4440124602684829e-03,
+          +1.0027055117313721e-03)),
+    ("M5", 362.1683112664207, -288.4092170399678, 3.62772700889763, 52.61359489231203,
+         (+9.7960345806154911e-02, -2.7658655725347082e-03, -4.8071138108132239e-03,
+          -4.0465521664777813e-03, -2.8667185935644084e-03, -1.7071304573676646e-03,
+          -8.3042732001286073e-04, -3.1471622933828294e-04, -8.4267255602469106e-05,
+          -1.2330990942081406e-05)),
+    ("M6", 357.4591593981371, 309.88944019050854, 0.04477939493382917, 139.33893005983086,
+         (+4.5196704901795615e-02, -6.0659252788908494e-03, -3.5073820253992078e-03,
+          +3.4462027358446516e-04, +2.1199836558190239e-03, +2.0660956629393445e-03,
+          +1.2480610413490079e-03, +5.1441433569848142e-04, +1.3669559588380174e-04,
+          +1.8505280001381628e-05)),
+)
+_SIX_MIRROR_OBJECT_DISTANCE = 1418.5442043848718
+_SIX_MIRROR_STOP = 19.028172116053668
+
+# The freeform projector (paraxial NA 0.33, real NA 0.29) of notebook 164 (six-mirror EUV projector): label,
+# vertex radius, thickness, conic constant, Q-con normalization radius, Q-con
+# coefficients, the y of the centre and the normalization radius of the Q2D
+# departure on the footprint, and its terms (kind, m, n, coefficient) (mm).
+# BEGIN FREEFORM DATA
+_SIX_MIRROR_FREEFORM = (
+    ("M1", -1104.3777667550876, -716.4344431721064, -0.33026389826260405, 405.43114568689083,
+         (+1.0391223902248821e+00, -3.6564179009180359e-01, +5.6823660509484043e-02,
+          -5.9338110997414050e-04, +2.0683065736751849e-04, -1.5824544004331036e-04,
+          +3.7467424515318621e-05, -4.1147198896315553e-05, +4.3129195347380780e-06,
+          -6.4835871326686634e-06),
+         251.3746818876646, 207.66229666566198,
+         (("cos", 0, 0, -6.8536732349464870e-03),
+          ("cos", 0, 1, -3.0374327376558694e-02),
+          ("cos", 0, 2, +6.7331200901745889e-04),
+          ("cos", 2, 0, +3.7778337361032692e-02),
+          ("cos", 2, 1, -2.6093271461088634e-02),
+          ("cos", 2, 2, -3.1990266968364871e-02),
+          ("cos", 4, 0, -7.3190901213146850e-02),
+          ("cos", 4, 1, -5.8420318640243978e-05),
+          ("cos", 6, 0, -3.4208000501125449e-05),
+          ("sin", 1, 1, -8.3951360089128454e-03),
+          ("sin", 1, 2, +7.1669009111195434e-02),
+          ("sin", 1, 3, -8.6685251033334233e-03),
+          ("sin", 3, 0, -2.2338579208589858e-02),
+          ("sin", 3, 1, -7.3555078091688167e-02),
+          ("sin", 5, 0, -1.4360095358834362e-04))),
+    ("M2", -492.4083814292557, 383.64527328342126, 35.13923596985108, 27.21591646887557,
+         (-2.6720064780442421e-02, +2.0002995146428594e-02, -4.4499697403886903e-03,
+          -3.0732945860091252e-04, -2.1811127595748036e-04, -1.3395268625959760e-04,
+          -6.9086921682113100e-05, -2.8897922446716029e-05, -8.8399194509387572e-06,
+          -1.6258517694343799e-06),
+         -5.684341886080802e-14, 19.979580721856642,
+         (("cos", 0, 0, -9.7870675698282883e-04),
+          ("cos", 0, 1, -6.3944138620360084e-03),
+          ("cos", 0, 2, -8.7352645414352672e-04),
+          ("cos", 2, 0, +5.9229690422217774e-03),
+          ("cos", 2, 1, -3.8200578058017768e-04),
+          ("cos", 2, 2, -2.4255703342457877e-06),
+          ("cos", 4, 0, +1.0131794906884835e-04),
+          ("cos", 4, 1, +3.4631754197010490e-07),
+          ("cos", 6, 0, -8.2289727150708235e-07),
+          ("sin", 1, 1, -1.2149228440878462e-02),
+          ("sin", 1, 2, +1.1034705924629155e-04),
+          ("sin", 1, 3, +1.1797857873461634e-06),
+          ("sin", 3, 0, -2.0455201886675368e-03),
+          ("sin", 3, 1, -3.9324793848258789e-06),
+          ("sin", 5, 0, +3.0624564230828458e-05))),
+    ("M3", 1298.2874043498016, -171.98287237893572, 5.569983710363748, 179.1655166426476,
+         (+6.2620385606054885e-01, -1.4060023746260372e-01, -1.9089476156259950e-02,
+          -7.9965771076685316e-03, +1.5833341186055627e-02, -1.1404099015817102e-02,
+          +5.6523560538283002e-03, -1.9999637643649463e-03, +4.6588034896861177e-04,
+          -5.1619346162545814e-05),
+         -149.76149231659576, 87.200771941187,
+         (("cos", 0, 0, -2.3452901867257809e-02),
+          ("cos", 0, 1, -1.8432031556700479e-02),
+          ("cos", 0, 2, +1.7512905110400969e-04),
+          ("cos", 2, 0, +2.1652508210946594e-01),
+          ("cos", 2, 1, +2.7026440752728691e-02),
+          ("cos", 2, 2, -2.0241785163539420e-02),
+          ("cos", 4, 0, -7.4078349819333644e-02),
+          ("cos", 4, 1, +5.7509186171393861e-04),
+          ("cos", 6, 0, +4.3213696781586224e-04),
+          ("sin", 1, 1, -5.6693235383572620e-03),
+          ("sin", 1, 2, -5.1581088319720025e-02),
+          ("sin", 1, 3, +3.6746183847764964e-03),
+          ("sin", 3, 0, +1.2292435665417620e-01),
+          ("sin", 3, 1, +6.3290163708690478e-02),
+          ("sin", 5, 0, -2.7607920918253543e-04))),
+    ("M4", 537.7064121482371, 865.6363035570743, -0.32190294528261293, 258.59049508275587,
+         (-1.9595871686716566e+00, +5.4418387991576089e-01, -3.0368580731275709e-02,
+          -5.4064262534922317e-02, +1.8319952130835995e-02, +1.0777756273466371e-02,
+          -1.3874877137862845e-02, +6.8342416153409054e-03, -1.7825498450490186e-03,
+          +2.0341358877101770e-04),
+         -227.42030220605466, 124.86614077859194,
+         (("cos", 0, 0, -2.6914556513627460e-03),
+          ("cos", 0, 1, -1.3973773558911237e-02),
+          ("cos", 0, 2, +7.2293323624953733e-05),
+          ("cos", 2, 0, +2.0378376458675412e-01),
+          ("cos", 2, 1, +9.7265304357883782e-03),
+          ("cos", 2, 2, -1.4306613845310021e-02),
+          ("cos", 4, 0, -6.4777127088561967e-02),
+          ("cos", 4, 1, -3.2587735445512061e-04),
+          ("cos", 6, 0, +2.4464267145463126e-04),
+          ("sin", 1, 1, -1.1671436571751726e-02),
+          ("sin", 1, 2, -4.2982913408272067e-02),
+          ("sin", 1, 3, +2.6315565439742799e-03),
+          ("sin", 3, 0, +9.4463090663781710e-02),
+          ("sin", 3, 1, +4.5291029427955369e-02),
+          ("sin", 5, 0, -5.0218165530555468e-03))),
+    ("M5", 367.3278486656579, -289.2862736968336, 0.44981442891939044, 52.61359489231203,
+         (+3.2422860413694632e-02, +3.4992462442251855e-02, -9.8111689815110689e-03,
+          +3.7594722602679928e-05, +2.2998988046936455e-05, +1.5559496915605497e-05,
+          +8.6427562474322653e-06, +4.0141735666342190e-06, +1.3310796893521084e-06,
+          +3.1007201239921220e-07),
+         -17.018929977735226, 32.145474692105104,
+         (("cos", 0, 0, +2.9506355281634202e-03),
+          ("cos", 0, 1, +1.4075133911112113e-03),
+          ("cos", 0, 2, -4.8993080155970942e-04),
+          ("cos", 2, 0, +3.0189136151497285e-02),
+          ("cos", 2, 1, -6.2989826888151792e-03),
+          ("cos", 2, 2, +4.4566997393366194e-03),
+          ("cos", 4, 0, +2.6903165510917051e-03),
+          ("cos", 4, 1, -3.5755398025756170e-06),
+          ("cos", 6, 0, -2.3360341325286734e-06),
+          ("sin", 1, 1, -1.2834461775252272e-02),
+          ("sin", 1, 2, -5.3266790195109137e-03),
+          ("sin", 1, 3, -2.7586726861689097e-03),
+          ("sin", 3, 0, +9.5181255585440841e-04),
+          ("sin", 3, 1, -4.5265206513832043e-03),
+          ("sin", 5, 0, -1.3060136582075996e-04))),
+    ("M6", 357.3659358710469, 309.9570437520252, 0.06351229412065443, 139.33893005983086,
+         (+6.4965795138972104e-02, -1.2277502895266458e-03, -1.7842206732738505e-02,
+          +2.7814446170446950e-04, +1.8551604238253584e-04, +1.0722831886612491e-04,
+          +5.2108968119644648e-05, +2.0511905025918391e-05, +5.9881676351958257e-06,
+          +1.0438913116349583e-06),
+         28.196296463400483, 89.20047175367012,
+         (("cos", 0, 0, +1.8526322607988865e-02),
+          ("cos", 0, 1, +1.3474187590005729e-03),
+          ("cos", 0, 2, -1.3078842553779879e-03),
+          ("cos", 2, 0, +1.6469572603449462e-02),
+          ("cos", 2, 1, +2.3603837780720063e-03),
+          ("cos", 2, 2, +4.2134019880136755e-03),
+          ("cos", 4, 0, +9.0440765027033820e-04),
+          ("cos", 4, 1, -2.7488146363644423e-06),
+          ("cos", 6, 0, +1.9404875099112217e-06),
+          ("sin", 1, 1, -4.6148440438457325e-02),
+          ("sin", 1, 2, +1.0848931817154638e-03),
+          ("sin", 1, 3, +4.3753079546863059e-03),
+          ("sin", 3, 0, -3.7254175875881279e-03),
+          ("sin", 3, 1, +2.5362793722361605e-03),
+          ("sin", 5, 0, +3.4831283731947150e-05))),
+)
+_SIX_MIRROR_FREEFORM_OBJECT_DISTANCE = 1418.5442043848718
+_SIX_MIRROR_FREEFORM_STOP = 24.29593954920915
+# END FREEFORM DATA
+
+
+def six_mirror_projector(wavelength=EUV_WAVELENGTH*1e-6, freeform=True):
+    """The six-mirror EUV projector of notebook 164 (six-mirror EUV
+    projector): a real NA of 0.29 (freeform) or 0.23 (Q-con) at the wafer,
+    4x reduction (magnification +1/4, two
+    intermediate images), a ring field of 30 mm radius on the wafer (120 mm
+    on the mask) with an arc 26 mm long and 1.5 mm wide, a chief ray angle
+    of 6 degrees at the mask and a telecentric wafer side, 1800 mm from
+    mask to wafer; the stop is on M2.
+
+    The first order layout comes from a Delano (y, ybar) diagram with the
+    clearance of the beams checked by real rays over the whole arc; the
+    mirrors are Forbes Q-con aspheres (a conic and ten terms) on a common
+    axis, used off axis, optimized with analytic ray derivatives. No ray of
+    any beam meets another mirror.
+
+    The NA solve of the optimization sets the paraxial NA (0.33 and
+    0.25); the real marginal rays leave the last mirror at an angle about
+    11 % smaller (the pupil aberration of the mirrors in front of the
+    stop).
+
+    - ``freeform=True``: real NA 0.29. Each mirror adds a Q2D freeform
+      departure of 15 terms symmetric about the meridional plane, centred
+      on its footprint (`qaspheres.QconQ2DSurface`). Over the slit the RMS
+      wavefront error stays below 0.05 waves at 13.5 nm, the distortion
+      near 1 um, the telecentricity below 4 mrad.
+    - ``freeform=False``: real NA 0.23 with the Q-con mirrors alone
+      (`qaspheres.QconSurface`): below 0.07 waves, distortion below 1 um,
+      telecentricity below 3 mrad. Without freeforms the design does not
+      get beyond a paraxial NA of 0.29.
+
+    Parameters
+    ----------
+    wavelength : number, optional
+        In mm.
+    freeform : bool, optional
+        The freeform design (default) or the Q-con one.
+
+    Returns
+    -------
+    raytrace.System
+        Mirrors M1 ... M6 (the stop is M2, index 1); the object height is
+        the centre of the ring field on the mask (120 mm).
+    """
+
+    from .. import raytrace as rt
+    from ..qaspheres import QconQ2DSurface, QconSurface
+
+    if freeform:
+        S = []
+        for label, R, t, K, r_n, q, y0, r_f, terms in _SIX_MIRROR_FREEFORM:
+            cos = {(m, n): v for kind, m, n, v in terms if kind == "cos"}
+            sin = {(m, n): v for kind, m, n, v in terms if kind == "sin"}
+            S.append(QconQ2DSurface(R, t, q, r_n, conic=K, cos=cos, sin=sin, freeform_radius=r_f,
+                                    centre=(0.0, y0), mirror=True, label=label,
+                                    semi_diameter=_SIX_MIRROR_FREEFORM_STOP if label == "M2" else None))
+        return rt.System(S, 1, wavelength, object_distance=_SIX_MIRROR_FREEFORM_OBJECT_DISTANCE,
+                         object_height=120.0)
+
+    S = [QconSurface(R, t, q, r_n, conic=K, mirror=True, label=label,
+                     semi_diameter=_SIX_MIRROR_STOP if label == "M2" else None)
+         for label, R, t, K, r_n, q in _SIX_MIRROR]
+
+    return rt.System(S, 1, wavelength, object_distance=_SIX_MIRROR_OBJECT_DISTANCE, object_height=120.0)
+
+
 __all__ = ["EUV_WAVELENGTH", "INDEX_13_5", "index", "fwhm", "Multilayer", "ReflectiveMask",
            "shadow_width", "min_cra", "mask_cones", "obscured_pupil", "schwarzschild_objective",
-           "obscuration", "angles_of_incidence", "graded_profile", "z_factor", "feature_center"]
+           "obscuration", "angles_of_incidence", "graded_profile", "z_factor", "feature_center",
+           "six_mirror_projector"]
