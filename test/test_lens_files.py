@@ -4,6 +4,7 @@ The files read here are written by the tests themselves (no sample files of
 the vendors); round trips write a system, read it back and compare traces.
 """
 
+import math
 import warnings
 
 import numpy as np
@@ -435,6 +436,13 @@ def test_zemax_fnum_and_image_height_fields():
     p = lf.read_zmx(_singlet_zmx("FNUM 4 0"))
     assert p.epd == pytest.approx(efl/4, rel=1e-12)
     assert p.system().paraxial().f_number == pytest.approx(4.0, rel=1e-9)
+    # also for a finite object: Zemax's F/# is the infinite conjugate one
+    p = lf.read_zmx(_singlet_zmx("FNUM 4 0").replace("DISZ INFINITY", "DISZ 500"))
+    assert p.object_distance == pytest.approx(500.0)
+    assert p.epd == pytest.approx(efl/4, rel=1e-12)
+    # field angles with a finite object: object heights of chief rays aimed at the
+    # entrance pupil (here on the first surface, the stop)
+    assert p.fields[1] == pytest.approx((0.0, -500*math.tan(math.radians(5))), rel=1e-12)
     # field type 2: paraxial image height 3 mm
     p = lf.read_zmx(_singlet_zmx(ftyp="FTYP 2 0 2 1 0 0 0", yfln="YFLN 0 3"))
     s = p.system()
@@ -460,6 +468,11 @@ def test_zemax_glass_fallbacks():
     assert p.surfaces[0].material is rt.fused_silica
     p = lf.read_zmx(_singlet_zmx(glass="GLAS L-TIM28_MOLD 0 0 1.5 40 0 0 0 0 0 0"))
     assert p.surfaces[0].material.name == "L-TIM28"
+    # calcium fluoride and withdrawn glasses with placeholder indices
+    for name, nd in (("CAF2", 1.43385), ("KZFS1", 1.6131)):
+        with pytest.warns(UserWarning, match="model glass"):
+            p = lf.read_zmx(_singlet_zmx(glass="GLAS {} 0 0 1.5 4.0E+1 0 0 0 0 0 0".format(name)))
+        assert p.surfaces[0].material[0] == pytest.approx(nd)
 
 
 def test_zemax_semi_diameters_do_not_have_to_clip():
