@@ -499,6 +499,7 @@ from ._instruments import (
     wavefront,
     _expander,
     twyman_green,
+    fizeau_flat_test,
     fizeau_interferometer,
     cgh_null_test,
     _lens_under_test,

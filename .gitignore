@@ -10,4 +10,6 @@ pyoptics/wpm.c
 *.pyo
 __pycache__/
 *.png
+# figures the README and docs link to must be committed
+!docs/images/*.png
 .pytest_cache/

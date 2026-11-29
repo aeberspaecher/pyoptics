@@ -316,3 +316,37 @@ def test_fit_sphere_displacement(lateral):
     d_fit, res = fit_sphere_displacement(phase, n, wl, lateral=lateral)
     np.testing.assert_allclose(d_fit, d, atol=1e-12)
     assert np.max(np.abs(res)) < 1e-8
+
+
+def test_instrument_transfer_function():
+    from pyoptics.interferometry import instrument_transfer_function, stop_cutoff
+    wl = 632.8e-6
+    f_c = stop_cutoff(1.0, 250.0, wl)
+    assert np.isclose(f_c, 1/(wl*250.0))
+    f = np.array([0.0, 1.0, 2.0, 1.01*f_c])
+    itf = instrument_transfer_function(f, wl, defocus=0.0, cutoff=f_c)
+    assert np.allclose(itf, [1, 1, 1, 0])
+    # the phase grating turns into an amplitude grating at a quarter of the
+    # Talbot distance 2 p**2/wavelength and is inverted at half of it
+    p = 0.5
+    z_T = 2*p**2/wl
+    assert np.isclose(instrument_transfer_function(1/p, wl, defocus=z_T/4), 0.0, atol=1e-12)
+    assert np.isclose(instrument_transfer_function(1/p, wl, defocus=z_T/2), -1.0)
+    # pixels: first zero at the pixel frequency
+    assert np.isclose(instrument_transfer_function(10.0, wl, pixel=0.1), 0.0, atol=1e-12)
+
+
+def test_instrument_transfer_function_matches_propagation():
+    # a weak sinusoidal phase grating, propagated by z with the angular
+    # spectrum: the phase amplitude is cos(pi wl z f**2) times the original
+    from pyoptics.interferometry import instrument_transfer_function
+    wl, p, a, z = 632.8e-6, 0.4, 2e-6, 150.0
+    N = 400
+    x = np.arange(N)*p/40
+    k = 2*np.pi/wl
+    E = np.exp(1j*2*k*a*np.cos(2*np.pi*x/p))
+    fx = np.fft.fftfreq(N, x[1] - x[0])
+    E_z = np.fft.ifft(np.fft.fft(E)*np.exp(1j*z*np.sqrt(k**2 - (2*np.pi*fx)**2 + 0j)))
+    phi = np.angle(E_z*np.exp(-1j*np.angle(E_z.mean())))
+    measured = 2*np.mean(phi*np.cos(2*np.pi*x/p))/(2*k)
+    assert np.isclose(measured/a, instrument_transfer_function(1/p, wl, defocus=z), atol=2e-3)

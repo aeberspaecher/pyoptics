@@ -234,7 +234,8 @@
       "502_radius_interferometer",
       "503_cgh_null_testing_aspheres",
       "504_coherence_scanning_interferometry",
-      "505_optical_coherence_tomography"
+      "505_optical_coherence_tomography",
+      "506_fizeau_polishing_errors"
      ]
     },
     {
