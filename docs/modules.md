@@ -237,7 +237,11 @@ been around; the tier says what to build on.
   `tolerancing`, sensitivities about the nominal lens per slit position, a
   lithographic error vector for the compensators, CD, placement and best
   focus changes, their statistics and the yield; notebook 824,
-  lens tolerances and wafer yield); `litho.stochastics` runs the resist
+  lens tolerances and wafer yield) `litho.heating` models lens heating (absorbed
+  power from the pupil fill and the reticle's orders, heat flow in each
+  element, the Zernike and placement drift across the slit during a lot,
+  and its correction with axial and wavefront manipulators, per wafer from
+  a model or continuously; notebook 825, lens heating); `litho.stochastics` runs the resist
   chain with Poisson photons, binomial or Poisson acids from the acid yield
   per photon, discrete quencher and protecting groups on a top-down grid
   (any wavelength and photon energy), and measures LER, LWR, edge PSDs
@@ -254,6 +258,10 @@ been around; the tier says what to build on.
   in an x-z cross section (exposure, PEB with acid diffusion, quencher and
   amplification, Mack development with a fast marching front; profile, CD
   at top/middle/bottom, sidewall angle, top loss, dose to size, E0);
+  `litho.resist3d`: the same resist chain in 3D for contact holes and
+  pillars (diffusion in x, y and z, the development front in 3D, hole
+  outlines through the resist, equivalent diameter, CDs in x and y,
+  whether a hole clears; notebook 807, 3D resist profiles for contacts);
   `litho.rcwa`: rigorous mask diffraction of 1D layouts by RCWA (Li's
   factorization, conical incidence, enhanced transmittance matrices; exact
   against `thin_films`, energy conserving), `RigorousMask` for Abbe and
@@ -269,6 +277,15 @@ been around; the tier says what to build on.
   `QuasiRigorousMask`, Kirchhoff plus a library of rigorous edge spectra
   (edge domain decomposition, our best guess at quasi-rigorous models such
   as HyperLith's QuasiRig; notebook 815, quasi-rigorous mask model);
+  `litho.mask_making`: mask making effects, the proximity blur of the
+  e-beam writer (double Gaussian, backscatter by pattern density, PEC) as a
+  made layout with shrunk small features and rounded corners
+  (`EBeamWriter`), geometric corner rounding, mask CD error maps over the
+  field (`MaskCDErrorMap`) and their way to the wafer through the MEEF
+  (notebook 816, mask making effects);
+  `litho.multipatterning`: double exposure, LELE with overlay, SADP and
+  SAQP spacer flows on 1D line patterns, with CDs, the space classes and
+  the pitch walk (notebook 806, double patterning and pitch walk);
   `litho.FDTDMask`: rigorous mask diffraction of any 1D or 2D layout
   (contact holes, line ends) with the 3D FDTD, the same interface as
   `RigorousMask`, checked against RCWA for lines (orders, images, CD);
@@ -287,11 +304,16 @@ been around; the tier says what to build on.
   (`MaskLayout.from_polygons`, exact unions of rectangles): bias tables
   through pitch, SRAF rules with a printability check, fragmentation, edge
   placement errors and model-based OPC with a regularized Jacobian update
-  (Abbe, Hopkins or SOCS imaging); `litho.ilt`: inverse lithography,
-  pixelated masks optimized by gradients through the SOCS kernels with a
-  sigmoid resist, through focus and dose, with a minimum feature size
-  (blur and projection), total variation and grey level penalties, a mask
-  rule check, and joint source and mask optimization; `litho.illuminator`: a ray traced KrF
+  (Abbe, Hopkins or SOCS imaging); `litho.pvband`: PV bands of the
+  corrected mask over focus, dose and mask bias, hotspot checks (pinch,
+  bridge, missing and extra features by distance transforms on a periodic
+  raster) and a loop of OPC, PV check and local retargeting; `litho.ilt`:
+  inverse lithography, pixelated masks optimized by gradients through the
+  SOCS kernels with a sigmoid resist, through focus and dose, with a
+  minimum feature size (blur, projection and the robust formulation),
+  total variation and grey level penalties, a mask rule check, and joint
+  source and mask optimization;
+  `litho.illuminator`: a ray traced KrF
   illuminator for the Caldwell lens (zoom-axicon of US 5,675,401 adapted
   to fused silica, diffuser, glass rod, REMA objective of US 5,982,558):
   sigma 0.32 to 0.83 and annular settings, pupil fill per field point as

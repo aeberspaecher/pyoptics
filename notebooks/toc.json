@@ -357,47 +357,52 @@
    "chapters": [
     {
      "title": "Imaging and resist",
-     "intro": "Vectorial and Hopkins imaging, process windows, resist and arbitrary layouts.",
+     "intro": "Vectorial and Hopkins imaging, process windows, resist, arbitrary layouts and double patterning.",
      "notebooks": [
       "800_vectorial_imaging_lithography",
       "801_lithography_toolbox",
       "802_hopkins_socs",
       "803_litho_fourier_interpolation_cd",
       "804_litho_resist_swing",
-      "805_litho_arbitrary_layouts"
+      "805_litho_arbitrary_layouts",
+      "806_litho_double_patterning",
+      "807_litho_resist_3d_contacts"
      ]
     },
     {
      "title": "Masks",
-     "intro": "Rigorous mask diffraction with RCWA (1D and 2D) and FDTD, compared with thin mask models; masks with more than two levels (alternating PSM, tri-tone) and a quasi-rigorous edge library model.",
+     "intro": "Rigorous mask diffraction with RCWA (1D and 2D) and FDTD, compared with thin mask models; masks with more than two levels (alternating PSM, tri-tone), a quasi-rigorous edge library model, and what mask making (e-beam blur, corner rounding, CD errors) does to the wafer.",
      "notebooks": [
       "810_litho_rigorous_mask",
       "811_litho_mask_models",
       "812_litho_fdtd_mask",
       "813_litho_rcwa_2d",
       "814_litho_multilevel_masks",
-      "815_litho_quasi_rigorous_mask"
+      "815_litho_quasi_rigorous_mask",
+      "816_litho_mask_making"
      ]
     },
     {
      "title": "Projection lens and illuminator",
-     "intro": "The ray traced projection lens across the slit, Jones pupils, telecentricity, the illuminator and lens tolerances.",
+     "intro": "The ray traced projection lens across the slit, Jones pupils, telecentricity, the illuminator, lens tolerances and lens heating.",
      "notebooks": [
       "820_litho_lens_aberrations",
       "821_litho_jones_pupil",
       "822_litho_telecentricity",
       "823_litho_illuminator",
-      "824_lens_tolerances_wafer_yield"
+      "824_lens_tolerances_wafer_yield",
+      "825_litho_lens_heating"
      ]
     },
     {
      "title": "Optimization and stochastics",
-     "intro": "Source optimization, OPC, inverse lithography with source and mask optimization, and the noise of photons and acids.",
+     "intro": "Source optimization, OPC, PV bands and hotspots, inverse lithography with source and mask optimization, and the noise of photons and acids.",
      "notebooks": [
       "830_litho_source_optimization",
       "831_litho_opc",
       "832_litho_stochastics_flare_focus_blur",
-      "833_litho_inverse_lithography"
+      "833_litho_pv_bands_hotspots",
+      "834_litho_inverse_lithography"
      ]
     },
     {

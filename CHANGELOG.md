@@ -10,7 +10,36 @@ here, with the module and the notebook (number and name) that shows it.
   and a sigmoid resist through focus and dose, minimum feature size by
   blur and projection, total variation and grey level penalties,
   `mask_rule_check()`, joint source and mask optimization with
-  `source_opt.SourcePixels`; notebook 833 (inverse lithography))
+  `source_opt.SourcePixels`; notebook 834 (inverse lithography))
+* 3D resist profiles for contact holes and pillars (`litho.resist3d`: the
+  resist chain of `litho.resist` with diffusion and the development front
+  in x, y and z, hole outlines through the resist, equivalent diameter,
+  CDs along x and y, whether a hole clears, dose to size; notebook 807
+  (3D resist profiles for contacts))
+* Mask making effects (`litho.mask_making`: `EBeamWriter`, the proximity
+  blur of an e-beam writer with backscatter and PEC as a made layout with
+  shrunk small features and rounded corners; `rounded_layout`;
+  `MaskCDErrorMap` with signature, density loading and a random field;
+  wafer CD errors through the MEEF, mask linearity and the MEEF of the
+  made mask; notebook 816 (mask making effects))
+* Lens heating (`litho.heating`: pupil fill with the reticle's diffraction
+  orders, absorbed power and heat flow in each element of a ray traced lens
+  in disk eigenmodes, the drift of Zernikes and placements across the slit
+  over a `PowerSchedule` of lots, `Manipulators` that correct it on the
+  `budget.LithoErrors` vector per wafer or continuously, idealized
+  `ZernikeManipulator` wavefront manipulators; notebook 825 (lens heating))
+* PV bands and hotspot checks (`litho.pvband`: images of a corrected mask
+  over focus, dose and mask bias, PV bands and their width at the OPC
+  sites, pinch, bridge, open, short, missing and extra features by
+  distance transforms on a periodic raster, the hotspot-free process
+  window, and a loop of OPC, PV check and local retargeting;
+  `opc.model_opc(target_offsets=...)`; notebook 833 (PV bands and
+  hotspots))
+* Multiple exposure and double patterning (`litho.multipatterning`:
+  `LinePattern` with CDs, spaces, pitches and pitch walk, `from_image()`,
+  `double_exposure()`, LELE with overlay, SADP and SAQP spacer flows,
+  core/gap and alpha/beta/gamma spaces; notebook 806 (double patterning
+  and pitch walk))
 * 2D RCWA, multi-level masks and a quasi-rigorous mask model (`litho.rcwa2d`:
   crossed gratings with Li's factorization, `RigorousMask` for 2D layouts;
   `litho.multilevel`: `LevelLayout`, `LevelStack`, alternating PSMs,

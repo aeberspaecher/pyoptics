@@ -493,9 +493,9 @@ notebooks/730_detectors_photon_statistics
 
 Projection lithography from the mask to the resist: imaging and resist models, rigorous masks, the projection lens and the illuminator, source and mask optimization, stochastics, and EUV.
 
-### Imaging and resist (800–805)
+### Imaging and resist (800–807)
 
-Vectorial and Hopkins imaging, process windows, resist and arbitrary layouts.
+Vectorial and Hopkins imaging, process windows, resist, arbitrary layouts and double patterning.
 
 - {doc}`800 Vectorial imaging in lithography <notebooks/800_vectorial_imaging_lithography>`
 - {doc}`801 Lithography toolbox <notebooks/801_lithography_toolbox>`
@@ -503,10 +503,12 @@ Vectorial and Hopkins imaging, process windows, resist and arbitrary layouts.
 - {doc}`803 Fourier interpolation of aerial images <notebooks/803_litho_fourier_interpolation_cd>`
 - {doc}`804 Resist and swing curves <notebooks/804_litho_resist_swing>`
 - {doc}`805 Arbitrary mask layouts <notebooks/805_litho_arbitrary_layouts>`
+- {doc}`806 Double patterning and pitch walk <notebooks/806_litho_double_patterning>`
+- {doc}`807 3D resist profiles for contacts <notebooks/807_litho_resist_3d_contacts>`
 
-### Masks (810–815)
+### Masks (810–816)
 
-Rigorous mask diffraction with RCWA (1D and 2D) and FDTD, compared with thin mask models; masks with more than two levels (alternating PSM, tri-tone) and a quasi-rigorous edge library model.
+Rigorous mask diffraction with RCWA (1D and 2D) and FDTD, compared with thin mask models; masks with more than two levels (alternating PSM, tri-tone), a quasi-rigorous edge library model, and what mask making (e-beam blur, corner rounding, CD errors) does to the wafer.
 
 - {doc}`810 Rigorous mask <notebooks/810_litho_rigorous_mask>`
 - {doc}`811 Mask models compared <notebooks/811_litho_mask_models>`
@@ -514,25 +516,28 @@ Rigorous mask diffraction with RCWA (1D and 2D) and FDTD, compared with thin mas
 - {doc}`813 2D RCWA for contacts <notebooks/813_litho_rcwa_2d>`
 - {doc}`814 Multi-level masks <notebooks/814_litho_multilevel_masks>`
 - {doc}`815 Quasi-rigorous mask model <notebooks/815_litho_quasi_rigorous_mask>`
+- {doc}`816 Mask making effects <notebooks/816_litho_mask_making>`
 
-### Projection lens and illuminator (820–824)
+### Projection lens and illuminator (820–825)
 
-The ray traced projection lens across the slit, Jones pupils, telecentricity, the illuminator and lens tolerances.
+The ray traced projection lens across the slit, Jones pupils, telecentricity, the illuminator, lens tolerances and lens heating.
 
 - {doc}`820 Lens aberrations across the slit <notebooks/820_litho_lens_aberrations>`
 - {doc}`821 Jones pupils <notebooks/821_litho_jones_pupil>`
 - {doc}`822 Telecentricity across the slit <notebooks/822_litho_telecentricity>`
 - {doc}`823 KrF illuminator <notebooks/823_litho_illuminator>`
 - {doc}`824 Lens tolerances and wafer yield <notebooks/824_lens_tolerances_wafer_yield>`
+- {doc}`825 Lens heating <notebooks/825_litho_lens_heating>`
 
-### Optimization and stochastics (830–833)
+### Optimization and stochastics (830–834)
 
-Source optimization, OPC, inverse lithography with source and mask optimization, and the noise of photons and acids.
+Source optimization, OPC, PV bands and hotspots, inverse lithography with source and mask optimization, and the noise of photons and acids.
 
 - {doc}`830 Source optimization <notebooks/830_litho_source_optimization>`
 - {doc}`831 OPC <notebooks/831_litho_opc>`
 - {doc}`832 Litho stochastics, flare and focus blur <notebooks/832_litho_stochastics_flare_focus_blur>`
-- {doc}`833 Inverse lithography <notebooks/833_litho_inverse_lithography>`
+- {doc}`833 PV bands and hotspots <notebooks/833_litho_pv_bands_hotspots>`
+- {doc}`834 Inverse lithography <notebooks/834_litho_inverse_lithography>`
 
 ### EUV (840–842)
 
@@ -552,21 +557,26 @@ notebooks/802_hopkins_socs
 notebooks/803_litho_fourier_interpolation_cd
 notebooks/804_litho_resist_swing
 notebooks/805_litho_arbitrary_layouts
+notebooks/806_litho_double_patterning
+notebooks/807_litho_resist_3d_contacts
 notebooks/810_litho_rigorous_mask
 notebooks/811_litho_mask_models
 notebooks/812_litho_fdtd_mask
 notebooks/813_litho_rcwa_2d
 notebooks/814_litho_multilevel_masks
 notebooks/815_litho_quasi_rigorous_mask
+notebooks/816_litho_mask_making
 notebooks/820_litho_lens_aberrations
 notebooks/821_litho_jones_pupil
 notebooks/822_litho_telecentricity
 notebooks/823_litho_illuminator
 notebooks/824_lens_tolerances_wafer_yield
+notebooks/825_litho_lens_heating
 notebooks/830_litho_source_optimization
 notebooks/831_litho_opc
 notebooks/832_litho_stochastics_flare_focus_blur
-notebooks/833_litho_inverse_lithography
+notebooks/833_litho_pv_bands_hotspots
+notebooks/834_litho_inverse_lithography
 notebooks/840_euv_multilayers_reflective_masks
 notebooks/841_euv_projector_pupil
 notebooks/842_euv_stochastics_flare

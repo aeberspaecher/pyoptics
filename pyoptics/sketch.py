@@ -320,6 +320,10 @@ Setup sketches for the other example notebooks:
   lens and wafer, with the scan directions (notebooks 800 (vectorial imaging in lithography) to 822 (telecentricity across the slit)).
 - tcc_overlap(): the transmission cross coefficient as the overlap of two
   shifted pupils within the source (notebook 802, Hopkins imaging and SOCS).
+- mask_making_layout(): the mask process (write, develop, etch), electron
+  scattering and the double Gaussian PSF, corner rounding, the chain from
+  drawn CD to wafer CD and the two writes of an alternating PSM
+  (notebook 816, mask making effects).
 - mask_3d(): a thin mask against a mask whose absorber is about a
   wavelength thick: shadowing and blurred, shifted edges (notebooks 810 (rigorous mask),
   811 (mask models compared), 812 (FDTD mask for lithography)).
@@ -447,7 +451,7 @@ __all__ = ["lens", "stop", "plane", "prism", "mirror", "detector", "point_source
            "pancake_lens", "hud_layout", "zoom_cams", "qbfs_geometry",
            "progressive_lens_layout", "lidar_layout", "beam_scanner", "scan_lens_layout",
            "structured_light_layout", "crystal_optics_layout", "modulator_layout", "laser_layout",
-           "hybrid_lens_layout", "litho_stochastics_layout", "mode_decomposition",
+           "hybrid_lens_layout", "litho_stochastics_layout", "mask_making_layout", "mode_decomposition",
            "multimode_fibre", "led_behind_collimator", "young_broadband", "fox_li_unfolded",
            "aperture_selection", "thermal_lens_resonator", "unstable_resonator", "eyepiece_layout",
            "binocular_layout", "text_scale"]
@@ -12054,6 +12058,224 @@ def euv_layout(ax, kind="multilayer", title=None):
 
 
 # ------------------ notebook 462, local plane interface approximation
+
+
+def mask_making_layout(ax, kind="process", title=None):
+    """Sketches of mask making and its effects on the wafer (notebook 816,
+    mask making effects).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    kind : {"process", "scattering", "corners", "chain", "alt_psm"}, optional
+        "process": cross sections of the binary mask process: blank with
+        chrome and resist, e-beam write, develop, chrome etch, strip.
+        "scattering": electron paths in the resist and the blank, the
+        forward blur alpha and the backscatter range beta, and the double
+        Gaussian point spread function on a log scale. "corners": the top
+        view of a drawn rectangle, an L shape and a small contact against
+        the made shapes: corner pullback, filled concave corner, a contact
+        that becomes nearly round, a line end that pulls back. "chain":
+        drawn CD, writer (mask linearity), mask CD error map over the plate,
+        4x projection (MEEF) and the wafer CD error map. "alt_psm": the two
+        writes of an alternating PSM: chrome openings, then the second
+        write over the shifter openings and the quartz etch, with the CD
+        and etch depth errors of the second pass.
+    title : str, optional
+    """
+
+    mp = _patches()
+    C = LITHO_COLORS
+    QUARTZ, CHROME, RESIST, EBEAM = GLASS, "0.3", C["resist"], "#2a7ab9"
+    rng = np.random.default_rng(3)
+
+    def blank(z0, w, chrome=None, resist=None, y0=0.0):
+        # quartz with optional chrome and resist strips [(a, b), ...] on top
+        ax.add_patch(mp.Rectangle((z0, y0 - 0.7), w, 0.7, facecolor=QUARTZ, edgecolor=EDGE, lw=0.7))
+        for a, b in (chrome or ()):
+            ax.add_patch(mp.Rectangle((z0 + a, y0), b - a, 0.14, facecolor=CHROME, edgecolor="0.2", lw=0.5))
+        for a, b in (resist or ()):
+            ax.add_patch(mp.Rectangle((z0 + a, y0 + 0.14), b - a, 0.3, facecolor=RESIST,
+                                      edgecolor=C["resist_edge"], lw=0.6))
+
+    if kind == "process":
+        w, gap = 2.2, 0.55
+        steps = [("1  blank: quartz,\nchrome, e-beam resist", [(0, w)], [(0, w)], False),
+                 ("2  e-beam write\n(the openings)", [(0, w)], [(0, w)], True),
+                 ("3  develop", [(0, w)], [(0, 0.7), (1.5, w)], False),
+                 ("4  chrome etch", [(0, 0.7), (1.5, w)], [(0, 0.7), (1.5, w)], False),
+                 ("5  strip: the mask", [(0, 0.7), (1.5, w)], [], False)]
+        for k, (text, cr, rs, write) in enumerate(steps):
+            z0 = k*(w + gap)
+            blank(z0, w, cr, rs)
+            if write:
+                ax.add_patch(mp.Rectangle((z0 + 0.7, 0.14), 0.8, 0.3, facecolor="#e8b07a",
+                                          edgecolor="none", alpha=0.8))
+                for zz in (z0 + 0.85, z0 + 1.1, z0 + 1.35):
+                    arrow(ax, zz, 1.25, zz, 0.5, color=EBEAM, lw=1.2)
+                label(ax, z0 + 1.1, 1.45, "e⁻ beam", fontsize=8, color=EBEAM)
+            label(ax, z0 + w/2, -0.95, text, fontsize=8, va="top")
+            if k < len(steps) - 1:
+                arrow(ax, z0 + w + 0.08, 0.0, z0 + w + gap - 0.08, 0.0, color="0.5")
+        z0 = 4*(w + gap)
+        label(ax, z0 + 1.1, 0.75, "opening: CD,\ncorners, errors", fontsize=8, color=C["red"])
+        _finish(ax, (-0.2, 5*w + 4*gap + 0.2), (-2.0, 1.75), title)
+    elif kind == "scattering":
+        # electron paths: a narrow forward cone in the resist, wide backscatter in the blank
+        ax.add_patch(mp.Rectangle((-3.0, -2.6), 6.0, 2.6, facecolor=QUARTZ, edgecolor=EDGE, lw=0.7))
+        ax.add_patch(mp.Rectangle((-3.0, 0.0), 6.0, 0.12, facecolor=CHROME, edgecolor="0.2", lw=0.5))
+        ax.add_patch(mp.Rectangle((-3.0, 0.12), 6.0, 0.4, facecolor=RESIST, edgecolor=C["resist_edge"],
+                                  lw=0.6))
+        arrow(ax, 0.0, 1.6, 0.0, 0.55, color=EBEAM, lw=2.0)
+        label(ax, 0.1, 1.45, "50 kV beam", fontsize=8, ha="left", color=EBEAM)
+        for _ in range(26):
+            p = np.array([rng.normal(0, 0.03), 0.52])
+            d = np.array([rng.normal(0, 0.08), -1.0])
+            pts = [p.copy()]
+            for _ in range(40):
+                d = d + rng.normal(0, 0.35 if p[1] < 0 else 0.06, 2)
+                d /= np.linalg.norm(d)
+                p = p + 0.12*d
+                pts.append(p.copy())
+                if p[1] > 0.52 or p[1] < -2.55 or abs(p[0]) > 2.9:
+                    break
+            pts = np.array(pts)
+            ax.plot(pts[:, 0], pts[:, 1], color=C["red"], lw=0.5, alpha=0.6)
+        ax.annotate("", (-0.25, 0.32), (-1.3, 0.85), arrowprops=dict(arrowstyle="-|>", color="0.15", lw=0.8))
+        label(ax, -1.35, 0.95, "α: forward blur in the resist (~30 nm)", fontsize=8, ha="right", va="bottom")
+        ax.annotate("", (-2.3, -2.0), (2.3, -2.0), arrowprops=dict(arrowstyle="<->", color="0.15", lw=0.8))
+        label(ax, 0.0, -2.2, "β: backscatter range (~10 µm at 50 kV)", fontsize=8, va="top")
+        label(ax, 2.95, -0.4, "blank", fontsize=8, ha="right")
+        # the PSF on a log scale
+        z0 = 4.0
+        r = np.linspace(-2.6, 2.6, 400)
+        a, b, eta = 0.12, 1.2, 0.7
+        psf = (np.exp(-r**2/a**2)/a**2 + eta*np.exp(-r**2/b**2)/b**2)/(1 + eta)
+        y = np.log10(psf/psf.max())
+        ax.plot(z0 + 2.6 + r, -2.6 + 3.6*(y + 4)/4, color="0.2", lw=1.3)
+        ax.plot([z0, z0 + 5.2], [-2.6, -2.6], color="0.5", lw=0.6)
+        label(ax, z0 + 2.6, 1.25, "PSF = [G_α + η G_β]/(1 + η)", fontsize=8.5)
+        label(ax, z0 + 3.0, 0.6, "forward peak", fontsize=8, ha="left")
+        label(ax, z0 + 4.35, -1.3, "backscatter\nshoulder η", fontsize=8, ha="left")
+        label(ax, z0 + 2.6, -2.8, "distance r from the beam (dose on a log scale)", fontsize=8, va="top")
+        _finish(ax, (-3.3, 9.6), (-3.1, 1.8), title)
+    elif kind == "corners":
+        def outline(P, **kw):
+            P = np.vstack([P, P[:1]])
+            ax.plot(P[:, 0], P[:, 1], **kw)
+
+        def rounded_rect(x0, y0, a, b, r, n=12):
+            pts = []
+            for cx, cy, a0 in ((x0 + a/2 - r, y0 + b/2 - r, 0), (x0 - a/2 + r, y0 + b/2 - r, 90),
+                               (x0 - a/2 + r, y0 - b/2 + r, 180), (x0 + a/2 - r, y0 - b/2 + r, 270)):
+                t = np.radians(a0 + np.linspace(0, 90, n))
+                pts.extend(np.column_stack([cx + r*np.cos(t), cy + r*np.sin(t)]))
+            return np.array(pts)
+
+        # a line end
+        ax.add_patch(mp.Rectangle((-0.4, -1.8), 0.8, 3.4, facecolor="0.88", edgecolor="0.6", lw=0.6))
+        P = rounded_rect(0.0, -0.13, 0.8, 3.2, 0.3)
+        outline(P, color=C["red"], lw=1.6)
+        label(ax, 0.0, 2.05, "line end: rounded,\npulls back", fontsize=8)
+        # an L shape
+        L = np.array([[1.5, -1.8], [3.9, -1.8], [3.9, -1.0], [2.3, -1.0], [2.3, 1.6], [1.5, 1.6]])
+        ax.add_patch(mp.Polygon(L, facecolor="0.88", edgecolor="0.6", lw=0.6))
+        t = np.linspace(0, 1, 200)
+        # made: convex corners cut, the concave corner filled (a sketch, not a simulation)
+        made = []
+        for k in range(len(L)):
+            A, B, Cc = L[k - 1], L[k], L[(k + 1) % len(L)]
+            u, v = (B - A)/np.linalg.norm(B - A), (Cc - B)/np.linalg.norm(Cc - B)
+            r = 0.28
+            T1, T2 = B - r*u, B + r*v
+            c = T1 + r*v
+            a1 = np.arctan2(*(T1 - c)[::-1])
+            da = (np.arctan2(*(T2 - c)[::-1]) - a1 + np.pi) % (2*np.pi) - np.pi
+            aa = a1 + da*np.linspace(0, 1, 10)
+            made.extend(np.column_stack([c[0] + r*np.cos(aa), c[1] + r*np.sin(aa)]))
+        outline(np.array(made), color=C["red"], lw=1.6)
+        label(ax, 3.2, 1.35, "L: outer corners cut,\ninner corner filled", fontsize=8)
+        ax.annotate("", (2.3 + 0.08, -1.0 + 0.08), (2.85, -0.45),
+                    arrowprops=dict(arrowstyle="-|>", color="0.2", lw=0.8))
+        label(ax, 2.9, -0.4, "fill", fontsize=8, ha="left")
+        # a contact
+        ax.add_patch(mp.Rectangle((4.8, -0.45), 0.9, 0.9, facecolor="0.88", edgecolor="0.6", lw=0.6))
+        P = rounded_rect(5.25, 0.0, 0.88, 0.88, 0.38)
+        outline(P, color=C["red"], lw=1.6)
+        label(ax, 5.25, 0.85, "small contact:\nnearly round,\nless area", fontsize=8, va="bottom")
+        # a corner in detail
+        z0, y0, s_, R = 7.0, -1.6, 2.4, 1.1
+        ax.add_patch(mp.Rectangle((z0, y0), s_, s_, facecolor="0.88", edgecolor="0.6", lw=0.6))
+        c = np.array([z0 + s_ - R, y0 + s_ - R])
+        t = np.linspace(np.pi/2, 0, 40)
+        arc = np.column_stack([c[0] + R*np.cos(t), c[1] + R*np.sin(t)])
+        P = np.vstack([[z0, y0 + s_], arc, [z0 + s_, y0]])
+        ax.plot(P[:, 0], P[:, 1], color=C["red"], lw=1.6)
+        corner = np.array([z0 + s_, y0 + s_])
+        on_arc = c + R*np.array([1, 1])/np.sqrt(2)
+        ax.plot([corner[0], on_arc[0]], [corner[1], on_arc[1]], color="0.15", lw=1.0)
+        label(ax, corner[0] + 0.05, corner[1] + 0.1, "pullback 0.77σ", fontsize=8, ha="left")
+        q = c + R*np.array([np.cos(np.radians(20)), np.sin(np.radians(20))])
+        ax.plot([c[0], q[0]], [c[1], q[1]], color="0.15", lw=0.8, ls="--")
+        ax.plot(*c, "o", color="0.15", ms=2.5)
+        label(ax, c[0] - 0.1, c[1] - 0.2, "equivalent radius 1.86σ", fontsize=8, ha="center", va="top")
+        label(ax, z0 + 1.2, y0 - 0.3, "a corner: blur σ", fontsize=8, va="top")
+        ax.plot([], [], color="0.6", lw=4, label="drawn")
+        ax.plot([], [], color=C["red"], lw=1.6, label="made")
+        ax.legend(loc="lower right", fontsize=8, frameon=False)
+        _finish(ax, (-0.8, 10.6), (-2.3, 2.6), title)
+    elif kind == "chain":
+        boxes = [(0.0, "drawn CD", "layout"), (2.6, "made mask CD", "writer: blur, PEC,\nlinearity, corners"),
+                 (5.2, "mask CD error\nmap", "signature, loading,\nrandom"), (7.8, "wafer CD", "4x projection:\n× MEEF")]
+        for z, top, bottom in boxes:
+            ax.add_patch(mp.FancyBboxPatch((z, -0.4), 1.9, 0.8, boxstyle="round,pad=0.05",
+                                           facecolor="#eef4fa", edgecolor=EDGE, lw=0.8))
+            label(ax, z + 0.95, 0.0, top, fontsize=8.5)
+            label(ax, z + 0.95, -0.7, bottom, fontsize=8, va="top", color="0.35")
+        for z in (1.95, 4.55, 7.15):
+            arrow(ax, z, 0.0, z + 0.6, 0.0, color="0.4")
+        # small field maps: mask and wafer, same pattern, wafer scaled by the MEEF
+        x, y = np.meshgrid(np.linspace(-1, 1, 40), np.linspace(-1, 1, 50))
+        f = 0.3*(x**2 + y**2) + 0.15*np.sin(3*x + 1)*np.cos(2*y)
+        for z, scale, text in ((5.35, 1.0, "mask: δCD"), (7.95, 3.0, "wafer: MEEF × δCD")):
+            ax.imshow(scale*(f - f.mean()), extent=(z, z + 1.6, 1.0, 2.6), cmap="RdBu_r", vmin=-1.0,
+                      vmax=1.0, origin="lower", zorder=2)
+            label(ax, z + 0.8, 2.75, text, fontsize=8, va="bottom")
+        label(ax, 1.5, 1.8, "lines: MEEF ≈ 1–2\ncontacts: MEEF ≈ 4–5", fontsize=8.5, color=C["red"])
+        _finish(ax, (-0.3, 10.0), (-1.6, 3.2), title)
+    elif kind == "alt_psm":
+        w, gap = 3.0, 0.7
+        # 1: chrome openings written and etched; 2: second write over the shifter; 3: quartz etch
+        z0 = 0.0
+        blank(z0, w, [(0, 0.6), (1.2, 1.8), (2.4, w)], [])
+        label(ax, z0 + 0.9, 0.45, "0°", fontsize=8)
+        label(ax, z0 + 2.1, 0.45, "180°", fontsize=8)
+        label(ax, z0 + w/2, -0.95, "1  first write: all openings\nin the chrome", fontsize=8, va="top")
+        z0 = w + gap
+        blank(z0, w, [(0, 0.6), (1.2, 1.8), (2.4, w)], [(0, 1.5), (2.7, w)])
+        for zz in (z0 + 1.75, z0 + 2.1, z0 + 2.45):
+            arrow(ax, zz, 1.3, zz, 0.55, color=EBEAM, lw=1.2)
+        ax.annotate("", (z0 + 1.5, 0.62), (z0 + 2.7, 0.62),
+                    arrowprops=dict(arrowstyle="<->", color="0.2", lw=0.7))
+        label(ax, z0 + 2.75, 0.95, "oversized:\nchrome sets the CD", fontsize=7.5, ha="left")
+        label(ax, z0 + w/2, -0.95, "2  second write: resist opened\nover the shifter (oversized)",
+              fontsize=8, va="top")
+        z0 = 2*(w + gap)
+        ax.add_patch(mp.Rectangle((z0, -0.7), w, 0.7, facecolor=QUARTZ, edgecolor=EDGE, lw=0.7))
+        ax.add_patch(mp.Rectangle((z0 + 1.8, -0.4), 0.6, 0.4, facecolor="white", edgecolor=EDGE, lw=0.7))
+        for a, b in ((0, 0.6), (1.2, 1.8), (2.4, w)):
+            ax.add_patch(mp.Rectangle((z0 + a, 0), b - a, 0.14, facecolor=CHROME, edgecolor="0.2", lw=0.5))
+        ax.annotate("", (z0 + 2.55, 0.0), (z0 + 2.55, -0.4),
+                    arrowprops=dict(arrowstyle="<->", color=C["red"], lw=0.8))
+        label(ax, z0 + 2.6, -0.2, "depth d:\nphase error", fontsize=8, ha="left", color=C["red"])
+        ax.annotate("", (z0 + 1.82, -0.25), (z0 + 1.2, -0.45), arrowprops=dict(arrowstyle="-|>", color=C["red"], lw=0.8))
+        label(ax, z0 + 1.15, -0.5, "trench CD,\nundercut", fontsize=7.5, ha="right", color=C["red"])
+        label(ax, z0 + w/2, -0.95, "3  quartz etch, strip:\n180° spaces", fontsize=8, va="top")
+        for k in range(2):
+            arrow(ax, (k + 1)*w + k*gap + 0.08, 0.0, (k + 1)*(w + gap) - 0.08, 0.0, color="0.5")
+        _finish(ax, (-0.2, 3*w + 2*gap + 1.0), (-1.9, 1.6), title)
+    else:
+        raise ValueError("kind must be 'process', 'scattering', 'corners', 'chain' or 'alt_psm'")
 
 
 def _surface_hits(h_fun, dh_fun, z0, y, d=np.array([1.0, 0.0]), n1=1.5, n2=1.0):

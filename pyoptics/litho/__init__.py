@@ -42,6 +42,10 @@ exchangeable:
   sensitivities per slit position, CD, placement and best focus changes of
   Monte Carlo lenses, their statistics and the yield, with scanner
   compensators,
+- `heating`: lens heating: absorbed power per element from the pupil fill
+  and the reticle's diffraction orders, heat flow in disk eigenmodes, the
+  drift of Zernikes and placements across the slit during a lot, and its
+  correction with manipulators (per wafer or continuous),
 - `hopkins`: Hopkins imaging with transmission cross coefficients (`TCC`)
   and their SOCS decomposition, exact against Abbe for thin masks and fast
   for many masks with the same optics,
@@ -51,6 +55,10 @@ exchangeable:
   exposure, post-exposure bake (acid diffusion, quencher, amplification),
   Mack development with a fast marching front, resist profiles, dose to
   size and dose to clear,
+- `resist3d`: the same resist chain in 3D (x, y and z) for contact holes
+  and pillars: diffusion in all directions, the development front in 3D,
+  hole outlines through the resist, equivalent diameter, CDs in x and y,
+  sidewall angle and whether a hole clears,
 - `rcwa`: rigorous mask diffraction of 1D layouts (RCWA), `RigorousMask`
   for Abbe and Hopkins imaging, calibration of the boundary layer model,
 - `rcwa2d`: RCWA of crossed (2D periodic) gratings of rectangles with Li's
@@ -78,6 +86,9 @@ exchangeable:
 - `opc`: optical proximity correction of Manhattan polygons: bias tables
   through pitch, SRAF rules, fragments and edge placement errors,
   model-based OPC,
+- `pvband`: process variability bands of a corrected mask over focus,
+  dose and mask bias, hotspot checks (pinching, bridging, missing and
+  extra features) and a loop of OPC, PV check and local retargeting,
 - `ilt`: inverse lithography: a pixelated mask optimized by gradients
   through the SOCS kernels, with a minimum feature size (blur and
   projection), total variation and grey level penalties, a mask rule
@@ -105,6 +116,18 @@ exchangeable:
   oblique chief ray, also for anamorphic projectors), the mask-side cones
   and chief ray angle, obscured pupils, a Schwarzschild objective and the
   RLS figure of merit,
+- `mask_making`: what the mask shop makes of the drawn layout: the
+  proximity blur of the e-beam writer (double Gaussian, backscatter by
+  pattern density, PEC) as a made layout with shrunk small features and
+  rounded corners (`EBeamWriter`), geometric corner rounding
+  (`rounded_layout`), mask CD error maps over the field (`MaskCDErrorMap`:
+  signature, density loading, correlated random part) and their way to the
+  wafer through the MEEF (`wafer_cd_errors`, `mask_linearity`,
+  `made_meef`),
+- `multipatterning`: double exposure (sum of images), litho-etch-litho-etch
+  with overlay, self-aligned double and quadruple patterning (spacers on
+  mandrels) on 1D line patterns: CDs, spaces and the pitch walk from CD,
+  film thickness and overlay errors,
 - `plot`: source, mask, pupil fill, images, Bossung plots, process windows.
 
 All lengths are image-side (wafer scale) values; mask dimensions are given
@@ -136,13 +159,16 @@ from . import metrics
 from . import lens
 from . import hopkins
 from . import resist
+from . import resist3d
 from . import rcwa
 from . import jones_pupil
 from . import source_opt
 from . import opc
+from . import pvband
 from . import ilt
 from . import illuminator
 from . import budget
+from . import heating
 from . import stochastics
 from . import flare
 from . import focus_blur
@@ -152,6 +178,9 @@ from .fdtd_mask import FDTDMask
 from . import rcwa2d
 from . import multilevel
 from . import quasi_rigorous
+from . import multipatterning
 from .multilevel import (LevelLayout, LevelStack, ThinLevelMask, FilmLevelMask, RigorousLevelMask,
                          etch_depth_for_phase)
 from .quasi_rigorous import QuasiRigorousMask
+from . import mask_making
+from .mask_making import EBeamWriter, MaskCDErrorMap
