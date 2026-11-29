@@ -90,6 +90,7 @@ import numpy as np
 
 from .coatings import Coating
 from .materials import complex_index
+from . import fft as _fft
 
 
 def _unit(v):
@@ -1040,7 +1041,7 @@ def polarized_psf(J, E_in=None, pad=8):
         for c in range(2):
             A = np.zeros((N, N), dtype=complex)
             A[:n, :n] = F[..., c]
-            I = I + np.abs(np.fft.fftshift(np.fft.fft2(A)))**2
+            I = I + np.abs(np.fft.fftshift(_fft.fft2(A)))**2
         # peak of a pupil with the same transmitted power and no
         # polarization or phase effects
         ref = ref + np.sum(np.abs(F)**2)*mask.sum()

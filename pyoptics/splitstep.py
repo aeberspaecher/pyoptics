@@ -105,6 +105,7 @@ J. P. Gordon, "Theory of the soliton self-frequency shift", Opt. Lett. 11,
 """
 
 import numpy as np
+from . import fft as _fft
 
 
 __all__ = ["angular_frequency", "spectrum", "dispersion_operator", "raman_response",
@@ -529,7 +530,7 @@ def beam_propagate(coords, E0, length, wavelength, n0=1.0, n2=0.0, max_phase=0.0
         kx = 2*np.pi*np.fft.fftfreq(len(x), x[1] - x[0])
         ky = 2*np.pi*np.fft.fftfreq(len(y), y[1] - y[0])
         K2 = kx[None, :]**2 + ky[:, None]**2
-        fwd, bwd = np.fft.fft2, np.fft.ifft2
+        fwd, bwd = _fft.fft2, _fft.ifft2
     else:
         x = coords
         kx = 2*np.pi*np.fft.fftfreq(len(x), x[1] - x[0])

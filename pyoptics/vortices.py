@@ -63,6 +63,7 @@ momentum and their vortex structure", Opt. Express 16, 993-1006 (2008).
 import numpy as np
 
 from .utils import ensure_meshgrid, get_dx
+from . import fft as _fft
 
 
 __all__ = ["spiral_phase_plate", "spiral_plate_height", "fork_grating", "topological_charge",
@@ -382,9 +383,9 @@ def _derivatives(field, x, y, method):
     if method == "fft":
         kx = 2*np.pi*np.fft.fftfreq(len(x), get_dx(x))
         ky = 2*np.pi*np.fft.fftfreq(len(y), get_dx(y))
-        F = np.fft.fft2(field)
-        du_dx = np.fft.ifft2(1j*kx[None, :]*F)
-        du_dy = np.fft.ifft2(1j*ky[:, None]*F)
+        F = _fft.fft2(field)
+        du_dx = _fft.ifft2(1j*kx[None, :]*F)
+        du_dy = _fft.ifft2(1j*ky[:, None]*F)
     elif method == "difference":
         du_dy, du_dx = np.gradient(field, get_dx(y), get_dx(x), edge_order=2)
     else:

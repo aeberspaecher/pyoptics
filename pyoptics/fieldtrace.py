@@ -164,6 +164,7 @@ from scipy.ndimage import map_coordinates
 from . import analytic_phase as _ap
 from .analytic_phase import QuadraticPhaseField, _fit_separable_quadratic
 from .utils import wavenumber
+from . import fft as _fft
 
 
 __all__ = ["Field", "gaussian", "from_array", "Chain", "ChainResult", "Step", "Propagate",
@@ -526,12 +527,12 @@ class Field(object):
         dk = 2*np.pi/(Px*_spacing(self.x))
         kz_min = np.sqrt(np.abs(k)*dk)
         KZ = np.where(np.abs(KZ) < kz_min, kz_min*np.exp(1j*np.angle(KZ)), KZ)
-        fx = np.fft.fft2(Ex, s=(Py, Px))
-        fy = np.fft.fft2(Ey, s=(Py, Px))
+        fx = _fft.fft2(Ex, s=(Py, Px))
+        fy = _fft.fft2(Ey, s=(Py, Px))
         fz = -(KX*fx + KY*fy)/KZ
         k0 = wavenumber(self.wavelength)
         parts = [fz, (KY*fz - KZ*fy)/k0, (KZ*fx - KX*fz)/k0, (KX*fy - KY*fx)/k0]
-        back = [np.fft.ifft2(p)[:Ny, :Nx]/e for p in parts]
+        back = [_fft.ifft2(p)[:Ny, :Nx]/e for p in parts]
         if self.one_d:
             back = [np.repeat(b, 3, axis=0) for b in back]
         return back[0], np.stack(back[1:], axis=2)

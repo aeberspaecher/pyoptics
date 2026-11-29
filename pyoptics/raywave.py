@@ -177,6 +177,7 @@ from collections import namedtuple
 import numpy as np
 
 from .utils import wavenumber
+from . import fft as _fft
 
 
 __all__ = ["FieldRays", "straight_rays", "ray_irradiance", "rays_to_field", "GaussianBeamlets",
@@ -1078,7 +1079,7 @@ def local_spectrum_rays(field, x, y, wavelength, n=1.0, z=0.0, window=32, step=N
     for j in cy:
         rows = u[j - window//2:j + window//2]
         patches = np.stack([rows[:, i - window//2:i + window//2] for i in cx])*G
-        spectra.append(np.abs(np.fft.fft2(patches, (Np, Np)))**2)
+        spectra.append(np.abs(_fft.fft2(patches, (Np, Np)))**2)
     spectra = np.array(spectra)  # (Py, Px, Np, Np)
     smax = spectra.max()
     for a, j in enumerate(cy):

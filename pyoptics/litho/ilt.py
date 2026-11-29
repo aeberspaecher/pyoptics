@@ -97,6 +97,7 @@ import numpy as np
 from .hopkins import TCC
 from .imaging import LithoSimulation
 from .mask import MaskLayout
+from .. import fft as _fft
 
 
 class PixelMask(object):
@@ -309,7 +310,7 @@ def _blur_kernel(shape, dx, dy, sigma):
 
 
 def _blur(u, K):
-    return u if K is None else np.fft.ifft2(np.fft.fft2(u)*K).real
+    return u if K is None else _fft.ifft2(_fft.fft2(u)*K).real
 
 
 def _project(u, beta, eta=0.5):

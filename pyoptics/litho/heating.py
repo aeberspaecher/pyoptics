@@ -79,6 +79,7 @@ import numpy as np
 from scipy.special import jn_zeros, jv
 
 from ..bases import fringe_zernike
+from .. import fft as _fft
 
 _trapz = getattr(np, "trapezoid", None) or np.trapz
 
@@ -142,7 +143,7 @@ def pupil_fill(illumination, layout=None, NA=None, wavelength=None, t_clear=1.0,
     u = [(np.arange(n) + 0.5)/n*(p if p is not None else 1.0) for p in periods]   # cell centres
     t = layout.transmission(u[0] - (periods[0] or 0)/2, u[1] - (periods[1] or 0)/2, t_clear,
                             t_absorber)
-    c = np.fft.fft2(t)/t.size  # (y, x)
+    c = _fft.fft2(t)/t.size  # (y, x)
     orders = [np.arange(-max_order, max_order + 1) if p is not None else np.array([0])
               for p in periods]
     px, py, w = [], [], []

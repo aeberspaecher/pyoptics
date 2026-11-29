@@ -216,7 +216,7 @@ def _fourier_shift(img, sy, sx):
     ky = np.fft.fftfreq(img.shape[0])[:, None]
     kx = np.fft.fftfreq(img.shape[1])[None, :]
 
-    return np.real(np.fft.ifft2(np.fft.fft2(img)*np.exp(-2j*np.pi*(ky*sy + kx*sx))))
+    return np.real(_fft.ifft2(_fft.fft2(img)*np.exp(-2j*np.pi*(ky*sy + kx*sx))))
 
 
 def psf_samples(system, points, wavelengths, pitch, n_pix=31, oversample=4, N=64,

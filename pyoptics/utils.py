@@ -9,7 +9,6 @@ from math import pi
 import numpy as np
 from numpy.fft import fftfreq, fftshift
 from numpy.lib.scimath import sqrt as complex_sqrt
-from scipy.signal import savgol_coeffs
 
 from .fft import FT_unitary, inv_FT_unitary
 
@@ -449,6 +448,8 @@ def get_z_derivative(stack, dz, order):
     # TODO: implement default behaviour for order
 
     num_images = np.size(stack, 2)
+    from scipy.signal import savgol_coeffs  # here: importing scipy.signal takes 0.6 s
+
     deriv_coeffs = savgol_coeffs(num_images, order, 1, delta=dz, use="dot")
 
     return np.einsum("ijk,k->ij", stack, deriv_coeffs)

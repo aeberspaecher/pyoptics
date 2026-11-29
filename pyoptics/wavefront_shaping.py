@@ -67,6 +67,7 @@ of random matrices", Math. USSR-Sbornik 1, 457-483 (1967).
 import numpy as np
 
 from .ifta import IFTABase
+from . import fft as _fft
 
 
 # random media and SLM segments
@@ -107,7 +108,7 @@ def random_phase_screen(shape, correlation_length, sigma, dx=1.0, rng=None):
     for axis, n in enumerate(shape):
         k = 2*np.pi*np.fft.fftfreq(n, dx)
         k2 = k2 + (k**2).reshape([-1 if i == axis else 1 for i in range(len(shape))])
-    filtered = np.fft.ifftn(np.fft.fftn(noise)*np.exp(-k2*correlation_length**2/8)).real
+    filtered = _fft.ifftn(_fft.fftn(noise)*np.exp(-k2*correlation_length**2/8)).real
     filtered -= filtered.mean()
     return sigma*filtered/filtered.std()
 

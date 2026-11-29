@@ -45,6 +45,7 @@ from numpy.lib.scimath import sqrt as complex_sqrt
 from numpy import sin
 
 from .utils import Z_0 as Z_vac, wavenumber, freq_grid
+from . import fft as _fft
 
 
 def _n_k_arrays(n, k, embedding_n, embedding_k, substrate_n, substrate_k):
@@ -378,7 +379,7 @@ def _phase_weights(N_phases, sigmas):
         if not np.isfinite(s_i):
             coefficients = coefficients*(m_i == 0)
 
-    return np.real(np.fft.ifftn(coefficients))
+    return np.real(_fft.ifftn(coefficients))
 
 
 def R_T_A_coeffs(angle, n, k, t, embedding_n, embedding_k, substrate_n,

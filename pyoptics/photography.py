@@ -159,6 +159,7 @@ import numpy as np
 
 from . import raytrace as rt
 from .polygons import polygon_ft
+from . import fft as _fft
 
 
 __all__ = ["double_gauss", "focus", "blur_diameter", "blur_diameter_pupils", "point_footprint", "splat",
@@ -2221,7 +2222,7 @@ def defocus_mtf(freq, f_number, defocus, wavelength, n_pupil=128):
     rho2 = (X**2 + Y**2)/R**2
     W = defocus/(8*f_number**2)/wavelength*rho2
     P = np.where(rho2 <= 1, np.exp(2j*np.pi*W), 0.0)
-    A = np.fft.ifft2(np.abs(np.fft.fft2(P))**2)
+    A = _fft.ifft2(np.abs(_fft.fft2(P))**2)
     otf = np.abs(A[0, :n//2 + 1])/np.abs(A[0, 0])
     shift = np.arange(n//2 + 1)                     # pupil shift in samples, 2 R at the cut-off
     f_shift = shift/(2*R)/(wavelength*f_number)

@@ -64,6 +64,7 @@ from scipy.sparse.linalg import ArpackNoConvergence, LinearOperator, eigs
 from . import fieldtrace as _ft
 from .source_modes import field_at
 from .utils import wavenumber
+from . import fft as _fft
 
 
 __all__ = ["ResonatorMode", "round_trip", "fox_li", "eigenmodes", "confocal_strip_eigenvalues",
@@ -711,8 +712,8 @@ def _asm(E, x, y, z, k, pad):
     Ny = len(y)
     Py = pad*Ny
     ky = 2*np.pi*np.fft.fftfreq(Py, dy)
-    F = np.fft.fft2(E, (Py, Px))
+    F = _fft.fft2(E, (Py, Px))
     kz = np.sqrt((k**2 - kx[None, :]**2 - ky[:, None]**2).astype(complex))
     H = (np.exp(1j*kz*z)*_band_limit(kx, z, k, Px*dx)[None, :]
          *_band_limit(ky, z, k, Py*dy)[:, None])
-    return np.fft.ifft2(F*H)[:Ny, :Nx]
+    return _fft.ifft2(F*H)[:Ny, :Nx]

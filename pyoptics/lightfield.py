@@ -54,6 +54,7 @@ n x n pixels.
 from collections import namedtuple
 
 import numpy as np
+from . import fft as _fft
 
 __all__ = ["PlenopticCamera", "plenoptic_camera", "pixel_pitch", "view_step", "disparity", "depth_from_disparity",
            "Layer", "render_raw", "subaperture_views", "raw_from_views", "aperture_weights", "view_weights", "refocus",
@@ -310,7 +311,7 @@ def _fourier_shift(img, sy, sx, pad):
     p = np.pad(img, pad, mode="edge")
     fy = np.fft.fftfreq(p.shape[0])[:, None]
     fx = np.fft.fftfreq(p.shape[1])[None, :]
-    P = np.fft.ifft2(np.fft.fft2(p)*np.exp(-2j*np.pi*(fy*sy + fx*sx))).real
+    P = _fft.ifft2(_fft.fft2(p)*np.exp(-2j*np.pi*(fy*sy + fx*sx))).real
 
     return P[pad:pad + img.shape[0], pad:pad + img.shape[1]]
 
@@ -361,8 +362,8 @@ def view_shift(a, b, iterations=8, margin=None):
     b = np.asarray(b, float)
     a0, b0 = a - a.mean(), b - b.mean()
     w = np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1]))
-    F = np.conj(np.fft.fft2(a0*w))*np.fft.fft2(b0*w)
-    r = np.fft.ifft2(F/(np.abs(F) + 1e-12*np.abs(F).max())).real
+    F = np.conj(_fft.fft2(a0*w))*_fft.fft2(b0*w)
+    r = _fft.ifft2(F/(np.abs(F) + 1e-12*np.abs(F).max())).real
     i, j = np.unravel_index(np.argmax(r), r.shape)
     ny, nx = r.shape
     dy = float(i - ny if i > ny/2 else i)

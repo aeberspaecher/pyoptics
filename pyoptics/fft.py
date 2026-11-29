@@ -73,6 +73,14 @@ def ifft2(x, s=None, axes=(-2, -1), norm=None):
     return _scipy_fft.ifft2(x, s, axes, norm, workers=workers)
 
 
+def fftn(x, s=None, axes=None, norm=None):
+    return _scipy_fft.fftn(x, s, axes, norm, workers=workers)
+
+
+def ifftn(x, s=None, axes=None, norm=None):
+    return _scipy_fft.ifftn(x, s, axes, norm, workers=workers)
+
+
 def rfft2(x, s=None, axes=(-2, -1), norm=None):
     return _scipy_fft.rfft2(x, s, axes, norm, workers=workers)
 
