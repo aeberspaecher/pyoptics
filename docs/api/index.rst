@@ -135,6 +135,9 @@ Lithography
    pyoptics.litho.hopkins
    pyoptics.litho.resist
    pyoptics.litho.rcwa
+   pyoptics.litho.rcwa2d
+   pyoptics.litho.multilevel
+   pyoptics.litho.quasi_rigorous
    pyoptics.litho.euv
    pyoptics.litho.jones_pupil
    pyoptics.litho.source_opt

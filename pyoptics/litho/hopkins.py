@@ -207,7 +207,7 @@ class TCC(object):
             return np.stack([J_o[c] for c in self.channels], axis=-1).ravel()
         sim = self.sim.with_(layout=layout)
         J = self._jones(sim)
-        coeffs = layout.region_coefficients(self.m, self.n, sim._boundary_width())
+        coeffs = sim._region_coefficients(layout, self.m, self.n)
 
         return self.mask_vector(coeffs, J)
 

@@ -113,9 +113,13 @@ def test_open_frame_and_orientation():
                               Illumination.dipole(0.9, 0.6, axis="y", n_samples=11, polarization="y"),
                               immersion())
     assert np.allclose(lines_y.cut(N=41)[1], lines_x.cut(N=41)[1], atol=1e-12)
-    with pytest.raises(ValueError):
-        LithoSimulation(MaskLayout.contact_holes(200.0, 100.0), rig, Illumination.coherent(),
-                        immersion()).image(x)
+    # 2D layouts go to the crossed grating RCWA (test_litho_rcwa2d): a square
+    # contact under coherent normal incidence images symmetrically in x and y
+    contact = LithoSimulation(MaskLayout.contact_holes(200.0, 100.0), rig, Illumination.coherent(),
+                              immersion())
+    I = contact.image(x, x)
+    assert np.all(np.isfinite(I)) and I.max() > 0.1
+    assert np.allclose(I, I.T, rtol=1e-8)
 
 
 def test_hopkins_with_a_rigorous_mask():

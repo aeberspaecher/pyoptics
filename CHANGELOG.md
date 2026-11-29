@@ -5,6 +5,14 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* 2D RCWA, multi-level masks and a quasi-rigorous mask model (`litho.rcwa2d`:
+  crossed gratings with Li's factorization, `RigorousMask` for 2D layouts;
+  `litho.multilevel`: `LevelLayout`, `LevelStack`, alternating PSMs,
+  tri-tone masks and undercut as Kirchhoff film, thin or rigorous models;
+  `litho.quasi_rigorous`: `QuasiRigorousMask`, Kirchhoff plus a library of
+  rigorous edge spectra, a best guess at HyperLith's QuasiRig; notebooks
+  813 (2D RCWA for contacts), 814 (multi-level masks) and 815
+  (quasi-rigorous mask model))
 * Zemax Q-type aspheres (`lens_files`: QED_TYPE read into and written from
   `qaspheres.QbfsSurface` and `QconSurface`; `QbfsSurface` takes a conic
   base as in OpticStudio, Forbes 2011; the surfaces of notebook 420
