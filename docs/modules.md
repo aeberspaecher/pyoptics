@@ -254,6 +254,10 @@ been around; the tier says what to build on.
   in an x-z cross section (exposure, PEB with acid diffusion, quencher and
   amplification, Mack development with a fast marching front; profile, CD
   at top/middle/bottom, sidewall angle, top loss, dose to size, E0);
+  `litho.resist3d`: the same resist chain in 3D for contact holes and
+  pillars (diffusion in x, y and z, the development front in 3D, hole
+  outlines through the resist, equivalent diameter, CDs in x and y,
+  whether a hole clears; notebook 806, 3D resist profiles for contacts);
   `litho.rcwa`: rigorous mask diffraction of 1D layouts by RCWA (Li's
   factorization, conical incidence, enhanced transmittance matrices; exact
   against `thin_films`, energy conserving), `RigorousMask` for Abbe and

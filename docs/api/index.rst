@@ -134,6 +134,7 @@ Lithography
    pyoptics.litho.budget
    pyoptics.litho.hopkins
    pyoptics.litho.resist
+   pyoptics.litho.resist3d
    pyoptics.litho.rcwa
    pyoptics.litho.rcwa2d
    pyoptics.litho.multilevel

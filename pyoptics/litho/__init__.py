@@ -51,6 +51,10 @@ exchangeable:
   exposure, post-exposure bake (acid diffusion, quencher, amplification),
   Mack development with a fast marching front, resist profiles, dose to
   size and dose to clear,
+- `resist3d`: the same resist chain in 3D (x, y and z) for contact holes
+  and pillars: diffusion in all directions, the development front in 3D,
+  hole outlines through the resist, equivalent diameter, CDs in x and y,
+  sidewall angle and whether a hole clears,
 - `rcwa`: rigorous mask diffraction of 1D layouts (RCWA), `RigorousMask`
   for Abbe and Hopkins imaging, calibration of the boundary layer model,
 - `rcwa2d`: RCWA of crossed (2D periodic) gratings of rectangles with Li's
@@ -132,6 +136,7 @@ from . import metrics
 from . import lens
 from . import hopkins
 from . import resist
+from . import resist3d
 from . import rcwa
 from . import jones_pupil
 from . import source_opt
