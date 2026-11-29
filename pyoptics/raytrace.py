@@ -137,6 +137,17 @@ uses the resulting amplitude as the pupil apodization, and
 `System.vectorial_focus()` sums the traced rays, with their output fields
 and OPDs, as plane waves into the vectorial focus (Debye-Wolf integral).
 
+Fresnel losses enter only here: `System.trace()` and everything built on it
+(`opd()`, `zernike()`, spot diagrams, `ray_power()`, `pupil()`, `psf()`,
+`mtf()`) is purely geometrical. Refraction and reflection keep the power of
+every ray (a mirror reflects all of it), and only energy maps change it.
+The Fresnel coefficients and coatings act in `trace_polarization()`,
+`trace_pupil_polarization()` and `vectorial_focus()` and in what is built on
+them (`fieldtrace.Trace`, `litho.lens`, `photography.trace_flare()`). The
+non-sequential `nsrt.Scene.trace()` has unpolarized Fresnel losses by
+default, the WPM (`wpm.wpm_propagate()`) only with ``fresnel=...``. See
+notebook 406 (polarization ray tracing) for an overview.
+
 Speed: if numba is installed (``pip install pyoptics[fast]``), `System.trace()`
 uses a compiled kernel that traces each ray through all surfaces in one loop
 (Surface, IdealLens, Axicon, CoordinateBreak, ToroidalSurface, BiconicSurface
@@ -150,8 +161,8 @@ Units: all lengths (radii, thicknesses, wavelength) share one unit, set by
 wavelength to nm for the dispersion of materials.
 
 Limitations: monochromatic traces (build systems at several wavelengths for
-colour), a pupil amplitude only from energy maps (no Fresnel losses) in
-the PSF, paraxial data only for the
+colour), a pupil amplitude only from energy maps (no Fresnel losses, see
+above) in `pupil()`, `psf()` and `mtf()`, paraxial data only for the
 nominal centred system (of the y-z section for toroidal and biconic surfaces),
 no ray splitting in birefringent media (see `materials`).
 
@@ -4013,6 +4024,10 @@ class System:
     def trace(self, rays, clip=True, last=None):
         """Trace rays through the system.
 
+        Geometry and optical path only: the rays keep their power at every
+        surface (no Fresnel or coating losses; use `trace_polarization()`
+        for those, and `ray_power()` for energy maps).
+
         Parameters
         ----------
         rays : Rays
@@ -4158,6 +4173,12 @@ class System:
     def trace_polarization(self, rays, clip=True, coatings=None, media=None):
         """Trace rays with their polarization and power (see the module
         docstring).
+
+        The only sequential trace with Fresnel losses: every refracting
+        surface transmits with the s and p Fresnel coefficients of the bare
+        interface or of its coating, mirrors reflect through their coating
+        (perfectly without one), and absorbing media and energy maps reduce
+        the power. `trace()` is lossless.
 
         Parameters
         ----------
@@ -4434,6 +4455,8 @@ class System:
         the largest ``n'|d - d_chief|`` of all rays. If surfaces have energy
         maps, the mask is the amplitude sqrt(`ray_power()`) of the rays
         (apodization), interpolated likewise; otherwise it is 0 or 1.
+        Fresnel and coating losses are not included (they need
+        `trace_polarization()`, e.g. `litho.lens.lens_apodization()`).
 
         Parameters
         ----------
