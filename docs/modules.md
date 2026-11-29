@@ -277,6 +277,11 @@ been around; the tier says what to build on.
   `QuasiRigorousMask`, Kirchhoff plus a library of rigorous edge spectra
   (edge domain decomposition, our best guess at quasi-rigorous models such
   as HyperLith's QuasiRig; notebook 815, quasi-rigorous mask model);
+  `litho.topography`: exposure over wafer topography (steps, sloped
+  walls, patterns under a planarizing resist or BARC) with the 2D RCWA on
+  the wafer side, the field inside the resist for every source point,
+  reflective notching and the swing over topography (notebook 808, wafer
+  topography);
   `litho.mask_making`: mask making effects, the proximity blur of the
   e-beam writer (double Gaussian, backscatter by pattern density, PEC) as a
   made layout with shrunk small features and rounded corners
