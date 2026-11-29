@@ -19,7 +19,7 @@ propagator, a Zernike basis or a ray traced lens can be reused in new
 contexts. The numerics are checked against analytic results throughout.
 <!-- docs:about-end -->
 
-![CAD model of a lithography lens with its traced rays, the wave field around its focus with the rays drawn on top, and the aerial image of contact holes](docs/images/readme_overview.png)
+![CAD models of a lithography lens and a zoom lens with their traced rays, the wave field around the focus with the rays on top, its Zernike coefficients, and the aerial image and pupil fill of contact holes](docs/images/readme_overview.png)
 
 **[Documentation](https://aeberspaecher.github.io/pyoptics/)** ·
 **[Example notebooks](notebooks/README.md)** ·
