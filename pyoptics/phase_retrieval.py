@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Phase retrieval: recover a phase from intensity measurements.
 
 Two problems are covered:
@@ -171,7 +168,7 @@ def autocorrelation_support(magnitude, threshold=0.04, sigma=1.0):
     return autocorr > threshold*np.max(autocorr)
 
 
-class ShrinkWrap(object):
+class ShrinkWrap:
     """Shrink-wrap support update after Marchesini et al., Phys. Rev. B 68,
     140101 (2003).
 

@@ -1,5 +1,5 @@
 """Image sensors: what happens to the image of a lens between the cover glass
-and the pixel values (notebook 93, the sensor).
+and the pixel values (notebook 610, the sensor).
 
 A sensor samples the irradiance in the image plane, but it does not sample
 it at points. Each pixel integrates over its light sensitive area (the
@@ -72,6 +72,7 @@ pixels", J. Opt. Soc. Am. A 19, 1610-1620 (2002).
 from collections import namedtuple
 
 import numpy as np
+from . import fft as _fft
 
 
 __all__ = ["pixel_mtf", "diffraction_mtf", "nyquist", "zone_plate", "zone_plate_position",
@@ -184,7 +185,7 @@ def sensor_image(scene, oversample, pitch, wavelength=None, f_number=None, spots
             H = H*diffraction_mtf(np.hypot(fx, fy), wavelength, f_number)
         if spots is not None:
             H = H*olpf_otf(fx, fy, spots)
-        scene = np.real(np.fft.ifft2(np.fft.fft2(scene)*H))
+        scene = np.real(_fft.ifft2(_fft.fft2(scene)*H))
     ny, nx = scene.shape[-2]//oversample, scene.shape[-1]//oversample
     k = max(1, int(round(np.sqrt(fill)*oversample)))
     s0 = (oversample - k)//2

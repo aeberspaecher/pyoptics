@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Plots and animations of FDTD simulations (needs matplotlib).
 
 - plot_structure(): permittivity map with the PML, sources and monitors;

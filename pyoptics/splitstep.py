@@ -1,12 +1,9 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Split-step solvers for nonlinear propagation: pulses in fibres and
 crystals, coupled envelopes of several frequencies, and beams in Kerr media
-(notebooks 121 (SPM and solitons in fibres),
-145 (second harmonic generation and phase matching),
-146 (parametric amplification and OPOs) and
-147 (Kerr effect and self-focusing)).
+(notebooks 726 (SPM and solitons in fibres),
+710 (second harmonic generation and phase matching),
+711 (parametric amplification and OPOs) and
+712 (Kerr effect and self-focusing)).
 
 Units are free as long as they are consistent: the fibre notebooks use ps,
 km and W (gamma in 1/(W km), beta_2 in ps²/km), the crystal notebooks fs
@@ -105,6 +102,7 @@ J. P. Gordon, "Theory of the soliton self-frequency shift", Opt. Lett. 11,
 """
 
 import numpy as np
+from . import fft as _fft
 
 
 __all__ = ["angular_frequency", "spectrum", "dispersion_operator", "raman_response",
@@ -529,7 +527,7 @@ def beam_propagate(coords, E0, length, wavelength, n0=1.0, n2=0.0, max_phase=0.0
         kx = 2*np.pi*np.fft.fftfreq(len(x), x[1] - x[0])
         ky = 2*np.pi*np.fft.fftfreq(len(y), y[1] - y[0])
         K2 = kx[None, :]**2 + ky[:, None]**2
-        fwd, bwd = np.fft.fft2, np.fft.ifft2
+        fwd, bwd = _fft.fft2, _fft.ifft2
     else:
         x = coords
         kx = 2*np.pi*np.fft.fftfreq(len(x), x[1] - x[0])

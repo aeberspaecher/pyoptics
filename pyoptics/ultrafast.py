@@ -1,11 +1,8 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Ultrashort pulses through glass, lenses, prisms and gratings.
 
 A femtosecond pulse has a broad spectrum, and the optics it passes treat each
 frequency differently. Three effects of first and second order in the
-frequency matter for lenses and dispersive elements (notebook 81, ultrashort pulses):
+frequency matter for lenses and dispersive elements (notebook 117, ultrashort pulses):
 
 - Group delay dispersion (GDD): glass delays the frequencies by different
   amounts, a pulse is chirped and stretched. `group_index()`, `gvd()`,
@@ -65,6 +62,7 @@ from scipy.special import j0
 
 from .glasses import Glass
 from .utils import fwhm as _fwhm
+from .geometry import refract
 
 C_NM_PER_FS = 299.792458                  # speed of light in nm/fs
 C_MM_PER_FS = C_NM_PER_FS*1e-6            # in mm/fs
@@ -764,17 +762,6 @@ def grating_dispersion(period_nm, order, wavelength_nm, theta_in=0.0):
     return order/(period_nm*np.cos(grating_angle(period_nm, order, wavelength_nm, theta_in)))
 
 
-def _refract(d, normal, n1, n2):
-    """Refract unit directions d (N, 2) at a plane with unit normal (2,)
-    pointing against d."""
-
-    cos_i = -d @ normal
-    mu = n1/n2
-    cos_t = np.sqrt(1 - mu**2*(1 - cos_i**2))
-
-    return mu*d + (mu*cos_i - cos_t)[:, None]*normal[None, :]
-
-
 PrismDelays = namedtuple("PrismDelays", "x phase group glass direction")
 PrismDelays.__doc__ = """Delays of parallel rays through a prism (`prism_ray_delays()`).
 
@@ -838,10 +825,10 @@ def prism_ray_delays(apex, n, wavelength_nm, theta_in, heights, hit=5.0, distanc
     d = np.repeat(d_in[None, :], len(s), axis=0)
     t = -(start @ n1)/(d @ n1)
     P1 = start + t[:, None]*d
-    d_g = _refract(d, n1, 1.0, nn)
+    d_g = refract(d, n1, 1.0, nn)
     t_g = -(P1 @ n2)/(d_g @ n2)
     P2 = P1 + t_g[:, None]*d_g
-    d_out = _refract(d_g, -n2, nn, 1.0)
+    d_out = refract(d_g, -n2, nn, 1.0)
     i0 = np.argmin(np.abs(s))
     dc = d_out[i0]
     O = P2[i0] + distance*dc

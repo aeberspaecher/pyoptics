@@ -1,11 +1,8 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """EUV lithography at 13.5 nm: Mo/Si multilayer mirrors, reflective masks
 lit at an oblique chief ray, the mask-side geometry of NA 0.33 and of the
 anamorphic high-NA projector, centrally obscured pupils and the numbers of
-the EUV photon budget (notebooks 156 (EUV multilayers and reflective masks)
-to 158 (EUV stochastics and flare)).
+the EUV photon budget (notebooks 840 (EUV multilayers and reflective masks)
+to 842 (EUV stochastics and flare)).
 
 Every material absorbs at 13.5 nm and all refractive indices are close to
 1 (n = 1 - delta + i*beta with delta and beta of 1e-3 to 1e-1), so EUV
@@ -34,7 +31,7 @@ constructive interference of the weak reflections at many interfaces
 - `z_factor()`: the resolution, LWR and sensitivity (RLS) trade-off.
 - `six_mirror_projector()`: an unobscured six-mirror ring field projector
   (4x, a real NA of 0.29 with Q-con aspheres and Q2D freeforms) (notebook
-  164, six-mirror EUV projector).
+  843, six-mirror EUV projector).
 
 Geometry of the mask. The mask lies in the x-y plane, the light comes from
 above (z < 0) and is reflected back. The chief ray of the illumination has
@@ -156,7 +153,7 @@ def fwhm(x, y):
     return x_r - x_l
 
 
-class Multilayer(object):
+class Multilayer:
     """Periodic multilayer mirror (Mo/Si by default) with a capping layer.
 
     The stack from the top: the capping layer, then `pairs` periods of
@@ -255,12 +252,9 @@ class Multilayer(object):
         angle, wavelength = np.broadcast_arrays(np.asarray(angle, dtype=float),
                                                 np.asarray(wavelength, dtype=float))
         n, t = self._stack(n_in)
-        r_s, r_p = np.empty(angle.shape, complex), np.empty(angle.shape, complex)
         sin_a = np.sin(angle)
-        for lam in np.unique(wavelength):
-            sel = wavelength == lam
-            r_s[sel] = _r_t(sin_a[sel], n, t, "TE", lam)[0]
-            r_p[sel] = _r_t(sin_a[sel], n, t, "TM", lam)[0]
+        r_s = _r_t(sin_a, n, t, "TE", wavelength)[0]
+        r_p = _r_t(sin_a, n, t, "TM", wavelength)[0]
 
         return r_s[()], r_p[()]
 
@@ -371,7 +365,7 @@ def _magnifications(magnification):
     return float(M[0]), float(M[1])
 
 
-class ReflectiveMask(object):
+class ReflectiveMask:
     """EUV mask: a patterned absorber on a multilayer, lit at an oblique chief
     ray; the reflected orders come from RCWA for every source point (see the
     module documentation for the geometry and the normalization).
@@ -885,7 +879,7 @@ def feature_center(x, I, threshold, center=0.0, bright=False):
     return (left + right)/2
 
 
-# The six-mirror projector of notebook 164 (six-mirror EUV projector): label, vertex
+# The six-mirror projector of notebook 843 (six-mirror EUV projector): label, vertex
 # radius, thickness to the next surface, conic constant, Q-con normalization radius
 # and Q-con coefficients a_0 ... a_9 (mm).
 _SIX_MIRROR = (
@@ -923,7 +917,7 @@ _SIX_MIRROR = (
 _SIX_MIRROR_OBJECT_DISTANCE = 1418.5442043848718
 _SIX_MIRROR_STOP = 19.028172116053668
 
-# The freeform projector (paraxial NA 0.33, real NA 0.29) of notebook 164 (six-mirror EUV projector): label,
+# The freeform projector (paraxial NA 0.33, real NA 0.29) of notebook 843 (six-mirror EUV projector): label,
 # vertex radius, thickness, conic constant, Q-con normalization radius, Q-con
 # coefficients, the y of the centre and the normalization radius of the Q2D
 # departure on the footprint, and its terms (kind, m, n, coefficient) (mm).
@@ -1062,7 +1056,7 @@ _SIX_MIRROR_FREEFORM_STOP = 24.29593954920915
 
 
 def six_mirror_projector(wavelength=EUV_WAVELENGTH*1e-6, freeform=True):
-    """The six-mirror EUV projector of notebook 164 (six-mirror EUV
+    """The six-mirror EUV projector of notebook 843 (six-mirror EUV
     projector): a real NA of 0.29 (freeform) or 0.23 (Q-con) at the wafer,
     4x reduction (magnification +1/4, two
     intermediate images), a ring field of 30 mm radius on the wafer (120 mm

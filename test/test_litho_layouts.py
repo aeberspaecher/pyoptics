@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check general (non-Manhattan) polygon layouts of pyoptics.litho.mask
 and the import of polygons from layout libraries (gds_polygons(),
@@ -99,12 +98,12 @@ def test_unsupported_models():
 
 # layout libraries (duck typed):
 
-class FakeGdstkPolygon(object):
+class FakeGdstkPolygon:
     def __init__(self, points, layer=0, datatype=0):
         self.points, self.layer, self.datatype = np.asarray(points, float), layer, datatype
 
 
-class FakeGdstkCell(object):
+class FakeGdstkCell:
     def __init__(self, polygons):
         self._p = polygons
 
@@ -113,12 +112,12 @@ class FakeGdstkCell(object):
         return list(self._p)
 
 
-class FakeGdspyPolygonSet(object):
+class FakeGdspyPolygonSet:
     def __init__(self, polygons, layers, datatypes):
         self.polygons, self.layers, self.datatypes = polygons, layers, datatypes
 
 
-class FakeGdspyCell(object):
+class FakeGdspyCell:
     def __init__(self, by_spec):
         self._d = by_spec
 

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for pyoptics.rainbow, analytical.mie_amplitudes(), the water and air
 indices of pyoptics.materials and pyoptics.colour.

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the split-step solvers against solitons, SPM, linear dispersion
 and the Raman self-frequency shift."""

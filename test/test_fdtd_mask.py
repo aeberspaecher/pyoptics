@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the rigorous FDTD mask model (litho.FDTDMask) and what it
 needs from pyoptics.fdtd: metals with Re(eps) < 0 at one wavelength and
@@ -73,6 +72,7 @@ def test_lines_against_rcwa(nk, t):
     assert fm.runs == 4
 
 
+@pytest.mark.slow
 @needs_numba
 def test_2d_layout_and_hopkins():
     """Lines described as a 2D layout give the orders of the 1D layout; a

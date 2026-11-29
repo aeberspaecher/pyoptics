@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for the quasi-conformal carpet cloak pyoptics.cloak: the map
 against first-order theory, its boundary conditions, the beam source

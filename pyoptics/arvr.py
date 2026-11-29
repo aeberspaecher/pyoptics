@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Optics of AR/VR displays and head-up displays: waveguide combiners with
 surface relief and volume holographic gratings, pancake lenses and the
 windshield of a head-up display.

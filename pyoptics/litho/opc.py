@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Optical proximity correction (OPC) of Manhattan layouts.
 
 The printed shape of a feature depends on its neighbourhood (pitch, line
@@ -234,7 +231,7 @@ def sraf_margin(sim, threshold=0.3, dose=1.0, foci=(0.0,)):
 
 # fragments and edge placement errors:
 
-class FragmentedLayout(object):
+class FragmentedLayout:
     """Target polygons with their edges cut into movable fragments.
 
     Parameters
@@ -478,7 +475,7 @@ def _imager(sim, target, imager, focus, energy):
 def model_opc(sim, layout=None, threshold=0.3, dose=1.0, focus=0.0, method="jacobian", max_iter=20,
               damping=0.6, regularization=0.05, corner_weight=0.3, tol=0.25, max_offset=None,
               max_length=40.0, corner_length=15.0, corner_site=0.75, spacing=2.0, search=30.0,
-              imager="hopkins", energy=0.999):
+              imager="hopkins", energy=0.999, target_offsets=None):
     """Model-based OPC: move the fragments of the target edges until the
     printed edges (threshold model) are on the target.
 
@@ -526,6 +523,10 @@ def model_opc(sim, layout=None, threshold=0.3, dose=1.0, focus=0.0, method="jaco
         Abbe imaging of every mask, or the TCC of the target (exact for thin
         masks) or its SOCS kernels (energy fraction kept: energy).
     energy : number, optional
+    target_offsets : array (n_fragments,), optional
+        Retargeting: the printed edges should land on the target edges
+        moved by these offsets along their normals (see
+        pvband.retarget()); the EPEs are measured from the moved edges.
 
     Returns
     -------
@@ -540,12 +541,13 @@ def model_opc(sim, layout=None, threshold=0.3, dose=1.0, focus=0.0, method="jaco
     x, y = image_grid(target, spacing)
     image = _imager(sim, target, imager, focus, energy)
     step = min(0.25, spacing/4)
+    retarget = 0.0 if target_offsets is None else np.asarray(target_offsets, dtype=float)
 
     def epe_of(offsets):
         mask = frags.layout(offsets)
         I = dose*image(mask, x, y)
         return mask, I, edge_placement_errors(I, x, y, frags.sites, frags.normal, threshold,
-                                              target.feature_is_bright, search, step)
+                                              target.feature_is_bright, search, step) - retarget
 
     offsets = np.zeros(len(frags))
     history = []

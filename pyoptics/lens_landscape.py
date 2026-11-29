@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """The merit function landscape of a lens: global optimization and saddle
 points.
 
@@ -33,7 +30,7 @@ module looks at the landscape as a whole:
 
 Every local optimization counts the merit function evaluations it used
 (`LocalRun.evaluations`; a Jacobian costs one evaluation per variable plus
-one), so that global strategies can be compared at equal cost. Notebook 154
+one), so that global strategies can be compared at equal cost. Notebook 412
 (global optimization and saddle points).
 
 References

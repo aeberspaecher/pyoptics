@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the FDTD waveguide tools: the mode solver against the analytic
 slab waveguide, mode sources and monitors (power, phase, backward

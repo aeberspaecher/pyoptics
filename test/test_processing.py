@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the image processors Scaler, CameraNoiser and Centerer and the
 helpers utils.center_of_mass() and utils.add_camera_noise().

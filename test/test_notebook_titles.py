@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check that every example notebook starts with a single, unique H1 title.
 

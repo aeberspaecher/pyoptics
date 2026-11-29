@@ -47,7 +47,7 @@ def _q_system():
     from pyoptics import qaspheres as qa
 
     surfaces = [qa.QbfsSurface(50.0, 5.0, q=(1e-3, -2e-4, 5e-5), norm_radius=10.0, n_after=1.5,
-                               semi_diameter=10.0),
+                               semi_diameter=10.0, conic=-0.7),   # on a conic (Zemax QED_TYPE)
                 qa.QconSurface(-60.0, 10.0, q=(2e-4, 1e-4), conic=-0.8, norm_radius=10.0,
                                n_after=1.0, semi_diameter=10.0),
                 qa.Q2DSurface(-200.0, -40.0, cos={(0, 0): 1e-3, (2, 0): 5e-4, (3, 1): 2e-4,

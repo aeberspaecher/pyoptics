@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """From lens tolerances to the wafer: CD uniformity, best focus and
 placement of a scanner lens built with manufacturing errors.
 
@@ -41,7 +38,7 @@ and the Zernikes are linear in the tolerances only to first order;
 `ToleranceAnalysis.monte_carlo()` traces each lens completely and checks
 the linear model (`ToleranceAnalysis.linear_model()`).
 
-Notebook 150 (lens tolerances and wafer yield).
+Notebook 824 (lens tolerances and wafer yield).
 
 References
 ----------

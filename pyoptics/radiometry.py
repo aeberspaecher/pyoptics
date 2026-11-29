@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Radiometry and photometry: how much light, in watts, photons and lumens.
 
 Radiometry measures light as power. A source sends the flux Phi (W) into
@@ -85,6 +82,7 @@ constants K and C).
 import numpy as np
 
 from . import colour
+from .utils import trapezoid
 
 
 __all__ = ["H", "C", "K_B", "SIGMA", "K_M", "K_M_SCOTOPIC", "SOLAR_CONSTANT",
@@ -103,10 +101,6 @@ SIGMA = 5.670374419e-8  # W m^-2 K^-4, Stefan-Boltzmann
 K_M = 683.002  # lm/W, peak photopic efficacy (683 lm/W exactly at 540 THz)
 K_M_SCOTOPIC = 1700.06  # lm/W, peak scotopic efficacy
 SOLAR_CONSTANT = 1361.0  # W/m^2, total solar irradiance at 1 AU
-
-
-def _trapz(y, x, axis=-1):
-    return np.trapezoid(y, x, axis=axis) if hasattr(np, "trapezoid") else np.trapz(y, x, axis=axis)
 
 
 # black bodies:
@@ -244,7 +238,7 @@ def luminous_flux(wavelength_nm, spectrum, scotopic=False, axis=-1):
     else:
         w = K_M*V_photopic(lam)
 
-    return _trapz(w*S, lam)
+    return trapezoid(w*S, lam)
 
 
 def luminous_efficacy(wavelength_nm, spectrum, scotopic=False, axis=-1):
@@ -267,7 +261,7 @@ def luminous_efficacy(wavelength_nm, spectrum, scotopic=False, axis=-1):
     lam = np.asarray(wavelength_nm, float)
     S = np.moveaxis(np.asarray(spectrum, float), axis, -1)
 
-    return luminous_flux(lam, S, scotopic) / _trapz(S, lam)
+    return luminous_flux(lam, S, scotopic) / trapezoid(S, lam)
 
 
 def blackbody_efficacy(T, scotopic=False, n=4001):
@@ -462,7 +456,7 @@ def _lambert_about(normal, rng):
     return a[:, None]*t1 + b[:, None]*t2 + c[:, None]*normal
 
 
-class SphereResult(object):
+class SphereResult:
     """Result of `sphere_trace()`.
 
     Attributes

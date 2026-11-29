@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """The Simulation: structure, sources, monitors and the time stepping.
 
 Update equations (normalized units, mu = 1), Ez mode in 2D ::
@@ -68,7 +65,7 @@ def stability_omega(medium):
     return np.sqrt(om2)
 
 
-class Simulation(object):
+class Simulation:
     """FDTD simulation in 1D, 2D or 3D.
 
     Parameters

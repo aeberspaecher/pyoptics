@@ -16,6 +16,7 @@ Propagation
    pyoptics.tilted
    pyoptics.analytic_phase
    pyoptics.fieldtrace
+   pyoptics.source_modes
    pyoptics.wpm
    pyoptics.fft
 
@@ -82,7 +83,11 @@ Imaging and ray tracing
    pyoptics.superresolution
    pyoptics.schlieren
    pyoptics.raytrace
+   pyoptics.lens_catalog
    pyoptics.cad
+   pyoptics.lens_files
+   pyoptics.nsrt
+   pyoptics.bsdf
    pyoptics.raywave
    pyoptics.billiard
    pyoptics.grin
@@ -92,6 +97,7 @@ Imaging and ray tracing
    pyoptics.radiometry
    pyoptics.speckle
    pyoptics.freeform
+   pyoptics.polishing
    pyoptics.photography
    pyoptics.sensor
    pyoptics.restoration
@@ -110,6 +116,8 @@ Imaging and ray tracing
    pyoptics.phone_lens
    pyoptics.zoom
    pyoptics.spectacles
+   pyoptics.eyepieces
+   pyoptics.prisms
 
 Lithography
 -----------
@@ -125,13 +133,23 @@ Lithography
    pyoptics.litho.metrics
    pyoptics.litho.lens
    pyoptics.litho.budget
+   pyoptics.litho.heating
    pyoptics.litho.hopkins
    pyoptics.litho.resist
+   pyoptics.litho.resist3d
    pyoptics.litho.rcwa
+   pyoptics.litho.rcwa2d
+   pyoptics.litho.multilevel
+   pyoptics.litho.quasi_rigorous
+   pyoptics.litho.topography
+   pyoptics.litho.mask_making
+   pyoptics.litho.multipatterning
    pyoptics.litho.euv
    pyoptics.litho.jones_pupil
    pyoptics.litho.source_opt
    pyoptics.litho.opc
+   pyoptics.litho.pvband
+   pyoptics.litho.ilt
    pyoptics.litho.illuminator
    pyoptics.litho.plot
 
@@ -172,6 +190,7 @@ Measurement and phase retrieval
    :toctree: generated
 
    pyoptics.interferometry
+   pyoptics.cgh
    pyoptics.coherence
    pyoptics.oct
    pyoptics.holography
@@ -221,6 +240,7 @@ Lasers
    :toctree: generated
 
    pyoptics.lasers
+   pyoptics.resonators
 
 Nonlinear optics
 ----------------

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Hopkins imaging: transmission cross coefficients (TCC) and their sum of
 coherent systems (SOCS) decomposition.
 
@@ -69,7 +66,7 @@ import numpy as np
 from .imaging import _synthesize
 
 
-class TCC(object):
+class TCC:
     """Transmission cross coefficients of a lithographic system.
 
     Parameters
@@ -207,7 +204,7 @@ class TCC(object):
             return np.stack([J_o[c] for c in self.channels], axis=-1).ravel()
         sim = self.sim.with_(layout=layout)
         J = self._jones(sim)
-        coeffs = layout.region_coefficients(self.m, self.n, sim._boundary_width())
+        coeffs = sim._region_coefficients(layout, self.m, self.n)
 
         return self.mask_vector(coeffs, J)
 
@@ -294,7 +291,7 @@ class TCC(object):
         return SOCS(self, lam[:, :n_kernels], phi[:, :, :n_kernels], lam.sum(axis=1))
 
 
-class SOCS(object):
+class SOCS:
     """Sum of coherent systems: the leading eigenvalues and eigenvectors
     (kernels) of a TCC.
 

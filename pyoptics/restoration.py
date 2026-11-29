@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Image restoration with measured or computed PSFs: colour channels,
 field dependent blur and deconvolution.
 
@@ -10,7 +7,7 @@ corrupted by photon and read noise. When the PSFs are known (measured with
 a point source or a noise target, or computed from the lens design and
 perhaps refined by phase retrieval), much of the blur can be undone. This
 module holds the pieces used in
-notebook 160 (image restoration and PSF deconvolution):
+notebook 306 (image restoration and PSF deconvolution):
 
 PSFs of a lens
 
@@ -216,7 +213,7 @@ def _fourier_shift(img, sy, sx):
     ky = np.fft.fftfreq(img.shape[0])[:, None]
     kx = np.fft.fftfreq(img.shape[1])[None, :]
 
-    return np.real(np.fft.ifft2(np.fft.fft2(img)*np.exp(-2j*np.pi*(ky*sy + kx*sx))))
+    return np.real(_fft.ifft2(_fft.fft2(img)*np.exp(-2j*np.pi*(ky*sy + kx*sx))))
 
 
 def psf_samples(system, points, wavelengths, pitch, n_pix=31, oversample=4, N=64,

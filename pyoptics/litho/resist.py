@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Resist model for chemically amplified (DUV) resists in an x-z cross
 section: exposure, post-exposure bake (PEB) and development.
 
@@ -86,7 +83,7 @@ from scipy.optimize import brentq
 
 
 
-class LatentImage(object):
+class LatentImage:
     """Intensity in the resist on the grid x (one period, periodic), z
     (cell centers of the resist thickness); I has shape (len(z), len(x)).
     center is the feature center, opening True if the feature is an
@@ -308,7 +305,7 @@ def develop(rate, dx, dz):
     return np.array(T).reshape(N_z, N_x)
 
 
-class Profile(object):
+class Profile:
     """Resist profile of the feature: z (rows), left, right and cd per row
     (nan where the feature is not resolved), cd_top, cd_middle and
     cd_bottom (at 10, 50 and 90 % of the thickness), sidewall_angle
@@ -417,7 +414,7 @@ def profile(latent, arrival, develop_time, rate=None):
     return Profile(z, edges[:, 0], edges[:, 1], latent.thickness, top_loss, latent.opening)
 
 
-class ResistResult(object):
+class ResistResult:
     """Result of ResistModel.process(): the latent image, the dose, the acid
     after exposure (acid_0) and after the bake (acid), the inhibitor
     concentration m, the development rate, the arrival times of the
@@ -437,7 +434,7 @@ class ResistResult(object):
         return self.arrival > self.develop_time
 
 
-class ResistModel(object):
+class ResistModel:
     """Chemically amplified resist: exposure, PEB and Mack development (see
     the module documentation).
 

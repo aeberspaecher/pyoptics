@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Analytic derivatives of real ray traces with respect to the parameters of
 a system (differential ray tracing), for exact Jacobians in lens
 optimization.
@@ -50,8 +47,8 @@ differentiated analytically; paraxial operands (`seidel()`,
 `paraxial_target()`, `clearances()`...) by `Linearization.derivative()`;
 other operands, parameters that change something the
 differential trace does not cover (wavelength, field, surfaces other than
-`raytrace.Surface`, Q-bfs, Q-con, Q2D, Zernike, toroidal and biconic surfaces
-(also `QconQ2DSurface`) and coordinate breaks)
+`raytrace.Surface`, Q-bfs, Q-con, Q2D, Zernike, map, toroidal and biconic
+surfaces (also `QconQ2DSurface`) and coordinate breaks)
 and constraints get central differences of `Linearization.jacobian()`.
 Rays are traced without vignetting (clip=False), as by the operands.
 
@@ -72,8 +69,11 @@ Operands and constraints of `lens_optimization` with ``jac="analytic"``:
   `center_thickness()`, `edge_thickness()`, `total_length()`,
   `glass_map_constraint()`; Constraint objects of these used as penalty
   operands.
-- `off_axis.clearance_penalty()`: zero while every beam keeps its
-  clearance (the usual case), else differences.
+- `off_axis.clearance_penalty()`: from the same differential trace
+  (``points=True``: the points on every surface), the crossing of each
+  beam with the obstacle's surface and the footprint hull moving with
+  their rays; piecewise smooth like the distance (the closest crossing
+  and the nearest hull edge are held fixed).
 - **Forward differences of complete evaluations** on the systems at x + h
   of the linearization (V evaluations, `Linearization.forward_difference()`):
   everything else, e.g. own functions and other constraints.
@@ -85,7 +85,7 @@ biconic surfaces), `Thickness`, `AirSpace`, `ObjectDistance`
 (`GlassIndex`, `GlassAbbe`, through the derivatives of the indices) are
 analytic, with the paraxial solves applied. Parameters that change
 the wavelength, the field or the object space index, and surfaces other
-than `raytrace.Surface`, Q-bfs, Q-con, Zernike, toroidal and biconic
+than `raytrace.Surface`, Q-bfs, Q-con, Zernike, map, toroidal and biconic
 surfaces and coordinate breaks (ideal lenses, gratings, diffractive surfaces, axicons, tabulated
 surfaces), get central differences column by column
 (`Linearization.unsupported` lists them). Rays are traced without
@@ -104,15 +104,15 @@ forward difference Jacobian traces all operands V times. So:
   many real rays and have a ``linearize`` method (`ray_errors()`,
   `wavefront()`, `polychromatic_ray_errors()`, `spot_rms()`,
   `off_axis.field_wavefront()`, the chief ray operands). Examples: the
-  KrF lens of notebook 43 (Delano diagrams) with 96 variables and 308 residuals:
+  KrF lens of notebook 405 (Delano diagrams) with 96 variables and 308 residuals:
   1.3 s instead of 17 s per Jacobian (`LensOptimizer`), 1.5 s instead of
   12 s (`DampedLeastSquares` with 82 clearance constraints); the freeform
   three mirror anastigmat with 29 variables of
-  notebook 155 (off-axis mirrors and nodal aberrations): 0.16 s instead
+  notebook 436 (off-axis mirrors and nodal aberrations): 0.16 s instead
   of 4.3 s; the six mirror EUV projector: 0.85 s instead of 20 s.
 - **Keep differences** ("2-point", the default) for small problems (fewer
   than about 10 variables: the 2V systems of the linearization cost as much
-  as the V traces they save; notebooks 58 (lens optimization) and 154
+  as the V traces they save; notebooks 410 (lens optimization) and 412
   (global optimization and saddle points)), for merit functions without real
   rays (Seidel sums and other paraxial data: nothing to trace, the
   analytic mode takes central differences, twice the work), and when the
@@ -122,7 +122,7 @@ forward difference Jacobian traces all operands V times. So:
 - Parameters that the differential trace does not cover (see above) are
   differentiated column by column, so a few of them cost little.
 - The more accurate Jacobian can change the path of an optimization: in
-  ill conditioned problems the analytic run may go further (notebook 149
+  ill conditioned problems the analytic run may go further (notebook 434
   (scan lenses): merit 494 instead of 561) or stop elsewhere. For a check of
   an operand's ``linearize``, compare with `Linearization.finite_difference()`.
 
@@ -164,7 +164,8 @@ from . import raytrace as rt
 FAILED = 1e3
 
 RayDerivatives = namedtuple("RayDerivatives", ["I", "D", "opl", "d0", "P_last", "dI", "dD",
-                                               "dopl", "dd0", "dP_last"])
+                                               "dopl", "dd0", "dP_last", "points", "dpoints"],
+                            defaults=(None, None))
 RayDerivatives.__doc__ = """Rays traced by `Linearization.trace()` and their
 derivatives with respect to the parameters of the linearization.
 
@@ -181,12 +182,17 @@ dI, dD, dd0, dP_last : (V, N, 3) arrays
     Their derivatives with respect to the V parameters.
 dopl : (V, N) array
     Derivatives of the optical paths.
+points : (S + 2, N, 3) array or None
+    With ``points=True``: the start points, the points on every surface
+    and on the image plane (global frame, as `raytrace.RayBundle.points`).
+dpoints : (V, S + 2, N, 3) array or None
+    Their derivatives.
 """
 
 # attributes of a surface that are not its shape:
 _FRAME = {"thickness", "decenter", "tilt"}
 _INDEX = {"n_after", "material", "index_offset"}
-_IGNORED = {"label", "coating", "semi_diameter"}
+_IGNORED = {"label", "coating", "semi_diameter", "energy_map"}
 _NOT_SHAPE = _FRAME | _INDEX | _IGNORED | {"mirror"}
 # system attributes that the derivatives cover:
 _SYSTEM_OK = {"object_distance", "image_decenter", "image_tilt", "background"}
@@ -195,8 +201,8 @@ _SYSTEM_OK = {"object_distance", "image_decenter", "image_tilt", "background"}
 def _shape_types():
     from .qaspheres import QbfsSurface, QconSurface, Q2DSurface, QconQ2DSurface
 
-    return (rt.Surface, QbfsSurface, QconSurface, rt.ZernikeSurface, Q2DSurface,
-            QconQ2DSurface, rt.ToroidalSurface, rt.BiconicSurface)
+    return (rt.Surface, QbfsSurface, QconSurface, rt.ZernikeSurface, rt.MapSurface,
+            Q2DSurface, QconQ2DSurface, rt.ToroidalSurface, rt.BiconicSurface)
 
 
 def _differs(a, b):
@@ -232,42 +238,26 @@ def _sag_gradient(s, x, y):
 def _hessian(s, x, y, scale):
     """Second derivatives (z_xx, z_xy, z_yy) of the sag: rotationally
     symmetric part from a central difference of the slope over r in r**2,
-    the Q2D parts analytic, the Zernike departure from central differences
-    of its analytic gradient; toroidal and biconic surfaces analytically."""
+    the Q2D parts analytic, the Zernike and MapSurface departures from
+    their analytic Hessians; toroidal and biconic surfaces analytically."""
 
     if isinstance(s, rt._AnamorphicSurface):
         return s.hessian_xy(x, y)
     if hasattr(s, "sag_hessian"):
         # Q2DSurface: analytic
         return s.sag_hessian(x, y)
-    if hasattr(s, "sag_xy") and not hasattr(s, "departure_gradient"):
-        # central differences of the analytic full gradient
-        h = 1e-5*scale
-        gxp, gyp = s._gradient(x + h, y)
-        gxm, gym = s._gradient(x - h, y)
-        zxx, zxy = (gxp - gxm)/(2*h), (gyp - gym)/(2*h)
-        gxp, gyp = s._gradient(x, y + h)
-        gxm, gym = s._gradient(x, y - h)
-        return zxx, zxy, (gyp - gym)/(2*h)
     r2 = x**2 + y**2
     h2 = 1e-5*scale**2
     sr = s._slope_over_r(r2)
     ds = (s._slope_over_r(r2 + h2) - s._slope_over_r(r2 - h2))/(2*h2)
     zxx, zxy, zyy = sr + 2*x**2*ds, 2*x*y*ds, sr + 2*y**2*ds
-    if hasattr(s, "departure_hessian") and (getattr(s, "cos", ()) or getattr(s, "sin", ())):
+    if isinstance(s, rt.ZernikeSurface) and s._has_departure():
+        hxx, hxy, hyy = s.departure_hessian(x, y)
+        zxx, zxy, zyy = zxx + hxx, zxy + hxy, zyy + hyy
+    elif hasattr(s, "departure_hessian") and (getattr(s, "cos", ()) or getattr(s, "sin", ())):
         # Q-con + Q2D: analytic Hessian of the departure
         Dxx, Dxy, Dyy = s.departure_hessian(x, y)
         zxx, zxy, zyy = zxx + Dxx, zxy + Dxy, zyy + Dyy
-    elif hasattr(s, "departure_gradient") and (getattr(s, "zernike", ())
-                                               or getattr(s, "cos", ()) or getattr(s, "sin", ())):
-        h = 1e-5*getattr(s, "freeform_radius", s.norm_radius)
-        gxp, gyp = s.departure_gradient(x + h, y)
-        gxm, gym = s.departure_gradient(x - h, y)
-        zxx = zxx + (gxp - gxm)/(2*h)
-        zxy = zxy + (gyp - gym)/(2*h)
-        gxp, gyp = s.departure_gradient(x, y + h)
-        gxm, gym = s.departure_gradient(x, y - h)
-        zyy = zyy + (gyp - gym)/(2*h)
 
     return zxx, zxy, zyy
 
@@ -487,7 +477,7 @@ class Linearization:
         return self._cached("slopes", lambda s: np.array(s._object_slopes()))
 
     # --- differential ray trace -------------------------------------------
-    def trace(self, field, px=0.0, py=0.0, aim=None):
+    def trace(self, field, px=0.0, py=0.0, aim=None, points=False):
         """Trace rays (as `raytrace.System.rays()` and `trace()`, without
         vignetting) with their derivatives.
 
@@ -499,15 +489,18 @@ class Linearization:
             Normalized pupil coordinates.
         aim : bool, optional
             Ray aiming (default: that of the system).
+        points : bool, optional
+            Also return the points on all surfaces and their derivatives
+            (RayDerivatives.points, dpoints).
 
         Returns
         -------
         RayDerivatives
         """
 
-        return self.trace_fields([field], px, py, aim)
+        return self.trace_fields([field], px, py, aim, points)
 
-    def trace_fields(self, fields, px=0.0, py=0.0, aim=None):
+    def trace_fields(self, fields, px=0.0, py=0.0, aim=None, points=False):
         """`trace()` of the same pupil points at several fields, in one
         differential trace (rays ordered field by field).
 
@@ -519,6 +512,8 @@ class Linearization:
             Normalized pupil coordinates.
         aim : bool, optional
             Ray aiming (default: that of the system).
+        points : bool, optional
+            Also return the points on all surfaces and their derivatives.
 
         Returns
         -------
@@ -545,9 +540,9 @@ class Linearization:
             pp.append(np.stack([px_, py_], axis=-1))
 
         return self._trace(np.concatenate(P), np.concatenate(d), np.concatenate(opl),
-                           np.concatenate(fxy), np.concatenate(pp), aim)
+                           np.concatenate(fxy), np.concatenate(pp), aim, points)
 
-    def _trace(self, P, d, opl, fxy, pp, aim):
+    def _trace(self, P, d, opl, fxy, pp, aim, record=False):
         S = self.system
         V = self.n_parameters
         N = len(P)
@@ -594,8 +589,12 @@ class Linearization:
         stop = S.stop_index
         correction = None
         P_last, TP_last = P, None
+        # points on every surface and their tangents (ids, T.P), if recorded
+        hits = [(P, T.ids.copy(), T.P.copy())] if record else None
         for i, s in enumerate(S.surfaces):
             if isinstance(s, rt.CoordinateBreak):
+                if record:
+                    hits.append(hits[-1])
                 continue
             o, R = frames[i]
             moved = np.flatnonzero(np.any(self.do[:, i] != 0, axis=1)
@@ -682,9 +681,13 @@ class Linearization:
             if correction is not None and i == stop:
                 self._apply_correction(T, correction, A, B)
                 launch = self._correct_launch(launch, correction, A, B)
+                if record:
+                    hits = [self._correct_points(h, correction, A, B) for h in hits]
                 T.drop([A, B])
             P_last = P
             TP_last = (T.ids.copy(), T.P.copy())
+            if record:
+                hits.append((P, TP_last[0], TP_last[1]))
         # image plane
         n_img = len(S.surfaces)
         moved = np.flatnonzero(np.any(self.do[:, n_img] != 0, axis=1)
@@ -723,8 +726,17 @@ class Linearization:
         if TP_last is not None:
             keep = TP_last[0] < V
             dPl[TP_last[0][keep]] = TP_last[1][keep]
+        pts = dpts = None
+        if record:
+            hits.append((P_img, ids, TP_img))
+            pts = np.stack([h[0] for h in hits])
+            dpts = np.zeros((V, len(hits), N, 3))
+            for k, (_, h_ids, h_TP) in enumerate(hits):
+                keep = h_ids < V
+                dpts[h_ids[keep], k] = h_TP[keep]
 
-        return RayDerivatives(I, D, opl, d0, P_last, out[0], out[1], out[2], dd0, dPl)
+        return RayDerivatives(I, D, opl, d0, P_last, out[0], out[1], out[2], dd0, dPl,
+                              pts, dpts)
 
     @staticmethod
     def _pad(arr, ids):
@@ -764,6 +776,24 @@ class Linearization:
         T.P[:m] += ca[..., None]*T.P[ra] + cb[..., None]*T.P[rb]
         T.d[:m] += ca[..., None]*T.d[ra] + cb[..., None]*T.d[rb]
         T.opl[:m] += ca*T.opl[ra] + cb*T.opl[rb]
+
+    @staticmethod
+    def _correct_points(hit, correction, A, B):
+        """A recorded surface point in front of the stop: the aiming
+        correction on its tangents (as `_apply_correction()`)."""
+
+        P, h_ids, h_TP = hit
+        ids, ca, cb = correction
+        pos = {v: k for k, v in enumerate(h_ids)}
+        if A not in pos:
+            return hit
+        out = np.zeros((len(ids),) + h_TP.shape[1:])
+        for k, v in enumerate(ids):
+            if v in pos:
+                out[k] = h_TP[pos[v]]
+        out += ca[..., None]*h_TP[pos[A]] + cb[..., None]*h_TP[pos[B]]
+
+        return P, ids.copy(), out
 
     @staticmethod
     def _correct_launch(launch, correction, A, B):

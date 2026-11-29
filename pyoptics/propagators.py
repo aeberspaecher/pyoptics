@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Propagators for electromagnetic fields.
 
 The following propagators are available:
@@ -108,8 +105,7 @@ from math import pi, ceil
 import numpy as np
 
 from . import fft as _fft
-from .fft import (fft2, ifft2, fftfreq, fftshift, ifftshift, FT, inv_FT, FT_unitary,
-                  inv_FT_unitary, zoom_FT, zoom_inv_FT)
+from .fft import (fft2, ifft2, fftfreq, fftshift, ifftshift, FT, inv_FT, zoom_FT, zoom_inv_FT)
 from .utils import (freq_grid, frequencies, wavenumber, k_z, TWOPI, simpson_weights,
                     weight_grid, ensure_meshgrid, get_dx, pad, unpad)
 
@@ -377,7 +373,7 @@ def _band_limit_mask(K_X, K_Y, x_prime, y_prime, z, wavelength, n):
 
 
 def rayleigh_sommerfeld_I_TF_planes(field, x_prime, y_prime, zs, wavelength, n=1.0,
-                                    band_limit=False, max_bytes=256*2**20):
+                                    band_limit=False, max_bytes=256*2**20, x_out=None, y_out=None):
     """rayleigh_sommerfeld_I_TF() of one field to many distances.
 
     The spectrum of the field and k_z are computed once; the inverse
@@ -399,18 +395,30 @@ def rayleigh_sommerfeld_I_TF_planes(field, x_prime, y_prime, zs, wavelength, n=1
         See rayleigh_sommerfeld_I_TF() (applied per distance).
     max_bytes : int, optional
         Memory for the planes of one batch.
+    x_out, y_out : arrays, optional
+        Linear, equidistant output coordinates (a single point is allowed,
+        e.g. for an x-z section). The plane wave sum of each plane is then
+        evaluated there by chirp-z transforms (fft.zoom_inv_FT()) instead of
+        an inverse FFT: finely sampled sections and through-focus spots of a
+        coarsely sampled (but band limited) field. The transfer function and
+        the periodicity are those of the input window, as without x_out.
 
     Returns
     -------
     fields : array
-        Propagated fields, shape (len(zs), Ny, Nx).
+        Propagated fields, shape (len(zs), Ny, Nx), or
+        (len(zs), len(y_out), len(x_out)).
     x, y : arrays
-        Coordinates in the final planes (the same as given).
+        Coordinates in the final planes (the same as given, or x_out, y_out).
     """
 
     field = np.asarray(field)
     zs = np.atleast_1d(np.asarray(zs, dtype=float))
     k = wavenumber(wavelength, n)
+    if (x_out is None) != (y_out is None):
+        raise ValueError("Give both x_out and y_out or none of them")
+    if x_out is not None:
+        return _planes_on_window(field, x_prime, y_prime, zs, wavelength, n, band_limit, x_out, y_out)
     K_X, K_Y = freq_grid(x_prime, y_prime, wavenumbers=True, normal_order=False)
     KZ = k_z(k, K_X, K_Y)
     evanescent = K_X**2 + K_Y**2 > np.real(k)**2
@@ -446,6 +454,27 @@ def rayleigh_sommerfeld_I_TF_planes(field, x_prime, y_prime, zs, wavelength, n=1
             block[...] = fftshift(ifft2(block), axes=(-2, -1))
 
     return out, x_prime, y_prime
+
+
+def _planes_on_window(field, x_prime, y_prime, zs, wavelength, n, band_limit, x_out, y_out):
+    """rayleigh_sommerfeld_I_TF_planes() evaluated on an output window."""
+
+    x_in, y_in = _linear_coords(x_prime, y_prime)
+    x_out = np.atleast_1d(np.asarray(x_out, dtype=float))
+    y_out = np.atleast_1d(np.asarray(y_out, dtype=float))
+    k = wavenumber(wavelength, n)
+    kx, ky = frequencies(x_in), frequencies(y_in)
+    K_X, K_Y = np.meshgrid(kx, ky)
+    # plane wave amplitudes referring to the origin (as in shifted_angular_spectrum())
+    A = FT(np.asarray(field, dtype=complex))*np.exp(-1j*(K_X*x_in[len(x_in)//2] + K_Y*y_in[len(y_in)//2]))
+    out = np.empty((len(zs), len(y_out), len(x_out)), dtype=complex)
+    for i, z in enumerate(zs):
+        _, TF = _transfer_function(k, K_X, K_Y, z)
+        if band_limit:
+            TF = np.where(_band_limit_mask(K_X, K_Y, x_in, y_in, z, wavelength, n), 0.0, TF)
+        out[i] = zoom_inv_FT(A*TF, kx, ky, x_out, y_out)
+
+    return out, x_out, y_out
 
 
 def rayleigh_sommerfeld_I_DI(field, x_prime, y_prime, z, wavelength, n=1.0, use_simpson=True):
@@ -569,11 +598,12 @@ def fresnel_TF(field, x_prime, y_prime, z, wavelength, n=1.0):
     """
 
     k = wavenumber(wavelength, n)
-    F_x, F_y = freq_grid(x_prime, y_prime, wavenumbers=False, normal_order=False)
+    f_x, f_y = (frequencies(c, wavenumbers=False, normal_order=False)
+                for c in _linear_coords(x_prime, y_prime))
 
     wl_medium = wavelength/n
 
-    TF = np.exp(1j*k*z)*_exp_i(-pi*wl_medium*z*(F_x**2 + F_y**2))
+    TF = np.exp(1j*k*z)*_chirp(f_x, f_y, -pi*wl_medium*z)
 
     field_propagated = _convolve_fft_order(field, TF)
 
@@ -604,12 +634,12 @@ def fresnel_rescaling(field, x_prime, y_prime, z, wavelength, n=1.0):
     k = wavenumber(wavelength, n)
     wl_medium = wavelength/n
 
-    X_prime, Y_prime, x_new, y_new, X_new, Y_new = _new_coordinates_mesh(x_prime, y_prime, z, wl_medium)
+    x_lin, y_lin, x_new, y_new = _new_coordinates(x_prime, y_prime, z, wl_medium)
 
-    prefactor = np.exp(1j*k*z)/(1j*wl_medium*z)*np.exp(1j*k/(2*z)*(X_new**2 + Y_new**2))
-    dx, dy = get_dx(x_prime), get_dx(y_prime)
+    prefactor = np.exp(1j*k*z)/(1j*wl_medium*z)*_chirp(x_new, y_new, k/(2*z))
+    dx, dy = get_dx(x_lin), get_dx(y_lin)
 
-    field_propagated = prefactor*FT(field*np.exp(1j*k/(2*z)*(X_prime**2 + Y_prime**2)))*dx*dy
+    field_propagated = prefactor*FT(field*_chirp(x_lin, y_lin, k/(2*z)))*dx*dy
 
     return field_propagated, x_new, y_new
 
@@ -637,26 +667,33 @@ def fraunhofer(field, x_prime, y_prime, z, wavelength, n=1.0):
     k = wavenumber(wavelength, n)
     wl_medium = wavelength/n
 
-    X_prime, Y_prime, x_new, y_new, X_new, Y_new = _new_coordinates_mesh(x_prime, y_prime, z, wl_medium)
+    x_lin, y_lin, x_new, y_new = _new_coordinates(x_prime, y_prime, z, wl_medium)
 
-    prefactor = np.exp(1j*k*z)/(1j*wl_medium*z)*np.exp(1j*k/(2*z)*(X_new**2 + Y_new**2))
-    dx, dy = get_dx(x_prime), get_dx(y_prime)
+    prefactor = np.exp(1j*k*z)/(1j*wl_medium*z)*_chirp(x_new, y_new, k/(2*z))
+    dx, dy = get_dx(x_lin), get_dx(y_lin)
 
     field_propagated = prefactor*FT(field)*dx*dy
 
     return field_propagated, x_new, y_new
 
 
-def _new_coordinates_mesh(x_prime, y_prime, z, wavelength):
+def _chirp(x, y, a):
+    """exp(i*a*(x**2 + y**2)) on the grid of the linear x, y, shape (Ny, Nx):
+    the quadratic phase is separable, the outer product of two 1D chirps
+    (much cheaper than the exponential on the full grid)."""
+
+    return _exp_i(a*np.asarray(y)**2)[:, None]*_exp_i(a*np.asarray(x)**2)[None, :]
+
+
+def _new_coordinates(x_prime, y_prime, z, wavelength):
+    """Linear coordinates of the initial plane and the scaled ones of the
+    final plane (Fraunhofer and coordinate scaling Fresnel propagators)."""
+
     _check_centered(x_prime, y_prime, "fraunhofer/fresnel_rescaling")
+    x_lin, y_lin = _linear_coords(x_prime, y_prime)
+    x_new, y_new = _fraunhofer_coord_scale(x_lin, y_lin, z, wavelength)
 
-    # create coordinates meshes for both "object" (primed coordinates) and
-    # "image" space ("new" coordinates):
-    X_prime, Y_prime = ensure_meshgrid(x_prime, y_prime)
-    x_new, y_new = _fraunhofer_coord_scale(x_prime, y_prime, z, wavelength)
-    X_new, Y_new = ensure_meshgrid(x_new, y_new)
-
-    return X_prime, Y_prime, x_new, y_new, X_new, Y_new
+    return x_lin, y_lin, x_new, y_new
 
 
 def _fraunhofer_coord_scale(x, y, z, wavelength):
@@ -1197,7 +1234,7 @@ def aplanatic_rotation(sigma_x, sigma_y):
     return R
 
 
-def vectorial_mansuripur(field, x_prime, y_prime, z, wavelength, n=1.0):
+def vectorial_mansuripur(field, x_prime, y_prime, z, wavelength, n=1.0, x_out=None, y_out=None):
     """Mansuripur's vectorial diffraction: each plane wave of the angular
     spectrum of a (paraxially described) field is given the polarization of a
     ray bent by an aplanatic lens.
@@ -1236,13 +1273,19 @@ def vectorial_mansuripur(field, x_prime, y_prime, z, wavelength, n=1.0):
     wavelength : number
     n : number, optional
         Refractive index of the image space; sigma = k_perp/(k_0*n).
+    x_out, y_out : arrays, optional
+        Linear, equidistant output coordinates. The plane wave sum is then
+        evaluated there by chirp-z transforms (fft.zoom_inv_FT()) instead of
+        an inverse FFT: a finely sampled focal spot without zero padding.
+        The result is periodic with the period of the input window.
 
     Returns
     -------
     field_propagated : array
-        Field [E_x, E_y, E_z] of shape (Ny, Nx, 3).
+        Field [E_x, E_y, E_z] of shape (Ny, Nx, 3), or
+        (len(y_out), len(x_out), 3).
     x, y : arrays
-        Coordinates (the same as given).
+        Coordinates (the same as given, or x_out, y_out).
 
     References
     ----------
@@ -1266,11 +1309,24 @@ def vectorial_mansuripur(field, x_prime, y_prime, z, wavelength, n=1.0):
                            np.where(propagating, Sigma_y, 0.0))
     weight = np.where(propagating, np.exp(1j*k*z*Sigma_z)/np.sqrt(Sigma_z), 0.0)
 
+    if (x_out is None) != (y_out is None):
+        raise ValueError("Give both x_out and y_out or none of them")
+    if x_out is None:
+        inverse = inv_FT
+    else:
+        x_1d = x_prime[0, :] if np.ndim(x_prime) == 2 else np.asarray(x_prime)
+        y_1d = y_prime[:, 0] if np.ndim(y_prime) == 2 else np.asarray(y_prime)
+        kx, ky = frequencies(x_1d), frequencies(y_1d)
+        x_out, y_out = np.asarray(x_out, dtype=float), np.asarray(y_out, dtype=float)
+        inverse = lambda F: zoom_inv_FT(F, kx, ky, x_out, y_out)
+
     T_x, T_y = FT(E_x), FT(E_y)
-    field_propagated = np.stack([inv_FT(weight*(R[b, 0]*T_x + R[b, 1]*T_y))
+    field_propagated = np.stack([inverse(weight*(R[b, 0]*T_x + R[b, 1]*T_y))
                                  for b in range(3)], axis=-1)
 
-    return field_propagated, x_prime, y_prime
+    if x_out is None:
+        return field_propagated, x_prime, y_prime
+    return field_propagated, x_out, y_out
 
 
 def vectorial_fresnel(field, x_prime, y_prime, z, wavelength, n=1.0):
@@ -1398,4 +1454,4 @@ def suggest_lateral_sampling(L, n, wl):
 
 
 # propagation onto tilted planes, see pyoptics.tilted:
-from .tilted import tilted_plane, vectorial_tilted_plane  # noqa: E402
+from .tilted import tilted_plane, vectorial_tilted_plane  # noqa: E402, F401 (re-exported)

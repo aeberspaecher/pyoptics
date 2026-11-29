@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Image quality metrics for lithography.
 
 Threshold (constant threshold resist) model: a positive resist exposed with
@@ -31,7 +28,7 @@ the level crossings of its trigonometric interpolant
 (pyoptics.interpolator.level_crossings()). Aerial images are band limited
 to 2*NA/wavelength, so a grid finer than wavelength/(4*NA) gives the exact
 edges, where linear interpolation needs many points per pitch (notebook
-107, Fourier interpolation of aerial images).
+803, Fourier interpolation of aerial images).
 
 References
 ----------

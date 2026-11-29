@@ -1,8 +1,5 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Segmented telescope mirrors: hexagonal segments, their diffraction
-pattern, segment piston and tip-tilt errors, and phasing (notebook 98, segmented mirrors).
+pattern, segment piston and tip-tilt errors, and phasing (notebook 901, segmented mirrors).
 
 A segmented primary is described by a stack of segment masks (one
 antialiased transmission map per segment) on a pupil grid in metres. The
@@ -84,6 +81,7 @@ import numpy as np
 
 from .coronagraph import mft
 from .polygons import polygon_ft as _polygon_ft
+from . import fft as _fft
 
 
 __all__ = ["hexagon_vertices", "hex_centres", "polygon_mask", "segment_masks", "strut_mask",
@@ -550,7 +548,7 @@ def diversity_psfs(E, defocus_waves, D, x, y, pad=2):
     N = pad*E.shape[0]
     out = []
     for ph in phases:
-        F = np.fft.fft2(E*np.exp(1j*ph), s=(N, N))
+        F = _fft.fft2(E*np.exp(1j*ph), s=(N, N))
         I = np.abs(F)**2
         out.append(I/I.sum())
     return np.array(out), phases
@@ -596,11 +594,11 @@ def misell(psfs, phases, amplitude, n_iter=200, start=None):
         acc = np.zeros(amplitude.shape, complex)
         e = 0.0
         for k in range(m):
-            F = np.fft.fft2(G*np.exp(1j*phases[k]), s=(N, N))
+            F = _fft.fft2(G*np.exp(1j*phases[k]), s=(N, N))
             target = mod[k]*scale
             e += np.sum((np.abs(F) - target)**2)/np.sum(target**2)
             F = target*np.exp(1j*np.angle(F))
-            g = np.fft.ifft2(F)[:n, :n]
+            g = _fft.ifft2(F)[:n, :n]
             acc += g*np.exp(-1j*phases[k])
         err.append(np.sqrt(e/m))
         G = amplitude*np.exp(1j*np.angle(acc))

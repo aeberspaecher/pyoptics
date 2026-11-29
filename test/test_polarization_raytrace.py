@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the polarization ray trace of pyoptics.raytrace with coatings
 (pyoptics.coatings) and absorbing or birefringent media (pyoptics.materials).

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Illumination optics: Monte Carlo sources, phase space and étendue.
 
 Illumination optics moves power, not images. Its central quantity is the
@@ -122,10 +119,6 @@ SUN_TEMPERATURE = 5772.0
 
 
 # sources:
-def _rng(rng):
-    return np.random.default_rng(rng)
-
-
 def disk_points(n_rays, radius, rng=None):
     """Points distributed uniformly on a disk.
 
@@ -143,7 +136,7 @@ def disk_points(n_rays, radius, rng=None):
     xy : (n_rays, 2) array
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     r = radius*np.sqrt(rng.random(n_rays))
     phi = 2*np.pi*rng.random(n_rays)
 
@@ -169,7 +162,7 @@ def square_points(n_rays, width, height=None, rng=None):
     xy : (n_rays, 2) array
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     height = width if height is None else height
 
     return (rng.random((n_rays, 2)) - 0.5)*np.array([width, height])
@@ -235,7 +228,7 @@ def directions_from_sines(p, q, n=1.0):
     return d
 
 
-class LambertianSource(object):
+class LambertianSource:
     """Flat source of constant radiance (Monte Carlo rays).
 
     Parameters
@@ -320,7 +313,7 @@ class LambertianSource(object):
             `raytrace.System.trace()`.
         """
 
-        rng = _rng(rng)
+        rng = np.random.default_rng(rng)
         P = self.points(n_rays, rng)
         d = lambertian_directions(n_rays, self.na, self.n, rng)
 
@@ -744,7 +737,7 @@ def diffuse(directions, spread, n=1.0, kind="gaussian", rng=None):
         (evanescent), which are lost.
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     d = np.asarray(directions, float).reshape(-1, 3)
     if kind == "gaussian":
         dLM = spread*rng.standard_normal((len(d), 2))
@@ -905,7 +898,7 @@ def cpc_profile(acceptance, exit_radius, n_points=4001):
     return z, r
 
 
-class CPC(object):
+class CPC:
     """Compound parabolic concentrator: mirror or dielectric (TIR), 2D or 3D.
 
     The entrance aperture (radius, or half width, a) lies in the plane
@@ -1188,7 +1181,7 @@ def tilted_beam(n_rays, half_width, angle, azimuth=0.0, kind="3d", rng=None):
     points, directions : (n_rays, 3) arrays
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     if kind == "3d":
         xy = disk_points(n_rays, half_width, rng)
     else:
@@ -1330,7 +1323,7 @@ def backward_irradiance(system, points, na, source, n_directions=2000, rng=None,
         point that sees the source in every direction up to na).
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     R = reverse_system(system) if reversed_system is None else reversed_system
     xy = np.atleast_2d(np.asarray(points, float))
     X = np.repeat(xy, n_directions, axis=0)
@@ -1350,7 +1343,7 @@ def thin_lens(points, directions, focal_length, center=(0.0, 0.0)):
     change by -(x - x_c)/f and -(y - y_c)/f. This is the paraxial lens of
     lens design programs (`raytrace.IdealLens`); it images without
     aberrations but does not conserve étendue at large angles (notebook
-    83, étendue, section 3), which does not matter for the small lenslet apertures
+    602, étendue, section 3), which does not matter for the small lenslet apertures
     of a homogenizer.
 
     Parameters
@@ -1543,7 +1536,7 @@ def cos_power_directions(n_rays, m=1.0, rng=None, u=None):
     """
 
     if u is None:
-        u = _rng(rng).random((n_rays, 2))
+        u = np.random.default_rng(rng).random((n_rays, 2))
     u = np.asarray(u, float)
     cos_t = (1 - u[:, 0])**(1/(m + 1.0))
     sin_t = np.sqrt(np.clip(1 - cos_t**2, 0, None))

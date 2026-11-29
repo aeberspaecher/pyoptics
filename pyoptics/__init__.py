@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """pyoptics - a small toolset for elementary wave optics
 """
 
@@ -14,6 +11,7 @@ from . import unwrap
 from . import interferometry
 from . import holography
 from . import raytrace
+from . import cgh
 from . import raywave
 from . import fresnel
 from . import microscopy

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """The FDFD operator on the 2D Yee grid, driven solves and resonances.
 
 The field along z (u = Ez or Hz) obeys, with the stretched-coordinate PML
@@ -62,7 +59,7 @@ from ..fdtd.media import VACUUM
 from ..fdtd.monitors import DFTFieldData
 
 
-class PointSource(object):
+class PointSource:
     """Line current along z through a point (2D): an electric current for
     mode "Ez", a magnetic one for "Hz", on the nearest node of the field
     along z.
@@ -79,7 +76,7 @@ class PointSource(object):
         self.amplitude = amplitude
 
 
-class PlaneWave(object):
+class PlaneWave:
     """Plane wave injected on the boundary of a box: the solution is the
     total field inside the box and the scattered field outside (TFSF).
 
@@ -114,7 +111,7 @@ class Solution(DFTFieldData):
 
     def __init__(self, sim, omega, fields, coords):
         wl = 2*np.pi/np.real(omega)
-        super(Solution, self).__init__([wl], fields, coords, sim.mode)
+        super().__init__([wl], fields, coords, sim.mode)
         self.sim, self.omega = sim, omega
 
     @property
@@ -122,7 +119,7 @@ class Solution(DFTFieldData):
         return self.fields[self.sim.components[0]][0]
 
 
-class Resonance(object):
+class Resonance:
     """A quasi-normal mode: complex angular frequency omega
     (Im(omega) < 0), its vacuum wavelength 2 pi/Re(omega), Q and field
     (a Solution, scaled to a largest abs(u) of 1 with real phase there)."""
@@ -170,7 +167,7 @@ def _stretch(n, bc, offset, omega, h):
     return 1 + (bc.kappa_max - 1)*d**bc.order + 1j*sigma_max*d**bc.order/omega
 
 
-class Simulation(object):
+class Simulation:
     """A 2D FDFD problem: grid, structure and boundaries, at any
     wavelength.
 
@@ -509,5 +506,5 @@ class Simulation(object):
         else:
             import warnings
             warnings.warn("no mode overlaps the given one by %.2f or more (best %.2f)"
-                          % (min_overlap, like.overlap(best)))
+                          % (min_overlap, like.overlap(best)), stacklevel=2)
         return best

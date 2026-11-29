@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Zoom lenses: thin lens kinematics of mechanically compensated zooms and
 real zoom lenses with variable air spaces.
 
@@ -57,7 +54,6 @@ M. Kawamura (Olympus Imaging Corp.), "Zoom lens", US 7,583,450 B2 (2009),
 example 1.
 """
 
-import copy
 
 import numpy as np
 from scipy.interpolate import CubicSpline

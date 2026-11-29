@@ -3,6 +3,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
+from pyoptics import plot_tools
 from pyoptics.plot_tools import show, complex_to_rgb
 
 
@@ -30,3 +31,16 @@ def test_import_keeps_rcparams():
     before = dict(matplotlib.rcParams)
     importlib.reload(pt)
     assert matplotlib.rcParams["font.size"] == before["font.size"]
+
+
+def test_imstack_plots_run():
+    """The 3D image stack plots (matplotlib >= 3.6 dropped
+    Figure.gca(projection=...))."""
+
+    x = np.linspace(-1, 1, 8)
+    stack = np.random.default_rng(0).random((3, 8, 8))
+    z = np.array([0.0, 1.0, 2.0])
+    plot_tools.plot_imstack(stack.copy(), x, x, z)
+    plot_tools.plot_imstack(stack.copy(), x, x, z, normalize=True)
+    plot_tools.plot_imstack_alternative(stack.copy(), x, x, z)
+    plt.close("all")

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for pyoptics.echelle: grating equation, blaze, free spectral range,
 resolving power and cross-dispersion against closed forms."""

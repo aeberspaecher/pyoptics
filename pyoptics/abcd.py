@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """ABCD (ray transfer) matrices for paraxial ray optics and Gaussian beams.
 
 Rays

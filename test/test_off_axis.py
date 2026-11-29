@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of off_axis (off-axis segments, fields, clearance, the Cook TMA,
 freeform mirrors and the operands of lens_optimization) and of the new

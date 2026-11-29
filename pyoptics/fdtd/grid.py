@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """The Yee grid: sizes, staggered sample positions and the time step.
 
 Units are normalized: the vacuum speed of light, permittivity and
@@ -55,7 +52,7 @@ def mode_key(ndim, mode):
     return mode if ndim == 2 else ("Ez" if ndim == 1 else "3D")
 
 
-class Grid(object):
+class Grid:
     """Regular Yee grid in 1D, 2D or 3D.
 
     Parameters

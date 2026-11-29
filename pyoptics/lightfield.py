@@ -1,10 +1,7 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """The light field (plenoptic) camera: a microlens array in the image plane
 of a main lens and a sensor one microlens focal length behind it, after
 Adelson and Wang (1992) and Ng et al. (2005), as in the Lytro cameras
-(notebook 95, light field camera).
+(notebook 616, light field camera).
 
 Every microlens images the main lens aperture onto the n x n pixels behind
 it, so a pixel records the light that arrives at its microlens (position x
@@ -54,6 +51,7 @@ n x n pixels.
 from collections import namedtuple
 
 import numpy as np
+from . import fft as _fft
 
 __all__ = ["PlenopticCamera", "plenoptic_camera", "pixel_pitch", "view_step", "disparity", "depth_from_disparity",
            "Layer", "render_raw", "subaperture_views", "raw_from_views", "aperture_weights", "view_weights", "refocus",
@@ -310,7 +308,7 @@ def _fourier_shift(img, sy, sx, pad):
     p = np.pad(img, pad, mode="edge")
     fy = np.fft.fftfreq(p.shape[0])[:, None]
     fx = np.fft.fftfreq(p.shape[1])[None, :]
-    P = np.fft.ifft2(np.fft.fft2(p)*np.exp(-2j*np.pi*(fy*sy + fx*sx))).real
+    P = _fft.ifft2(_fft.fft2(p)*np.exp(-2j*np.pi*(fy*sy + fx*sx))).real
 
     return P[pad:pad + img.shape[0], pad:pad + img.shape[1]]
 
@@ -361,8 +359,8 @@ def view_shift(a, b, iterations=8, margin=None):
     b = np.asarray(b, float)
     a0, b0 = a - a.mean(), b - b.mean()
     w = np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1]))
-    F = np.conj(np.fft.fft2(a0*w))*np.fft.fft2(b0*w)
-    r = np.fft.ifft2(F/(np.abs(F) + 1e-12*np.abs(F).max())).real
+    F = np.conj(_fft.fft2(a0*w))*_fft.fft2(b0*w)
+    r = _fft.ifft2(F/(np.abs(F) + 1e-12*np.abs(F).max())).real
     i, j = np.unravel_index(np.argmax(r), r.shape)
     ny, nx = r.shape
     dy = float(i - ny if i > ny/2 else i)

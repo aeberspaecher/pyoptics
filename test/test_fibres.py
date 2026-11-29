@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for pyoptics.fibres.
 
@@ -141,7 +140,6 @@ def test_wkb_and_optimal_alpha():
 def test_graded_mode_delays_against_wkb():
     a, n1, D, wl = 25.0, 1.47, 0.01, 0.85
     g = fibres.graded_index(a, 2, n1, n1*np.sqrt(1 - 2*D))
-    k = 2*np.pi/wl
     for l, m in ((0, 1), (3, 2), (5, 3)):
         Ng = fibres.group_index(g, wl, l, m, step=0.002, r_max=2.5*a, n_points=2500)
         neff = fibres.effective_index(g, wl, l, m, r_max=2.5*a, n_points=2500)

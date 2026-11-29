@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test Fresnel coefficients of a single dielectric interface.
 """

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Resonances from ring-down signals (harmonic inversion).
 
 After a short pulse has excited a resonator, a probe inside it records a
@@ -39,7 +36,7 @@ diagonalization used by MEEP's Harminv.
 import numpy as np
 
 
-class Resonances(object):
+class Resonances:
     """Result of resonances(): arrays sorted by frequency.
 
     frequency, wavelength, omega, decay (gamma), Q, amplitude, phase, and

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for pyoptics.segmented: segmented apertures, their far fields
 against the polygon Fourier transform and the array factor, and phasing."""

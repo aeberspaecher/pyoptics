@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check pyoptics.litho.jones_pupil and the Jones pupil of a ray traced
 lens: Pauli algebra, orientation Zernike conventions and symmetries, the

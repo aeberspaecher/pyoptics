@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Module that implements IFTA-style algorithms.
 
 All algorithms share common properties:
@@ -42,7 +39,7 @@ norm_to_E = lambda img, E : img*np.sqrt(E)/np.sqrt(img_E(img))
 # FIXME: implement an energy rescaling step in the constrainer function? or add assert statements for the image energy in the first place?
 
 
-class IFTABase(object):
+class IFTABase:
     """Base class for IFTA-style algorithms.
 
     Derived class take everything it needs to construct a forward and a backward

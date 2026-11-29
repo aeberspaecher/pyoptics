@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Forbes Q-type aspheres: slope-orthogonal (Q-bfs) and sag-orthogonal
 (Q-con) descriptions of rotationally symmetric surfaces.
 
@@ -84,7 +81,7 @@ forms).
 """
 
 import copy
-from functools import lru_cache
+from functools import cache
 from types import SimpleNamespace
 
 import numpy as np
@@ -132,7 +129,7 @@ def _x_to_t(x):
     return 2*np.asarray(x, dtype=float) - 1
 
 
-@lru_cache(maxsize=None)
+@cache
 def _qbfs_coefficients(n_terms):
     """Chebyshev coefficients (in t = 2 x - 1) of Q_0^bfs ... Q_{n-1}^bfs,
     shape (n_terms, n_terms), rows are the polynomials."""
@@ -213,7 +210,7 @@ def qcon(m, x):
     return eval_jacobi(m, 0, 4, _x_to_t(x))
 
 
-@lru_cache(maxsize=None)
+@cache
 def _qcon_coefficients(n_terms):
     """Chebyshev coefficients (in t) of Q_0^con ... Q_{n-1}^con."""
 
@@ -394,6 +391,18 @@ class QbfsSurface(_QSurface):
     the vertex and the surface at r_norm); `c` is the vertex curvature,
     which the paraxial data use. The surface is defined for r < 1/abs(c_bfs).
 
+    With a conic constant K the base is the conic of curvature c_bfs
+    (Forbes, Opt. Express 19, 9923 (2011), eqs. 2.1 to 2.4, the form of the
+    OpticStudio Q-type asphere), and the departure is divided by the cosine
+    of the angle between the normal of that conic and the axis ::
+
+        z(r) = c_bfs r**2/(1 + sqrt(1 - (1 + K) c_bfs**2 r**2))
+               + u**2 (1 - u**2) sum_m a_m Q_m^bfs(u**2)
+                 * sqrt((1 - K c_bfs**2 r**2)/(1 - (1 + K) c_bfs**2 r**2)),
+
+    which for K = 0 is the form above. The base is then no longer the best
+    fit sphere, and `rms_slope()` and `fit_qbfs()` assume K = 0.
+
     Parameters
     ----------
     R : number
@@ -404,23 +413,37 @@ class QbfsSurface(_QSurface):
         Coefficients a_0, a_1, ... in length units.
     norm_radius : number
         Normalization radius r_norm (usually the clear aperture radius).
+    conic : number, optional
+        Conic constant K of the base (see above; 0: best fit sphere).
     **kwargs
         Passed on to `raytrace.Surface` (n_after, material, semi_diameter,
-        mirror, decenter, tilt, ...); conic and aspheric are not allowed.
+        mirror, decenter, tilt, ...); aspheric is not allowed.
     """
 
-    _base_conic = 0.0
-
-    def __init__(self, R=np.inf, thickness=0.0, q=(), norm_radius=1.0, **kwargs):
-        if kwargs.get("conic") or kwargs.get("aspheric"):
-            raise ValueError("A Q-bfs surface has no conic or aspheric terms.")
-        super().__init__(R, thickness, **kwargs)
+    def __init__(self, R=np.inf, thickness=0.0, q=(), norm_radius=1.0, conic=0.0, **kwargs):
+        if kwargs.get("aspheric"):
+            raise ValueError("A Q-bfs surface has no monomial aspheric terms.")
+        super().__init__(R, thickness, conic=conic, **kwargs)
         self.q = tuple(float(v) for v in q)
         self.norm_radius = float(norm_radius)
 
     def __repr__(self):
-        return "QbfsSurface(R={}, thickness={}, q={}, norm_radius={})".format(
-            self.R, self.thickness, self.q, self.norm_radius)
+        cone = ", conic={}".format(self.conic) if self.conic else ""
+        return "QbfsSurface(R={}, thickness={}{}, q={}, norm_radius={})".format(
+            self.R, self.thickness, cone, self.q, self.norm_radius)
+
+    @property
+    def _base_conic(self):
+        return self.conic
+
+    def _over_cos(self, r2):
+        """1/cos of the normal angle of the base conic, and the base root
+        sqrt(1 - (1 + K) c_bfs**2 r2)."""
+
+        cb, K = self.c_bfs, self.conic
+        with np.errstate(invalid="ignore", divide="ignore"):
+            root = np.sqrt(1 - (1 + K)*cb**2*r2)
+            return np.sqrt(1 - K*cb**2*r2)/root, root
 
     @property
     def c_bfs(self):
@@ -436,7 +459,7 @@ class QbfsSurface(_QSurface):
         return self.c_bfs + 2*s0/self.norm_radius**2
 
     def _base(self, r2):
-        return _sphere(self.c_bfs, 0.0, r2)
+        return _sphere(self.c_bfs, self.conic, r2)
 
     def sag(self, r2):
         """Sag z at the squared radius r2 = x**2 + y**2."""
@@ -445,21 +468,19 @@ class QbfsSurface(_QSurface):
         z = self._base(r2)
         if not self.q:
             return z
-        cb = self.c_bfs
         x = r2/self.norm_radius**2
-        with np.errstate(invalid="ignore"):
-            root = np.sqrt(1 - cb**2*r2)
+        g, _ = self._over_cos(r2)
         S = C.chebval(_x_to_t(x), qbfs_series(self.q))
 
-        return z + x*(1 - x)*S/root
+        return z + x*(1 - x)*S*g
 
     def _slope_over_r(self, r2):
         """(dz/dr)/r."""
 
         r2 = np.asarray(r2, dtype=float)
         cb = self.c_bfs
-        with np.errstate(invalid="ignore"):
-            root = np.sqrt(1 - cb**2*r2)
+        g, root = self._over_cos(r2)
+        with np.errstate(invalid="ignore", divide="ignore"):
             s = cb/root
         if not self.q:
             return s
@@ -468,10 +489,11 @@ class QbfsSurface(_QSurface):
         coef = qbfs_series(self.q)
         S = C.chebval(_x_to_t(x), coef)
         dS = 2*C.chebval(_x_to_t(x), C.chebder(coef))       # dS/dx
-        # D = x (1 - x) S / root; dD/dr = 2 r dD/d(r^2)
-        # d/d(r2): [(1 - 2x) S + x (1 - x) dS]/rn2/root + x (1 - x) S cb^2/(2 root^3)
-        with np.errstate(invalid="ignore"):
-            dD = ((1 - 2*x)*S + x*(1 - x)*dS)/rn2/root + x*(1 - x)*S*cb**2/(2*root**3)
+        # D = x (1 - x) S g with g**2 = (1 - K cb^2 r2)/root^2, d(g^2)/d(r2) = cb^2/root^4;
+        # dD/dr = 2 r dD/d(r2), dD/d(r2) = [(1 - 2x) S + x (1 - x) dS] g/rn2
+        #                                  + x (1 - x) S cb^2/(2 g root^4)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            dD = ((1 - 2*x)*S + x*(1 - x)*dS)*g/rn2 + x*(1 - x)*S*cb**2/(2*g*root**4)
 
         return s + 2*dD
 
@@ -482,7 +504,8 @@ class QbfsSurface(_QSurface):
         coef = qbfs_series(self.q) if self.q else np.zeros(1)
         s0 = C.chebval(-1.0, coef)
         s1 = 2*C.chebval(-1.0, C.chebder(coef)) if len(coef) > 1 else 0.0
-        total4 = cb**3/8 + (s1 - s0)/rn**4 + s0*cb**2/(2*rn**2)
+        # g = 1/cos = 1 + cb^2 r^2/2 + ... for any K
+        total4 = (1 + self.conic)*cb**3/8 + (s1 - s0)/rn**4 + s0*cb**2/(2*rn**2)
 
         return total4 - self.c**3/8
 
@@ -718,7 +741,7 @@ def rms_slope(sag, norm_radius, c_bfs=None, n=2000):
 # Q2D freeforms
 # ---------------------------------------------------------------------------
 
-@lru_cache(maxsize=None)
+@cache
 def _q2d_coefficients(m, n_terms):
     """Chebyshev coefficients (in t = 2 x - 1) of the radial polynomials
     P_0^m ... P_{n-1}^m of the azimuthal order m >= 1, shape (n_terms,

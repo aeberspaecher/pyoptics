@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the glass catalogues: dispersion formulas against the catalogue
 values, partial dispersion and the normal line, search, use as a material

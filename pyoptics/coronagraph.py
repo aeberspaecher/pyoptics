@@ -1,8 +1,5 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Stellar coronagraphs: telescope pupils, apodizers, focal plane masks and
-Lyot stops for imaging faint planets next to bright stars (notebook 96, coronagraphs).
+Lyot stops for imaging faint planets next to bright stars (notebook 904, coronagraphs).
 
 A coronagraph takes the light of an on-axis star out of the image while it
 lets an off-axis planet through. The classical layout has four planes:
@@ -113,6 +110,7 @@ from collections import namedtuple
 
 import numpy as np
 from scipy.special import gamma, jv, j0, roots_legendre
+from . import fft as _fft
 
 
 __all__ = ["pupil_grid", "telescope_pupil", "mft", "tilt", "airy_envelope", "sonine_apodizer",
@@ -830,7 +828,7 @@ def aberration_screen(x, y, K, exponent=3.0, f0=1.0, rng=None):
     FX, FY = np.meshgrid(fx, fy)
     S = K*(f0**2 + FX**2 + FY**2)**(-exponent/2)
     c = (rng.standard_normal((ny, nx)) + 1j*rng.standard_normal((ny, nx)))*np.sqrt(S/(nx*dx*ny*dy))
-    return np.real(np.fft.ifft2(c))*nx*ny
+    return np.real(_fft.ifft2(c))*nx*ny
 
 
 def dm_influence(x, y, n_act, coupling=0.15, D=1.0, margin=0.5):

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check pyoptics.litho.hopkins: TCC and SOCS imaging against Abbe's method
 (LithoSimulation), which agree exactly for masks that diffract the same way

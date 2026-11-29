@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the propagation onto tilted planes (pyoptics.tilted).
 

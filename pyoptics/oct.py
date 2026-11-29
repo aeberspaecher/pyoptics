@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Optical coherence tomography (OCT): time-domain and spectral-domain
 A-scans of layered samples.
 
@@ -100,7 +97,7 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.optimize import minimize
 from scipy.signal import hilbert
 
-from .thin_films import r_t_coeffs
+from .thin_films import _r_t
 from .utils import fwhm as _fwhm
 
 
@@ -459,14 +456,13 @@ def stack_reflection(k, n_layers, thicknesses, n_embedding=1.0, n_substrate=1.0)
     n_all = [np.asarray(_n_at(n, k), dtype=complex) for n in n_layers]
     n_emb = np.asarray(_n_at(n_embedding, k), dtype=complex)
     n_sub = np.asarray(_n_at(n_substrate, k), dtype=complex)
-    r = np.empty(len(k), dtype=complex)
     t = list(thicknesses)
-    for i, kk in enumerate(k):
-        n = np.array([nn[i] for nn in n_all])
-        if len(n) == 0:  # bare interface: r_t_coeffs needs one layer
-            n, t = np.array([n_emb[i]]), [0.0]
-        r[i], _ = r_t_coeffs(0.0, n.real, n.imag, t, n_emb[i].real, n_emb[i].imag,
-                             n_sub[i].real, n_sub[i].imag, "TE", 2*np.pi/kk)
+    if not n_all:  # bare interface: the stack needs one layer
+        n_all, t = [n_emb], [0.0]
+    # all wavenumbers in one call: the indices of the media along the first axis
+    complex_n = np.stack([n_emb] + n_all + [n_sub])
+    r, _ = _r_t(0.0, complex_n, t, "TE", 2*np.pi/k)
+
     return r
 
 

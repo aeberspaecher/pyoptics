@@ -1,17 +1,16 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of pyoptics.litho.euv, the block treatment of plane layers in
 litho.rcwa, the secondary electron blur of litho.stochastics and the Jones
 pupil of coated mirror systems, as used in notebooks
-156 (EUV multilayers and reflective masks) to 158 (EUV stochastics and flare).
+840 (EUV multilayers and reflective masks) to 842 (EUV stochastics and flare).
 """
 
 import numpy as np
 import pytest
 
 from pyoptics.litho import (Illumination, LithoSimulation, MaskLayout, Projector, ThinMask, euv, lens,
-                            metrics, stochastics as st)
+                            stochastics as st)
 from pyoptics.litho.rcwa import Layer, rcwa
 from pyoptics.thin_films import _r_t
 

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the 3D FDTD: the Yee core (energy in a PEC box, NumPy against
 numba), 3D shapes and sub-cell averaging, the TFSF plane wave, the vector
@@ -126,6 +125,7 @@ def test_mie_series():
     assert abs(E[0] - 0.5) < 3e-3
 
 
+@pytest.mark.slow
 @pytest.mark.skipif(not fdtd.numba_available, reason="needs numba (slow with NumPy)")
 def test_sphere_against_mie():
     """V8: a dielectric sphere (n = 1.5, diameter 0.6 wavelengths) in a

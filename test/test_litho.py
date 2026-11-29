@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the lithography toolbox (pyoptics.litho).
 
@@ -292,7 +291,7 @@ def test_callable_polarization_matches_constant():
 
 
 def test_stack_for_single_points_only():
-    class PointStack(object):  # a user-defined stack without array support
+    class PointStack:  # a user-defined stack without array support
         def jones(self, s_x, s_y, NA, wavelength, magnification):
             assert np.ndim(s_x) == 0
             t = 1.0 + 0.1*s_x + 0.2j*s_y

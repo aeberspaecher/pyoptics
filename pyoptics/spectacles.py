@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Spectacle lenses: presbyopia, progressive addition lenses and their
 power maps, by surface curvature and by ray tracing as worn.
 

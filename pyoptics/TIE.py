@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Routines for TIE
 
 Convention: fields vary as exp(i(kz - omega*t)) and are written as

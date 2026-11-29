@@ -1,8 +1,5 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Atmospheric refraction and dispersion, and the atmospheric dispersion
-corrector (ADC) of a telescope (notebook 101, atmospheric dispersion corrector).
+corrector (ADC) of a telescope (notebook 902, atmospheric dispersion corrector).
 
 Air bends the light of a star towards the zenith by the refraction R(z),
 about a minute of arc at the zenith angle z = 45°, and more for blue than
@@ -76,7 +73,6 @@ C. G. Wynne and S. P. Worswick, "Atmospheric dispersion correctors at
 the Cassegrain focus", Mon. Not. R. Astron. Soc. 220, 657-670 (1986).
 """
 
-from __future__ import division
 
 import numpy as np
 
@@ -292,7 +288,7 @@ def atmospheric_dispersion(wavelength_nm, z, wavelength_ref=550.0, t=15.0, p=101
     return refraction_laplace(z, n, H) - refraction_laplace(z, n_ref, H)
 
 
-class AmiciPrism(object):
+class AmiciPrism:
     """A thin Amici prism: glass 1 and glass 2 cemented with opposed wedges of
     the apex angle alpha.
 

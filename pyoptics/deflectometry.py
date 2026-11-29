@@ -1,13 +1,10 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Phase measuring deflectometry (PMD): the shape of specular surfaces
 from the distorted reflection of fringes on a screen.
 
 A camera looks at a mirror-like surface and sees, reflected in it, a
 screen that shows phase-shifted sinusoidal fringes along both of its
 axes. Phase shifting and temporal unwrapping (as in fringe projection,
-`structured_light`, notebook 133, triangulation and structured light)
+`structured_light`, notebook 933, triangulation and structured light)
 tell for every camera pixel which screen point it sees. The camera pixel
 fixes the direction of the line of sight, the screen point the direction
 of the reflected ray towards the screen; the law of reflection makes the
@@ -82,7 +79,7 @@ from .freeform import integrate_gradient
 from .structured_light import intersect_depth
 
 
-class Screen(object):
+class Screen:
     """A flat screen (monitor) that shows the fringe patterns.
 
     Parameters

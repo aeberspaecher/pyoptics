@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Monitors record data during a run, so the full time history never has
 to be stored.
 
@@ -70,7 +67,7 @@ def _time_of(sim, component):
     return sim.time - (0.5*sim.dt if component[0] == "H" else 0.0)
 
 
-class Monitor(object):
+class Monitor:
     """Base class: setup(sim) once, record(sim) after every step."""
 
     def setup(self, sim):
@@ -117,7 +114,7 @@ class Probe(Monitor):
         return np.exp(1j*np.outer(w, self.times)) @ self.values*dt
 
 
-class SnapshotStack(object):
+class SnapshotStack:
     """Frames of one component: times (n,), coords (one array per axis),
     frames (n, ...) and the component name."""
 
@@ -234,7 +231,7 @@ class Snapshots(Monitor):
         return SnapshotStack(np.array(self._times), self.coords, frames, self.component, self._mode)
 
 
-class DFTFieldData(object):
+class DFTFieldData:
     """Complex field amplitudes at some wavelengths: fields[component] has
     the shape (n_wavelengths, ...), coords[component] one array per axis."""
 

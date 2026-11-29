@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Thin film coatings on the surfaces of a ray traced system.
 
 A `Coating` is a stack of `Layer` objects (material and thickness) on a
@@ -54,7 +51,7 @@ from .thin_films import _r_t, _impedances, _tilted_Z
 
 
 # thickness profiles:
-class RadialProfile(object):
+class RadialProfile:
     """Relative thickness 1 + a_2 rho**2 + a_4 rho**4 + ..., rho = r/r_norm.
 
     Parameters
@@ -80,7 +77,7 @@ class RadialProfile(object):
         return f
 
 
-class PolynomialProfile(object):
+class PolynomialProfile:
     """Relative thickness 1 + sum c_ij (x/r_norm)**i (y/r_norm)**j.
 
     Parameters
@@ -105,7 +102,7 @@ class PolynomialProfile(object):
         return f
 
 
-class ZernikeProfile(object):
+class ZernikeProfile:
     """Relative thickness 1 + sum c_j Z_j(x/r_norm, y/r_norm) with the
     Fringe Zernikes of `pyoptics.bases` (Z_1 = 1 is a uniform change).
 
@@ -128,7 +125,7 @@ class ZernikeProfile(object):
 
 
 # layers and stacks:
-class Layer(object):
+class Layer:
     """A homogeneous thin film.
 
     Parameters
@@ -209,7 +206,7 @@ class Layer(object):
         return self.thickness*self.profile(x, y)
 
 
-class Coating(object):
+class Coating:
     """Thin film stack on a surface.
 
     Parameters
