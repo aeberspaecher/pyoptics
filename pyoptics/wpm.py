@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Wave propagation method (WPM) of Brenner and Singer.
 
@@ -16,7 +15,8 @@ K.-H. Brenner and W. Singer, Appl. Opt. 32, 4984 (1993).
 Two implementations of the same sum are available:
 
 - "direct": the double sum for every pixel, O(N_x^2 N_y^2) per step,
-  parallelized with OpenMP.
+  compiled and multithreaded with numba if it is installed (the ``fast``
+  extra), else summed with NumPy over blocks of pixels.
 - "levels": for each distinct index value n_q in the slice, the whole
   spectrum is propagated with the homogeneous transfer function of n_q by
   FFT; each pixel takes the result of its own index value. This is the same
@@ -76,31 +76,25 @@ Press (1999), section 1.5 (Fresnel formulae).
 """
 
 
-cdef extern from "complex.h":
-    double complex cexp(double complex) nogil
-    double complex csqrt(double complex) nogil
-    double cimag(double complex) nogil
-    double creal(double complex) nogil
-    double cabs(double complex) nogil
-    double complex conj(double complex) nogil
-
-
-cimport cython
 import numpy as np
 
 from numpy.polynomial.legendre import leggauss
-from cython.parallel import prange
 
-from .utils import frequencies, wavenumber, k_z
+from . import _wpm_numba
+from ._wpm_numba import FRESNEL_JONES as _FRESNEL_JONES
+from ._wpm_numba import FRESNEL_P as _FRESNEL_P
+from ._wpm_numba import FRESNEL_S as _FRESNEL_S
+from ._wpm_numba import MAX_DECAY as _MAX_DECAY
 from .fft import FT, inv_FT
+from .utils import frequencies, k_z, wavenumber
 
+# Evaluate the direct sum with the compiled kernels of _wpm_numba if numba is
+# installed; set to False to use the NumPy version (for comparisons).
+use_numba = True
 
-# contributions damped by more than exp(-_MAX_DECAY) are skipped in the
-# direct sum (exp(-46) ~ 1E-20):
-cdef double _MAX_DECAY = 46.0
-
-# polarization models of the Fresnel correction:
-cdef int _FRESNEL_S = 1, _FRESNEL_P = 2, _FRESNEL_JONES = 3
+# the NumPy direct sum works on blocks of pixels with about this many terms
+# (pixels times plane waves), i.e. some 100 MB of temporaries:
+_NUMPY_BLOCK_TERMS = 2**22
 
 
 def averaging_z_sampling(func, x, y, z1, z2, N):
@@ -177,149 +171,76 @@ def _sample_index(n_func, X, Y, z, delta_z, n_sampling):
     return n
 
 
-@cython.boundscheck(False)
-@cython.wraparound(False)
-cdef void _direct_sum(double complex[:, ::1] n_sampled,
-                      double complex[:, ::1] spectrum,
-                      double complex[:, ::1] phase_x,  # exp(i k_x x), [j, m]
-                      double complex[:, ::1] phase_y,  # exp(i k_y y), [i, l]
-                      double[::1] k_x, double[::1] k_y,
-                      double k0, double delta_z,
-                      double complex[:, ::1] out) noexcept nogil:
-    """out[i, j] = sum_{l, m} spectrum[l, m] exp(i(k_x x_j + k_y y_i))
-                   exp(i k_z(n[i, j]) delta_z)"""
+def _sqrt_up(arg):
+    """Square root on the branch Im >= 0 (evanescent waves decay)."""
 
-    cdef Py_ssize_t i, j, l, m
-    cdef double complex kz, k_sq, acc, acc_y
-    cdef double complex imag_unit = 1j
-
-    for i in prange(n_sampled.shape[0], schedule="dynamic"):
-        for j in range(n_sampled.shape[1]):
-            k_sq = (n_sampled[i, j]*k0)**2
-            acc = 0.0
-            for l in range(k_y.shape[0]):
-                acc_y = 0.0
-                for m in range(k_x.shape[0]):
-                    kz = csqrt(k_sq - k_x[m]**2 - k_y[l]**2)
-                    # branch with Im(k_z) >= 0: evanescent waves decay (csqrt
-                    # returns Im < 0 for arguments on the negative zero side
-                    # of the branch cut):
-                    if cimag(kz) < 0.0:
-                        kz = -kz
-                    if cimag(kz)*delta_z > _MAX_DECAY:
-                        continue
-                    acc_y = acc_y + spectrum[l, m]*phase_x[j, m]*cexp(imag_unit*kz*delta_z)
-                acc = acc + acc_y*phase_y[i, l]
-            out[i, j] = acc
+    r = np.sqrt(arg)
+    return np.where(r.imag < 0.0, -r, r)
 
 
-@cython.boundscheck(False)
-@cython.wraparound(False)
-cdef inline double complex _sqrt_up(double complex arg) noexcept nogil:
-    """Square root on the branch Im >= 0 (and Re >= 0 on the real axis)."""
+def _numpy_sum(n_in, n_out, spectrum, phase_x, phase_y, k_x, k_y, k0, delta_z,
+               mode, e_x, e_y, out):
+    """NumPy version of _wpm_numba.direct_sum() (mode = 0, n_in unused) and
+    _wpm_numba.fresnel_sum(): the same terms, summed over blocks of pixels."""
 
-    cdef double complex r = csqrt(arg)
-    if cimag(r) < 0.0 or (cimag(r) == 0.0 and creal(r) < 0.0):
-        r = -r
-    return r
-
-
-@cython.boundscheck(False)
-@cython.wraparound(False)
-@cython.cdivision(True)
-cdef double complex _fresnel_t(double kx, double ky, double complex q1,
-                               double complex q2, double complex n1,
-                               double complex n2, int mode,
-                               double complex ex, double complex ey) noexcept nogil:
-    """Amplitude transmission of the plane wave (kx, ky, q1) in the medium n1
-    into the plane wave (kx, ky, q2) in n2 at an interface perpendicular to
-    z. Same formulas as _fresnel_t_z()."""
-
-    cdef double complex ts, tp, es, epi, ept
-    cdef double k_perp, sx, sy, k1, k2, pix, piy, ptx, pty, den
-
-    if cabs(q1 + q2) == 0.0:
-        return 1.0
-    ts = 2.0*q1/(q1 + q2)
-    if mode == _FRESNEL_S:
-        return ts
-    tp = 2.0*n1*n2*q1/(n2*n2*q1 + n1*n1*q2)
-    if mode == _FRESNEL_P:
-        return tp
-
-    # Jones vector (ex, ey): s = (ky, -kx)/k_perp, p = s x k/|k|
-    k_perp = (kx*kx + ky*ky)**0.5
-    if k_perp == 0.0:
-        return ts   # normal incidence: t_s = t_p
-    sx = ky/k_perp
-    sy = -kx/k_perp
-    k1 = (k_perp*k_perp + creal(q1)*creal(q1))**0.5
-    k2 = (k_perp*k_perp + creal(q2)*creal(q2))**0.5
-    if k2 == 0.0:
-        return ts
-    pix = sy*creal(q1)/k1
-    piy = -sx*creal(q1)/k1
-    ptx = sy*creal(q2)/k2
-    pty = -sx*creal(q2)/k2
-    es = ex*sx + ey*sy
-    epi = ex*pix + ey*piy
-    ept = conj(ex)*ptx + conj(ey)*pty
-    den = creal(es*conj(es) + epi*conj(epi))
-    if den <= 1E-24:
-        return ts
-    return (ts*es*conj(es) + tp*epi*ept)/den
+    Ny, Nx = n_out.shape
+    K_X, K_Y = np.meshgrid(k_x, k_y)
+    k_perp2 = K_X**2 + K_Y**2
+    rows, cols = np.divmod(np.arange(Ny*Nx), Nx)
+    n_out = n_out.ravel()
+    if mode:
+        n_in = n_in.ravel()
+    out_flat = out.reshape(-1)
+    block = max(1, _NUMPY_BLOCK_TERMS//k_perp2.size)
+    with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+        for start in range(0, Ny*Nx, block):
+            sl = slice(start, start + block)
+            n_2 = n_out[sl, None, None]
+            q2 = _sqrt_up((n_2*k0)**2 - k_perp2)
+            terms = spectrum*np.exp(1j*q2*delta_z)
+            terms[q2.imag*delta_z > _MAX_DECAY] = 0.0
+            if mode:
+                n_1 = n_in[sl, None, None]
+                step = (n_1 != n_2)[:, 0, 0]
+                if np.any(step):
+                    t = _fresnel_t_z(K_X, K_Y, n_1[step], n_2[step], k0, mode, e_x, e_y)
+                    terms[step] *= t
+            # sum over k_x with exp(i k_x x_j), then over k_y with exp(i k_y y_i):
+            acc_y = np.matmul(terms, phase_x[cols[sl], :, None])[..., 0]
+            out_flat[sl] = np.sum(acc_y*phase_y[rows[sl]], axis=-1)
 
 
-@cython.boundscheck(False)
-@cython.wraparound(False)
-cdef void _fresnel_sum(double complex[:, ::1] n_in,
-                       double complex[:, ::1] n_out,
-                       double complex[:, ::1] spectrum,
-                       double complex[:, ::1] phase_x,  # exp(i k_x x), [j, m]
-                       double complex[:, ::1] phase_y,  # exp(i k_y y), [i, l]
-                       double[::1] k_x, double[::1] k_y,
-                       double k0, double delta_z, int mode,
-                       double complex ex, double complex ey,
-                       double complex[:, ::1] out) noexcept nogil:
-    """The direct sum with every plane wave multiplied by its Fresnel
-    transmission from n_in[i, j] into n_out[i, j] (t = 1 where they agree):
+def _direct_or_fresnel_sum(n_in, n_out, spectrum, phase_x, phase_y, k_x, k_y,
+                           k0, delta_z, mode, e_x, e_y):
+    """The direct WPM sum (with the Fresnel transmissions for mode > 0),
+    compiled with numba if available, else with NumPy."""
 
-    out[i, j] = sum_{l, m} spectrum[l, m] t_lm exp(i(k_x x_j + k_y y_i))
-                exp(i k_z(n_out[i, j]) delta_z)"""
-
-    cdef Py_ssize_t i, j, l, m
-    cdef double complex q1, q2, k1_sq, k2_sq, arg1, acc, acc_y, t
-    cdef double complex imag_unit = 1j
-    cdef bint step
-
-    for i in prange(n_out.shape[0], schedule="dynamic"):
-        for j in range(n_out.shape[1]):
-            k1_sq = (n_in[i, j]*k0)**2
-            k2_sq = (n_out[i, j]*k0)**2
-            step = (n_in[i, j] != n_out[i, j])
-            acc = 0.0
-            for l in range(k_y.shape[0]):
-                acc_y = 0.0
-                for m in range(k_x.shape[0]):
-                    q2 = _sqrt_up(k2_sq - k_x[m]**2 - k_y[l]**2)
-                    if cimag(q2)*delta_z > _MAX_DECAY:
-                        continue
-                    t = 1.0
-                    arg1 = k1_sq - k_x[m]**2 - k_y[l]**2
-                    # (evanescent waves of the incident medium pass unchanged)
-                    if step and cimag(arg1) == 0.0 and creal(arg1) > 0.0:
-                        q1 = _sqrt_up(arg1)
-                        t = _fresnel_t(k_x[m], k_y[l], q1, q2, n_in[i, j],
-                                       n_out[i, j], mode, ex, ey)
-                    acc_y = acc_y + spectrum[l, m]*phase_x[j, m]*t*cexp(imag_unit*q2*delta_z)
-                acc = acc + acc_y*phase_y[i, l]
-            out[i, j] = acc
+    Ny, Nx = n_out.shape
+    out = np.zeros((Ny, Nx), dtype=np.complex128)
+    n_out = np.ascontiguousarray(n_out, dtype=np.complex128)
+    k_x = np.ascontiguousarray(k_x, dtype=np.float64)
+    k_y = np.ascontiguousarray(k_y, dtype=np.float64)
+    if mode:
+        n_in = np.ascontiguousarray(n_in, dtype=np.complex128)
+    if not (use_numba and _wpm_numba.available):
+        _numpy_sum(n_in, n_out, spectrum, phase_x, phase_y, k_x, k_y, k0,
+                   delta_z, mode, e_x, e_y, out)
+    elif mode:
+        _wpm_numba.fresnel_sum(n_in, n_out, spectrum, phase_x, phase_y, k_x, k_y,
+                               float(k0), float(delta_z), int(mode),
+                               complex(e_x), complex(e_y), out)
+    else:
+        _wpm_numba.direct_sum(n_out, spectrum, phase_x, phase_y, k_x, k_y,
+                              float(k0), float(delta_z), out)
+    return out
 
 
 def _cost_direct(Ny, Nx):
     # rough run time in units of 100 ns (from timings with 4 threads): one
-    # term of the direct sum, a complex sqrt and exp, takes about 150 ns
-    return 1.5*float(Nx*Ny)**2
+    # term of the numba sum takes about 100 ns (50 ns in lossless media, 200
+    # ns in absorbing ones), one term of the NumPy sum about 1.5 us
+    per_term = 1.0 if (use_numba and _wpm_numba.available) else 15.0
+    return per_term*float(Nx*Ny)**2
 
 
 def _cost_levels(Ny, Nx, num_levels):
@@ -354,7 +275,7 @@ def _fresnel_mode(fresnel):
 def _fresnel_t_z(K_X, K_Y, n1, n2, k0, mode, e_x, e_y):
     """Fresnel amplitude transmission of the plane waves (K_X, K_Y) from n1
     into n2 at an interface perpendicular to z (the vectorized counterpart of
-    _fresnel_t() with the normal (0, 0, 1))."""
+    _wpm_numba._fresnel_t() with the normal (0, 0, 1))."""
 
     k_perp2 = K_X**2 + K_Y**2
     arg1 = (n1*k0)**2 - k_perp2
@@ -478,16 +399,8 @@ def _wpm_step(n_func, field_z, x, y, z, delta_z, wl, n_sampling, method,
         y_rel = y - y[Ny//2]
         phase_x = np.ascontiguousarray(np.exp(1j*np.outer(x_rel, k_x)))
         phase_y = np.ascontiguousarray(np.exp(1j*np.outer(y_rel, k_y)))
-        out = np.zeros((Ny, Nx), dtype=np.complex128)
-        if mode:
-            _fresnel_sum(np.ascontiguousarray(n_in), np.ascontiguousarray(n_sampled),
-                         spectrum, phase_x, phase_y,
-                         np.ascontiguousarray(k_x), np.ascontiguousarray(k_y),
-                         k0, delta_z, mode, e_x, e_y, out)
-        else:
-            _direct_sum(np.ascontiguousarray(n_sampled), spectrum, phase_x, phase_y,
-                        np.ascontiguousarray(k_x), np.ascontiguousarray(k_y),
-                        k0, delta_z, out)
+        out = _direct_or_fresnel_sum(n_in, n_sampled, spectrum, phase_x, phase_y,
+                                     k_x, k_y, k0, delta_z, mode, e_x, e_y)
 
     if one_dim:
         out = out[0]

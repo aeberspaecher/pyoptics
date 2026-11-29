@@ -11,10 +11,9 @@ agree to rounding errors.
 import numpy as np
 import pytest
 
+from pyoptics import wpm
 from pyoptics.propagators import rayleigh_sommerfeld_I_TF
 from pyoptics.utils import grid1d, grid2d
-
-wpm = pytest.importorskip("pyoptics.wpm")
 
 
 WL = 1.0
@@ -320,3 +319,24 @@ def test_fresnel_input_validation():
         wpm.wpm_propagate(n_func, np.ones(16), x, None, 0.0, 1.0, WL, fresnel=(0, 0))
     with pytest.raises(ValueError):
         wpm.wpm_propagate(n_func, np.ones(16), x, None, 0.0, 1.0, WL, fresnel=(1, 0, 0))
+
+
+@pytest.mark.parametrize("fresnel", [None, "s", "p", "x", (1, 1j)])
+def test_numba_and_numpy_direct_sums_agree(fresnel, monkeypatch):
+    """The compiled direct sum, its NumPy version and the FFT based "levels"
+    method give the same field, also with absorption and evanescent waves."""
+
+    x, y, X, Y = grid2d(-6, 6, -5, 5, 24, 20)
+    field = np.exp(-(X**2 + Y**2)/6)*np.exp(0.5j*X + 0.2j*Y)
+    n_func = lambda X, Y, z: np.where(X**2 + Y**2 < 9 + z, 1.5 + 0.01j, 1.0)
+    run = lambda method: wpm.wpm_propagate(n_func, field, x, y, 0.3, 0.7, 0.8, method=method,
+                                           fresnel=fresnel, n_in=1.0 if fresnel else None)
+
+    levels = run("levels")
+    monkeypatch.setattr(wpm, "use_numba", False)
+    monkeypatch.setattr(wpm, "_NUMPY_BLOCK_TERMS", 1000)  # several blocks
+    numpy_sum = run("direct")
+    assert np.allclose(numpy_sum, levels, rtol=0, atol=1E-12*np.abs(levels).max())
+    if wpm._wpm_numba.available:
+        monkeypatch.setattr(wpm, "use_numba", True)
+        assert np.allclose(run("direct"), numpy_sum, rtol=0, atol=1E-13*np.abs(levels).max())

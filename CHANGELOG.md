@@ -5,6 +5,15 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* `wpm` is pure Python now: the direct WPM sum is a multithreaded numba
+  kernel (`_wpm_numba`, the `fast` extra) with a NumPy fallback, replacing
+  the OpenMP Cython extension, so installing pyoptics no longer needs Cython
+  or a C compiler. Lossless media take real square roots and sin/cos, which
+  makes the direct sum about 1.8 times faster than the Cython version
+  (absorbing media about as fast); the direct sum now agrees with the FFT
+  based "levels" method to 1e-14 instead of 1e-9. After pulling, delete a
+  stale `pyoptics/wpm.*.so` (or `.pyd`) from an earlier editable install,
+  since it would shadow `wpm.py`
 * Instrument transfer function of laser interferometers
   (`interferometry.instrument_transfer_function()`: stop cutoff, the
   cos(pi wavelength z f**2) of a defocused camera and the pixel sinc;

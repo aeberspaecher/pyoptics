@@ -62,7 +62,7 @@ def test_helmholtz_equation_inside_and_outside():
 
 def test_wpm_focus_of_cylinder():
     # ball lens in 2D (notebook 105, wave propagation method): the WPM finds the focus of the exact solution
-    wpm = pytest.importorskip("pyoptics.wpm")
+    from pyoptics import wpm
     a, n, w = 10.0, 1.5, 15.0
     L, N = 96.0, 512
     x = grid1d(-L/2, L/2, N)
