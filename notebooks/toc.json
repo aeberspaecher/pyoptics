@@ -382,13 +382,14 @@
     },
     {
      "title": "Projection lens and illuminator",
-     "intro": "The ray traced projection lens across the slit, Jones pupils, telecentricity, the illuminator and lens tolerances.",
+     "intro": "The ray traced projection lens across the slit, Jones pupils, telecentricity, the illuminator, lens tolerances and lens heating.",
      "notebooks": [
       "820_litho_lens_aberrations",
       "821_litho_jones_pupil",
       "822_litho_telecentricity",
       "823_litho_illuminator",
-      "824_lens_tolerances_wafer_yield"
+      "824_lens_tolerances_wafer_yield",
+      "825_litho_lens_heating"
      ]
     },
     {
