@@ -276,7 +276,7 @@ def _special_material(name):
     """Materials that are not in the glass catalogues: fused silica (by
     its usual names in lens files) as `raytrace.fused_silica`."""
 
-    from .raytrace import fused_silica
+    from .lens_catalog import fused_silica
     key = _norm_name(name)
     if key in ("FSILICA", "SILICA", "FUSEDSILICA", "C7980", "C7980UV", "C7980IR", "CORNING7980",
                "UVFS", "SIO2", "LITHOSIL", "SUPRASIL", "HPFS7980", "QUARTZFUSED"):

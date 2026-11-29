@@ -65,7 +65,8 @@ from collections import namedtuple
 import numpy as np
 
 from .illumination import Illumination
-from ..raytrace import Rays, fused_silica, zeiss_krf_rema, zeiss_zoom_axicon
+from ..lens_catalog import fused_silica, zeiss_krf_rema, zeiss_zoom_axicon
+from ..raytrace import Rays
 
 
 ReticleRays = namedtuple("ReticleRays", ["points", "directions", "sigma"])
