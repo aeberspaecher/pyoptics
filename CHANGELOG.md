@@ -12,6 +12,11 @@ here, with the module and the notebook (number and name) that shows it.
   window, and a loop of OPC, PV check and local retargeting;
   `opc.model_opc(target_offsets=...)`; notebook 833 (PV bands and
   hotspots))
+* Multiple exposure and double patterning (`litho.multipatterning`:
+  `LinePattern` with CDs, spaces, pitches and pitch walk, `from_image()`,
+  `double_exposure()`, LELE with overlay, SADP and SAQP spacer flows,
+  core/gap and alpha/beta/gamma spaces; notebook 806 (double patterning
+  and pitch walk))
 * 2D RCWA, multi-level masks and a quasi-rigorous mask model (`litho.rcwa2d`:
   crossed gratings with Li's factorization, `RigorousMask` for 2D layouts;
   `litho.multilevel`: `LevelLayout`, `LevelStack`, alternating PSMs,
