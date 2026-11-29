@@ -5,6 +5,14 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Instrument transfer function of laser interferometers
+  (`interferometry.instrument_transfer_function()`: stop cutoff, the
+  cos(pi wavelength z f**2) of a defocused camera and the pixel sinc;
+  `interferometry.stop_cutoff()`) and `sketch.fizeau_flat_test()`; a field
+  traced Fizeau test of a polished flat with phase shifting, the Talbot loss
+  of mid-spatial frequencies that the ray model misses and the retrace error
+  of a singlet collimator against the ray trace; notebook 506 (measuring
+  polishing errors)
 * Inverse lithography (`litho.ilt`: `PixelMask` with exact Fourier
   coefficients, `MaskOptimizer` with gradients through the SOCS kernels
   and a sigmoid resist through focus and dose, minimum feature size by
