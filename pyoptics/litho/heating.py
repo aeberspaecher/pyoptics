@@ -561,7 +561,7 @@ class LensHeating:
         -------
         tau : array (s)
         share : array
-            |B_k g_k| / sum |B_k g_k|.
+            ``norm(B_k g_k)/sum(norm(B_k g_k))``.
         """
 
         size = np.linalg.norm(self.B*self.gain, axis=0)
