@@ -10,6 +10,12 @@ here, with the module and the notebook (number and name) that shows it.
   in x, y and z, hole outlines through the resist, equivalent diameter,
   CDs along x and y, whether a hole clears, dose to size; notebook 807
   (3D resist profiles for contacts))
+* Lens heating (`litho.heating`: pupil fill with the reticle's diffraction
+  orders, absorbed power and heat flow in each element of a ray traced lens
+  in disk eigenmodes, the drift of Zernikes and placements across the slit
+  over a `PowerSchedule` of lots, `Manipulators` that correct it on the
+  `budget.LithoErrors` vector per wafer or continuously, idealized
+  `ZernikeManipulator` wavefront manipulators; notebook 825 (lens heating))
 * PV bands and hotspot checks (`litho.pvband`: images of a corrected mask
   over focus, dose and mask bias, PV bands and their width at the OPC
   sites, pinch, bridge, open, short, missing and extra features by
