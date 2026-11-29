@@ -68,18 +68,33 @@ n + i*k with k > 0.
 
 References
 ----------
-C. Mack, "Fundamental Principles of Optical Lithography: The Science of
-Microfabrication", Wiley (2007), chapters on standing waves and
-topography.
+T. Matsuzawa, A. Moniwa, N. Hasegawa and H. Sunami, "Two-dimensional
+simulation of photolithography on reflective stepped substrate", IEEE
+Trans. Comput.-Aided Des. 6, 446-451 (1987).
 
-M. S. Yeung, "Modeling high numerical aperture optical lithography", Proc.
-SPIE 922, 149 (1988).
+K. H. Tadros, A. R. Neureuther, J. K. Gamelin and R. Guerrieri,
+"Investigation of reflective notching with massively parallel simulation",
+Proc. SPIE 1264, 322-333 (1990).
 
-A. Erdmann, "Optical and EUV Lithography: A Modeling Perspective", SPIE Press
-(2021), section on wafer topography effects.
+T. V. Pistor and A. R. Neureuther, "Simulation of reflective notching with
+TEMPEST", Proc. SPIE 3051 (1997).
+
+A. Erdmann, C. K. Kalus, T. Schmoeller, Y. Klyonova, T. Sato, A. Endo,
+T. Shibata and Y. Kobayashi, "Rigorous simulation of exposure over
+nonplanar wafers", Proc. SPIE 5040 (2003).
+
+F. Shao, P. Evanschitzky, T. Fühner and A. Erdmann, "Rigorous diffraction
+simulations of topographic wafer stacks in double patterning",
+Microelectron. Eng. 86, 289 (2009).
 
 L. Li, "New formulation of the Fourier modal method for crossed
 surface-relief gratings", J. Opt. Soc. Am. A 14, 2758-2767 (1997).
+
+C. Mack, "Fundamental Principles of Optical Lithography: The Science of
+Microfabrication", Wiley (2007).
+
+A. Erdmann, "Optical and EUV Lithography: A Modeling Perspective", SPIE Press
+(2021).
 """
 
 import numpy as np
