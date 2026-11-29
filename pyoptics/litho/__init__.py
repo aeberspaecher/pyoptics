@@ -109,6 +109,10 @@ exchangeable:
   signature, density loading, correlated random part) and their way to the
   wafer through the MEEF (`wafer_cd_errors`, `mask_linearity`,
   `made_meef`),
+- `multipatterning`: double exposure (sum of images), litho-etch-litho-etch
+  with overlay, self-aligned double and quadruple patterning (spacers on
+  mandrels) on 1D line patterns: CDs, spaces and the pitch walk from CD,
+  film thickness and overlay errors,
 - `plot`: source, mask, pupil fill, images, Bossung plots, process windows.
 
 All lengths are image-side (wafer scale) values; mask dimensions are given
@@ -155,6 +159,7 @@ from .fdtd_mask import FDTDMask
 from . import rcwa2d
 from . import multilevel
 from . import quasi_rigorous
+from . import multipatterning
 from .multilevel import (LevelLayout, LevelStack, ThinLevelMask, FilmLevelMask, RigorousLevelMask,
                          etch_depth_for_phase)
 from .quasi_rigorous import QuasiRigorousMask

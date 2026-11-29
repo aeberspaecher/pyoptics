@@ -275,6 +275,9 @@ been around; the tier says what to build on.
   (`EBeamWriter`), geometric corner rounding, mask CD error maps over the
   field (`MaskCDErrorMap`) and their way to the wafer through the MEEF
   (notebook 816, mask making effects);
+  `litho.multipatterning`: double exposure, LELE with overlay, SADP and
+  SAQP spacer flows on 1D line patterns, with CDs, the space classes and
+  the pitch walk (notebook 806, double patterning and pitch walk);
   `litho.FDTDMask`: rigorous mask diffraction of any 1D or 2D layout
   (contact holes, line ends) with the 3D FDTD, the same interface as
   `RigorousMask`, checked against RCWA for lines (orders, images, CD);
