@@ -42,6 +42,10 @@ exchangeable:
   sensitivities per slit position, CD, placement and best focus changes of
   Monte Carlo lenses, their statistics and the yield, with scanner
   compensators,
+- `heating`: lens heating: absorbed power per element from the pupil fill
+  and the reticle's diffraction orders, heat flow in disk eigenmodes, the
+  drift of Zernikes and placements across the slit during a lot, and its
+  correction with manipulators (per wafer or continuous),
 - `hopkins`: Hopkins imaging with transmission cross coefficients (`TCC`)
   and their SOCS decomposition, exact against Abbe for thin masks and fast
   for many masks with the same optics,
@@ -83,6 +87,9 @@ exchangeable:
 - `opc`: optical proximity correction of Manhattan polygons: bias tables
   through pitch, SRAF rules, fragments and edge placement errors,
   model-based OPC,
+- `pvband`: process variability bands of a corrected mask over focus,
+  dose and mask bias, hotspot checks (pinching, bridging, missing and
+  extra features) and a loop of OPC, PV check and local retargeting,
 - `illuminator`: a ray traced KrF illuminator (`KrFIlluminator`) for the
   Caldwell lens: zoom-axicon (US 5,675,401), glass rod and REMA objective
   (US 5,982,558); conventional and annular settings, the pupil fill at any
@@ -106,6 +113,10 @@ exchangeable:
   oblique chief ray, also for anamorphic projectors), the mask-side cones
   and chief ray angle, obscured pupils, a Schwarzschild objective and the
   RLS figure of merit,
+- `multipatterning`: double exposure (sum of images), litho-etch-litho-etch
+  with overlay, self-aligned double and quadruple patterning (spacers on
+  mandrels) on 1D line patterns: CDs, spaces and the pitch walk from CD,
+  film thickness and overlay errors,
 - `plot`: source, mask, pupil fill, images, Bossung plots, process windows.
 
 All lengths are image-side (wafer scale) values; mask dimensions are given
@@ -141,8 +152,10 @@ from . import rcwa
 from . import jones_pupil
 from . import source_opt
 from . import opc
+from . import pvband
 from . import illuminator
 from . import budget
+from . import heating
 from . import stochastics
 from . import flare
 from . import focus_blur
@@ -153,6 +166,7 @@ from . import rcwa2d
 from . import multilevel
 from . import quasi_rigorous
 from . import topography
+from . import multipatterning
 from .multilevel import (LevelLayout, LevelStack, ThinLevelMask, FilmLevelMask, RigorousLevelMask,
                          etch_depth_for_phase)
 from .quasi_rigorous import QuasiRigorousMask

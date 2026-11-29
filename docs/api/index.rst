@@ -132,6 +132,7 @@ Lithography
    pyoptics.litho.metrics
    pyoptics.litho.lens
    pyoptics.litho.budget
+   pyoptics.litho.heating
    pyoptics.litho.hopkins
    pyoptics.litho.resist
    pyoptics.litho.rcwa
@@ -139,10 +140,12 @@ Lithography
    pyoptics.litho.multilevel
    pyoptics.litho.quasi_rigorous
    pyoptics.litho.topography
+   pyoptics.litho.multipatterning
    pyoptics.litho.euv
    pyoptics.litho.jones_pupil
    pyoptics.litho.source_opt
    pyoptics.litho.opc
+   pyoptics.litho.pvband
    pyoptics.litho.illuminator
    pyoptics.litho.plot
 

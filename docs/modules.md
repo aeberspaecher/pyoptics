@@ -237,7 +237,11 @@ been around; the tier says what to build on.
   `tolerancing`, sensitivities about the nominal lens per slit position, a
   lithographic error vector for the compensators, CD, placement and best
   focus changes, their statistics and the yield; notebook 824,
-  lens tolerances and wafer yield); `litho.stochastics` runs the resist
+  lens tolerances and wafer yield) `litho.heating` models lens heating (absorbed
+  power from the pupil fill and the reticle's orders, heat flow in each
+  element, the Zernike and placement drift across the slit during a lot,
+  and its correction with axial and wavefront manipulators, per wafer from
+  a model or continuously; notebook 825, lens heating); `litho.stochastics` runs the resist
   chain with Poisson photons, binomial or Poisson acids from the acid yield
   per photon, discrete quencher and protecting groups on a top-down grid
   (any wavelength and photon energy), and measures LER, LWR, edge PSDs
@@ -272,8 +276,11 @@ been around; the tier says what to build on.
   `litho.topography`: exposure over wafer topography (steps, sloped
   walls, patterns under a planarizing resist or BARC) with the 2D RCWA on
   the wafer side, the field inside the resist for every source point,
-  reflective notching and the swing over topography (notebook 806, wafer
+  reflective notching and the swing over topography (notebook 808, wafer
   topography);
+  `litho.multipatterning`: double exposure, LELE with overlay, SADP and
+  SAQP spacer flows on 1D line patterns, with CDs, the space classes and
+  the pitch walk (notebook 806, double patterning and pitch walk);
   `litho.FDTDMask`: rigorous mask diffraction of any 1D or 2D layout
   (contact holes, line ends) with the 3D FDTD, the same interface as
   `RigorousMask`, checked against RCWA for lines (orders, images, CD);
@@ -292,7 +299,11 @@ been around; the tier says what to build on.
   (`MaskLayout.from_polygons`, exact unions of rectangles): bias tables
   through pitch, SRAF rules with a printability check, fragmentation, edge
   placement errors and model-based OPC with a regularized Jacobian update
-  (Abbe, Hopkins or SOCS imaging); `litho.illuminator`: a ray traced KrF
+  (Abbe, Hopkins or SOCS imaging); `litho.pvband`: PV bands of the
+  corrected mask over focus, dose and mask bias, hotspot checks (pinch,
+  bridge, missing and extra features by distance transforms on a periodic
+  raster) and a loop of OPC, PV check and local retargeting;
+  `litho.illuminator`: a ray traced KrF
   illuminator for the Caldwell lens (zoom-axicon of US 5,675,401 adapted
   to fused silica, diffuser, glass rod, REMA objective of US 5,982,558):
   sigma 0.32 to 0.83 and annular settings, pupil fill per field point as
