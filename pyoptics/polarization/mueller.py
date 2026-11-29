@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Tools for Müller calculus: Müller matrices of common elements optical
 elements and Stokes vectors of common polarization states.
 

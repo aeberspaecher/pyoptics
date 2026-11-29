@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Triangulation and structured light: laser triangulation sensors, fringe
 projection with phase shifting and temporal phase unwrapping, and the dot
 projector of active stereo depth cameras.
@@ -122,7 +119,7 @@ def look_at(position, target, up=(0.0, 1.0, 0.0)):
     return np.array([x, y, z])
 
 
-class Pinhole(object):
+class Pinhole:
     """An ideal pinhole camera or projector.
 
     Parameters

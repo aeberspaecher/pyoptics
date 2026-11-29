@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Photographic optics: the out-of-focus image of a point (bokeh), the lens
 that makes it, the star that its iris makes of a bright point (sunstars),
 the ghosts that its surfaces make of it by double reflection (flare), and

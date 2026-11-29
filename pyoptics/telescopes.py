@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Reflecting telescopes: the Newtonian, the classical Cassegrain, the
 Ritchey-Chrétien and the Schmidt camera as `raytrace.System` objects, with
 the closed form third order aberrations of conic mirrors to check them

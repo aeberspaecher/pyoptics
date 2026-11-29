@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Partially coherent, polychromatic and pulsed sources for field tracing.
 
 A `fieldtrace.Chain` traces one harmonic field: a single wavelength and
@@ -94,7 +91,7 @@ C_MM_PER_FS = 299792458.0*1E3*1E-15   # speed of light in mm/fs
 # ensembles
 # --------------------------------------------------------------------------
 
-class Ensemble(object):
+class Ensemble:
     """Mutually incoherent modes of a source.
 
     Parameters
@@ -303,7 +300,7 @@ def field_at(field, x, y=None):
     return out[0]*e, out[1]*e
 
 
-class EnsembleResult(object):
+class EnsembleResult:
     """Detector results of all modes of an ensemble and their sums.
 
     Attributes

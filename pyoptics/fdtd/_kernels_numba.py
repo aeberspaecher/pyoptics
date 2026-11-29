@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Compiled update kernels (optional, need numba).
 
 Each kernel updates all H or all E components of a mode in one parallel

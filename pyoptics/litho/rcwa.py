@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Rigorous coupled wave analysis (RCWA, Fourier modal method) of 1D
 lamellar gratings, for rigorous (thick) mask diffraction.
 
@@ -79,7 +76,7 @@ import numpy as np
 from .mask import FilmMask, _rect_coeffs
 
 
-class Layer(object):
+class Layer:
     """A lamellar layer.
 
     Parameters
@@ -266,7 +263,7 @@ def _layer_modes(layer, period, m_all, Kx, Ky, factorization):
     return W, V, np.concatenate([g_TE, g_TM], axis=1)
 
 
-class RCWAResult(object):
+class RCWAResult:
     """Result of rcwa(): orders m, K_x (shape (B, N)), K_y (B,), K_z in the
     incidence and exit media (B, N), and the Jones matrices of the
     reflected and transmitted orders, r and t of shape (B, N, 2, 2) (out
@@ -328,11 +325,9 @@ def rcwa(period, layers, wavelength, k_x=0.0, k_y=0.0, n_in=1.0, n_out=1.0, n_or
     """
 
     m = np.arange(-n_orders, n_orders + 1)
-    N = len(m)
     m_all = np.arange(-2*n_orders, 2*n_orders + 1)
     k_x, k_y = np.broadcast_arrays(np.atleast_1d(np.asarray(k_x, dtype=float)),
                                    np.atleast_1d(np.asarray(k_y, dtype=float)))
-    B = len(k_x)
     Kx = k_x[:, None] + m[None, :]*wavelength/period
     Ky = np.asarray(k_y, dtype=float)
     k0 = 2*np.pi/wavelength
@@ -419,7 +414,7 @@ def _solve(layers, modes, Kx, Ky, i0, n_in, n_out, k0):
     return jones(r), jones(T), Kz_in, Kz_out
 
 
-class RigorousMask(object):
+class RigorousMask:
     """Mask stack computed rigorously (RCWA) for 1D and 2D layouts.
 
     2D layouts (rectangles, e.g. contact holes) use the crossed grating
@@ -619,7 +614,7 @@ class RigorousMask(object):
         return out
 
 
-class Calibration(object):
+class Calibration:
     """Result of calibrate_boundary_layer(): the boundary_layer, the stack
     with the boundary layer, the scanned widths, the relative rms residual
     of the order amplitudes for each width (TE and TM together) and the

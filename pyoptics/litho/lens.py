@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Aberrations of a ray traced projection lens in lithographic imaging:
 from the lens design to CD, placement and best focus across the slit, and
 the sensitivities of these to Zernike coefficients.

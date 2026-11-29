@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Stellar coronagraphs: telescope pupils, apodizers, focal plane masks and
 Lyot stops for imaging faint planets next to bright stars (notebook 904, coronagraphs).
 

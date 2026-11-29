@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Ray dynamics in 2D billiards: the bounce map, Poincaré surfaces of
 section and the open dielectric billiard of a microcavity.
 
@@ -122,7 +119,7 @@ def fresnel_reflectance(p, n, polarization="s"):
     return np.where(np.abs(p)*n >= 1, 1.0, R)
 
 
-class Billiard(object):
+class Billiard:
     """Billiard inside a closed, convex, star-shaped curve.
 
     Parameters

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Husimi functions of FDFD modes in the Birkhoff coordinates of the ray
 picture.
 

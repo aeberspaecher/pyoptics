@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """LiDAR: link budgets of time-of-flight and FMCW sensors, background
 sunlight, detectors, eye safety, coherent detection and beam scanners.
 

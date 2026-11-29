@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for pyoptics.turbulence against the classical Kolmogorov results.
 

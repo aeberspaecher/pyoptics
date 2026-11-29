@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Flare: long-range scattered light in the projection lens.
 
 Surface roughness of the lens elements (or mirrors) scatters a small part of
@@ -94,7 +91,7 @@ def tis(sigma, wavelength, n=None, cos_theta=1.0):
     return (2*np.pi*(n - 1)*sigma/wavelength)**2
 
 
-class ABCRoughness(object):
+class ABCRoughness:
     """Isotropic 2D roughness PSD of the ABC (K-correlation) model ::
 
         S(f) = A/(1 + (B*f)**2)**((C + 1)/2),
@@ -127,7 +124,7 @@ class ABCRoughness(object):
         return np.where(inside, self.A/(1 + (self.B*f)**2)**((self.C + 1)/2), 0.0)
 
 
-class Flare(object):
+class Flare:
     """Flare point spread function and its use on images.
 
     Parameters

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Media: permittivity, conductivity and dispersion.
 
 In the normalized units of the FDTD (eps_0 = mu_0 = c = 1), frequencies are
@@ -58,7 +55,7 @@ def omega_from_eV(energy, length_unit=1e-6):
     return np.asarray(energy)/(HBAR_C_EV_UM*1e-6/length_unit)
 
 
-class Pole(object):
+class Pole:
     """Base class of a dispersive term. Subclasses define chi(omega) and the
     ADE update coefficients (a, b, c) of P(n+1) = a P(n) + b P(n-1) + c E(n)
     (per unit filling)."""
@@ -134,7 +131,7 @@ class Debye(Pole):
         return "Debye(delta_eps=%g, tau=%g)" % (self.delta_eps, self.tau)
 
 
-class Medium(object):
+class Medium:
     """Medium with permittivity, conductivity and optional dispersion.
 
     Parameters

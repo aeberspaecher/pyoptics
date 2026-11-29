@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Off-axis mirror systems: off-axis conic segments, field-biased and
 aperture-offset layouts, unobscured three-mirror anastigmats with freeform
 surfaces, ring fields and full-field displays
@@ -1173,8 +1170,8 @@ def clearance_penalty(fields, minimum=5.0, tolerance=1.0, rim=0.0, image=True,
         # differences (NotImplementedError)
         try:
             c = beam_clearance(lin.system, fields, rim=rim, image=image, rings=rings, spokes=spokes)
-        except (ValueError, IndexError):
-            raise NotImplementedError
+        except (ValueError, IndexError) as err:
+            raise NotImplementedError from err
         d = c.distance.ravel()
         d = np.where(np.isfinite(d), d, 1e9)
         if np.any(np.isnan(c.distance)) or np.any(d <= minimum):

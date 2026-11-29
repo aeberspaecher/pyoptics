@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Echelle spectrographs: the grating equation in high orders, the blaze,
 the free spectral range, cross-dispersion and the two-dimensional
 echellogram, and the resolving power against the slit width (notebook
@@ -78,7 +75,6 @@ F. Pepe et al., "HARPS: ESO's coming planet searcher", The Messenger 110,
 9-14 (2002) (R4 echelle of 31.6 grooves/mm, orders 89 to 161).
 """
 
-from __future__ import division
 
 import numpy as np
 from scipy.signal import fftconvolve
@@ -92,7 +88,7 @@ __all__ = ["Echelle", "GratingCrossDisperser", "PrismCrossDisperser", "order_pos
            "fwhm", "slit_resolving_power", "solar_like_spectrum", "FRAUNHOFER_LINES"]
 
 
-class Echelle(object):
+class Echelle:
     """An echelle grating used near Littrow.
 
     Parameters
@@ -185,7 +181,7 @@ class Echelle(object):
         return np.arange(m_hi, m_lo - 1, -1)
 
 
-class GratingCrossDisperser(object):
+class GratingCrossDisperser:
     """A low dispersion grating that stacks the echelle orders.
 
     Parameters
@@ -212,7 +208,7 @@ class GratingCrossDisperser(object):
         return self.order/(self.d*np.cos(self.angle(wavelength)))
 
 
-class PrismCrossDisperser(object):
+class PrismCrossDisperser:
     """A prism that stacks the echelle orders, used at a fixed angle of
     incidence.
 

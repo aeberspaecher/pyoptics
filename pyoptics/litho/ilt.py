@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Inverse lithography: a pixelated mask (and optionally a pixelated source)
 optimized by gradients through the SOCS kernels.
 
@@ -100,7 +97,7 @@ from .mask import MaskLayout
 from .. import fft as _fft
 
 
-class PixelMask(object):
+class PixelMask:
     """Pixel grid of one period of a mask.
 
     Parameters
@@ -352,7 +349,7 @@ history : total cost after each beta of the continuation
 """
 
 
-class MaskOptimizer(object):
+class MaskOptimizer:
     """Inverse lithography: pixel mask (and source) optimization through
     the SOCS kernels.
 

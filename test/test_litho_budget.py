@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the chain from lens tolerances to wafer errors (pyoptics.litho.budget):
 the aberration vector and its units, the scanner correction, the

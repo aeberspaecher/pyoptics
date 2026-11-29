@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Forbes Q-type aspheres: slope-orthogonal (Q-bfs) and sag-orthogonal
 (Q-con) descriptions of rotationally symmetric surfaces.
 
@@ -84,7 +81,7 @@ forms).
 """
 
 import copy
-from functools import lru_cache
+from functools import cache
 from types import SimpleNamespace
 
 import numpy as np
@@ -132,7 +129,7 @@ def _x_to_t(x):
     return 2*np.asarray(x, dtype=float) - 1
 
 
-@lru_cache(maxsize=None)
+@cache
 def _qbfs_coefficients(n_terms):
     """Chebyshev coefficients (in t = 2 x - 1) of Q_0^bfs ... Q_{n-1}^bfs,
     shape (n_terms, n_terms), rows are the polynomials."""
@@ -213,7 +210,7 @@ def qcon(m, x):
     return eval_jacobi(m, 0, 4, _x_to_t(x))
 
 
-@lru_cache(maxsize=None)
+@cache
 def _qcon_coefficients(n_terms):
     """Chebyshev coefficients (in t) of Q_0^con ... Q_{n-1}^con."""
 
@@ -744,7 +741,7 @@ def rms_slope(sag, norm_radius, c_bfs=None, n=2000):
 # Q2D freeforms
 # ---------------------------------------------------------------------------
 
-@lru_cache(maxsize=None)
+@cache
 def _q2d_coefficients(m, n_terms):
     """Chebyshev coefficients (in t = 2 x - 1) of the radial polynomials
     P_0^m ... P_{n-1}^m of the azimuthal order m >= 1, shape (n_terms,

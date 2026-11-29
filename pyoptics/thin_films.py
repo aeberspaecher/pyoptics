@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Thin film reflection and transmission coefficients.
 
 Convention: fields vary as exp(i(k.r - omega*t)), as in Zangwill. Absorbing
@@ -152,10 +149,10 @@ def r_t_coeffs(angle, n, k, t, embedding_n, embedding_k, substrate_n,
         Reflection and transmission amplitude of the stack.
     """
 
-    # TODO: make checks more verbose and raise sensible exceptions
-    assert len(n) >= 1
-    assert len(k) >= 1
-    assert len(t) == len(n) == len(k)
+    if len(n) < 1:
+        raise ValueError("the stack needs at least one layer (a bare interface: one layer of thickness 0)")
+    if not len(t) == len(n) == len(k):
+        raise ValueError("n, k and t must have the same length")
 
     n, k = _n_k_arrays(n, k, embedding_n, embedding_k, substrate_n, substrate_k)  # extend n, k arrays by embedding medium and substrate
     r, t = _r_t(np.sin(angle), n + 1j*k, t, pol, wavelength, phi0)
@@ -291,7 +288,8 @@ def stack_transfer_functions(x, y, n, k, t, embedding_n, embedding_k, substrate_
         tangential electric field components as in r_t_coeffs().
     """
 
-    assert len(t) == len(n) == len(k)
+    if not len(t) == len(n) == len(k):
+        raise ValueError("n, k and t must have the same length")
 
     K_X, K_Y = freq_grid(x, y, wavenumbers=True, normal_order=normal_order)
     complex_n = (np.asarray([embedding_n] + list(n) + [substrate_n])

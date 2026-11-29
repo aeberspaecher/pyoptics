@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of pyoptics.electrooptics, pyoptics.liquid_crystals and
 pyoptics.acoustooptics."""

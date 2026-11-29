@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the spectacle lens tools (notebook 435, progressive spectacle lenses)."""
 

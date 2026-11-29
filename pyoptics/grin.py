@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Ray tracing through gradient-index (GRIN) media.
 
 In a medium with a continuous index n(r) rays are curved. With the arc
@@ -74,7 +71,7 @@ __all__ = ["IndexField", "Luneburg", "MaxwellFishEye", "ParabolicRod", "SechRod"
            "ExponentialLayer", "GRINRays", "trace", "index_map"]
 
 
-class IndexField(object):
+class IndexField:
     """A gradient-index medium given by a function.
 
     Parameters
@@ -140,7 +137,7 @@ class Luneburg(_Radial):
     """
 
     def __init__(self, R=1.0, center=None):
-        super(Luneburg, self).__init__(center)
+        super().__init__(center)
         self.R = float(R)
 
     def n2(self, r):
@@ -178,7 +175,7 @@ class MaxwellFishEye(_Radial):
     """
 
     def __init__(self, R=1.0, n0=2.0, center=None):
-        super(MaxwellFishEye, self).__init__(center)
+        super().__init__(center)
         self.R, self.n0 = float(R), float(n0)
 
     def n(self, r):
@@ -361,7 +358,7 @@ class ExponentialLayer(IndexField):
             return beta*self.h/np.sqrt(c)*np.log((1 + w)**2/q)
 
 
-class GRINRays(object):
+class GRINRays:
     """Result of trace().
 
     Attributes

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check pyoptics.litho.rcwa: RCWA of lamellar gratings and the rigorous
 mask stack.

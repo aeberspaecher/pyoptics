@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Digital holography: recording, reconstruction, refocusing and autofocus.
 
 A hologram is the intensity of an object wave O and a reference wave R on a
@@ -244,7 +241,7 @@ def hologram(obj_field, x, y, wavelength, ref_angle=(0.0, 0.0), ref_amp=1.0,
     k_ny_x, k_ny_y = _nyquist(x, y)
     if abs(k_x) >= k_ny_x or abs(k_y) >= k_ny_y:
         warnings.warn("The reference carrier exceeds the Nyquist frequency of "
-                      "the camera: the fringes are aliased.")
+                      "the camera: the fringes are aliased.", stacklevel=2)
 
     R = reference_wave(x, y, wavelength, ref_angle, ref_amp, phase_shift, n)
 
@@ -482,7 +479,7 @@ def reconstruct_off_axis(H, x, y, wavelength, ref_angle=None, carrier=None, wind
             radius = k_c/3
         if radius > k_c/2:
             warnings.warn("The window radius exceeds half the carrier: the zero "
-                          "order leaks into the reconstruction.")
+                          "order leaks into the reconstruction.", stacklevel=2)
         W = _window(np.hypot(K_x, K_y), radius, window)
 
     O = inv_FT(spectrum*W)/np.abs(R)**2

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """EUV lithography at 13.5 nm: Mo/Si multilayer mirrors, reflective masks
 lit at an oblique chief ray, the mask-side geometry of NA 0.33 and of the
 anamorphic high-NA projector, centrally obscured pupils and the numbers of
@@ -153,7 +150,7 @@ def fwhm(x, y):
     return x_r - x_l
 
 
-class Multilayer(object):
+class Multilayer:
     """Periodic multilayer mirror (Mo/Si by default) with a capping layer.
 
     The stack from the top: the capping layer, then `pairs` periods of
@@ -365,7 +362,7 @@ def _magnifications(magnification):
     return float(M[0]), float(M[1])
 
 
-class ReflectiveMask(object):
+class ReflectiveMask:
     """EUV mask: a patterned absorber on a multilayer, lit at an oblique chief
     ray; the reflected orders come from RCWA for every source point (see the
     module documentation for the geometry and the normalization).

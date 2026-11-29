@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Surface scattering models (BSDFs) for Monte Carlo ray tracing.
 
 The models are written in direction cosine space: a direction leaving a
@@ -116,7 +113,7 @@ def beta_to_direction(beta, normal, e1, e2):
     return beta[:, :1]*e1 + beta[:, 1:]*e2 + bz[:, None]*normal
 
 
-class BSDF(object):
+class BSDF:
     """Base class of the scattering models (see the module docstring)."""
 
     def bsdf(self, beta, beta0):

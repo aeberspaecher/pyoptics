@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Microscopy: partially coherent bright field imaging, phase contrast, DIC,
 confocal microscopy and Fourier ptychography.
 
@@ -124,7 +121,7 @@ import numpy as np
 from numpy.fft import fftshift, ifftshift
 
 from .fft import FT, inv_FT, fft2, ifft2
-from .utils import freq_grid, frequencies, get_dx
+from .utils import freq_grid, get_dx
 
 
 __all__ = ["source_points", "pupil", "abbe_image", "weak_object_transfer",
@@ -283,7 +280,7 @@ def _check_grid(x, y, wavelength, NA, NA_c):
     k0 = 2*np.pi/wavelength
     if k0*(NA + NA_c) > np.pi/max(get_dx(x), get_dx(y))*(1 + 1e-9):
         warnings.warn("Grid too coarse: the object spectrum up to k0*(NA + NA_condenser) wraps "
-                      "around; use dx <= wavelength/(2*(NA + NA_condenser))")
+                      "around; use dx <= wavelength/(2*(NA + NA_condenser))", stacklevel=2)
 
 
 def abbe_image(obj, x, y, wavelength, NA, source=None, P=None, n=1.0, defocus=0.0, chunk=16):

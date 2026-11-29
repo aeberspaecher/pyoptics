@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """A quasi-rigorous mask model: Kirchhoff plus a library of rigorous edge
 spectra (edge domain decomposition).
 
@@ -86,7 +83,7 @@ from .mask import _rect_coeffs
 from .multilevel import FilmLevelMask, LevelLayout, LevelStack, level_order_jones
 
 
-class EdgeSpectrum(object):
+class EdgeSpectrum:
     """Calibrated edge correction D_AB(nu) of one ordered pair of levels.
 
     Attributes
@@ -160,7 +157,7 @@ class QuasiRigorousMask(LevelStack):
     def __init__(self, slices, levels, substrate_n=1.563, exit_n=1.0, reference="clear", normalize=True,
                  angles=(0.0,), calibration_pitch=None, widths=(0.231, 0.377, 0.533), n_orders=None,
                  factorization="li", name=None):
-        super(QuasiRigorousMask, self).__init__(slices, levels, substrate_n, exit_n, reference, normalize,
+        super().__init__(slices, levels, substrate_n, exit_n, reference, normalize,
                                                 name)
         self.angles = np.sort(np.atleast_1d(np.asarray(angles, dtype=float)))
         self.calibration_pitch = calibration_pitch

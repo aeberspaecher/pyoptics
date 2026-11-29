@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Atmospheric turbulence: phase screens, layers and the classical results
 of Kolmogorov theory.
 
@@ -120,7 +117,7 @@ import numpy as np
 from numpy import pi
 from scipy.special import gamma, j1, kv
 
-from .fft import fft2, ifft2
+from .fft import ifft2
 from .propagators import rayleigh_sommerfeld_I_TF
 
 
@@ -728,7 +725,7 @@ def split_step(field, x, y, screens, distances, wavelength):
     return u
 
 
-class FrozenFlow(object):
+class FrozenFlow:
     """Phase screens moving with the wind (Taylor's frozen flow).
 
     Every layer is a large screen that moves rigidly with its velocity. The

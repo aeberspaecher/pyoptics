@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Non-sequential Monte Carlo ray tracing.
 
 In a sequential trace (`pyoptics.raytrace`) every ray meets the surfaces of
@@ -173,7 +170,7 @@ def _frame_to(axis):
 
 # --- media and face properties ---------------------------------------------
 
-class Medium(object):
+class Medium:
     """Optical medium.
 
     Parameters
@@ -229,7 +226,7 @@ def _fresnel_unpolarized(cos_i, n1, n2):
     return R, 1.0 - R
 
 
-class FaceProperty(object):
+class FaceProperty:
     """What happens to a ray that hits a face (see the module docstring).
 
     Parameters
@@ -432,7 +429,7 @@ def _pick(t1, t2, ok1, ok2, eps):
     return np.minimum(t1, t2)
 
 
-class Face(object):
+class Face:
     """Base class of the analytic faces: a surface in a local frame.
 
     Parameters
@@ -1023,7 +1020,7 @@ def _build_bvh(lo_t, hi_t, leaf_size=4, n_bins=16):
             np.array(node_b, dtype=np.int64), np.array(leaf, dtype=np.bool_), order)
 
 
-class MeshGroup(object):
+class MeshGroup:
     """The part of a `Mesh` that acts as one face (one property, one pair
     of media, one label); the triangles of a CAD solid, say."""
 
@@ -1040,7 +1037,7 @@ class MeshGroup(object):
         return self.mesh.normals[tri]
 
 
-class Mesh(object):
+class Mesh:
     """Triangle mesh in the scene frame, made of one or more groups (each a
     face of the scene). Triangles should be wound counterclockwise seen
     from outside (normals outwards, as build123d tessellates solids), so
@@ -1325,7 +1322,7 @@ def system_source(system, field=None, n_rays=1000, power=1.0, fill=1.0, rng=None
                   np.full(n_rays, power/n_rays))
 
 
-class Target(object):
+class Target:
     """Disk that scattered rays are aimed at (importance sampling).
 
     Parameters
@@ -1381,7 +1378,7 @@ class Target(object):
 
 # --- results -----------------------------------------------------------------
 
-class Hits(object):
+class Hits:
     """Rays recorded on a detector face.
 
     Attributes
@@ -1545,7 +1542,7 @@ class Hits(object):
         return H/area, xe, ye
 
 
-class TraceResult(object):
+class TraceResult:
     """Result of `Scene.trace()`.
 
     Attributes
@@ -1610,7 +1607,7 @@ class TraceResult(object):
 
 # --- scene -------------------------------------------------------------------
 
-class Scene(object):
+class Scene:
     """Faces and meshes in one frame, traced non-sequentially.
 
     Parameters

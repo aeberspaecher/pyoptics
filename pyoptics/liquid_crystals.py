@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Nematic liquid crystal cells: the director profile in a field, the
 Fréedericksz transition, variable retarders, twisted nematic cells and
 their viewing angle (notebook 213, liquid crystals; the tunable filters

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Ray traced spectrometers: the Czerny-Turner and the Offner imaging
 spectrometer, built from `raytrace.GratingSurface` (notebooks 910 (grating and prism spectrometers) and 915 (imaging spectroscopy)).
 

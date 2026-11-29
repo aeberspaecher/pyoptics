@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Photodetectors and photon statistics: where the responsivity of a
 photodiode comes from, how fast and how quiet it is, photon counting with
 single-photon avalanche diodes, and the statistics of the photons

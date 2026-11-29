@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Lensless imaging: pinhole cameras, coded apertures and diffuser cameras.
 
 A camera without a lens trades the focusing element for computation. Three

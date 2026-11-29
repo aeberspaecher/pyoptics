@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the rigorous FDTD mask model (litho.FDTDMask) and what it
 needs from pyoptics.fdtd: metals with Re(eps) < 0 at one wavelength and

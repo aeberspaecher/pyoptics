@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Schematic drawings of optical layouts with matplotlib: thin lenses, stops,
 prisms, mirrors, detectors and paraxial rays, and ready-made sketches of
 microscopes, interferometers, wavefront sensors and other setups of the
@@ -1618,7 +1615,7 @@ def fizeau_interferometer(ax, cat_eye=True, title=None):
     title : str, optional
     """
 
-    z_ph, z_col, f_col = -0.7, 1.6, 2.3
+    z_ph, z_col, _f_col = -0.7, 1.6, 2.3
     z_bs = 0.35
     h = 0.8
     # laser, focusing lens, pinhole
@@ -1676,7 +1673,7 @@ def fizeau_interferometer(ax, cat_eye=True, title=None):
                                       zorder=4))
     ax.add_patch(_patches().Rectangle((z_bs + 0.03, y_foc - 0.015), 0.27, 0.03, facecolor=METAL,
                                       zorder=4))
-    y_il, f_il = y_foc + 0.45, 0.45
+    y_il, _f_il = y_foc + 0.45, 0.45
     band(ax, [z_bs, z_bs + 0.2, z_bs + 0.2], [y_foc, y_il, y_il + 0.5],
          [z_bs, z_bs - 0.2, z_bs - 0.2], [y_foc, y_il, y_il + 0.5], color="#8e5ba8")
     rotated_lens(ax, z_bs, y_il, 0.26, text="imaging lens", text_offset=0.35)
@@ -1720,7 +1717,6 @@ def cgh_null_test(ax, show="orders", title=None):
     R_t = 2.0  # asphere radius (about its centre of curvature, near the +1 focus)
     d_c = z_f - z_c
     # converging beam half width on the CGH
-    y_c = h*d_c/(z_f - z_ref)
     f1 = (z_f + d_c*(np.cos(th) - 1), d_c*np.sin(th))  # +1 focus (rotated about the CGH centre)
     # collimated beam from the interferometer
     band(ax, [-1.25, z_ts], [h, h], [-1.25, z_ts], [-h, -h])
@@ -2606,7 +2602,6 @@ def stellar_interferometer(ax, title=None):
     B, hh = 4.4, 1.6
     y_m, y_tel, y_foc = 3.0, 1.9, -0.1
     w = 0.12
-    f = y_tel - y_foc
     # starlight onto the outer mirrors
     for zc in (-B/2, B/2):
         band(ax, [zc - w, zc - w], [4.3, y_m], [zc + w, zc + w], [4.3, y_m], color=STAR,
@@ -7462,7 +7457,7 @@ def sine_herschel_conditions(ax, kind="sine", title=None):
     if kind not in ("sine", "herschel"):
         raise ValueError("kind must be 'sine' or 'herschel'")
     z_p, z_l, z_pi = 0.0, 3.2, 7.0
-    U, Up = np.radians(26.0), np.radians(30.0)
+    U, _Up = np.radians(26.0), np.radians(30.0)
     h_lens = z_l*np.tan(U)
     lens(ax, z_l, 1.6*h_lens, thickness=0.5)
     ax.plot([-0.9, z_pi + 0.9], [0, 0], color="0.6", lw=0.8, ls="-.", zorder=1)
@@ -7964,8 +7959,8 @@ def tcc_overlap(ax, sigma=0.7, f1=0.75, f2=-0.6, title=None):
         ax.plot([-f], [0], "o", ms=3, color=col)
     arrow(ax, 1.25, -1.05, 0.45, -0.5, color="#8a6400", lw=0.8)
     label(ax, 1.3, -1.05, "source, radius σ", fontsize=8, color="#8a6400", ha="left")
-    label(ax, -f1 - 0.95, 0.95, f"pupil shifted\nby −f$_1$", fontsize=8, color=IMAGING, ha="right")
-    label(ax, -f2 + 0.95, 0.95, f"pupil shifted\nby −f$_2$", fontsize=8, color=EMISSION, ha="left")
+    label(ax, -f1 - 0.95, 0.95, "pupil shifted\nby −f$_1$", fontsize=8, color=IMAGING, ha="right")
+    label(ax, -f2 + 0.95, 0.95, "pupil shifted\nby −f$_2$", fontsize=8, color=EMISSION, ha="left")
     label(ax, 0.0, -1.45, "TCC(f$_1$, f$_2$) = source light in the overlap (shaded):\n"
           "the source points for which both orders pass the pupil", fontsize=8, va="top")
     _finish(ax, (-2.6, 2.6), (-2.05, 1.45), title)
@@ -8655,7 +8650,6 @@ def fibre_acceptance(ax, n0=1.0, n1=1.48, n2=1.46, title=None):
     label(ax, 8.0, 0.0, "core  $n_1$", fontsize=9)
     label(ax, 8.0, 1.4, "cladding  $n_2$", fontsize=9)
     label(ax, -2.8, 0.4, "$n_0$", fontsize=10)
-    NA = np.sqrt(n1**2 - n2**2)
     # the acceptance cone (exaggerated angles for the drawing)
     th0 = np.radians(30.0)
     th1 = np.arcsin(np.sin(th0)/1.5)
@@ -8754,7 +8748,6 @@ def slab_transverse_resonance(ax, title=None):
         ax.plot([zc - u[0], zc + u[0]], [yc - u[1], yc + u[1]], color="0.3", lw=0.9, zorder=4)
     arrow(ax, 0.2, -0.95, 1.2, -0.95, color="0.3", text=r"$\beta = k n_1\cos\theta$",
           text_pos=(1.5, -0.95), ha="left")
-    zr = 0.5/np.tan(th)*2
     label(ax, 3.0, 0.0, r"$n_1$", fontsize=10)
     label(ax, 7.0, 0.85, r"$n_2$", fontsize=10)
     label(ax, 7.0, -0.85, r"$n_2$", fontsize=10)
@@ -9123,7 +9116,6 @@ def _sawtooth(ax, p0, p1, n=9, depth=0.06, color="0.25", lw=1.4, zorder=4):
     nrm = np.array([-v[1], v[0]])/np.hypot(*v)
     pts = [p0]
     for i in range(n):
-        a = p0 + v*i/n
         b = p0 + v*(i + 0.75)/n + depth*nrm
         c = p0 + v*(i + 1)/n
         pts += [b, c]
@@ -9458,7 +9450,7 @@ def fabry_perot_layout(ax, kind="etalon", title=None):
     label(ax, 3.6, -2.15, r"round trip phase $\delta = 4\pi n d\cos\theta/\lambda$; "
           "each pass weaker by $R^2$", fontsize=9, va="top")
     # ring pattern
-    zc, r0 = 7.0, 0.0
+    zc, _r0 = 7.0, 0.0
     for r in np.sqrt(np.arange(1, 6)*0.35):
         ax.add_patch(mpatches.Circle((zc, 0.0), r, fill=False, edgecolor=_SPECTRUM["red"], lw=1.4))
     label(ax, zc, -1.65, "rings in the focal plane\n(one per order)", fontsize=8, va="top")
@@ -9484,7 +9476,7 @@ def absorption_layout(ax, kind="cell", title=None):
 
     mpatches = _patches()
     if kind == "levels":
-        B, s = 0.03, 1.0
+        B, _s = 0.03, 1.0
         lower = [0, 2, 4, 6, 8]
         upper = [1, 3, 5, 7, 9]
         y0, y1 = 0.0, 2.9
@@ -9677,7 +9669,6 @@ def imaging_spectrometer_layout(ax, kind="pushbroom", title=None):
         return
     if kind != "cassi":
         raise ValueError("kind must be 'pushbroom', 'offner' or 'cassi'")
-    h = 0.6
     label(ax, -0.9, 0.0, "scene", fontsize=9)
     for yy in (0.5, -0.5):
         ax.plot([-0.5, 0.6], [yy, -yy*0.3], color="0.5", lw=0.8)
@@ -10143,7 +10134,7 @@ def zoom_cams(ax, positions=(20.0, 30.0, 36.5), title=None):
     row = 2.0                    # vertical distance of the rows
     h = 0.55
     z2_cam = np.linspace(positions[0], positions[-1], 60)
-    z3_cam = four_group_zoom(f1, f2, f3, f4, z2_cam, z4=z4)[0]
+    four_group_zoom(f1, f2, f3, f4, z2_cam, z4=z4)[0]
     names = ("wide", "middle", "tele")
     rows = []
     for k, z2 in enumerate(positions):
@@ -10812,7 +10803,6 @@ def metrology_layout(ax, kind="csi", title=None):
         ax.plot([0, 0], [0, 1.5], color="0.5", lw=0.8, ls=":")
         ax.add_patch(mpatches.Arc((0, 0), 1.6, 1.6, theta1=90, theta2=90 + 65, color="0.3", lw=0.8))
         label(ax, -0.35, 1.0, "φ", fontsize=10)
-        ang = 90 + 65
         f = lambda s: (src[0]*s, src[1]*s)
         g = lambda s: (det[0]*s, det[1]*s)
         _lidar_box(ax, src[0] - 0.55, src[1], 1.1, 0.5, "source", "#fde9b8")
@@ -12638,7 +12628,6 @@ def polishing_layout(ax, kind="tool", title=None):
         label(ax, -1.6, 0.25, "asphere", fontsize=9)
         _finish(ax, (-2.8, 4.0), (-1.5, 3.4), title)
     elif kind == "paths":
-        t = np.linspace(0, 2*np.pi, 200)
         for zc, name in ((-1.4, "raster"), (1.4, "spiral")):
             ax.add_patch(mpatches.Circle((zc, 0), 1.15, facecolor=GLASS, edgecolor=EDGE, lw=1.2))
             if name == "raster":
@@ -14211,8 +14200,6 @@ def high_na_focus(ax, theta_max=55.0, title=None):
     R = h/np.sin(th)
     zf = R*np.cos(th)
     for y0 in np.linspace(-h, h, 7):
-        a = np.arcsin(y0/R)
-        z1 = zf - R*np.cos(a)
         ax.plot([-2.2, 0.0], [y0, y0], color=IMAGING, lw=0.9)
         ax.plot([0.0, zf], [y0, 0.0], color=IMAGING, lw=0.9)
         # E field before the lens: along x (up in the drawing)

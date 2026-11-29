@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Optical fibres: index profiles, rays, modes, dispersion, attenuation and
 fibre Bragg gratings.
 
@@ -223,7 +220,7 @@ def _index_function(value):
     return lambda wavelength: v + 0*np.asarray(wavelength, dtype=float)
 
 
-class Fibre(object):
+class Fibre:
     """A circularly symmetric fibre.
 
     Parameters
@@ -574,7 +571,7 @@ def scalar_modes(fibre, wavelength, l_values=None, r_max=None, n_points=3000, ma
         offd = off/np.sqrt(r[:-1]*r[1:])
         try:
             vals, vecs = eigh_tridiagonal(diag, offd, select="v", select_range=(lower, upper))
-        except Exception:
+        except (np.linalg.LinAlgError, ValueError):  # no eigenvalue in the range / no convergence
             vals, vecs = np.array([]), np.zeros((n_points, 0))
         if len(vals) == 0 and auto:
             break

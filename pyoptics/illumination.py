@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Illumination optics: Monte Carlo sources, phase space and étendue.
 
 Illumination optics moves power, not images. Its central quantity is the
@@ -231,7 +228,7 @@ def directions_from_sines(p, q, n=1.0):
     return d
 
 
-class LambertianSource(object):
+class LambertianSource:
     """Flat source of constant radiance (Monte Carlo rays).
 
     Parameters
@@ -901,7 +898,7 @@ def cpc_profile(acceptance, exit_radius, n_points=4001):
     return z, r
 
 
-class CPC(object):
+class CPC:
     """Compound parabolic concentrator: mirror or dielectric (TIR), 2D or 3D.
 
     The entrance aperture (radius, or half width, a) lies in the plane

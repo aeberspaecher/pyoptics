@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the OCT tools against analytical results: the axial resolution of a
 Gaussian spectrum, the sensitivity roll-off of a spectrometer, the

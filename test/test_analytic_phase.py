@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of pyoptics.analytic_phase (semi-analytical and homeomorphic Fourier
 transforms, propagation with analytic quadratic phase)."""

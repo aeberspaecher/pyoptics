@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Lasers: gain, threshold, modes, pulses and semiconductor laser diodes.
 
 SI units throughout (m, s, W, J, Hz) unless a function says otherwise; the

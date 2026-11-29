@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the numbering of the notebooks against ``notebooks/toc.json``.
 

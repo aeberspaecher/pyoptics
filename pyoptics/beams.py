@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Analytical beam definitions.
 
 Includes
@@ -24,7 +21,6 @@ B. E. A. Saleh and M. C. Teich, "Fundamentals of Photonics", 2nd ed., Wiley
 (2007).
 """
 
-from itertools import product
 from math import factorial, pi, sqrt
 
 import numpy as np

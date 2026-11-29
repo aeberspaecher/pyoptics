@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Stochastic resist exposure: photon shot noise, discrete acid and
 quencher, line edge and width roughness, local CD uniformity and missing or
 merged contacts.
@@ -137,7 +134,7 @@ def photons_per_area(dose, wavelength):
 NOISE_SOURCES = ("photon", "acid", "quencher", "deprotection")
 
 
-class StochasticResult(object):
+class StochasticResult:
     """Result of StochasticResist.process().
 
     Attributes
@@ -172,7 +169,7 @@ class StochasticResult(object):
         return self.m < self.m_th
 
 
-class StochasticResist(object):
+class StochasticResist:
     """Chemically amplified resist with discrete photons, acid, quencher and
     protecting groups on a top-down grid (see the module documentation).
 
@@ -412,7 +409,7 @@ def line_edges(x, m, threshold, center=0.0, feature="line"):
     return edges[:, 0], edges[:, 1]
 
 
-class Roughness(object):
+class Roughness:
     """Line edge and width roughness of one or more lines.
 
     Attributes
@@ -576,7 +573,7 @@ def random_edges(N, dy, sigma, xi, H=0.5, n_edges=1, rng=None):
     return np.fft.irfft(amp*Z, n=N, axis=1)
 
 
-class ContactStats(object):
+class ContactStats:
     """Holes of a contact clip, see contact_stats().
 
     Attributes

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Optical vortices: helical phases, topological charge and orbital angular
 momentum (OAM) of scalar paraxial beams.
 

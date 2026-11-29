@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """The light field (plenoptic) camera: a microlens array in the image plane
 of a main lens and a sensor one microlens focal length behind it, after
 Adelson and Wang (1992) and Ng et al. (2005), as in the Lytro cameras

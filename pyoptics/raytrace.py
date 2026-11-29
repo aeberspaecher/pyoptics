@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Sequential ray tracing through optical systems.
 
 A `System` is a sequence of `Surface` objects (spheres, conics and even
@@ -205,7 +202,7 @@ from . import imaging
 from .bases import fringe_zernike, zernike_indices, zernike_nm, zernike_nm_gradient
 from .fft import inv_FT
 from .geometry import R_x, R_y, R_z
-from .materials import Material, abbe_dispersion, complex_index, transverse_basis
+from .materials import Material, abbe_dispersion, transverse_basis
 from .utils import freq_grid
 from . import _raytrace_numba
 
@@ -1822,7 +1819,7 @@ class DiffractiveSurface(Surface):
         if n_zones is not None:
             k = k[:n_zones]
         if not np.all(np.diff(phi) >= 0):
-            warnings.warn("|phi| is not monotonic, zone radii are those of its running maximum.")
+            warnings.warn("|phi| is not monotonic, zone radii are those of its running maximum.", stacklevel=2)
             phi = np.maximum.accumulate(phi)
 
         return np.interp(k, phi, r)
@@ -2347,7 +2344,7 @@ def _aplanatic_basis(d):
     return np.transpose(aplanatic_rotation(sign*d[:, 0], sign*d[:, 1]), (2, 0, 1))
 
 
-class PolarizedBundle(object):
+class PolarizedBundle:
     """Rays traced with their polarization (System.trace_polarization()).
 
     Attributes

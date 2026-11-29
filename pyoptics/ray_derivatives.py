@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Analytic derivatives of real ray traces with respect to the parameters of
 a system (differential ray tracing), for exact Jacobians in lens
 optimization.

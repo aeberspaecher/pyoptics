@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Tools for computations involving polarization: TE/TM (s/p) bases for
 plane waves, decomposition of partially polarized light into Jones vectors,
 degree of polarization and intensity in the preferred state.

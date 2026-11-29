@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """The merit function landscape of a lens: global optimization and saddle
 points.
 

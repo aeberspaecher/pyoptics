@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Multiple exposure and multiple patterning of lines and spaces.
 
 A single exposure cannot print a half pitch below k1 = 0.25 (pitch
@@ -63,7 +60,7 @@ challenges in integration and litho budgets", Proc. SPIE 6520 (2007).
 import numpy as np
 
 
-class LinePattern(object):
+class LinePattern:
     """Lines (intervals) in one period of a 1D pattern.
 
     Parameters

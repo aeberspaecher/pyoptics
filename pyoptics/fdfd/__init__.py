@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Finite-difference frequency-domain (FDFD) solver for Maxwell's equations
 in 2D.
 

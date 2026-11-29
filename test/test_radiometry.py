@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the radiometry tools: Planck against Stefan-Boltzmann and Wien, the
 fits of V(lambda) and V'(lambda) against samples of the CIE tables, black

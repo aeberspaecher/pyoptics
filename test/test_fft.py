@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check pyoptics.fft against the convention exp(i(k.r - omega*t)): the
 forward transform has the kernel exp(-i k.r) on centered grids.

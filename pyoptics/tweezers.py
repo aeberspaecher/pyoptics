@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Optical forces on a dielectric sphere in a focused laser beam (optical
 tweezers), in three models.
 

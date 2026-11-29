@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Rainbows: rays through a spherical drop, Descartes' angles and Airy's
 theory of the bow.
 

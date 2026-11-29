@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Split-step solvers for nonlinear propagation: pulses in fibres and
 crystals, coupled envelopes of several frequencies, and beams in Kerr media
 (notebooks 726 (SPM and solitons in fibres),

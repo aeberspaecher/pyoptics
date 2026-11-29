@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Radiometry and photometry: how much light, in watts, photons and lumens.
 
 Radiometry measures light as power. A source sends the flux Phi (W) into
@@ -459,7 +456,7 @@ def _lambert_about(normal, rng):
     return a[:, None]*t1 + b[:, None]*t2 + c[:, None]*normal
 
 
-class SphereResult(object):
+class SphereResult:
     """Result of `sphere_trace()`.
 
     Attributes

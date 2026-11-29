@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the analytic derivatives of real ray traces (differential ray
 tracing) against central differences of complete traces: mirror systems

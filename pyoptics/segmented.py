@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Segmented telescope mirrors: hexagonal segments, their diffraction
 pattern, segment piston and tip-tilt errors, and phasing (notebook 901, segmented mirrors).
 

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Compiled kernels of `pyoptics.nsrt`: nearest hits of rays on the
 analytic primitive faces and on triangle meshes (bounding volume
 hierarchy). Optional; `nsrt` falls back to numpy without numba."""

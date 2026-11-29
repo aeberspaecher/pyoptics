@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the exposure over wafer topography of pyoptics.litho.topography.
 

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Reading and writing lens prescriptions: patent tables, Zemax and CODE V.
 
 A `Prescription` is what a lens file holds: the surfaces of a sequential
@@ -184,7 +181,7 @@ def _medium_from_spec(spec, offset=0.0, where=""):
     if isinstance(spec, _glasses.Glass):
         if offset:
             warnings.warn("{}: glass {} with an index offset is written as a model glass."
-                          .format(where, spec.name))
+                          .format(where, spec.name), stacklevel=2)
             return _Medium("model", spec.n_d + offset, spec.V_d)
         return _Medium("glass", glass=spec)
     if isinstance(spec, tuple) and len(spec) == 2:
@@ -194,7 +191,7 @@ def _medium_from_spec(spec, offset=0.0, where=""):
         nd, nF, nC = (float(np.real(f(w))) for w in (LAMBDA_d, LAMBDA_F, LAMBDA_C))
         warnings.warn("{}: material {!r} is written as a model glass n_d = {:.6f}, V_d = {:.3f}; "
                       "its dispersion is only approximated.".format(where, spec, nd,
-                                                                   (nd - 1)/(nF - nC)))
+                                                                   (nd - 1)/(nF - nC)), stacklevel=2)
         return _Medium("model", nd + offset, (nd - 1)/(nF - nC))
 
     return _medium_from_index(float(spec) + offset)
@@ -304,7 +301,7 @@ def _resolve_medium(name, nd, vd, use_catalog, vendors=None, where=""):
             return _Medium("function", glass=special)
         if special is not None:
             warnings.warn("{}: {} as the model glass n_d = {}, V_d = {}.".format(where, name,
-                                                                                *special))
+                                                                                *special), stacklevel=2)
             return _Medium("model", *special)
         if use_catalog:
             g = find_glass(name, vendors)
@@ -315,18 +312,18 @@ def _resolve_medium(name, nd, vd, use_catalog, vendors=None, where=""):
                 g = find_glass("N-" + name, vendors)
                 if g is not None:
                     warnings.warn("{}: glass {!r} is not in the catalogues, using {} instead."
-                                  .format(where, name, g.name))
+                                  .format(where, name, g.name), stacklevel=2)
                     return _Medium("glass", glass=g)
             if g is not None:
                 if nd and abs(nd - g.n_d) > 5e-4 and (nd, vd) != (1.5, 40.0):
                     warnings.warn("{}: glass {} has n_d = {:.5f} in the catalogue, {:.5f} in the "
-                                  "file.".format(where, name, g.n_d, nd))
+                                  "file.".format(where, name, g.n_d, nd), stacklevel=2)
                 return _Medium("glass", glass=g)
             if not nd:
                 raise KeyError("{}: no glass {!r} in the catalogues and no n_d given."
                                .format(where, name))
             warnings.warn("{}: glass {!r} not in the catalogues, using n_d = {}, V_d = {}."
-                          .format(where, name, nd, vd))
+                          .format(where, name, nd, vd), stacklevel=2)
         elif not nd:
             raise ValueError("{}: glass {!r} without n_d.".format(where, name))
     if not nd or nd == 1.0 and not vd:
@@ -485,7 +482,7 @@ class Prescription:
             f = _field_xy(system.max_field)
             fields = [(0.0, 0.0)] + ([f] if any(f) else [])
         if any(system.image_decenter) or any(system.image_tilt):
-            warnings.warn("The decentre and tilt of the image plane are not written.")
+            warnings.warn("The decentre and tilt of the image plane are not written.", stacklevel=2)
         ep_r = system._pupils()[1]
 
         return cls([s for s in system.surfaces], system.stop_index, wavelengths, primary,
@@ -832,9 +829,8 @@ def read_patent(source, units=None, wavelengths_nm=None, epd=None, fields=None, 
     obj = None
     if re.match(r"(?i)^obj|^0$", rows[0]["label"].strip()):
         obj = rows.pop(0)
-    image = None
     if rows and re.match(r"(?i)^im", rows[-1]["label"].strip()):
-        image = rows.pop()
+        rows.pop()
     object_distance = np.inf
     n_object = 1.0
     if obj is not None:
@@ -918,7 +914,7 @@ def read_patent(source, units=None, wavelengths_nm=None, epd=None, fields=None, 
     if stop is not None:
         stop_index = numbers.index(str(stop))
     if stop_index is None:
-        warnings.warn("No stop marked (STO); the first surface is the stop.")
+        warnings.warn("No stop marked (STO); the first surface is the stop.", stacklevel=2)
         stop_index = 0
     surfaces = [Surface(**kw, **mk) for kw, mk in zip(kwargs, _apply_media(media, n_object))]
 
@@ -1181,7 +1177,7 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
         m = _resolve_medium(*_zmx_glas(obj["glas"]), use_catalog, vendors, "object")
         n_object = m.nd_vd[0] if m.kind in ("const", "model", "glass") else 1.0
     if image["curv"]:
-        warnings.warn("The curved image surface is read as a plane.")
+        warnings.warn("The curved image surface is read as a plane.", stacklevel=2)
 
     items = []  # (surface, medium, is_stop, cb_order)
     for i, s in enumerate(body):
@@ -1691,7 +1687,7 @@ def read_seq(source, use_catalog=True):
         m = _resolve_medium(*_seq_glass(obj["glass"]), use_catalog, where="object")
         n_object = m.nd_vd[0] if m.kind != "air" else 1.0
     if image is not None and not np.isinf(image["R"]):
-        warnings.warn("The curved image surface is read as a plane.")
+        warnings.warn("The curved image surface is read as a plane.", stacklevel=2)
 
     surfaces, media, stop_index = [], [], None
     eff = _medium_from_index(n_object)  # medium in front of the surface
@@ -1760,7 +1756,7 @@ def _seq_glass_token(m):
     a = int(round((nd - 1)*1e6))
     if not 0 < a < 1e6 or abs(1 + a/1e6 - nd) > 1e-12 or abs(round(vd*1e4)/1e4 - vd) > 1e-12:
         warnings.warn("CODE V glass code {:06d}.{:06d}: n_d and V_d are rounded to 6 and 4 "
-                      "decimals.".format(a, int(round(vd*1e4))))
+                      "decimals.".format(a, int(round(vd*1e4))), stacklevel=2)
     return "{:06d}.{:06d}".format(a, int(round(vd*1e4)))
 
 

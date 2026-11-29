@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Optical coherence tomography (OCT): time-domain and spectral-domain
 A-scans of layered samples.
 

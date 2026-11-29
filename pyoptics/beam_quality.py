@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Beam widths, divergence and beam propagation ratio M² after ISO 11146.
 
 The beam width is defined by the second moments of the intensity
@@ -273,7 +270,7 @@ def beam_widths(I, x, y, background=0.0, iterate=True, window=3.0, max_iter=50, 
             if converged:
                 break
         else:
-            warnings.warn("Beam width iteration did not converge within {} steps".format(max_iter))
+            warnings.warn("Beam width iteration did not converge within {} steps".format(max_iter), stacklevel=2)
 
     return widths
 

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test ISO 11146 beam widths and M² against Gaussian and Hermite-Gaussian
 beams.

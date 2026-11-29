@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Surface errors left by grinding and polishing, as maps for the ray trace.
 
 An optical surface departs from its design on all lateral scales, and the

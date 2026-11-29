@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Mask making effects: what the mask shop writes is not what was drawn.
 
 A mask is written with an electron beam (or a laser) into a resist on the
@@ -274,7 +271,7 @@ def rounded_layout(layout, radius, radius_concave=None, n_arc=8):
 
 # the e-beam writer:
 
-class EBeamWriter(object):
+class EBeamWriter:
     """Proximity blur of an e-beam mask writer (double Gaussian model).
 
     The absorbed dose of a pattern p(x, y) (1 where the beam writes) is ::
@@ -549,7 +546,7 @@ class EBeamWriter(object):
                         dirs.append(-e)
                         t_ins.append(np.nan)
                 # the edge from V to the next vertex, between the corner zones
-                W, L = P[(i + 1) % N], lengths[i]
+                _W, L = P[(i + 1) % N], lengths[i]
                 n = np.array([v[1], -v[0]])  # outward normal of a counterclockwise polygon
                 free = L - r[i] - r[(i + 1) % N]
                 k = int(np.ceil(free/spacing))
@@ -578,9 +575,9 @@ class EBeamWriter(object):
             if Q is not None:
                 polys.append(Q)
         if lost:
-            warnings.warn("parts of features do not develop (too small for the blur and dose)")
+            warnings.warn("parts of features do not develop (too small for the blur and dose)", stacklevel=2)
         if merged:
-            warnings.warn("features merge with their neighbours (gap too small for the blur)")
+            warnings.warn("features merge with their neighbours (gap too small for the blur)", stacklevel=2)
 
         if not polys:
             raise ValueError("nothing develops")
@@ -614,7 +611,7 @@ class EBeamWriter(object):
             P, D = np.array(P), np.array(D)
             t, ok, gone = self._edges_along_rays(f, level, P, D, np.array(t_in), 6*self.blur)
             if np.any(gone):
-                warnings.warn("features do not develop (too small for the blur and dose)")
+                warnings.warn("features do not develop (too small for the blur and dose)", stacklevel=2)
             for k, i in enumerate(idx):
                 x0, y0, a, b = layout.features[i]
                 lo = P[2*k, ax] - t[2*k]
@@ -637,7 +634,7 @@ class EBeamWriter(object):
 
 # CD errors over the mask:
 
-class MaskCDErrorMap(object):
+class MaskCDErrorMap:
     """Mask CD errors over the exposure field.
 
     dCD(x, y) = mean + sum_ij c_ij P_i(x') P_j(y')            (signature)

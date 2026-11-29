@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Field tracing: sequential chains of propagation steps and components.
 
 Field tracing (Wyrowski and Kuhn 2011) generalizes ray tracing: a harmonic
@@ -213,7 +210,7 @@ def _window(lo, hi, N):
 # Field
 # --------------------------------------------------------------------------
 
-class Field(object):
+class Field:
     """Transverse electric field = sampled amplitude times analytic phase.
 
     Parameters
@@ -923,7 +920,7 @@ def _geometric_q(q, z, one_d, threshold=1E-4, strong=1E-3):
             Xz, Yz, uA, uphi = _ap.geometric_propagation(np.abs(q.amplitude), phase, q.x, q.y, z,
                                                          q.wavelength, q.n)
         except ValueError as err:
-            raise PropagationFailure(str(err))
+            raise PropagationFailure(str(err)) from err
     I = np.abs(q.amplitude)**2
     lit = (I > threshold*I.max()) & np.isfinite(uA) & np.isfinite(Xz) & np.isfinite(Yz)
     N = len(q.x)
@@ -1209,7 +1206,7 @@ def estimate_propagation(field, z, candidates=METHODS, tol=1E-2, max_N=2**14):
 # steps
 # --------------------------------------------------------------------------
 
-class Step(object):
+class Step:
     """A step of a chain: apply(field, ctx) returns (field, info), info a dict
     with optional keys "method", "error", "notes"."""
 
@@ -1434,7 +1431,7 @@ class ThinElement(Step):
         return out, {"method": "LPIA ({} face)".format(self.face), "notes": notes}
 
 
-class _Mirrored(object):
+class _Mirrored:
     """Profile -h of a _Profile."""
 
     def __init__(self, prof):
@@ -1531,7 +1528,7 @@ class Function(Step):
         return self.func(field), {"method": "user"}
 
 
-class _LocalWaves(object):
+class _LocalWaves:
     """Rays of the local plane waves of a field (see _local_plane_waves())."""
 
 
@@ -1747,7 +1744,7 @@ def _assemble_rays(field, L, Pxy, D_out, S, amp, valid, n_out, x_out, y_out, max
 # local plane interface approximation
 # --------------------------------------------------------------------------
 
-class _Profile(object):
+class _Profile:
     """Height h(x, y) of an interface and its gradient, at any point.
 
     height: a callable h(x, y) (h(x) for one-dimensional fields) or an
@@ -1975,7 +1972,6 @@ def _lpia_step_(field, surfaces, media, distance, fresnel, oversample, n_rays, x
     if not np.isclose(np.real(field.n), np.real(media[0])):
         notes.append("field medium n={} differs from n_before={}".format(field.n, media[0]))
     L = _local_plane_waves(field_r, n_rays, cap=None, notes=notes)
-    M = int(np.prod(L.shape))
     P0 = np.stack([L.X, L.Y, np.zeros_like(L.X)], axis=-1).reshape(-1, 3)
     D0 = L.D.reshape(-1, 3)
     info = {"bright": L.I.reshape(-1) > 1E-4*L.I.max()}
@@ -2193,7 +2189,6 @@ class Trace(Step):
         n_in = sysm.n[0]
         if not np.isclose(np.real(field.n), n_in):
             notes.append("field medium n={} differs from the object space n={}".format(field.n, n_in))
-        k0 = wavenumber(field.wavelength)
         if not np.isclose(field.wavelength, sysm.wavelength, rtol=1E-9):
             notes.append("field wavelength differs from the system's: tracing at the system's indices")
         L = _local_plane_waves(field, self.n_rays, cap=256, notes=notes)
@@ -2223,7 +2218,7 @@ class Trace(Step):
         return out, {"method": "geometric (ray trace)", "notes": notes}
 
 
-class DetectorRecord(object):
+class DetectorRecord:
     """What a Detector saw: the field and the quantities it evaluated."""
 
     def __init__(self, name, field, values):
@@ -2318,7 +2313,7 @@ class Detector(Step):
 # fields in several parts: parallel arms, Babinet obstructions
 # --------------------------------------------------------------------------
 
-class FieldSum(object):
+class FieldSum:
     """Coherent sum of fields, each on its own grid with its own analytic
     phase (and, in a chain, its own propagation operator).
 
@@ -2542,7 +2537,7 @@ class Combine(Step):
 # chain
 # --------------------------------------------------------------------------
 
-class ChainResult(object):
+class ChainResult:
     """Result of Chain.run(): the output field, the detector records, the
     fields at all boundaries (if kept) and a log of every step."""
 
@@ -2575,7 +2570,7 @@ class ChainResult(object):
         return self.report()
 
 
-class Chain(object):
+class Chain:
     """Sequence of steps, traced in order (convective field tracing).
 
     A Chain behaves like a list: it can be indexed, sliced, appended to and
@@ -2737,7 +2732,7 @@ class Chain(object):
             field, lost = field.scalarized()
             if lost > 0:
                 warnings.warn("scalar chain: the source loses {:.1e} of its power "
-                              "(cross polarization)".format(lost), RuntimeWarning)
+                              "(cross polarization)".format(lost), RuntimeWarning, stacklevel=2)
         ctx["_log"], ctx["_keep"] = log, keep
         fields = [field.copy()] if keep else []
         ctx["_fields"] = fields

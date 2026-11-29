@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Plot helpers: images with a title and colorbar (`show()`), complex fields
 as colour (`complex_to_rgb()`), intensities, complex fields (amplitude and
 phase) and image stacks through focus.
@@ -12,7 +9,7 @@ notebook without changing its style.
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
-from mpl_toolkits.mplot3d import Axes3D
+from mpl_toolkits.mplot3d import Axes3D  # noqa: F401 (registers the 3d projection on old matplotlib)
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 from matplotlib.colors import ListedColormap, hsv_to_rgb
 
@@ -294,7 +291,7 @@ def plot_imstack_alternative(imstack, x, y, z_vals, cmap=plt.cm.Blues, normalize
     Z = np.zeros_like(X)
 
     fig = plt.figure()
-    ax = fig.gca(projection='3d')
+    ax = fig.add_subplot(projection="3d")  # gca(projection=...) fails on matplotlib >= 3.6
 
     # cmp. some StackOverflow post about alpha and colormaps:
     # Get the colormap colors
@@ -308,12 +305,12 @@ def plot_imstack_alternative(imstack, x, y, z_vals, cmap=plt.cm.Blues, normalize
     imstack_mapped = imstack - np.min(imstack)
     imstack_mapped = imstack_mapped/np.max(imstack_mapped)
 
-    for z, I in zip(z_vals, imstack_mapped):
+    for z, img in zip(z_vals, imstack_mapped):
         if normalize:
-            I /= np.max(I)
+            img /= np.max(img)
         ax.plot_surface(X, Y, Z+z, rstride=1, cstride=1,
-                        facecolors=my_cmap(I), shade=False)
-        # ax.contourf(X, Y, I, zdir='z')
+                        facecolors=my_cmap(img), shade=False)
+        # ax.contourf(X, Y, img, zdir='z')
         # plt.imshow(np.abs(field)**2); plt.show()
 
     plt.axis('off')
@@ -344,10 +341,9 @@ def plot_imstack(imstack, x, y, z_vals, cmap=plt.cm.Blues,
     # TODO: implement ax option
 
     X, Y = ensure_meshgrid(x, y)
-    Z = np.zeros_like(X)
 
     fig = plt.figure()
-    ax = fig.gca(projection='3d')
+    ax = fig.add_subplot(projection="3d")  # gca(projection=...) fails on matplotlib >= 3.6
 
     # cmp. some StackOverflow post about alpha and colormaps:
     # Get the colormap colors
@@ -362,12 +358,11 @@ def plot_imstack(imstack, x, y, z_vals, cmap=plt.cm.Blues,
     imstack_mapped = imstack_mapped/np.max(imstack_mapped)
 
     # levels = np.linspace(imstack_mapped.min(), imstack_mapped.max(), 50)
-    levels = np.linspace(0, 1, 40)*(z_vals.max() - z_vals.min())
 
-    for z, I in zip(z_vals, imstack_mapped):
+    for z, img in zip(z_vals, imstack_mapped):
         if normalize:
-            I /= np.max(I)
-            ax.contourf(X, Y, I, zdir="z", cmap=cmap, offset=z, alpha=alpha,)
+            img /= np.max(img)
+        ax.contourf(X, Y, img, zdir="z", cmap=cmap, offset=z, alpha=alpha,)
 
     ax.set_zlim((z_vals.min(), z_vals.max()))
     plt.axis('off')

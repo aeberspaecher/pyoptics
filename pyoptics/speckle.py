@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Speckle: statistics of laser light scattered by rough surfaces and the
 ways to reduce its contrast.
 

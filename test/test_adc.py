@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for pyoptics.adc: air index, refraction against closed forms and a
 GRIN trace, Amici prisms and the dispersion corrector."""

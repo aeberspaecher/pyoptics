@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Projection lens and lithography simulation (Abbe's method).
 
 For every source point the mask (a MaskLayout with a mask stack) diffracts
@@ -76,7 +73,7 @@ def _synthesize(M, W_x, W_y):
     return (U_y @ (M @ U_x.T)).real
 
 
-class Projector(object):
+class Projector:
     """Projection lens.
 
     Parameters
@@ -226,7 +223,7 @@ class Projector(object):
             self.NA, self.wavelength, self.n, "vectorial" if self.vectorial else "scalar")
 
 
-class LithoSimulation(object):
+class LithoSimulation:
     """Imaging of a mask with an illumination, a projector and an optional
     wafer stack.
 

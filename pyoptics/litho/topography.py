@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Exposure over wafer topography: the image inside a resist that covers
 steps and patterns of earlier layers, computed rigorously with the RCWA.
 
@@ -115,7 +112,7 @@ def _complex(nk):
     return complex(nk[0]) + 1j*float(nk[1])
 
 
-class Topography(object):
+class Topography:
     """A wafer with topography: layers between the medium and the substrate.
 
     Parameters
@@ -365,7 +362,7 @@ def _layer_field_coefficients(s, Kx, Ky, z, k0):
     return np.stack([D_x, D_y, D_z], axis=2).transpose(0, 3, 2, 1, 4)  # (B, S, 3, N_o, Z)
 
 
-class TopographyImage(object):
+class TopographyImage:
     """Intensity over topography on a grid: x, y, z (depth below the top
     of the stack) and I of shape (len(z), len(y), len(x)), relative to the
     aerial open frame in the medium. index is the refractive index on the
@@ -536,7 +533,7 @@ def image_over_topography(sim, topography, x, z, y=0.0, focus=0.0, n_orders=None
     return TopographyImage(x, y, z, I_xyz/I_0, index, topography.resist, n_in, Px, Py)
 
 
-class TopographyResist(object):
+class TopographyResist:
     """Result of develop_over_topography(): the image, the dose, the acid
     after exposure and bake, the inhibitor m, the development rate, the
     arrival times T and resist (True where resist remains); arrays of shape

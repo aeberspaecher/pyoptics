@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Ultrashort pulses through glass, lenses, prisms and gratings.
 
 A femtosecond pulse has a broad spectrum, and the optics it passes treat each

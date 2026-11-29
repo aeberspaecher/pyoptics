@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Image quality metrics for lithography.
 
 Threshold (constant threshold resist) model: a positive resist exposed with

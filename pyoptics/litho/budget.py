@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """From lens tolerances to the wafer: CD uniformity, best focus and
 placement of a scanner lens built with manufacturing errors.
 

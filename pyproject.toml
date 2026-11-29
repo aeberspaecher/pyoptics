@@ -54,3 +54,14 @@ include = ["pyoptics*"]
 [tool.numpydoc_validation]
 checks = ["GL08", "PR01", "PR02", "PR03", "PR10", "RT01"]
 exclude = ['\._']
+
+# Lint (CI job "lint"): pyflakes, syntax errors, and a few bugbear and
+# pyupgrade rules. Style (line length, naming) is not checked.
+[tool.ruff]
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E9", "F", "B006", "B018", "B028", "B904", "UP004", "UP008", "UP009", "UP010"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]  # the package namespaces re-export their modules

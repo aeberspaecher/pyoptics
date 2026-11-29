@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check pyoptics.litho.ilt: pixel masks against layouts imaged with Abbe's
 method, the gradients of the cost (mask and source) against finite

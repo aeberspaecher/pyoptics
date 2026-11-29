@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Conversion between ray ensembles and sampled wave fields.
 
 Geometrical optics describes a wave field by its rays: the eikonal S (the
@@ -458,7 +455,7 @@ def _nan_gradient(a):
     return out
 
 
-class GaussianBeamlets(object):
+class GaussianBeamlets:
     """A field written as a sum of Gaussian beamlets, propagated in closed form.
 
     Beamlet j in the launch plane z0 ::

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Helper module to deal with FFTs.
 
 Convention: fields vary as exp(i(k.r - omega*t)). A field is a superposition
@@ -51,7 +48,7 @@ Fourier transform", IEEE Trans. Audio Electroacoust. 18, 451-455 (1970).
 
 import numpy as np
 import scipy.fft as _scipy_fft
-from numpy.fft import fftfreq, fftshift, ifftshift
+from numpy.fft import fftfreq, fftshift, ifftshift  # noqa: F401 (fftfreq re-exported)
 
 
 workers = -1  # threads per transform for scipy.fft; -1 uses all CPU cores

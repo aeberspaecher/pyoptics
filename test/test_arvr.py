@@ -1,5 +1,4 @@
 import numpy as np
-import pytest
 
 from pyoptics import arvr
 from pyoptics.litho.rcwa import rcwa

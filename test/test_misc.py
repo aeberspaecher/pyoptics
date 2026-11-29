@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for smaller helpers across pyoptics: masks, geometry, beams,
 processing, interpolation, TIE and utils.

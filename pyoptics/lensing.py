@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Gravitational lensing: a mass as a gradient-index medium and as a thin
 lens, Einstein rings, arcs, caustics and magnification (notebook 905, Einstein rings).
 
@@ -239,7 +236,7 @@ def deflection_second_order(b, R_s=1.0):
     return 2*R_s/b + 15*np.pi*R_s**2/(16*b**2)
 
 
-class _Lens(object):
+class _Lens:
     def _rel(self, theta):
         return np.asarray(theta, float) - np.asarray(self.center, float)
 

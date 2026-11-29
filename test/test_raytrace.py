@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test sequential ray tracing against paraxial optics (abcd), Snell's law,
 Seidel sums and wave optics.

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Wavefront shaping: focusing light through scattering media.
 
 A scattering medium mixes the N segments of a spatial light modulator (SLM)

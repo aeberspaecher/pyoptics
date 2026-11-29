@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check pyoptics.litho.multilevel and pyoptics.litho.quasi_rigorous:
 masks with more than two levels and the edge library model.

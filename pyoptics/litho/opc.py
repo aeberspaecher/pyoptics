@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Optical proximity correction (OPC) of Manhattan layouts.
 
 The printed shape of a feature depends on its neighbourhood (pitch, line
@@ -234,7 +231,7 @@ def sraf_margin(sim, threshold=0.3, dose=1.0, foci=(0.0,)):
 
 # fragments and edge placement errors:
 
-class FragmentedLayout(object):
+class FragmentedLayout:
     """Target polygons with their edges cut into movable fragments.
 
     Parameters

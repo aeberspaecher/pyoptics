@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the 3D FDTD: the Yee core (energy in a PEC box, NumPy against
 numba), 3D shapes and sub-cell averaging, the TFSF plane wave, the vector

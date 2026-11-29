@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test 2D phase unwrapping against wrapped analytic surfaces (Gaussian
 bumps, Zernike wavefronts), vortices and noisy wavefronts.
@@ -9,7 +8,6 @@ import numpy as np
 import pytest
 
 from pyoptics.bases import FringeZernikes
-from pyoptics.masks import circular_mask
 from pyoptics.processing import CameraNoiser
 from pyoptics.unwrap import (residues, reliability, synthetic_wavelength, unwrap,
                              unwrap_1d, unwrap_ls, unwrap_quality_guided,

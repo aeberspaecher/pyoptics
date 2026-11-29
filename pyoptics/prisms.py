@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Image erecting prisms: Porro and Schmidt-Pechan prisms traced in 3D with
 polarization, their tunnel diagrams, the image orientation and the roof
 phase error (notebook 433, binoculars and erecting prisms).
@@ -645,7 +642,6 @@ def draw_section(ax, sections, start=None, direction=(1.0, 0.0), beam=None, n=1.
 
     import matplotlib.patches as mpatches
 
-    prisms = [s for s in sections if isinstance(s, Prism)]
     for i, s in enumerate(sections):
         V = s.section if isinstance(s, Prism) else np.asarray(s, float)
         ax.add_patch(mpatches.Polygon(V, closed=True, facecolor=colors[i % len(colors)],
@@ -696,7 +692,6 @@ def draw_tunnel(ax, sections, start, direction=(1.0, 0.0), beam=None, n=1.5688,
     ax.set_aspect("equal")
     pts, _, events = section_trace(sections, start, direction, n, return_events=True)
     length = 0.0
-    inside = False
     for q0, q1, (kind, _, _) in zip(pts[:-1], pts[1:], events[:-1]):
         if kind in ("in", "reflect"):
             length += np.linalg.norm(q1 - q0)
@@ -884,7 +879,6 @@ def schmidt_pechan(D=1.0, material=None, margin=0.1, gap=0.02, roof=True, mirror
     # the beam leaves C travelling in (c45, -c45); the Schmidt prism is
     # placed (shift s along E) such that the output is on the z axis.
     # Build it with the apex at the origin, then position it.
-    nX = np.array([1.0, 0.0])
     # apex at the intersection of E and X; E direction (along the line)
     tE = np.array([c45, c45])
     L = length*a  # length of E and X from the apex
@@ -915,7 +909,7 @@ def schmidt_pechan(D=1.0, material=None, margin=0.1, gap=0.02, roof=True, mirror
     for u in us:
         try:
             vals.append(out_y(u))
-        except Exception:
+        except (ValueError, IndexError, ZeroDivisionError):  # the ray misses the prism
             vals.append(np.nan)
     vals = np.array(vals)
     ok = np.isfinite(vals)

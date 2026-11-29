@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Lens heating of a scanner lens: absorbed laser power, the temperature
 in each element, the drift of the Zernikes and placements across the slit
 during a lot, and its correction with the scanner's manipulators.

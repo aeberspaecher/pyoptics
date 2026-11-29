@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Propagators for electromagnetic fields.
 
 The following propagators are available:
@@ -108,8 +105,7 @@ from math import pi, ceil
 import numpy as np
 
 from . import fft as _fft
-from .fft import (fft2, ifft2, fftfreq, fftshift, ifftshift, FT, inv_FT, FT_unitary,
-                  inv_FT_unitary, zoom_FT, zoom_inv_FT)
+from .fft import (fft2, ifft2, fftfreq, fftshift, ifftshift, FT, inv_FT, zoom_FT, zoom_inv_FT)
 from .utils import (freq_grid, frequencies, wavenumber, k_z, TWOPI, simpson_weights,
                     weight_grid, ensure_meshgrid, get_dx, pad, unpad)
 
@@ -1458,4 +1454,4 @@ def suggest_lateral_sampling(L, n, wl):
 
 
 # propagation onto tilted planes, see pyoptics.tilted:
-from .tilted import tilted_plane, vectorial_tilted_plane  # noqa: E402
+from .tilted import tilted_plane, vectorial_tilted_plane  # noqa: E402, F401 (re-exported)

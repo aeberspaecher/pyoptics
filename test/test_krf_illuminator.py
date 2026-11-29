@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the KrF illuminator: axicon surfaces, the REMA objective of US
 5,982,558 (raytrace.zeiss_krf_rema()), the zoom-axicon of US 5,675,401

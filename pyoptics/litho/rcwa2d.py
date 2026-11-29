@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Rigorous coupled wave analysis (RCWA, Fourier modal method) of crossed
 (2D periodic) gratings, for contact holes, crossed gratings and other 2D
 mask layouts.
@@ -74,7 +71,7 @@ from .mask import _rect_coeffs
 from .rcwa import RCWAResult, _solve, _sqrt_branch, _toeplitz
 
 
-class Layer2D(object):
+class Layer2D:
     """A layer of a crossed grating: background and rectangles.
 
     Parameters
@@ -238,7 +235,7 @@ class RCWA2DResult(RCWAResult):
     order array (..., N, ...) to (..., 2N_y + 1, 2M + 1, ...)."""
 
     def __init__(self, m, n, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out, i0):
-        super(RCWA2DResult, self).__init__(m, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out, i0)
+        super().__init__(m, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out, i0)
         self.n = n
         self.shape = (len(np.unique(n)), len(np.unique(m)))
 

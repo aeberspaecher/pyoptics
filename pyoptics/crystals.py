@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Crystal optics: plane waves in anisotropic media, the 4 x 4 matrix
 method for stacks of anisotropic layers, double refraction at crystal
 surfaces, polarizing prisms, optical activity and Faraday rotation

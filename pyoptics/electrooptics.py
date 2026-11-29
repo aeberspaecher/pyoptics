@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Electro-optic modulators: the Pockels and Kerr effects, Pockels cells,
 phase modulators and the Mach-Zehnder intensity modulator with its bias,
 extinction, chirp and bandwidth (notebook 212, electro-optic modulators;

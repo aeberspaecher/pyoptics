@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Image restoration with measured or computed PSFs: colour channels,
 field dependent blur and deconvolution.
 

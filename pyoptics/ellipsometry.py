@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Ellipsometry: Psi and Delta of layered samples, dispersion models,
 ellipsometers and model fits.
 
@@ -755,7 +752,7 @@ def rotating_analyzer_coefficients(psi, delta, polarizer=45.0):
 # model fits
 # --------------------------------------------------------------------------
 
-class EllipsometryFit(object):
+class EllipsometryFit:
     """Result of `fit_psi_delta()`.
 
     Attributes

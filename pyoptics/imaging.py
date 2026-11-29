@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Simple imaging: coherent imaging, point spread function (PSF), optical
 transfer function (OTF), modulation transfer function (MTF) and Strehl ratio.
 
@@ -54,9 +51,6 @@ Systems", SPIE Press (2001).
 import warnings
 
 import numpy as np
-from numpy import pi
-from math import sqrt
-from numpy.lib.scimath import sqrt as cmpl_sqrt
 from .fft import FT, inv_FT, zoom_inv_FT
 from .utils import freq_grid, frequencies
 
@@ -128,7 +122,7 @@ def _check_sampling(x, y, NA, k, band_limit_factor):
     if band_limit_factor*k*NA > np.pi/max(dx, dy):
         warnings.warn("Grid too coarse: band limit {}*k*NA exceeds the Nyquist "
                       "wavenumber pi/dx; reduce dx below wavelength/({}*NA)"
-                      .format(band_limit_factor, 2*band_limit_factor))
+                      .format(band_limit_factor, 2*band_limit_factor), stacklevel=2)
 
 
 def pupil_coordinates(x, y, NA, k):

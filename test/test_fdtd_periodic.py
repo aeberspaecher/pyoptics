@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of periodic FDTD: Bloch boundaries (oblique incidence on a slab
 against thin_films), diffraction efficiencies of a lamellar grating against

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check pyoptics.litho.mask_making: e-beam proximity blur, corner
 rounding, mask CD error maps and their way to the wafer through the MEEF.

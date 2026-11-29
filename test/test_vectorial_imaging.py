@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check vectorial imaging (pyoptics.vectorial_imaging) and the polarization
 helpers it uses.

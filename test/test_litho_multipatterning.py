@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of pyoptics.litho.multipatterning (notebook 806, double patterning
 and pitch walk)."""

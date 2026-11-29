@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Process variability bands and hotspot checks of (OPC corrected) layouts.
 
 OPC (`opc.model_opc()`) puts the printed edges on the target at one focus,

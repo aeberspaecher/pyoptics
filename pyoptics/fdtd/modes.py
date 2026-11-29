@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Waveguide modes on the Yee grid, mode sources and mode monitors.
 
 Mode solver
@@ -100,7 +97,7 @@ _COMP = {
 }
 
 
-class Mode(object):
+class Mode:
     """A guided mode at one wavelength.
 
     Attributes

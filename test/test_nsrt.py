@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the non-sequential ray tracer (pyoptics.nsrt) and of the
 scattering models (pyoptics.bsdf)."""
@@ -145,7 +144,6 @@ def test_total_internal_reflection_in_prism(kernel):
     scene.add(mesh)
     src = nsrt.collimated_beam((2.0, 0, -5), (0, 0, 1), 0.5, 50)
     res = scene.trace(src, min_weight=1e-9, record=True)
-    R = ((n - 1)/(n + 1))**2
     # back out after two TIR: (1-R)**2 of the light, plus multiple reflections
     back = sum(np.sum(w) for (A, B, w, last) in res.segments)  # traced at all
     assert res.escaped == pytest.approx(1.0, rel=1e-9)
@@ -302,7 +300,7 @@ def test_lambertian_view_factor_and_importance_sampling(kernel):
 
     rho, a, h = 0.8, 2.0, 10.0
     scene = nsrt.Scene()
-    plate = scene.add(nsrt.Rectangle(4, 4, property=nsrt.diffuse(rho), label="plate"))
+    scene.add(nsrt.Rectangle(4, 4, property=nsrt.diffuse(rho), label="plate"))
     det = scene.add(nsrt.ConicFace(np.inf, a, position=(0, 0, h), property=nsrt.absorber(),
                                    label="det", detector=True))
     src = nsrt.collimated_beam((0, 0, 5), (0, 0, -1), 0.01, 20000, rng=1)
@@ -348,7 +346,7 @@ def test_coating_lowers_reflection():
         # reflected part escapes backwards, transmitted forward: both escape
         A, B, w, last = (None,)*4
         assert res.escaped == pytest.approx(1.0)
-        R = res.balance()
+        res.balance()
         # trace the reflected power: record
         res = scene.trace(nsrt.collimated_beam((0, 0, -1), (0, 0, 1), 1.0, 10), record=True,
                           min_weight=0)

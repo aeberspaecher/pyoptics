@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the structured light module: pinhole cameras, triangulation,
 fringe projection and the dot projector."""

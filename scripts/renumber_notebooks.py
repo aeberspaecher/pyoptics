@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Renumber the example notebooks and rewrite every reference to them.
 
