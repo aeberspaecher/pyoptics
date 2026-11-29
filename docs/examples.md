@@ -315,7 +315,7 @@ notebooks/463_field_tracing_applications
 
 Measuring phase, surfaces and films: interferometers, wavefront sensors, ellipsometry and scatterometry, holography, phase retrieval and imaging without lenses.
 
-### Interferometry (500–505)
+### Interferometry (500–506)
 
 Phase from fringes, unwrapping, optical testing of spheres and aspheres, white light interferometry and OCT.
 
@@ -325,6 +325,7 @@ Phase from fringes, unwrapping, optical testing of spheres and aspheres, white l
 - {doc}`503 CGH null testing of aspheres <notebooks/503_cgh_null_testing_aspheres>`
 - {doc}`504 Coherence scanning interferometry <notebooks/504_coherence_scanning_interferometry>`
 - {doc}`505 OCT <notebooks/505_optical_coherence_tomography>`
+- {doc}`506 Measuring polishing errors <notebooks/506_fizeau_polishing_errors>`
 
 ### Wavefront and slope sensing (510–512)
 
@@ -363,6 +364,7 @@ notebooks/502_radius_interferometer
 notebooks/503_cgh_null_testing_aspheres
 notebooks/504_coherence_scanning_interferometry
 notebooks/505_optical_coherence_tomography
+notebooks/506_fizeau_polishing_errors
 notebooks/510_shack_hartmann_vs_phase_diversity
 notebooks/511_schlieren_knife_edge
 notebooks/512_deflectometry

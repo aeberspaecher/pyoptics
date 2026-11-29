@@ -53,6 +53,8 @@ def test_paraxial_ray_imaging():
     sketch.fpm_microscope,
     sketch.twyman_green,
     sketch.fizeau_interferometer,
+    sketch.fizeau_flat_test,
+    lambda ax: sketch.fizeau_flat_test(ax, focus="reference"),
     sketch.cgh_null_test,
     lambda ax: sketch.cgh_null_test(ax, show="zones"),
     sketch.shack_hartmann_sensor,

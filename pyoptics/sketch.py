@@ -1686,6 +1686,92 @@ def fizeau_interferometer(ax, cat_eye=True, title=None):
     _finish(ax, (-2.4, 5.6), (-1.6, y_il + 1.0), title)
 
 
+def fizeau_flat_test(ax, focus="test", title=None):
+    """Sketch of a Fizeau interferometer testing a flat with polishing
+    ripple, and the plane the camera is focused on.
+
+    As in fizeau_interferometer(), the laser light diverges from a pinhole
+    through a beam splitter and is collimated. A transmission flat replaces
+    the transmission sphere: its last surface (blue) reflects the reference
+    wave, the test flat (red, its ripple exaggerated) a cavity length L
+    behind it the test wave. Both are focused into a small stop and imaged
+    onto the camera. The camera images one plane of the cavity (dotted):
+    the test surface (focus="test") or the reference surface
+    (focus="reference"). The ripple diffracts weak orders at the angles
+    wavelength/period (dashed), which separate from the specular beam over
+    the cavity and are clipped by the stop if they are steep enough.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    focus : {"test", "reference"}, optional
+        Plane imaged onto the camera.
+    title : str, optional
+    """
+
+    z_ph, z_col = -0.7, 1.6
+    z_bs = 0.35
+    h = 0.8
+    lasers_z = -1.05
+    zl, yl = paraxial_ray([(lasers_z, 0.35)], lasers_z - 0.3, 0.08, 0.0, z_ph)
+    zl2, yl2 = paraxial_ray([(lasers_z, 0.35)], lasers_z - 0.3, -0.08, 0.0, z_ph)
+    band(ax, zl, yl, zl2, yl2)
+    laser(ax, lasers_z - 0.3, 0.0, length=1.2, height=0.28, text="HeNe laser")
+    lens(ax, lasers_z, 0.15)
+    stop(ax, z_ph, 0.3, openings=((0, 0.02),), width=0.03)
+    label(ax, z_ph, -0.38, "pinhole", va="top", fontsize=8)
+    u = h/(z_col - z_ph)
+    z_tf, t_tf = 2.2, 0.22
+    z_ref = z_tf + t_tf
+    z_test = z_ref + 1.6
+    band(ax, [z_ph, z_col, z_test], [0, h, h], [z_ph, z_col, z_test], [0, -h, -h])
+    lens(ax, z_col, 1.12*h, text="collimator", text_y=-1.0)
+    # transmission flat, slightly wedged; its back surface is the reference
+    ax.add_patch(_patches().Polygon([(z_tf, -0.95), (z_tf + 0.06, 0.95), (z_ref, 0.95),
+                                     (z_ref, -0.95)], closed=True, facecolor=GLASS,
+                                    edgecolor=EDGE, lw=1, zorder=3))
+    ax.plot([z_ref, z_ref], [-0.95, 0.95], color=REFERENCE, lw=2, zorder=4)
+    label(ax, z_tf + 0.4, -1.05, "transmission flat\n(back: reference)", va="top")
+    # test flat with an exaggerated ripple
+    yy = np.linspace(-0.95, 0.95, 400)
+    zz = z_test + 0.025*np.cos(2*np.pi*yy/0.16)
+    ax.add_patch(_patches().Polygon(np.r_[np.c_[zz, yy], [[z_test + 0.25, 0.95],
+                                                          [z_test + 0.25, -0.95]]],
+                                    closed=True, facecolor=GLASS, edgecolor=EDGE, lw=1, zorder=3))
+    ax.plot(zz, yy, color=TEST, lw=1.6, zorder=4)
+    label(ax, z_test + 0.12, -1.05, "test flat\n(ripple exaggerated)", va="top", color=TEST)
+    arrow(ax, z_ref, 1.12, z_test, 1.12, style="<->", text="cavity L",
+          text_pos=((z_ref + z_test)/2, 1.2), va="bottom")
+    # diffracted orders of the ripple, leaving the test surface
+    for y0 in (-0.45, 0.35):
+        for s in (-1, 1):
+            ax.plot([z_test, z_ref], [y0, y0 + s*0.18], color=TEST, lw=0.8, ls="--", zorder=3.5)
+    # plane imaged onto the camera
+    z_f = z_test if focus == "test" else z_ref
+    ax.plot([z_f, z_f], [-0.9, 0.9], color="0.15", lw=1.2, ls=":", zorder=5)
+    label(ax, z_f + (0.08 if focus == "test" else -0.08), 0.98,
+          "imaged onto\nthe camera", fontsize=8, ha="left" if focus == "test" else "right",
+          va="bottom")
+    # returning waves: beam splitter, stop, imaging lens, camera
+    w_bs = u*(z_bs - z_ph)
+    y_foc = z_bs - z_ph
+    band(ax, [z_bs - w_bs, z_bs], [0.0, y_foc], [z_bs + w_bs, z_bs], [0.0, y_foc],
+         color="#8e5ba8")
+    ax.add_patch(_patches().Rectangle((z_bs - 0.3, y_foc - 0.015), 0.27, 0.03, facecolor=METAL,
+                                      zorder=4))
+    ax.add_patch(_patches().Rectangle((z_bs + 0.03, y_foc - 0.015), 0.27, 0.03, facecolor=METAL,
+                                      zorder=4))
+    label(ax, z_bs + 0.35, y_foc, "stop", fontsize=8, ha="left")
+    y_il = y_foc + 0.45
+    band(ax, [z_bs, z_bs + 0.2, z_bs + 0.2], [y_foc, y_il, y_il + 0.5],
+         [z_bs, z_bs - 0.2, z_bs - 0.2], [y_foc, y_il, y_il + 0.5], color="#8e5ba8")
+    rotated_lens(ax, z_bs, y_il, 0.26, text="imaging lens", text_offset=0.35)
+    rotated_detector(ax, z_bs, y_il + 0.55, 0.3, text="camera", text_offset=0.4)
+    beam_splitter(ax, z_bs, 0.0, 0.7, "\\")
+    label(ax, z_bs + 0.35, -0.6, "beam\nsplitter", va="top", fontsize=8)
+    _finish(ax, (-2.4, 4.6), (-1.6, y_il + 1.0), title)
+
+
 def cgh_null_test(ax, show="orders", title=None):
     """Sketch of a null test of a concave asphere with a computer-generated
     hologram (CGH) in the converging beam of a Fizeau transmission sphere.
