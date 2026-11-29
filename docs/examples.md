@@ -493,7 +493,7 @@ notebooks/730_detectors_photon_statistics
 
 Projection lithography from the mask to the resist: imaging and resist models, rigorous masks, the projection lens and the illuminator, source and mask optimization, stochastics, and EUV.
 
-### Imaging and resist (800–807)
+### Imaging and resist (800–808)
 
 Vectorial and Hopkins imaging, process windows, resist, arbitrary layouts and double patterning.
 
@@ -505,6 +505,7 @@ Vectorial and Hopkins imaging, process windows, resist, arbitrary layouts and do
 - {doc}`805 Arbitrary mask layouts <notebooks/805_litho_arbitrary_layouts>`
 - {doc}`806 Double patterning and pitch walk <notebooks/806_litho_double_patterning>`
 - {doc}`807 3D resist profiles for contacts <notebooks/807_litho_resist_3d_contacts>`
+- {doc}`808 Wafer topography <notebooks/808_litho_wafer_topography>`
 
 ### Masks (810–816)
 
@@ -559,6 +560,7 @@ notebooks/804_litho_resist_swing
 notebooks/805_litho_arbitrary_layouts
 notebooks/806_litho_double_patterning
 notebooks/807_litho_resist_3d_contacts
+notebooks/808_litho_wafer_topography
 notebooks/810_litho_rigorous_mask
 notebooks/811_litho_mask_models
 notebooks/812_litho_fdtd_mask

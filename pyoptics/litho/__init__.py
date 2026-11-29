@@ -72,6 +72,11 @@ exchangeable:
 - `quasi_rigorous`: `QuasiRigorousMask`, Kirchhoff plus a library of
   rigorous edge spectra (edge domain decomposition), a best guess at fast
   "quasi-rigorous" mask models such as HyperLith's QuasiRig,
+- `topography`: exposure over wafer topography (steps, sloped walls,
+  patterns of earlier layers under a planarizing resist or BARC): the
+  field inside the resist from the 2D RCWA of the wafer for every source
+  point, reflective notching and the swing over topography, and the resist
+  chain of `resist` on such images,
 - `fdtd_mask`: rigorous mask diffraction with the FDTD (`FDTDMask`, the
   same interface as `RigorousMask`) for 1D and 2D layouts (contact holes),
   per source point or at normal incidence,
@@ -178,6 +183,7 @@ from .fdtd_mask import FDTDMask
 from . import rcwa2d
 from . import multilevel
 from . import quasi_rigorous
+from . import topography
 from . import multipatterning
 from .multilevel import (LevelLayout, LevelStack, ThinLevelMask, FilmLevelMask, RigorousLevelMask,
                          etch_depth_for_phase)
