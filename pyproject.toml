@@ -38,6 +38,10 @@ test = ["pytest", "pytest-xdist", "matplotlib", "sympy"]  # pytest-xdist: python
 Homepage = "https://github.com/aeberspaecher/pyoptics"
 Documentation = "https://aeberspaecher.github.io/pyoptics/"
 
+[tool.pytest.ini_options]
+# the FDTD tests that take over 8 s; skip them locally with -m "not slow"
+markers = ["slow: tests that take more than about 8 s (deselect with -m 'not slow')"]
+
 [tool.setuptools.packages.find]
 include = ["pyoptics*"]
 

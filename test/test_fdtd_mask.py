@@ -72,6 +72,7 @@ def test_lines_against_rcwa(nk, t):
     assert fm.runs == 4
 
 
+@pytest.mark.slow
 @needs_numba
 def test_2d_layout_and_hopkins():
     """Lines described as a 2D layout give the orders of the 1D layout; a

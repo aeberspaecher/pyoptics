@@ -125,6 +125,7 @@ def test_mie_series():
     assert abs(E[0] - 0.5) < 3e-3
 
 
+@pytest.mark.slow
 @pytest.mark.skipif(not fdtd.numba_available, reason="needs numba (slow with NumPy)")
 def test_sphere_against_mie():
     """V8: a dielectric sphere (n = 1.5, diameter 0.6 wavelengths) in a

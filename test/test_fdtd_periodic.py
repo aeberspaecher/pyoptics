@@ -31,6 +31,7 @@ def _two_runs(grid, structure, mode, bnd, wls, src_y=2.0, mon=(1.5, -1.5), time=
     return top.orders().m, R, T
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("mode,pol", [("Ez", "s"), ("Hz", "p")])
 def test_oblique_slab_against_thin_films(mode, pol):
     """A Bloch wave number k launches plane waves at sin(theta) = k/k0, an
