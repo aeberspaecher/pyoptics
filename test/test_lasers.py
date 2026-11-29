@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of pyoptics.lasers: line shapes, gain saturation, rate equations,
 Q switching, resonators, mode locking and the semiconductor laser."""
@@ -80,7 +79,6 @@ def test_rate_equations_steady_state_and_relaxation():
     f_meas = (len(zc) - 1)/2/(t[sel][zc[-1]] - t[sel][zc[0]])
     assert f_meas == pytest.approx(f_R, rel=0.02)
     # decay of the envelope
-    pk = np.abs(d)
     assert gamma == pytest.approx(r/(2*tau))
 
 

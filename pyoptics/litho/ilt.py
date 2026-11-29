@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Inverse lithography: a pixelated mask (and optionally a pixelated source)
 optimized by gradients through the SOCS kernels.
 
@@ -97,9 +94,10 @@ import numpy as np
 from .hopkins import TCC
 from .imaging import LithoSimulation
 from .mask import MaskLayout
+from .. import fft as _fft
 
 
-class PixelMask(object):
+class PixelMask:
     """Pixel grid of one period of a mask.
 
     Parameters
@@ -309,7 +307,7 @@ def _blur_kernel(shape, dx, dy, sigma):
 
 
 def _blur(u, K):
-    return u if K is None else np.fft.ifft2(np.fft.fft2(u)*K).real
+    return u if K is None else _fft.ifft2(_fft.fft2(u)*K).real
 
 
 def _project(u, beta, eta=0.5):
@@ -351,7 +349,7 @@ history : total cost after each beta of the continuation
 """
 
 
-class MaskOptimizer(object):
+class MaskOptimizer:
     """Inverse lithography: pixel mask (and source) optimization through
     the SOCS kernels.
 

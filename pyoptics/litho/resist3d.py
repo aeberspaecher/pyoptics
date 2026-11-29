@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Chemically amplified resist in three dimensions: contact holes and pillars.
 
 The resist chain of `pyoptics.litho.resist` (exposure, post-exposure bake
@@ -67,7 +64,7 @@ from scipy.optimize import brentq
 from .resist import LatentImage, _front, _neutralize
 
 
-class LatentImage3D(object):
+class LatentImage3D:
     """Intensity in the resist on the grid x, y (one period each, periodic),
     z (cell centers of the resist thickness); I has shape
     (len(z), len(y), len(x)). center is the feature center (x, y), opening
@@ -311,7 +308,7 @@ def develop_3d(rate, dx, dy, dz, max_sweeps=None):
     return T
 
 
-class Profile3D(object):
+class Profile3D:
     """Resist profile of a contact hole or pillar.
 
     Attributes: z (planes), theta (directions of the rays from the feature
@@ -494,7 +491,7 @@ def profile_3d(latent, arrival, develop_time, rate=None, n_theta=72):
     return Profile3D(z, theta, radius, latent.center, latent.thickness, top_loss, latent.opening)
 
 
-class ResistResult3D(object):
+class ResistResult3D:
     """Result of process_3d(): the latent image, the dose, the acid after
     exposure (acid_0) and after the bake (acid), the inhibitor concentration
     m, the development rate, the arrival times of the development front,

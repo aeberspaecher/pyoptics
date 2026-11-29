@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Focus and image blur: laser bandwidth times axial colour, and stage
 vibration.
 
@@ -78,7 +75,7 @@ def e95(fwhm, spectrum="lorentzian"):
     raise ValueError("spectrum must be 'lorentzian' or 'gaussian'")
 
 
-class FocusBlur(object):
+class FocusBlur:
     """Focus distribution from the laser spectrum and the stage MSD, and the
     blurred images.
 

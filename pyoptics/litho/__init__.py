@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Lithography imaging toolbox.
 
 The building blocks of a lithographic imaging simulation, each one

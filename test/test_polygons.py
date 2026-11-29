@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check pyoptics.polygons: moments, the exact Fourier transform of a
 polygon, point containment and clipping."""

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the wavefront shaping tools: statistics of random TMs against the
 enhancement theory and the Marchenko-Pastur law, the feedback algorithms and

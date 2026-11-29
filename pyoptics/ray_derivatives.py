@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Analytic derivatives of real ray traces with respect to the parameters of
 a system (differential ray tracing), for exact Jacobians in lens
 optimization.
@@ -72,8 +69,11 @@ Operands and constraints of `lens_optimization` with ``jac="analytic"``:
   `center_thickness()`, `edge_thickness()`, `total_length()`,
   `glass_map_constraint()`; Constraint objects of these used as penalty
   operands.
-- `off_axis.clearance_penalty()`: zero while every beam keeps its
-  clearance (the usual case), else differences.
+- `off_axis.clearance_penalty()`: from the same differential trace
+  (``points=True``: the points on every surface), the crossing of each
+  beam with the obstacle's surface and the footprint hull moving with
+  their rays; piecewise smooth like the distance (the closest crossing
+  and the nearest hull edge are held fixed).
 - **Forward differences of complete evaluations** on the systems at x + h
   of the linearization (V evaluations, `Linearization.forward_difference()`):
   everything else, e.g. own functions and other constraints.
@@ -164,7 +164,8 @@ from . import raytrace as rt
 FAILED = 1e3
 
 RayDerivatives = namedtuple("RayDerivatives", ["I", "D", "opl", "d0", "P_last", "dI", "dD",
-                                               "dopl", "dd0", "dP_last"])
+                                               "dopl", "dd0", "dP_last", "points", "dpoints"],
+                            defaults=(None, None))
 RayDerivatives.__doc__ = """Rays traced by `Linearization.trace()` and their
 derivatives with respect to the parameters of the linearization.
 
@@ -181,6 +182,11 @@ dI, dD, dd0, dP_last : (V, N, 3) arrays
     Their derivatives with respect to the V parameters.
 dopl : (V, N) array
     Derivatives of the optical paths.
+points : (S + 2, N, 3) array or None
+    With ``points=True``: the start points, the points on every surface
+    and on the image plane (global frame, as `raytrace.RayBundle.points`).
+dpoints : (V, S + 2, N, 3) array or None
+    Their derivatives.
 """
 
 # attributes of a surface that are not its shape:
@@ -471,7 +477,7 @@ class Linearization:
         return self._cached("slopes", lambda s: np.array(s._object_slopes()))
 
     # --- differential ray trace -------------------------------------------
-    def trace(self, field, px=0.0, py=0.0, aim=None):
+    def trace(self, field, px=0.0, py=0.0, aim=None, points=False):
         """Trace rays (as `raytrace.System.rays()` and `trace()`, without
         vignetting) with their derivatives.
 
@@ -483,15 +489,18 @@ class Linearization:
             Normalized pupil coordinates.
         aim : bool, optional
             Ray aiming (default: that of the system).
+        points : bool, optional
+            Also return the points on all surfaces and their derivatives
+            (RayDerivatives.points, dpoints).
 
         Returns
         -------
         RayDerivatives
         """
 
-        return self.trace_fields([field], px, py, aim)
+        return self.trace_fields([field], px, py, aim, points)
 
-    def trace_fields(self, fields, px=0.0, py=0.0, aim=None):
+    def trace_fields(self, fields, px=0.0, py=0.0, aim=None, points=False):
         """`trace()` of the same pupil points at several fields, in one
         differential trace (rays ordered field by field).
 
@@ -503,6 +512,8 @@ class Linearization:
             Normalized pupil coordinates.
         aim : bool, optional
             Ray aiming (default: that of the system).
+        points : bool, optional
+            Also return the points on all surfaces and their derivatives.
 
         Returns
         -------
@@ -529,9 +540,9 @@ class Linearization:
             pp.append(np.stack([px_, py_], axis=-1))
 
         return self._trace(np.concatenate(P), np.concatenate(d), np.concatenate(opl),
-                           np.concatenate(fxy), np.concatenate(pp), aim)
+                           np.concatenate(fxy), np.concatenate(pp), aim, points)
 
-    def _trace(self, P, d, opl, fxy, pp, aim):
+    def _trace(self, P, d, opl, fxy, pp, aim, record=False):
         S = self.system
         V = self.n_parameters
         N = len(P)
@@ -578,8 +589,12 @@ class Linearization:
         stop = S.stop_index
         correction = None
         P_last, TP_last = P, None
+        # points on every surface and their tangents (ids, T.P), if recorded
+        hits = [(P, T.ids.copy(), T.P.copy())] if record else None
         for i, s in enumerate(S.surfaces):
             if isinstance(s, rt.CoordinateBreak):
+                if record:
+                    hits.append(hits[-1])
                 continue
             o, R = frames[i]
             moved = np.flatnonzero(np.any(self.do[:, i] != 0, axis=1)
@@ -666,9 +681,13 @@ class Linearization:
             if correction is not None and i == stop:
                 self._apply_correction(T, correction, A, B)
                 launch = self._correct_launch(launch, correction, A, B)
+                if record:
+                    hits = [self._correct_points(h, correction, A, B) for h in hits]
                 T.drop([A, B])
             P_last = P
             TP_last = (T.ids.copy(), T.P.copy())
+            if record:
+                hits.append((P, TP_last[0], TP_last[1]))
         # image plane
         n_img = len(S.surfaces)
         moved = np.flatnonzero(np.any(self.do[:, n_img] != 0, axis=1)
@@ -707,8 +726,17 @@ class Linearization:
         if TP_last is not None:
             keep = TP_last[0] < V
             dPl[TP_last[0][keep]] = TP_last[1][keep]
+        pts = dpts = None
+        if record:
+            hits.append((P_img, ids, TP_img))
+            pts = np.stack([h[0] for h in hits])
+            dpts = np.zeros((V, len(hits), N, 3))
+            for k, (_, h_ids, h_TP) in enumerate(hits):
+                keep = h_ids < V
+                dpts[h_ids[keep], k] = h_TP[keep]
 
-        return RayDerivatives(I, D, opl, d0, P_last, out[0], out[1], out[2], dd0, dPl)
+        return RayDerivatives(I, D, opl, d0, P_last, out[0], out[1], out[2], dd0, dPl,
+                              pts, dpts)
 
     @staticmethod
     def _pad(arr, ids):
@@ -748,6 +776,24 @@ class Linearization:
         T.P[:m] += ca[..., None]*T.P[ra] + cb[..., None]*T.P[rb]
         T.d[:m] += ca[..., None]*T.d[ra] + cb[..., None]*T.d[rb]
         T.opl[:m] += ca*T.opl[ra] + cb*T.opl[rb]
+
+    @staticmethod
+    def _correct_points(hit, correction, A, B):
+        """A recorded surface point in front of the stop: the aiming
+        correction on its tangents (as `_apply_correction()`)."""
+
+        P, h_ids, h_TP = hit
+        ids, ca, cb = correction
+        pos = {v: k for k, v in enumerate(h_ids)}
+        if A not in pos:
+            return hit
+        out = np.zeros((len(ids),) + h_TP.shape[1:])
+        for k, v in enumerate(ids):
+            if v in pos:
+                out[k] = h_TP[pos[v]]
+        out += ca[..., None]*h_TP[pos[A]] + cb[..., None]*h_TP[pos[B]]
+
+        return P, ids.copy(), out
 
     @staticmethod
     def _correct_launch(launch, correction, A, B):

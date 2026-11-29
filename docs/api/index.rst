@@ -83,6 +83,7 @@ Imaging and ray tracing
    pyoptics.superresolution
    pyoptics.schlieren
    pyoptics.raytrace
+   pyoptics.lens_catalog
    pyoptics.cad
    pyoptics.lens_files
    pyoptics.nsrt

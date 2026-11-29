@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the HG/LG mode decomposition, M² from the mode content, LP fibre
 modes and coupling efficiencies against analytical results.

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the lens heating model (pyoptics.litho.heating): the heat flow in a
 plate against the analytic solutions, the power schedule and the exact time

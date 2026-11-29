@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Illumination sources for lithographic imaging.
 
 A source is a set of mutually incoherent points (s_x, s_y) in the sigma
@@ -57,7 +54,7 @@ import numpy as np
 from ..vectorial_imaging import _angle_dist, _polarization_states, _sigma_grid as _grid
 
 
-class Illumination(object):
+class Illumination:
     """Partially coherent, polarized illumination.
 
     Parameters

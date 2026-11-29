@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of pyoptics.billiard (bounce map, open dielectric billiard and
 boundary Husimi functions) and of the Husimi function of an FDFD mode."""

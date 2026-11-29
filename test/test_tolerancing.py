@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the Monte Carlo tolerancing: distributions, the tolerances against
 the sensitivities of `raytrace.System`, the performance vectors, focus

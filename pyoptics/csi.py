@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Coherence scanning interferometry (CSI), also called white-light
 interferometry or scanning white-light interferometry: surface heights
 from the coherence envelope and the phase of broadband fringes.

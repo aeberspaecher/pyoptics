@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check pyoptics.litho.source_opt: pixel groups, linearity of the
 responses against the full simulation, optimality against standard shapes,

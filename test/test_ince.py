@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the Ince polynomials and Ince-Gaussian modes: the Ince equation,
 normalization, orthogonality, the LG and HG limits, propagation and the ABCD

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Module that defines image processing classes.
 
 The following processors are defined:
@@ -34,7 +31,7 @@ from .fft import fft2, ifft2
 from .utils import center_of_mass, freq_grid
 
 
-class ImageProcessor(object):
+class ImageProcessor:
     """Base class for all image processor.
 
     All derived classes need to

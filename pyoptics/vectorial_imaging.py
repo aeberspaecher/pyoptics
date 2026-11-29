@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Vectorial, partially coherent imaging (Abbe's method), e.g. for
 lithography.
 

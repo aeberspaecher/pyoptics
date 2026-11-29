@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the chirp-z transform and the propagators onto free output windows.
 
@@ -16,7 +15,7 @@ import numpy as np
 import pytest
 
 from pyoptics.analytical import airy_pattern
-from pyoptics.fft import FT, czt, inv_FT, zoom_FT, zoom_inv_FT
+from pyoptics.fft import FT, czt, zoom_FT, zoom_inv_FT
 from pyoptics.imaging import get_psf
 from pyoptics.propagators import (far_field, fraunhofer, fraunhofer_scaled,
                                   fresnel_rescaling, fresnel_scaled,

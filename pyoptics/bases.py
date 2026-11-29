@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Module for basis sets.
 
 In optics, different basis sets are used to describe fields in the plane, e.g.
@@ -25,7 +22,7 @@ analytical solution", J. Opt. Soc. Am. A 24, 2994-3016 (2007).
 """
 
 from abc import ABCMeta, abstractmethod
-from functools import lru_cache
+from functools import cache
 from math import sqrt, floor, ceil
 
 import numpy as np
@@ -38,7 +35,7 @@ from .utils import (kronecker_delta, weight_grid, simpson_weights, sgn,
                     scalar_product_without_weights,
                     scalar_product, ensure_meshgrid,
                     )
-from .masks import (circular_mask, rectangular_mask, annular_mask, to_bool)
+from .masks import (circular_mask, rectangular_mask, to_bool)
 
 # TODO: reintroduce scalar/inner product in BasisSet? this allowed for inner products that respected the mask/support automatically
 
@@ -72,7 +69,7 @@ def local_coordinates(x, y, x0=0.0, y0=0.0, angle=0.0):
     return c*dx + s*dy, -s*dx + c*dy
 
 
-class BasisSet(object):
+class BasisSet:
     """Base class for all basis sets. Should not be instantiated directly.
     """
 
@@ -333,7 +330,7 @@ class PresampledBasisSet(BasisSet):
             Keyword arguments to hand over basis_type on instantiation.
         """
 
-        super(PresampledBasisSet, self).__init__(x, y)
+        super().__init__(x, y)
 
         self.basis = basis_type(x, y, **kwargs)
         self.sampled_funcs = {}
@@ -391,7 +388,7 @@ def fringe_to_n_m(j):
     return int(n), int(m)
 
 
-@lru_cache(maxsize=None)
+@cache
 def _fringe_zernike_R_nm_coeffs(n, m):
     """Coefficients of R_nm (cached, read-only).
 
@@ -548,7 +545,7 @@ def noll_zernike_norm_factor(n, m):
     return sqrt(2*(n + 1)/(1 + (m == 0)))
 
 
-@lru_cache(maxsize=None)
+@cache
 def _zernike_P_coeffs(n, m):
     """Coefficients of P with R_n^abs(m)(rho) = rho**abs(m) P(rho**2) (highest first)."""
 
@@ -694,7 +691,7 @@ class FringeZernikes(BasisSet):
             e.g. Z_2 (x tilt) rotated by pi/2 equals Z_3 (y tilt).
         """
 
-        super(FringeZernikes, self).__init__(x-x0, y-y0)
+        super().__init__(x-x0, y-y0)
 
         self.R_norm = R_norm
         self.x0, self.y0, self.angle = x0, y0, angle
@@ -827,7 +824,7 @@ class TensorProductBasis(BasisSet, metaclass=ABCMeta):
             counterclockwise.
         """
 
-        super(TensorProductBasis, self).__init__(x, y)
+        super().__init__(x, y)
         self.a = a
         self.b = b
         self.x0 = x0
@@ -915,7 +912,7 @@ class LegendrePolynomials(TensorProductBasis):
     """
 
     def __init__(self, x, y, a=1.0, b=1.0, x0=0.0, y0=0.0, angle=0.0):
-        super(LegendrePolynomials, self).__init__(x, y, a, b, x0, y0, angle)
+        super().__init__(x, y, a, b, x0, y0, angle)
         self._has_norm = True
 
     def eval_1d(self, t, n):
@@ -1080,7 +1077,7 @@ class NumericallyOrthogonalized(PresampledBasisSet):
         lead to higher values. Use RescaledBasis to rescale.
         """
 
-        super(NumericallyOrthogonalized, self).__init__(x, y, basis_type=basis_type,
+        super().__init__(x, y, basis_type=basis_type,
                                                         indices=indices,
                                                         **kwargs)
 
@@ -1199,7 +1196,7 @@ class RescaledBasis(BasisSet):
             Handed to basis_type on instantiation.
         """
 
-        super(RescaledBasis, self).__init__(x, y)
+        super().__init__(x, y)
         self.mask = mask  # store new mask, used in evaluation
         self._basis = basis_to_rescale_type(x, y, **kwargs)  # instantiate basis for new aperture
         self.scale_func = scale_func

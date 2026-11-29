@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Masks for lithographic imaging: layouts (geometry) and mask stacks
 (materials and the model that turns them into transmissions).
 
@@ -87,7 +84,6 @@ A. K.-K. Wong, "Resolution Enhancement Techniques in Optical Lithography", SPIE
 Press (2001).
 """
 
-import warnings
 
 import numpy as np
 
@@ -243,8 +239,6 @@ def _check_overlaps(polygons, pitch_x, pitch_y, n=256):
     on an n x n grid of points in one period (overlaps thinner than a grid
     step can go unnoticed)."""
 
-    x = -pitch_x/2 + (np.arange(n) + 0.5)*pitch_x/n
-    y = -pitch_y/2 + (np.arange(n) + 0.5)*pitch_y/n
     count = np.zeros((n, n), dtype=int)
     for P in polygons:
         lo, hi = P.min(axis=0), P.max(axis=0)
@@ -319,7 +313,7 @@ def _rect_coeffs(m, P, center, size):
     return size/P*np.sinc(m*size/P)*np.exp(-2j*np.pi*m*center/P)
 
 
-class MaskLayout(object):
+class MaskLayout:
     """Geometry of one period of a mask.
 
     Parameters
@@ -865,7 +859,7 @@ def gds_polygons(source, layer=None, datatype=None):
 
 # mask stacks:
 
-class BoundaryLayer(object):
+class BoundaryLayer:
     """Boundary layer at the absorber edges.
 
     Parameters
@@ -886,7 +880,7 @@ class BoundaryLayer(object):
         return np.diag([self.t_TM, self.t_TE]), np.diag([self.t_TE, self.t_TM])
 
 
-class ThinMask(object):
+class ThinMask:
     """Kirchhoff (thin mask) model with given transmissions.
 
     Parameters
@@ -958,7 +952,7 @@ class ThinMask(object):
         return self.t_clear*eye, self.t_absorber*eye
 
 
-class FilmMask(object):
+class FilmMask:
     """Mask whose absorber is a thin film stack on the mask blank.
 
     Light comes from the blank (substrate_n), passes the absorber layers in

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the PV bands and hotspot checks of pyoptics.litho.pvband: mask
 bias, periodic labels, pinch, bridge, open, short, missing and extra

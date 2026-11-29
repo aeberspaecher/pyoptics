@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Interferometry: simulation of interferograms, phase-shifting
 interferometry (PSI) and Fourier-transform fringe analysis (Takeda).
 
@@ -799,11 +796,11 @@ def fourier_fringe_analysis(I, x, y, carrier=None, window="tophat",
     k_nyq = pi/max(get_dx(x), get_dx(y))
     if np.max(np.abs(k_c)) + radius > k_nyq:
         warnings.warn("the sideband window reaches beyond the Nyquist "
-                      "frequency: the carrier is too large for the sampling")
+                      "frequency: the carrier is too large for the sampling", stacklevel=2)
     dk = 2*pi/(len(x)*get_dx(x))
     if k_c_abs < 4*dk:
         warnings.warn("the carrier is less than 4 fringes across the field: "
-                      "zero order and sideband overlap")
+                      "zero order and sideband overlap", stacklevel=2)
 
     mean = np.mean(I)
     apod = np.outer(_tukey(I.shape[0], apodize), _tukey(I.shape[1], apodize))
@@ -836,7 +833,7 @@ def fourier_fringe_analysis(I, x, y, carrier=None, window="tophat",
         if captured < 0.9:
             warnings.warn("the sideband window holds only {:.0f} % of the "
                           "sideband power: orders overlap or the window is "
-                          "too small, increase the carrier".format(100*captured))
+                          "too small, increase the carrier".format(100*captured), stacklevel=2)
 
     if not remove_carrier:
         phase = _wrap(phase + k_c[0]*X + k_c[1]*Y)

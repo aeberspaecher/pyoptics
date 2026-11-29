@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Delano's y-ybar diagram: first order layout of optical systems.
 
 Delano (1963) plotted the height ybar of the paraxial chief ray against the

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Rigorous coupled wave analysis (RCWA, Fourier modal method) of 1D
 lamellar gratings, for rigorous (thick) mask diffraction.
 
@@ -79,7 +76,7 @@ import numpy as np
 from .mask import FilmMask, _rect_coeffs
 
 
-class Layer(object):
+class Layer:
     """A lamellar layer.
 
     Parameters
@@ -243,20 +240,22 @@ def _layer_modes(layer, period, m_all, Kx, Ky, factorization):
     I = np.eye(N)
 
     # eigenproblems for the distinct k_x
+    # (the K matrices are diagonal: products with them are row and column
+    # scalings, kx[:, None]*M = diag(kx) @ M and M*kx[None, :] = M @ diag(kx))
     kx_unique, index = np.unique(np.round(Kx[:, 0], 12), return_inverse=True)
-    KXu = Kx[np.unique(index, return_index=True)[1]][:, :, None]*I
-    b2_TE, U = np.linalg.eig(E - KXu @ KXu)
-    b2_TM, Vh = np.linalg.eig(E_x @ (I - KXu @ E_inv @ KXu))
+    kxu = Kx[np.unique(index, return_index=True)[1]]
+    b2_TE, U = np.linalg.eig(E - (kxu**2)[:, :, None]*I)
+    b2_TM, Vh = np.linalg.eig(E_x @ (I - kxu[:, :, None]*E_inv*kxu[:, None, :]))
     b2_TE, U, b2_TM, Vh = b2_TE[index], U[index], b2_TM[index], Vh[index]
 
     ky = Ky[:, None]
     g_TE, g_TM = _sqrt_branch(b2_TE - ky**2), _sqrt_branch(b2_TM - ky**2)
-    KX = Kx[:, :, None]*I
+    kx = Kx[:, :, None]
     k3 = Ky[:, None, None]
-    KeK = KX @ E_inv
     # V_TE = Q [0; u]/gamma, W_TM = P [0; v]/gamma
-    V_TE = np.concatenate([KX @ KX @ U - E @ U, k3*(KX @ U)], axis=1)/g_TE[:, None, :]
-    W_TM = np.concatenate([(I - KeK @ KX) @ Vh, -k3*(E_inv @ KX @ Vh)], axis=1)/g_TM[:, None, :]
+    V_TE = np.concatenate([kx**2*U - E @ U, k3*(kx*U)], axis=1)/g_TE[:, None, :]
+    W_TM = np.concatenate([Vh - kx*(E_inv @ (kx*Vh)), -k3*(E_inv @ (kx*Vh))],
+                          axis=1)/g_TM[:, None, :]
     zeros = np.zeros_like(U)
     W = np.concatenate([np.concatenate([zeros, U], axis=1), W_TM], axis=2)
     V = np.concatenate([V_TE, np.concatenate([zeros, Vh], axis=1)], axis=2)
@@ -264,7 +263,7 @@ def _layer_modes(layer, period, m_all, Kx, Ky, factorization):
     return W, V, np.concatenate([g_TE, g_TM], axis=1)
 
 
-class RCWAResult(object):
+class RCWAResult:
     """Result of rcwa(): orders m, K_x (shape (B, N)), K_y (B,), K_z in the
     incidence and exit media (B, N), and the Jones matrices of the
     reflected and transmitted orders, r and t of shape (B, N, 2, 2) (out
@@ -326,11 +325,9 @@ def rcwa(period, layers, wavelength, k_x=0.0, k_y=0.0, n_in=1.0, n_out=1.0, n_or
     """
 
     m = np.arange(-n_orders, n_orders + 1)
-    N = len(m)
     m_all = np.arange(-2*n_orders, 2*n_orders + 1)
     k_x, k_y = np.broadcast_arrays(np.atleast_1d(np.asarray(k_x, dtype=float)),
                                    np.atleast_1d(np.asarray(k_y, dtype=float)))
-    B = len(k_x)
     Kx = k_x[:, None] + m[None, :]*wavelength/period
     Ky = np.asarray(k_y, dtype=float)
     k0 = 2*np.pi/wavelength
@@ -417,7 +414,7 @@ def _solve(layers, modes, Kx, Ky, i0, n_in, n_out, k0):
     return jones(r), jones(T), Kz_in, Kz_out
 
 
-class RigorousMask(object):
+class RigorousMask:
     """Mask stack computed rigorously (RCWA) for 1D and 2D layouts.
 
     2D layouts (rectangles, e.g. contact holes) use the crossed grating
@@ -617,7 +614,7 @@ class RigorousMask(object):
         return out
 
 
-class Calibration(object):
+class Calibration:
     """Result of calibrate_boundary_layer(): the boundary_layer, the stack
     with the boundary layer, the scanned widths, the relative rms residual
     of the order amplitudes for each width (TE and TM together) and the

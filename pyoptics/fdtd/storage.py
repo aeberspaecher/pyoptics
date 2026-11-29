@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Saving and loading monitor data.
 
 Results are dictionaries of NumPy arrays plus scalar attributes. They are
@@ -20,8 +17,8 @@ def _is_hdf5(path):
 def _h5py():
     try:
         import h5py
-    except ImportError:   # pragma: no cover - depends on the installation
-        raise ImportError("HDF5 files need h5py: pip install pyoptics[hdf5]")
+    except ImportError as err:   # pragma: no cover - depends on the installation
+        raise ImportError("HDF5 files need h5py: pip install pyoptics[hdf5]") from err
     return h5py
 
 
@@ -73,7 +70,7 @@ def load(path):
     return arrays, attrs
 
 
-class FrameWriter(object):
+class FrameWriter:
     """Appends frames to a growing, chunked and gzip compressed HDF5
     dataset (used by Snapshots(path=...))."""
 

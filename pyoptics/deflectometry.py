@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Phase measuring deflectometry (PMD): the shape of specular surfaces
 from the distorted reflection of fringes on a screen.
 
@@ -82,7 +79,7 @@ from .freeform import integrate_gradient
 from .structured_light import intersect_depth
 
 
-class Screen(object):
+class Screen:
     """A flat screen (monitor) that shows the fringe patterns.
 
     Parameters

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for pyoptics.interpolator (trigonometric interpolation, Gibbs
 windows) and the Fourier threshold CD of litho.metrics."""

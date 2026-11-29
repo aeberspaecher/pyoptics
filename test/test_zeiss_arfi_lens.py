@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the water immersion ArF lens of US 7,187,503 B2 (raytrace.
 zeiss_arfi_lens()) and the ray aiming its high NA needs.

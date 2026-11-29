@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the analytic derivatives of real ray traces (differential ray
 tracing) against central differences of complete traces: mirror systems
@@ -92,6 +91,16 @@ def test_mirror_trace_derivatives(aim, focus):
                        f(dls.system), rtol=0, atol=1e-9)
     err = rel_errors(stacked(rd), lin.finite_difference(f))
     assert np.all(err < 1e-5), dict(zip([v.name for v in TMA_VARIABLES], err))
+    # the points on the surfaces and the image plane (points=True; the start
+    # points may move along the rays, which changes nothing)
+    rd = lin.trace(field, px, py, points=True)
+
+    def g(system):
+        return system.trace(system.rays(field, px, py), clip=False).points[1:].ravel()
+
+    assert np.allclose(rd.points[1:].ravel(), g(dls.system), rtol=0, atol=1e-9)
+    J = rd.dpoints[:, 1:].reshape(len(TMA_VARIABLES), -1).T
+    assert np.all(rel_errors(J, lin.finite_difference(g)) < 1e-4)
 
 
 def q2d_tma():
@@ -403,8 +412,8 @@ def test_off_axis_operands_constraint_penalties_and_forward_differences():
     r, J = clear.linearize(lin)
     assert np.all(r == 0) and np.all(J == 0) and np.all(clear(dls.system) == 0)
     assert np.allclose(lin.finite_difference(clear), 0.0)
-    with pytest.raises(NotImplementedError):
-        tight.linearize(lin)
+    r, J = tight.linearize(lin)  # violated: analytic too
+    assert np.any(r > 0) and J.shape == (len(r), len(variables)) and np.any(J != 0)
     r, J = penalty.linearize(lin)
     assert r[0] > 0 and np.allclose(r, penalty(dls.system))
     assert np.all(rel_errors(J, lin.finite_difference(penalty)) < 1e-4)
@@ -418,6 +427,54 @@ def test_off_axis_operands_constraint_penalties_and_forward_differences():
     dls.jac = "analytic"
     J2 = dls.jacobian()[0]
     assert np.max(np.abs(J1 - J2)) < 1e-3*np.max(np.abs(J1))
+
+
+def _central(op, dls, x, steps):
+    cols = []
+    for v in range(len(x)):
+        h = steps[v]
+        e = np.zeros(len(x))
+        e[v] = h
+        cols.append((op(dls.system_at(x + e)) - op(dls.system_at(x - e)))/(2*h))
+    return np.array(cols).T
+
+
+@pytest.mark.parametrize("system,variables", [
+    ("cook", [lo.Curvature(0), lo.Conic(0), lo.Curvature(1), lo.Thickness(1), lo.Conic(2),
+              lo.Thickness(0), lo.Thickness(2), lo.Tilt(2, 0), lo.Decenter(1, 1),
+              lo.ImageTilt(0)]),
+    ("freeform", TMA_VARIABLES)])
+@pytest.mark.parametrize("aim", [True, False])
+def test_clearance_penalty_jacobian(system, variables, aim):
+    """Analytic derivatives of violated beam clearances against central
+    differences (where the distance is smooth: the closest crossing and the
+    nearest hull edge stay the same over both steps)."""
+    deg = np.pi/180
+    if system == "cook":
+        s = oa.cook_tma(600.0, 4.0, 4*deg, prescription=(-2/3, 0.2, -1/3, 4/9),
+                        aperture_offset=-2.0)
+        F = oa.rectangular_field((0, 3*deg), (1.5*deg, 0.5*deg), (3, 3))
+    else:
+        s = freeform_tma()
+        F = [(0.0, np.radians(3.0)), (np.radians(0.5), np.radians(3.0)), (0.0, np.radians(2.5))]
+    s.ray_aiming = aim
+    d = oa.beam_clearance(s, F, rings=(0.5, 1.0), spokes=12).distance
+    minimum = np.max(d[np.isfinite(d)]) + 1.0  # every crossing violates it
+    op = oa.clearance_penalty(F, minimum=minimum, rings=(0.5, 1.0), spokes=12)
+    dls = lo.DampedLeastSquares(s, variables, [op])
+    lin = dls.linearization()
+    r, J = op.linearize(lin)
+    assert np.allclose(r, op(dls.system), rtol=1e-9, atol=1e-9)
+    act = np.flatnonzero(r)
+    assert len(act) >= 3
+    G1, G2 = _central(op, dls, lin.x, 10*lin.h)[act], _central(op, dls, lin.x, lin.h)[act]
+    smooth = np.abs(G1 - G2) <= 1e-4*np.maximum(np.abs(G2), 1e-3)
+    assert np.mean(smooth) > 0.7
+    err = np.abs(J[act] - G2)/np.maximum(np.abs(G2), 1e-3)
+    assert np.all(err[smooth] < 1e-3), err
+    # the optimizer with jac="analytic" uses them
+    dls.jac = "analytic"
+    assert np.allclose(dls.jacobian()[0], J)
 
 
 def toric_lens():

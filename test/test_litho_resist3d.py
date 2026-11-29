@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the 3D resist model of pyoptics.litho.resist3d.
 

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the lens correction module
 (notebook 615, distortion, lateral colour and lens shading correction)."""

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Rainbows: rays through a spherical drop, Descartes' angles and Airy's
 theory of the bow.
 
@@ -89,6 +86,7 @@ from collections import namedtuple
 import numpy as np
 
 from .interfaces import R_p, R_s, T_p, T_s
+from .geometry import refract
 
 
 __all__ = ["refraction_angle", "deviation", "scattering_angle", "descartes",
@@ -195,17 +193,6 @@ def fresnel_factors(i, n, k):
     return np.real(eps_s), np.real(eps_p)
 
 
-def _refract(d, N, mu):
-    """Refract the directions d at normals N facing the incident rays
-    (N.d < 0), mu = n1/n2."""
-
-    cos_i = -np.sum(d*N, axis=-1)
-    with np.errstate(invalid="ignore"):
-        cos_t = np.sqrt(1 - mu**2*(1 - cos_i**2))
-
-    return mu*d + (mu*cos_i - cos_t)[:, None]*N
-
-
 def trace_drop(x, y, n, k=1, radius=1.0):
     """Exact ray trace of rays parallel to +z through a drop at the origin.
 
@@ -242,7 +229,7 @@ def trace_drop(x, y, n, k=1, radius=1.0):
     if k == -1:
         d = d - 2*np.sum(d*N_out, axis=-1)[:, None]*N_out
     else:
-        d = _refract(d, N_out, 1.0/n)
+        d = refract(d, N_out, 1.0, n)
         for j in range(k + 1):
             t = -2*np.sum(Q*d, axis=-1)
             Q = Q + t[:, None]*d
@@ -252,7 +239,7 @@ def trace_drop(x, y, n, k=1, radius=1.0):
             if j < k:
                 d = d - 2*np.sum(d*N_out, axis=-1)[:, None]*N_out
             else:
-                d = _refract(d, -N_out, n)
+                d = refract(d, -N_out, n, 1.0)
     points.append(Q + a*d)
     b = np.hypot(x, y)
     i = np.arcsin(np.clip(b/a, 0, 1))

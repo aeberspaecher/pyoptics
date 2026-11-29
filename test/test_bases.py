@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 import numpy as np
 
@@ -35,7 +34,7 @@ def test_fit_gridded(Z):
 
     sampled = Z(inds, coeffs)
 
-    inds_fitted = indices=np.arange(1,100+1)
+    inds_fitted = np.arange(1, 100+1)
     coeffs_fitted = Z.coeffs_from_field(sampled, inds_fitted)
     assert np.all(np.isclose(_select_from_indexed(coeffs_fitted, inds_fitted, inds), coeffs))
 
@@ -54,7 +53,7 @@ def test_fit_scattered(Z):
     x = 5*rng.random(300) - 2.5
     y = 5*rng.random(300) - 2.5
 
-    inds_fitted = indices=np.arange(1,100+1)
+    inds_fitted = np.arange(1, 100+1)
     data = Z(inds, coeffs, x, y)
     coeffs_fitted = Z.coeffs_from_scattered(x, y, data, inds_fitted)
     assert np.all(np.isclose(_select_from_indexed(coeffs_fitted, inds_fitted, inds), coeffs))

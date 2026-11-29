@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for the gradient-index ray tracer pyoptics.grin, against the
 closed form ray paths of the Luneburg lens, Maxwell's fish-eye, the

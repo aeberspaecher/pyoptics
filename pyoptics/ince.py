@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Ince-Gaussian beams: the paraxial modes in elliptic coordinates.
 
 The paraxial wave equation separates in Cartesian coordinates

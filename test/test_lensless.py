@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the lensless imaging tools against analytical results: the on-axis
 Fresnel intensity of a pinhole, the delta correlation of MURAs, exact coded

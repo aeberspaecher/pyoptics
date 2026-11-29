@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check pyoptics.litho.rcwa2d: RCWA of crossed gratings.
 

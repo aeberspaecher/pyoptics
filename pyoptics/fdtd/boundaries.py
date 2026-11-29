@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Boundary conditions: convolutional PML, PEC walls, periodicity and
 Bloch periodicity.
 
@@ -33,7 +30,7 @@ Finite-Difference Time-Domain Method", 3rd ed., Artech House (2005), chapter
 import numpy as np
 
 
-class PML(object):
+class PML:
     """Absorbing layer of the given number of cells on both ends of an axis.
 
     Parameters
@@ -91,7 +88,7 @@ PEC = "pec"
 PERIODIC = "periodic"
 
 
-class Bloch(object):
+class Bloch:
     """Bloch-periodic boundary along an axis: F(x + L) = F(x) exp(i k L)
     for all fields, with L the length of the domain along the axis.
 

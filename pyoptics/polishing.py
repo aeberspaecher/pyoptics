@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Surface errors left by grinding and polishing, as maps for the ray trace.
 
 An optical surface departs from its design on all lateral scales, and the
@@ -110,6 +107,7 @@ import numpy as np
 from numpy import pi
 
 from .bases import fringe_zernike
+from . import fft as _fft
 
 
 FWHM_TO_SIGMA = 1/(2*np.sqrt(2*np.log(2)))
@@ -291,7 +289,7 @@ def random_surface(x, y, psd, rms=None, seed=None):
     noise = (rng.standard_normal(FX.shape) + 1j*rng.standard_normal(FX.shape))/np.sqrt(2)
     # complex coefficients with <|c|**2> = psd*df; the real part keeps half
     # of the variance of each pair (f, -f), hence sqrt(2):
-    Z = np.real(np.fft.ifft2(noise*amp))*Nx*Ny*np.sqrt(2)
+    Z = np.real(_fft.ifft2(noise*amp))*Nx*Ny*np.sqrt(2)
     Z -= Z.mean()
     if rms is not None:
         Z *= rms/np.sqrt(np.mean(Z**2))
@@ -331,7 +329,7 @@ def radial_psd(x, y, Z, n_bins=None, window=True):
         w = np.outer(np.hanning(Ny), np.hanning(Nx))
         Z = Z*w/np.sqrt(np.mean(w**2))
     FX, FY, dx, dy = _frequencies(x, y)
-    P = np.abs(np.fft.fft2(Z))**2*dx*dy/(Nx*Ny)
+    P = np.abs(_fft.fft2(Z))**2*dx*dy/(Nx*Ny)
     f = np.hypot(FX, FY).ravel()
     n_bins = n_bins or min(Nx, Ny)//2
     f_max = min(0.5/dx, 0.5/dy)
@@ -387,7 +385,7 @@ def band_filter(x, y, Z, f_low=0.0, f_high=np.inf):
     FX, FY, _, _ = _frequencies(x, y)
     f = np.hypot(FX, FY)
 
-    return np.real(np.fft.ifft2(np.fft.fft2(Z)*((f >= f_low) & (f < f_high))))
+    return np.real(_fft.ifft2(_fft.fft2(Z)*((f >= f_low) & (f < f_high))))
 
 
 def remove_zernikes(X, Y, Z, norm_radius, n_terms=36, centre=(0.0, 0.0)):

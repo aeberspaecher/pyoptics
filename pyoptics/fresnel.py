@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Fresnel lenses: design, ray tracing with real facets, and the way back.
 
 A Fresnel lens keeps the surface slopes of a thick refracting lens (its

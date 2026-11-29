@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check Manhattan polygon layouts (pyoptics.litho.mask) and the OPC
 helpers of pyoptics.litho.opc: fragments, edge placement errors, model-based

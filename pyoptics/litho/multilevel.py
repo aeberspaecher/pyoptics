@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Masks with more than two transmission levels: alternating phase shift
 masks (0/180 degree etch), tri-tone attenuated PSMs (clear, attenuated,
 opaque) and any other mask whose layout has several kinds of region.
@@ -91,7 +88,7 @@ class LevelLayout(MaskLayout):
 
     def __init__(self, pitch_x, pitch_y, features, background="absorber", tone="dark", name=None):
         features = [tuple(f) for f in features]
-        super(LevelLayout, self).__init__(pitch_x, pitch_y, [f[:4] for f in features], tone,
+        super().__init__(pitch_x, pitch_y, [f[:4] for f in features], tone,
                                           name or "level layout")
         self.feature_levels = [str(f[4]) for f in features]
         self.background = str(background)
@@ -388,7 +385,7 @@ class LevelLayout(MaskLayout):
 
 # mask stacks:
 
-class ThinLevelMask(object):
+class ThinLevelMask:
     """Kirchhoff (thin mask) model with given transmissions per level.
 
     Parameters
@@ -455,7 +452,7 @@ class ThinLevelMask(object):
         return J["clear"], J.get("absorber", 0*J["clear"])
 
 
-class LevelStack(object):
+class LevelStack:
     """Materials of a multi-level mask (shared by its mask models).
 
     Parameters
@@ -694,7 +691,7 @@ class RigorousLevelMask(LevelStack):
 
     def __init__(self, slices, levels, substrate_n=1.563, exit_n=1.0, reference="clear", normalize=True,
                  n_orders=None, factorization="li", incidence="per_point", name=None):
-        super(RigorousLevelMask, self).__init__(slices, levels, substrate_n, exit_n, reference, normalize,
+        super().__init__(slices, levels, substrate_n, exit_n, reference, normalize,
                                                 name)
         if incidence not in ("per_point", "normal"):
             raise ValueError("incidence must be 'per_point' or 'normal'")

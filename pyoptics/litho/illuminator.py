@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Ray traced KrF illuminator: from the secondary source to the reticle.
 
 The illuminator sets the pupil fill (sigma, annular) of a projection lens
@@ -68,7 +65,8 @@ from collections import namedtuple
 import numpy as np
 
 from .illumination import Illumination
-from ..raytrace import Rays, fused_silica, zeiss_krf_rema, zeiss_zoom_axicon
+from ..lens_catalog import fused_silica, zeiss_krf_rema, zeiss_zoom_axicon
+from ..raytrace import Rays
 
 
 ReticleRays = namedtuple("ReticleRays", ["points", "directions", "sigma"])
@@ -96,7 +94,7 @@ def _fold(u, width):
     return np.where(odd, width - v, v) - width/2, np.where(odd, -1.0, 1.0)
 
 
-class KrFIlluminator(object):
+class KrFIlluminator:
     """Ray traced KrF illuminator with zoom-axicon, glass rod and REMA
     objective, see the module docstring.
 

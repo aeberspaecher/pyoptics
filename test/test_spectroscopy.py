@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test line shapes, Kramers-Kronig, Fourier transform spectroscopy,
 Fabry-Perot and Lyot filters against closed forms."""

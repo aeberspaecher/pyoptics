@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Rigorous mask diffraction with the FDTD (pyoptics.fdtd), for 1D and 2D
 layouts.
 
@@ -59,7 +56,7 @@ import numpy as np
 from .rcwa import RigorousMask
 
 
-class _LayoutRegion(object):
+class _LayoutRegion:
     """Absorber (or clear) region of a periodic layout in a slab of z, at
     mask scale: contains(x, y, z) for the FDTD."""
 
@@ -141,7 +138,7 @@ class FDTDMask(RigorousMask):
 
     def __init__(self, layers, substrate_n=1.563, exit_n=1.0, spacing=None, incidence="per_point",
                  time=40.0, normalize=True, backend="auto", name=None):
-        super(FDTDMask, self).__init__(layers, substrate_n, exit_n, normalize=normalize,
+        super().__init__(layers, substrate_n, exit_n, normalize=normalize,
                                        name=name or "FDTD mask")
         if incidence not in ("per_point", "normal"):
             raise ValueError("incidence must be 'per_point' or 'normal'")

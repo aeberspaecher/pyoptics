@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of pyoptics.litho.stochastics, flare and focus_blur (notebook 832,
 litho stochastics, flare and focus blur)."""

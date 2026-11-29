@@ -17,12 +17,7 @@ agree with NumPy to rounding (about 1e-12 of the lengths), not bit for bit.
 
 import numpy as np
 
-try:
-    import numba as nb
-except ImportError:  # pragma: no cover - depends on the installation
-    nb = None
-
-available = nb is not None
+from ._numba import available, nb
 
 # surface kinds:
 STANDARD, BREAK, IDEAL, AXICON, TOROID, BICONIC, QBFS, QCON, Q2D, QCONQ2D = range(10)
@@ -489,7 +484,15 @@ def trace(P, d, opl, frames, surfaces, kinds, n, clip):
         reflected or (clip) vignetted, from that surface on.
     """
 
-    S, N = len(surfaces), len(P)
+    return run(pack(frames, surfaces, kinds), P, d, opl, n, clip)
+
+
+def pack(frames, surfaces, kinds):
+    """The surface parameters as the arrays of the kernel (independent of
+    the rays: computed once while a system is fixed, e.g. while rays are
+    aimed, and reused by run())."""
+
+    S = len(surfaces)
     O = np.zeros((S, 3))
     R = np.zeros((S, 3, 3))
     c, K, cone, f = np.zeros(S), np.zeros(S), np.zeros(S), np.zeros(S)
@@ -559,14 +562,24 @@ def trace(P, d, opl, frames, surfaces, kinds, n, clip):
         g_coef[k, :len(coef)] = coef
         if len(coef) > 1:
             g_dcoef[k, :len(coef) - 1] = np.polynomial.chebyshev.chebder(coef)
+    return (O, R, np.asarray(kinds, dtype=np.int64), c, K, A, n_A, cone, f, mirror, sd, cx, Kx, B,
+            n_B, rn, Qc, dQc, n_Q, g_start, g_end, g_kind, g_m, g_coef, g_dcoef, g_n, rf, x0, y0)
+
+
+def run(packed, P, d, opl, n, clip):
+    """Trace rays with the surface parameters from pack(); returns as trace()."""
+
+    (O, R, kinds, c, K, A, n_A, cone, f, mirror, sd, cx, Kx, B, n_B, rn, Qc, dQc, n_Q, g_start,
+     g_end, g_kind, g_m, g_coef, g_dcoef, g_n, rf, x0, y0) = packed
+    S, N = len(O), len(P)
     out_P = np.empty((S + 1, N, 3))
     out_d = np.empty((S + 1, N, 3))
     out_opl = np.empty((S + 1, N))
     valid = np.empty(N, dtype=np.bool_)
     _kernel(np.ascontiguousarray(P, dtype=float), np.ascontiguousarray(d, dtype=float),
-           np.ascontiguousarray(opl, dtype=float), O, R, np.asarray(kinds, dtype=np.int64), c, K, A,
-           n_A, cone, f, mirror, sd, np.asarray(n, dtype=float), bool(clip), cx, Kx, B, n_B, rn,
-           Qc, dQc, n_Q, g_start, g_end, g_kind, g_m, g_coef, g_dcoef, g_n, rf, x0, y0, out_P, out_d,
-           out_opl, valid)
+            np.ascontiguousarray(opl, dtype=float), O, R, kinds, c, K, A,
+            n_A, cone, f, mirror, sd, np.asarray(n, dtype=float), bool(clip), cx, Kx, B, n_B, rn,
+            Qc, dQc, n_Q, g_start, g_end, g_kind, g_m, g_coef, g_dcoef, g_n, rf, x0, y0, out_P, out_d,
+            out_opl, valid)
 
     return out_P, out_d, out_opl, valid

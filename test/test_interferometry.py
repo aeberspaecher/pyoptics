@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the phase-shifting algorithms and the Fourier-transform method of
 pyoptics.interferometry against known phases.

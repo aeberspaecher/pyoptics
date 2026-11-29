@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Crystal optics: plane waves in anisotropic media, the 4 x 4 matrix
 method for stacks of anisotropic layers, double refraction at crystal
 surfaces, polarizing prisms, optical activity and Faraday rotation
@@ -108,6 +105,7 @@ from collections import namedtuple
 import numpy as np
 
 from .arvr import quartz_indices
+from .geometry import unit as _unit
 
 
 __all__ = ["calcite_indices", "quartz_indices", "quartz_rotatory_power", "tgg_verdet",
@@ -195,11 +193,6 @@ def tgg_verdet(wavelength_nm, temperature=293.0):
 
 # --------------------------------------------------------------------------
 # tensors
-
-def _unit(v):
-    v = np.asarray(v, dtype=float)
-    return v/np.linalg.norm(v, axis=-1, keepdims=True)
-
 
 def uniaxial_eps(n_o, n_e, axis=(0.0, 0.0, 1.0)):
     """Dielectric tensor of a uniaxial medium.

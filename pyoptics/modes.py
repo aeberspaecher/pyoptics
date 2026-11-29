@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Mode analysis of beams and step-index fibre modes.
 
 Hermite- and Laguerre-Gaussian decomposition

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the optimization of several configurations of one lens
 (`lens_optimization.MultiConfiguration`,

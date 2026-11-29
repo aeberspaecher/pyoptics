@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the restoration module
 (notebook 306, image restoration and PSF deconvolution)."""

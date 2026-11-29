@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Transverse modes of optical resonators by field tracing (Fox and Li).
 
 A transverse mode of a resonator is a field that reproduces itself after a
@@ -64,6 +61,7 @@ from scipy.sparse.linalg import ArpackNoConvergence, LinearOperator, eigs
 from . import fieldtrace as _ft
 from .source_modes import field_at
 from .utils import wavenumber
+from . import fft as _fft
 
 
 __all__ = ["ResonatorMode", "round_trip", "fox_li", "eigenmodes", "confocal_strip_eigenvalues",
@@ -175,7 +173,7 @@ def round_trip(L, R1=np.inf, R2=np.inf, a1=None, a2=None, n=1.0, elements=(),
     return chain
 
 
-class _EdgeMask(object):
+class _EdgeMask:
     """Hard-edged circular or square aperture whose edge samples transmit
     the share of the sample (a linear ramp over one sample spacing). A
     binary mask moves the edge by up to half a sample, which shifts the
@@ -212,7 +210,7 @@ def _grid_points(x, y):
     return np.meshgrid(x, y)
 
 
-class _Operator(object):
+class _Operator:
     """The round trip as a linear map on samples a of the amplitude in the
     reference plane, E = a*exp(i alpha_ref r**2)."""
 
@@ -445,7 +443,7 @@ def eigenmodes(chain, x, y=None, wavelength=None, n=1.0, n_modes=4, alpha_ref=No
                 if len(err.eigenvalues) == 0:
                     raise
                 warnings.warn("eigenmodes: only {} of {} modes converged".format(
-                    len(err.eigenvalues), k), RuntimeWarning)
+                    len(err.eigenvalues), k), RuntimeWarning, stacklevel=2)
                 w, V = err.eigenvalues, err.eigenvectors
             vecs.extend(V.T[np.abs(w) > 0])
         vals, vecs = _rayleigh_ritz(op.apply, np.array(vecs).T)
@@ -711,8 +709,8 @@ def _asm(E, x, y, z, k, pad):
     Ny = len(y)
     Py = pad*Ny
     ky = 2*np.pi*np.fft.fftfreq(Py, dy)
-    F = np.fft.fft2(E, (Py, Px))
+    F = _fft.fft2(E, (Py, Px))
     kz = np.sqrt((k**2 - kx[None, :]**2 - ky[:, None]**2).astype(complex))
     H = (np.exp(1j*kz*z)*_band_limit(kx, z, k, Px*dx)[None, :]
          *_band_limit(ky, z, k, Py*dy)[:, None])
-    return np.fft.ifft2(F*H)[:Ny, :Nx]
+    return _fft.ifft2(F*H)[:Ny, :Nx]

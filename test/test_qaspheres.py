@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the Forbes Q aspheres (notebook 420, Forbes Q aspheres)."""
 

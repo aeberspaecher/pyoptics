@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for the Shack-Hartmann sensor (shack_hartmann).
 """

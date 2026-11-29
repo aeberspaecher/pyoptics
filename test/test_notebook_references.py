@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check that notebooks are referred to by number and name, never by number alone.
 

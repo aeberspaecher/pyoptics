@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Carpet cloaks from quasi-conformal maps (transformation optics in 2D).
 
 A map w = (u, v)(x, y) from the physical plane to a "virtual" plane turns

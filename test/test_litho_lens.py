@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check pyoptics.litho.lens: ray traced lens aberrations in lithographic
 imaging, Zernike sensitivities and the scanner slit.
@@ -118,7 +117,7 @@ def test_best_focus_of_a_parabola():
 def test_sensitivity_parities():
     sens = lens.zernike_sensitivity(lines_sim(pitch=400.0, cd=200.0), terms=[2, 4, 7, 9],
                                     foci=np.linspace(-500, 500, 11))
-    L, Q = sens.linear, sens.quadratic
+    L = sens.linear
     t = list(sens.terms)
     # even terms don't move symmetric lines, odd terms (x tilt, x coma) do:
     for j in (4, 9):

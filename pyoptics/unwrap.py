@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Phase unwrapping in one and two dimensions.
 
 Measured or simulated phases (np.angle() of a field, the output of a phase

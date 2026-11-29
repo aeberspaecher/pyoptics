@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Jones pupils: the polarization properties of a projection lens, their
 representations and decompositions.
 
@@ -298,7 +295,7 @@ def fit_orientation_zernikes(P_x, P_y, orientator, n_terms=36):
 
 # Jones pupils:
 
-class JonesPupil(object):
+class JonesPupil:
     """Base class: a callable J(P_x, P_y) returning Jones matrices of shape
     np.broadcast(P_x, P_y).shape + (2, 2). Any callable with this signature
     can serve as Projector(jones_pupil=...)."""

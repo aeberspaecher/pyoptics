@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test digital holography: recording, off-axis, phase-shifting and Gabor
 reconstruction, refocusing, autofocus and quantitative phase. All lengths in

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of pyoptics.nonlinear: phase matching against published angles and
 periods, the coupled amplitude equations against their analytic solutions,

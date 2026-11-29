@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the scan lens helpers: the F-theta law and telecentricity of an
 ideal lens, the galvo beam through a lens, the inversion of the scan and

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Periodic structures: diffraction orders of gratings and Bloch modes
 (band structures) of photonic crystals.
 
@@ -73,7 +70,7 @@ def _bloch_k(sim, axis):
     raise ValueError("DiffractionMonitor needs periodic or Bloch boundaries along the line")
 
 
-class DiffractionOrders(object):
+class DiffractionOrders:
     """Result of DiffractionMonitor.orders(): per wavelength (rows) and
     order (columns).
 

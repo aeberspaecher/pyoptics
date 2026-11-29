@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for pyoptics.telescopes against the closed form third order
 results for conic mirrors (Schroeder, Astronomical Optics, chapter 6)."""

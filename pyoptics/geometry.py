@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Geometry helper functions.
 """
 
@@ -147,3 +144,42 @@ def R_z(theta):
                     [0, 0, 1]
                   ])
     return Rz
+
+
+def unit(v):
+    """v normalized to unit length along the last axis."""
+
+    v = np.asarray(v, dtype=float)
+
+    return v/np.linalg.norm(v, axis=-1, keepdims=True)
+
+
+def refract(d, normal, n1, n2):
+    """Snell's law in vector form.
+
+    Parameters
+    ----------
+    d : array (..., k)
+        Unit directions of the incident rays (k = 2 or 3).
+    normal : array (..., k)
+        Unit normals pointing against the incident rays (normal.d < 0);
+        broadcasts against d.
+    n1, n2 : numbers or arrays
+        Indices in front of and behind the surface.
+
+    Returns
+    -------
+    array (..., k)
+        Unit directions of the refracted rays; NaN for total internal
+        reflection.
+    """
+
+    d, normal = np.asarray(d, dtype=float), np.asarray(normal, dtype=float)
+    cos_i = -np.sum(d*normal, axis=-1, keepdims=True)
+    mu = np.asarray(n1/n2)
+    if mu.ndim:
+        mu = mu[..., None]
+    with np.errstate(invalid="ignore"):
+        cos_t = np.sqrt(1 - mu**2*(1 - cos_i**2))
+
+    return mu*d + (mu*cos_i - cos_t)*normal

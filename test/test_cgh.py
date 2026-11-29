@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for raytrace.ZernikePhaseSurface and the CGH null test tools of
 pyoptics.cgh (notebook 503, CGH null testing of aspheres)."""

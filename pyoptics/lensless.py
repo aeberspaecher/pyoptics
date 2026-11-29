@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Lensless imaging: pinhole cameras, coded apertures and diffuser cameras.
 
 A camera without a lens trades the focusing element for computation. Three
@@ -72,6 +69,7 @@ import numpy as np
 
 from .propagators import rayleigh_sommerfeld_I_TF
 from .utils import ensure_meshgrid
+from . import fft as _fft
 
 
 # ---------------------------------------------------------------------------
@@ -284,7 +282,7 @@ def coded_aperture_image(scene, mask):
         Expected detector counts.
     """
 
-    D = np.real(np.fft.ifft2(np.fft.fft2(scene)*np.fft.fft2(mask)))
+    D = np.real(_fft.ifft2(_fft.fft2(scene)*_fft.fft2(mask)))
     if np.all(np.asarray(scene) >= 0) and np.all(np.asarray(mask) >= 0):
         D = np.maximum(D, 0.0)         # rounding of the FFTs, for use as Poisson means
     return D
@@ -315,7 +313,7 @@ def coded_aperture_decode(picture, decoder, n_open=None):
     p_y, p_x = np.shape(decoder)
     if n_open is None:
         n_open = 0.5*(p_y*p_x - 1)
-    corr = np.real(np.fft.ifft2(np.fft.fft2(picture)*np.conj(np.fft.fft2(decoder))))
+    corr = np.real(_fft.ifft2(_fft.fft2(picture)*np.conj(_fft.fft2(decoder))))
     return corr/n_open
 
 

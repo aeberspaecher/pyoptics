@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Colours of spectra: CIE 1931 XYZ and sRGB.
 
 A spectral power distribution S(lambda) is seen as the tristimulus values ::
