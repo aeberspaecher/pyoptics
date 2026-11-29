@@ -5,6 +5,12 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Lens heating (`litho.heating`: pupil fill with the reticle's diffraction
+  orders, absorbed power and heat flow in each element of a ray traced lens
+  in disk eigenmodes, the drift of Zernikes and placements across the slit
+  over a `PowerSchedule` of lots, `Manipulators` that correct it on the
+  `budget.LithoErrors` vector per wafer or continuously, idealized
+  `ZernikeManipulator` wavefront manipulators; notebook 825 (lens heating))
 * 2D RCWA, multi-level masks and a quasi-rigorous mask model (`litho.rcwa2d`:
   crossed gratings with Li's factorization, `RigorousMask` for 2D layouts;
   `litho.multilevel`: `LevelLayout`, `LevelStack`, alternating PSMs,
