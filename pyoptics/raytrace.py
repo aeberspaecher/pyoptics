@@ -198,6 +198,7 @@ from collections import namedtuple
 
 import numpy as np
 from numpy import pi
+from scipy.spatial import cKDTree
 
 from . import abcd
 from . import imaging
@@ -3097,8 +3098,13 @@ class System:
         """(A, B) of the paraxial map (y, u) at z = 0 -> stop height, with
         true slopes u in object space."""
 
+        memo = self.__dict__.get("_aim_memo") if self.__dict__.get("_constants") else None
+        if memo is not None and "ep" in memo:  # fixed while rays are aimed
+            return memo["ep"]
         ys1, _ = self._paraxial_trace(1.0, 0.0, 0, self.stop_index + 1)
         ys2, _ = self._paraxial_trace(0.0, 1.0, 0, self.stop_index + 1)
+        if memo is not None:
+            memo["ep"] = ys1[-1], ys2[-1]
 
         return ys1[-1], ys2[-1]
 
@@ -3557,6 +3563,7 @@ class System:
         other.surfaces = new
         other.stop_index = stop
         other.__dict__.pop("_constants", None)
+        other.__dict__.pop("_aim_memo", None)
 
         return other
 
@@ -3815,11 +3822,13 @@ class System:
             return entry[1].copy(), entry[2].copy()
         self._constants = None
         self._constants = self.frames(), self.n, self._pupils()[0]
+        self._aim_memo = {}
         try:
             warm = entry[1:] if entry is not None and self.aim_warm_start else None
             a, b = self._aim_rays(field, a, b, px, py, warm)
         finally:
             self._constants = None
+            self._aim_memo = None
         if len(cache) >= 256:
             cache.pop(next(iter(cache)))
         cache.pop(key, None)
@@ -3876,14 +3885,10 @@ class System:
         h = a_s/8
         while len(lost):
             # nearest aimed ray of each lost one
+            # (a k-d tree: a brute force search costs len(lost)*len(known),
+            # quadratic in the number of rays)
             t_lost = np.stack([tx[lost], ty[lost]], axis=-1)
-            nearest = np.empty(len(lost), dtype=int)
-            dist = np.empty(len(lost))
-            for start in range(0, len(lost), 256):
-                sl = slice(start, start + 256)
-                d2 = np.sum((t_lost[sl, None, :] - known_t[None, :, :])**2, axis=-1)
-                nearest[sl] = np.argmin(d2, axis=1)
-                dist[sl] = np.sqrt(d2[np.arange(len(d2)), nearest[sl]])
+            dist, nearest = cKDTree(known_t).query(t_lost)
             # this ring: the lost rays within one step of the aimed region
             ring = dist <= dist.min() + h
             steps = max(1, int(np.ceil((dist.min() + h)/h - 1e-9)))
@@ -4052,10 +4057,18 @@ class System:
         valid = np.ones(len(P), dtype=bool)
         points, directions, opls = [P], [d], [opl]
         n_surf = len(self.surfaces) if last is None else last + 1
-        kinds = [_raytrace_numba.surface_kind(s, _kernel_types()) for s in self.surfaces[:n_surf]]
-        if use_numba and _raytrace_numba.available and None not in kinds:
-            points, directions, opls, valid = _raytrace_numba.trace(
-                P, d, opl, frames[:n_surf], self.surfaces[:n_surf], kinds, n, clip)
+        # the kernel's surface parameters: packed once while the system is
+        # fixed (while rays are aimed: many traces of few rays each)
+        cache = self.__dict__.get("_aim_memo") if self.__dict__.get("_constants") else None
+        packed = cache.get(("pack", n_surf)) if cache is not None else None
+        if packed is None:
+            kinds = [_raytrace_numba.surface_kind(s, _kernel_types()) for s in self.surfaces[:n_surf]]
+            if use_numba and _raytrace_numba.available and None not in kinds:
+                packed = _raytrace_numba.pack(frames[:n_surf], self.surfaces[:n_surf], kinds)
+                if cache is not None:
+                    cache[("pack", n_surf)] = packed
+        if packed is not None and use_numba and _raytrace_numba.available:
+            points, directions, opls, valid = _raytrace_numba.run(packed, P, d, opl, n, clip)
             P, d, opl = points[-1], directions[-1], opls[-1]
             points, directions, opls = list(points), list(directions), list(opls)
             n_surf = 0  # traced
