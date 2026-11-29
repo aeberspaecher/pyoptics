@@ -101,6 +101,14 @@ exchangeable:
   oblique chief ray, also for anamorphic projectors), the mask-side cones
   and chief ray angle, obscured pupils, a Schwarzschild objective and the
   RLS figure of merit,
+- `mask_making`: what the mask shop makes of the drawn layout: the
+  proximity blur of the e-beam writer (double Gaussian, backscatter by
+  pattern density, PEC) as a made layout with shrunk small features and
+  rounded corners (`EBeamWriter`), geometric corner rounding
+  (`rounded_layout`), mask CD error maps over the field (`MaskCDErrorMap`:
+  signature, density loading, correlated random part) and their way to the
+  wafer through the MEEF (`wafer_cd_errors`, `mask_linearity`,
+  `made_meef`),
 - `plot`: source, mask, pupil fill, images, Bossung plots, process windows.
 
 All lengths are image-side (wafer scale) values; mask dimensions are given
@@ -150,3 +158,5 @@ from . import quasi_rigorous
 from .multilevel import (LevelLayout, LevelStack, ThinLevelMask, FilmLevelMask, RigorousLevelMask,
                          etch_depth_for_phase)
 from .quasi_rigorous import QuasiRigorousMask
+from . import mask_making
+from .mask_making import EBeamWriter, MaskCDErrorMap

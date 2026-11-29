@@ -269,6 +269,12 @@ been around; the tier says what to build on.
   `QuasiRigorousMask`, Kirchhoff plus a library of rigorous edge spectra
   (edge domain decomposition, our best guess at quasi-rigorous models such
   as HyperLith's QuasiRig; notebook 815, quasi-rigorous mask model);
+  `litho.mask_making`: mask making effects, the proximity blur of the
+  e-beam writer (double Gaussian, backscatter by pattern density, PEC) as a
+  made layout with shrunk small features and rounded corners
+  (`EBeamWriter`), geometric corner rounding, mask CD error maps over the
+  field (`MaskCDErrorMap`) and their way to the wafer through the MEEF
+  (notebook 816, mask making effects);
   `litho.FDTDMask`: rigorous mask diffraction of any 1D or 2D layout
   (contact holes, line ends) with the 3D FDTD, the same interface as
   `RigorousMask`, checked against RCWA for lines (orders, images, CD);

@@ -138,6 +138,7 @@ Lithography
    pyoptics.litho.rcwa2d
    pyoptics.litho.multilevel
    pyoptics.litho.quasi_rigorous
+   pyoptics.litho.mask_making
    pyoptics.litho.euv
    pyoptics.litho.jones_pupil
    pyoptics.litho.source_opt

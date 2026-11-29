@@ -5,6 +5,12 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Mask making effects (`litho.mask_making`: `EBeamWriter`, the proximity
+  blur of an e-beam writer with backscatter and PEC as a made layout with
+  shrunk small features and rounded corners; `rounded_layout`;
+  `MaskCDErrorMap` with signature, density loading and a random field;
+  wafer CD errors through the MEEF, mask linearity and the MEEF of the
+  made mask; notebook 816 (mask making effects))
 * 2D RCWA, multi-level masks and a quasi-rigorous mask model (`litho.rcwa2d`:
   crossed gratings with Li's factorization, `RigorousMask` for 2D layouts;
   `litho.multilevel`: `LevelLayout`, `LevelStack`, alternating PSMs,
