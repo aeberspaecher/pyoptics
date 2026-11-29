@@ -269,6 +269,11 @@ been around; the tier says what to build on.
   `QuasiRigorousMask`, Kirchhoff plus a library of rigorous edge spectra
   (edge domain decomposition, our best guess at quasi-rigorous models such
   as HyperLith's QuasiRig; notebook 815, quasi-rigorous mask model);
+  `litho.topography`: exposure over wafer topography (steps, sloped
+  walls, patterns under a planarizing resist or BARC) with the 2D RCWA on
+  the wafer side, the field inside the resist for every source point,
+  reflective notching and the swing over topography (notebook 806, wafer
+  topography);
   `litho.FDTDMask`: rigorous mask diffraction of any 1D or 2D layout
   (contact holes, line ends) with the 3D FDTD, the same interface as
   `RigorousMask`, checked against RCWA for lines (orders, images, CD);

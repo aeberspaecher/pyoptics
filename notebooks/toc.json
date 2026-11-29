@@ -364,7 +364,8 @@
       "802_hopkins_socs",
       "803_litho_fourier_interpolation_cd",
       "804_litho_resist_swing",
-      "805_litho_arbitrary_layouts"
+      "805_litho_arbitrary_layouts",
+      "806_litho_wafer_topography"
      ]
     },
     {
