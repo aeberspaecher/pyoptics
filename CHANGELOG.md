@@ -5,6 +5,11 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* 3D resist profiles for contact holes and pillars (`litho.resist3d`: the
+  resist chain of `litho.resist` with diffusion and the development front
+  in x, y and z, hole outlines through the resist, equivalent diameter,
+  CDs along x and y, whether a hole clears, dose to size; notebook 807
+  (3D resist profiles for contacts))
 * Mask making effects (`litho.mask_making`: `EBeamWriter`, the proximity
   blur of an e-beam writer with backscatter and PEC as a made layout with
   shrunk small features and rounded corners; `rounded_layout`;
