@@ -1335,9 +1335,9 @@ been around; the tier says what to build on.
   counts in windows; number states on a beam splitter, HBT cross
   correlation and the Hong–Ou–Mandel dip; checked against the closed
   forms by Monte Carlo (notebook 730, detectors and photon statistics)
-- `wpm`: wave propagation method (Cython extension) for inhomogeneous, also
+- `wpm`: wave propagation method for inhomogeneous, also
   absorbing media, 2D and y-invariant 1D fields, multi-step driver; direct
-  O(N^2) sum (OpenMP) or the fast "levels" variant (one FFT pair per distinct
+  O(N^2) sum (multithreaded numba kernel, NumPy without numba) or the fast "levels" variant (one FFT pair per distinct
   index), chosen automatically; optional Fresnel transmission at index
   steps (`fresnel="s"`, `"p"` or a Jones vector, one more FFT per index
   pair); tested against Rayleigh-Sommerfeld, plane waves (tilted,

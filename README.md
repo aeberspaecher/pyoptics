@@ -56,9 +56,8 @@ in the documentation describes every module in detail.
 
 ## Installation
 
-pyoptics is not on PyPI yet. It has one Cython extension, so you need a C
-compiler (`build-essential` on Debian/Ubuntu, `xcode-select --install` on
-macOS, the Microsoft C++ Build Tools on Windows). Then:
+pyoptics is not on PyPI yet. It is pure Python (the optional compiled
+kernels come from numba, the `fast` extra), so no C compiler is needed:
 
 ```bash
 git clone https://github.com/aeberspaecher/pyoptics.git
@@ -72,7 +71,7 @@ Optional extras can be combined, for example `".[plot,fast,test]"`:
 | Extra | Installs | For |
 |---|---|---|
 | `plot` | matplotlib | plotting tools |
-| `fast` | numba | compiled ray trace kernel, several times faster ray traces and ray aiming |
+| `fast` | numba | compiled ray trace kernel, several times faster ray traces and ray aiming; compiled, multithreaded direct WPM sum |
 | `nufft` | finufft | faster exact propagation onto planes tilted about a general axis |
 | `hdf5` | h5py | streaming large FDTD snapshot stacks to compressed HDF5 files |
 | `tie` | sympy | the TIE module |
@@ -222,8 +221,7 @@ The test suite (more than 3000 tests) takes a few minutes on four cores with
 `test/conftest.py`: by default the FFTs, the numba kernels and BLAS each use
 all cores, which is fastest for one process but slows parallel processes
 down many times over. Use `pyoptics.utils.set_threads(1)` in your own
-process pools for the same reason. After editing `pyoptics/wpm.pyx`,
-run the install command again to recompile the extension. Docstrings follow
+process pools for the same reason. Docstrings follow
 the NumPy style; the documentation is built with Sphinx from `docs/`:
 
 ```bash

@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=64", "wheel", "Cython>=3.0", "numpy>=1.25"]
+requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -25,7 +25,7 @@ dependencies = [
 
 [project.optional-dependencies]
 plot = ["matplotlib"]
-fast = ["numba"]  # raytrace: compiled ray trace kernel (several times faster traces)
+fast = ["numba"]  # raytrace: compiled ray trace kernel (several times faster traces); wpm: compiled, multithreaded direct sum
 nufft = ["finufft"]  # tilted: faster exact propagation onto planes tilted about a general axis
 cad = ["build123d"]  # cad: STEP export of lens systems with ray fans (OpenCascade via OCP)
 hdf5 = ["h5py"]  # fdtd: stream large snapshot stacks to compressed HDF5 files
@@ -47,9 +47,6 @@ include = ["pyoptics*"]
 
 [tool.setuptools.package-data]
 "pyoptics.glasses" = ["data/*.json"]
-
-[tool.setuptools.exclude-package-data]
-"*" = ["*.pyx", "*.c"]
 
 # Docstring checks (numpydoc lint, run by the docs workflow, report-only for now):
 # missing docstrings, undocumented or unknown parameters and missing Returns.
