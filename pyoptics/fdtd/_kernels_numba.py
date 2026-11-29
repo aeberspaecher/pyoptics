@@ -20,24 +20,11 @@ compiler", Proc. Second Workshop on the LLVM Compiler Infrastructure in HPC,
 7:1-7:6 (2015).
 """
 
-try:
-    import numba as nb
-except ImportError:  # pragma: no cover - depends on the installation
-    nb = None
-
-available = nb is not None
+from .._numba import available, jit, prange  # noqa: F401 (available is public)
 
 
 def _jit(f):
-    if nb is None:
-        return f
-    return nb.njit(parallel=True, cache=True, fastmath=False)(f)
-
-
-if nb is not None:
-    prange = nb.prange
-else:  # pragma: no cover
-    prange = range
+    return jit(f, parallel=True, fastmath=False)
 
 
 @_jit
@@ -194,9 +181,7 @@ def e_hz(Ex, Ey, Hz, CaX, CbX, CaY, CbY, dt, dx, dy, px, py, cphx, cphy, fxe, bx
 
 
 def _jit_serial(f):
-    if nb is None:
-        return f
-    return nb.njit(cache=True, fastmath=False)(f)
+    return jit(f, fastmath=False)
 
 
 @_jit_serial

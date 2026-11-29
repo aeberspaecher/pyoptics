@@ -82,10 +82,7 @@ import numpy as np
 from .analytical import mie_amplitudes
 from .interfaces import R_p, R_s
 
-try:
-    import numba as _nb
-except ImportError:  # pragma: no cover - depends on the installation
-    _nb = None
+from ._numba import nb as _nb
 
 # MieTrap sums the scattered far field with a compiled kernel if numba is
 # installed (pip install pyoptics[fast]), about ten times faster

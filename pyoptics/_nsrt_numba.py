@@ -4,21 +4,15 @@ hierarchy). Optional; `nsrt` falls back to numpy without numba."""
 
 import numpy as np
 
-try:
-    import numba
-    available = True
-except ImportError:  # pragma: no cover
-    numba = None
-    available = False
+from ._numba import available, jit
+from ._numba import nb as numba
 
 # primitive kinds (see nsrt):
 CONIC, CYLINDER, CONE, RECT, SPHERE = 0, 1, 2, 3, 4
 
 
 def _jit(**kw):
-    def deco(f):
-        return numba.njit(cache=True, **kw)(f) if available else f
-    return deco
+    return jit(**kw)
 
 
 @_jit()

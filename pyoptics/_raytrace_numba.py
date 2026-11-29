@@ -17,12 +17,7 @@ agree with NumPy to rounding (about 1e-12 of the lengths), not bit for bit.
 
 import numpy as np
 
-try:
-    import numba as nb
-except ImportError:  # pragma: no cover - depends on the installation
-    nb = None
-
-available = nb is not None
+from ._numba import available, nb
 
 # surface kinds:
 STANDARD, BREAK, IDEAL, AXICON, TOROID, BICONIC, QBFS, QCON, Q2D, QCONQ2D = range(10)

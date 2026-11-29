@@ -12,13 +12,7 @@ rim, rejected light) make the NumPy version slow; here they cost little.
 
 import numpy as np
 
-try:
-    import numba as nb
-except ImportError:  # pragma: no cover - depends on the installation
-    nb = None
-
-available = nb is not None
-prange = nb.prange if available else range
+from ._numba import available, nb, prange
 
 
 def _radius(z, z_step, r_grid):

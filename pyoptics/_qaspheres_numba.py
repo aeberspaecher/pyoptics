@@ -12,12 +12,7 @@ series and the same formulas as the NumPy methods.
 
 import numpy as np
 
-try:
-    import numba as nb
-except ImportError:  # pragma: no cover - depends on the installation
-    nb = None
-
-available = nb is not None
+from ._numba import available, nb
 
 # radial part: QBFS (conic of curvature c_bfs plus u^2 (1 - u^2) S/cos, cos the
 # cosine of the normal angle of the base), QCON (conic
