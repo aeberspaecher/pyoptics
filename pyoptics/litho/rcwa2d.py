@@ -214,12 +214,16 @@ def _layer_modes_2d(layer, period_x, period_y, M, N, Kx, Ky, factorization):
     E_inv = np.linalg.inv(E)
     n = E.shape[0]
     I = np.eye(n)
-    KX, KY = Kx[:, :, None]*I, Ky[:, :, None]*I  # (B, n, n) diagonal
-    KXe, KYe = KX @ E_inv, KY @ E_inv
-    P = np.concatenate([np.concatenate([KXe @ KY, I - KXe @ KX], axis=2),
-                        np.concatenate([KYe @ KY - I, -KYe @ KX], axis=2)], axis=1)
-    Q = np.concatenate([np.concatenate([-KX @ KY, KX @ KX - E_yy], axis=2),
-                        np.concatenate([E_xx - KY @ KY, KY @ KX], axis=2)], axis=1)
+    # the K matrices are diagonal: products with them are row and column
+    # scalings (kx[:, None]*M = diag(kx) @ M, M*kx[None, :] = M @ diag(kx))
+    kxr, kyr = Kx[:, :, None], Ky[:, :, None]  # rows
+    kxc, kyc = Kx[:, None, :], Ky[:, None, :]  # columns
+    KXe, KYe = kxr*E_inv, kyr*E_inv
+    KXKY = (Kx*Ky)[:, :, None]*I
+    P = np.concatenate([np.concatenate([KXe*kyc, I - KXe*kxc], axis=2),
+                        np.concatenate([KYe*kyc - I, -KYe*kxc], axis=2)], axis=1)
+    Q = np.concatenate([np.concatenate([-KXKY, (Kx**2)[:, :, None]*I - E_yy], axis=2),
+                        np.concatenate([E_xx - (Ky**2)[:, :, None]*I, KXKY], axis=2)], axis=1)
     g2, W = np.linalg.eig(P @ Q)
     gamma = _sqrt_branch(g2)
     V = (Q @ W)/gamma[:, None, :]

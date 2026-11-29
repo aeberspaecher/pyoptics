@@ -243,20 +243,22 @@ def _layer_modes(layer, period, m_all, Kx, Ky, factorization):
     I = np.eye(N)
 
     # eigenproblems for the distinct k_x
+    # (the K matrices are diagonal: products with them are row and column
+    # scalings, kx[:, None]*M = diag(kx) @ M and M*kx[None, :] = M @ diag(kx))
     kx_unique, index = np.unique(np.round(Kx[:, 0], 12), return_inverse=True)
-    KXu = Kx[np.unique(index, return_index=True)[1]][:, :, None]*I
-    b2_TE, U = np.linalg.eig(E - KXu @ KXu)
-    b2_TM, Vh = np.linalg.eig(E_x @ (I - KXu @ E_inv @ KXu))
+    kxu = Kx[np.unique(index, return_index=True)[1]]
+    b2_TE, U = np.linalg.eig(E - (kxu**2)[:, :, None]*I)
+    b2_TM, Vh = np.linalg.eig(E_x @ (I - kxu[:, :, None]*E_inv*kxu[:, None, :]))
     b2_TE, U, b2_TM, Vh = b2_TE[index], U[index], b2_TM[index], Vh[index]
 
     ky = Ky[:, None]
     g_TE, g_TM = _sqrt_branch(b2_TE - ky**2), _sqrt_branch(b2_TM - ky**2)
-    KX = Kx[:, :, None]*I
+    kx = Kx[:, :, None]
     k3 = Ky[:, None, None]
-    KeK = KX @ E_inv
     # V_TE = Q [0; u]/gamma, W_TM = P [0; v]/gamma
-    V_TE = np.concatenate([KX @ KX @ U - E @ U, k3*(KX @ U)], axis=1)/g_TE[:, None, :]
-    W_TM = np.concatenate([(I - KeK @ KX) @ Vh, -k3*(E_inv @ KX @ Vh)], axis=1)/g_TM[:, None, :]
+    V_TE = np.concatenate([kx**2*U - E @ U, k3*(kx*U)], axis=1)/g_TE[:, None, :]
+    W_TM = np.concatenate([Vh - kx*(E_inv @ (kx*Vh)), -k3*(E_inv @ (kx*Vh))],
+                          axis=1)/g_TM[:, None, :]
     zeros = np.zeros_like(U)
     W = np.concatenate([np.concatenate([zeros, U], axis=1), W_TM], axis=2)
     V = np.concatenate([V_TE, np.concatenate([zeros, Vh], axis=1)], axis=2)
