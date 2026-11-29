@@ -517,15 +517,16 @@ Rigorous mask diffraction with RCWA (1D and 2D) and FDTD, compared with thin mas
 - {doc}`815 Quasi-rigorous mask model <notebooks/815_litho_quasi_rigorous_mask>`
 - {doc}`816 Mask making effects <notebooks/816_litho_mask_making>`
 
-### Projection lens and illuminator (820–824)
+### Projection lens and illuminator (820–825)
 
-The ray traced projection lens across the slit, Jones pupils, telecentricity, the illuminator and lens tolerances.
+The ray traced projection lens across the slit, Jones pupils, telecentricity, the illuminator, lens tolerances and lens heating.
 
 - {doc}`820 Lens aberrations across the slit <notebooks/820_litho_lens_aberrations>`
 - {doc}`821 Jones pupils <notebooks/821_litho_jones_pupil>`
 - {doc}`822 Telecentricity across the slit <notebooks/822_litho_telecentricity>`
 - {doc}`823 KrF illuminator <notebooks/823_litho_illuminator>`
 - {doc}`824 Lens tolerances and wafer yield <notebooks/824_lens_tolerances_wafer_yield>`
+- {doc}`825 Lens heating <notebooks/825_litho_lens_heating>`
 
 ### Optimization and stochastics (830–833)
 
@@ -567,6 +568,7 @@ notebooks/821_litho_jones_pupil
 notebooks/822_litho_telecentricity
 notebooks/823_litho_illuminator
 notebooks/824_lens_tolerances_wafer_yield
+notebooks/825_litho_lens_heating
 notebooks/830_litho_source_optimization
 notebooks/831_litho_opc
 notebooks/832_litho_stochastics_flare_focus_blur

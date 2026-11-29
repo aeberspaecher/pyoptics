@@ -132,6 +132,7 @@ Lithography
    pyoptics.litho.metrics
    pyoptics.litho.lens
    pyoptics.litho.budget
+   pyoptics.litho.heating
    pyoptics.litho.hopkins
    pyoptics.litho.resist
    pyoptics.litho.rcwa
