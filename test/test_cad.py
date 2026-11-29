@@ -192,6 +192,44 @@ def test_mount_parts_touch_but_do_not_overlap():
             assert part.distance_to(ray) > 0.05
 
 
+def test_group_mounts_one_cell_per_group():
+    """Mount(groups=...): a cell per group (labels G1/..., G2/...) that holds
+    only its own lenses, and a separate stop plate between the cells."""
+
+    S = [rt.Surface(21.48, 2.0, n_after=1.6204, semi_diameter=6.5),
+         rt.Surface(-124.1, 5.26, n_after=1.0, semi_diameter=6.5),
+         rt.Surface(-19.1, 1.25, n_after=1.6034, semi_diameter=4.6),
+         rt.Surface(22.0, 3.0, n_after=1.0, semi_diameter=4.6),
+         rt.Surface(np.inf, 4.0, semi_diameter=4.2),
+         rt.Surface(328.9, 2.25, n_after=1.6204, semi_diameter=5.4),
+         rt.Surface(-16.7, 43.0, n_after=1.0, semi_diameter=5.4)]
+    system = rt.System(S, 4, 550e-6, field_angle=np.radians(10)).at_paraxial_focus()
+    model = cad.system_model(system, n_rays=5, mechanics=cad.Mechanics(margin=1.0, bevel=0.1),
+                             mount=cad.Mount(groups=[(0, 1), (2, 2)], ring_length=0.5))
+    labels = [p.label for p in model.mount]
+    assert "G1/barrel" in labels and "G2/barrel" in labels and "stop" in labels
+    assert any(x.startswith("G1/spacer_1") for x in labels) and "barrel" not in labels
+    for part in model.mount:
+        assert part.is_valid
+        for lens in model.lenses:
+            common = part & lens
+            assert common is None or common.volume < 1e-6
+    # each cell holds its own lenses only, the stop plate lies between the cells:
+    g1 = [p for p in model.mount if p.label.startswith("G1/")]
+    g2 = [p for p in model.mount if p.label.startswith("G2/")]
+    z1 = max(p.bounding_box().max.Z for p in g1)
+    z2 = min(p.bounding_box().min.Z for p in g2)
+    stop = next(p for p in model.mount if p.label == "stop").bounding_box()
+    assert z1 <= stop.min.Z and stop.max.Z <= z2
+    assert all(p.distance_to(model.lenses[2]) > 0.1 for p in g1)
+    # the plate reaches out to the cell walls next to it:
+    walls = [next(p for p in g if p.label.endswith("/barrel")).bounding_box().max.X
+             for g in (g1, g2)]
+    assert stop.max.X == pytest.approx(max(walls), abs=1e-6)
+    with pytest.raises(ValueError):
+        cad.system_model(system, n_rays=3, mount=cad.Mount(groups=[(0, 1), (7, 8)]))
+
+
 def test_plot_section():
     import matplotlib
     matplotlib.use("Agg")
@@ -215,6 +253,26 @@ def test_plot_3d_and_gltf(tmp_path):
     path = tmp_path/"doublet.glb"
     cad.export_gltf(model, path)
     assert path.read_bytes()[:4] == b"glTF"
+
+
+def test_plot_shaded_cut_open():
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    model = cad.system_model(doublet(), n_rays=3, mechanics=cad.Mechanics(margin=1.0, bevel=0.2),
+                             mount=cad.Mount())
+    cut = build123d.Box(100, 100, 400, align=(build123d.Align.MAX, build123d.Align.CENTER,
+                                              build123d.Align.CENTER))
+    ax = plt.figure().gca()
+    cad.plot_shaded(ax, [(p - cut, (0.5, 0.5, 0.55), 1.0) for p in model.mount]
+                    + [(p - cut, (0.55, 0.75, 0.95), 0.4) for p in model.lenses] + [(None, "k", 1)],
+                    model.rays, edges=[(model.lenses[0] - cut, "0.2", 0.5)])
+    assert len(ax.collections) == 2  # the triangles and the rays
+    assert len(ax.lines) > 0
+    R = cad.view_matrix(0.0, 0.0)  # looking onto the y-z plane, z to the right
+    assert R @ [0, 0, 1] == pytest.approx([1, 0, 0]) and R @ [0, 1, 0] == pytest.approx([0, 1, 0])
+    plt.close("all")
 
 
 def test_spheres_continue_to_the_rim():
