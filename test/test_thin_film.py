@@ -146,7 +146,7 @@ def _gaussian_spectrum_average(func, wl, bandwidth, N=20001):
     sigma = bandwidth/(2*np.sqrt(2*np.log(2)))
     wls = np.linspace(wl - 6*sigma, wl + 6*sigma, N)
     w = np.exp(-(wls - wl)**2/(2*sigma**2))
-    return np.sum(w*np.array([func(l) for l in wls]))/np.sum(w)
+    return np.sum(w*func(wls))/np.sum(w)  # the coherent stack takes all wavelengths at once
 
 
 def test_bandwidth_limits_and_spectral_average():
@@ -291,3 +291,24 @@ def test_thick_evanescent_layers_do_not_overflow():
         k_x = freq_grid(x, y)[0][1]
         tir = (np.abs(k_x) > 1.01*2*np.pi/wl) & (np.abs(k_x) < 0.99*n1*2*np.pi/wl)
         assert np.allclose(t[1, tir], 0.0) and np.allclose(np.abs(r[1, tir]), 1.0)
+
+
+def test_wavelength_broadcasting():
+    """A spectrum in one call (wavelengths against angles, and indices that
+    vary with the wavelength) equals the loop over single wavelengths."""
+
+    from pyoptics.thin_films import _r_t
+
+    wls = np.linspace(0.4, 0.8, 7)
+    angles = np.radians([0.0, 30.0, 60.0])
+    n, t = np.array([1.0, 1.38 + 0.01j, 2.1, 1.52]), [0.1, 0.07]
+    for pol in ("TE", "TM"):
+        r, tt = _r_t(np.sin(angles)[:, None], n, t, pol, wls[None, :])
+        for i, a in enumerate(angles):
+            for j, wl in enumerate(wls):
+                r1, t1 = _r_t(np.sin(a), n, t, pol, wl)
+                assert np.isclose(r[i, j], r1) and np.isclose(tt[i, j], t1)
+    n_disp = n[:, None] + 0.05*(wls - 0.6)[None, :]  # (media, wavelengths)
+    r, _ = _r_t(0.3, n_disp, t, "TE", wls)
+    for j, wl in enumerate(wls):
+        assert np.isclose(r[j], _r_t(0.3, n_disp[:, j], t, "TE", wl)[0])

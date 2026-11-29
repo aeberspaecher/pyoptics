@@ -168,21 +168,31 @@ def _r_t(sin_theta_0, complex_n, t, pol, wavelength, phi0=None):
     complex or > 1 for evanescent incidence).
 
     complex_n holds the refractive indices of embedding medium, layers and
-    substrate; t the thicknesses of the layers only (may be empty). r and t
-    have the shape of sin_theta_0.
+    substrate, shape (media,), or (media,) + a shape for indices that vary
+    e.g. with the wavelength; t the thicknesses of the layers only (may be
+    empty). sin_theta_0, the vacuum wavelength and complex_n[0] broadcast
+    against each other (a spectrum is one call, not a loop); r and t have
+    the broadcast shape.
     """
 
     sin_theta_0 = np.asarray(sin_theta_0)
-    Z = _impedances(complex_n)  # complex impedance for all media
+    complex_n = np.asarray(complex_n)
+    wavelength = np.asarray(wavelength, dtype=float)
+    # angles, wavelengths and (dispersive) indices broadcast against each
+    # other: complex_n is (media,) or (media,) + a shape that broadcasts
+    shape = np.broadcast_shapes(sin_theta_0.shape, wavelength.shape, complex_n.shape[1:])
+    sin_theta_0 = np.broadcast_to(sin_theta_0, shape)
 
     # cos(theta_j) in all media from Snell's law n_j sin(theta_j) = n_0 sin(theta_0);
-    # first axis: media, remaining axes: those of sin_theta_0
-    n_col = complex_n.reshape((-1,) + (1,)*sin_theta_0.ndim)
-    cos_theta = complex_sqrt(1.0 - (complex_n[0]*sin_theta_0/n_col)**2)
+    # first axis: media, remaining axes: the broadcast shape
+    n_col = complex_n.reshape(complex_n.shape[:1] + (1,)*(len(shape) - complex_n.ndim + 1)
+                              + complex_n.shape[1:])
+    Z = _impedances(n_col)  # complex impedance for all media
+    cos_theta = complex_sqrt(1.0 - (n_col[0]*sin_theta_0/n_col)**2)
     # grazing incidence (cos(theta) = 0) makes the tilted impedances singular;
     # a tiny cos(theta) gives the limiting values instead:
     cos_theta = np.where(cos_theta == 0, 1E-12, cos_theta)
-    Z = _tilted_Z(Z.reshape(n_col.shape)*np.ones_like(cos_theta), cos_theta, pol)  # McLeod's 'tilted admittances'
+    Z = _tilted_Z(Z*np.ones_like(cos_theta), cos_theta, pol)  # McLeod's 'tilted admittances'
 
     if phi0 is None:  # if no additional phases are given, assume zero additional phases
         phi0 = np.zeros(len(complex_n))
@@ -200,7 +210,7 @@ def _r_t(sin_theta_0, complex_n, t, pol, wavelength, phi0=None):
     C, D = np.zeros_like(cos_theta[0]), np.ones_like(cos_theta[0])
     log_scale = np.zeros(np.shape(cos_theta[0]))
     for j in range(1, len(complex_n) - 1):
-        phi_j = t[j-1]*wavenumber(wavelength, complex_n[j])*cos_theta[j] + phi0[j]  # 'phase' accumulated in layer j
+        phi_j = t[j-1]*wavenumber(wavelength, n_col[j])*cos_theta[j] + phi0[j]  # 'phase' accumulated in layer j
 
         g = np.abs(np.imag(phi_j))
         exp_plus, exp_minus = np.exp(1j*phi_j - g), np.exp(-1j*phi_j - g)
@@ -391,8 +401,9 @@ def R_T_A_coeffs(angle, n, k, t, embedding_n, embedding_k, substrate_n,
         be infinitely extend.
     pol : string
         "s" or "p" polarization. Also accepted: "TE" or "TM".
-    wavelength : number
-        Wavelength of incident light.
+    wavelength : number or array
+        Wavelength of incident light; an array (broadcast against angle) for
+        fully coherent stacks evaluates a spectrum in one call.
     incoherent : array, boolean, optional
         Element i is True if the i-th layer is thick (e.g. a glass plate or
         lens between two coatings): its multiple reflections add up in
