@@ -268,6 +268,13 @@ def find_glass(name, vendors=None):
     return _glasses.load(v)[k]
 
 
+# Withdrawn glasses that old patents and lens files name, with no lead free
+# successor of the same name in the catalogues: n_d, V_d.
+_OBSOLETE_GLASSES = {
+    "KZFS1": (1.61310, 44.30),    # SCHOTT KzFS1 (613443)
+}
+
+
 def _special_material(name):
     """Materials that are not in the glass catalogues: fused silica (by
     its usual names in lens files) as `raytrace.fused_silica`."""
@@ -279,6 +286,10 @@ def _special_material(name):
         return fused_silica
     if key == "B270":     # SCHOTT B 270 crown (condenser lenses, windows)
         return (1.5230, 58.5)
+    if key in ("CAF2", "CALCIUMFLUORIDE", "CAFL"):   # calcium fluoride crystal
+        return (1.43385, 94.99)
+    if key in _OBSOLETE_GLASSES:
+        return _OBSOLETE_GLASSES[key]
     return None
 
 
@@ -1240,14 +1251,20 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
 
     p = Prescription(surfaces, stop_index, [w*1e3/NM_PER_UNIT[units] for w in wl_um], primary,
                      object_distance, fields, epd, n_object, units, name)
-    if f_number is not None:   # image space F/# (object at infinity): EPD = f'/F#
-        if not p.infinite_object:
-            raise NotImplementedError("FNUM needs an object at infinity.")
+    if f_number is not None:
+        # Zemax's image space F/# is the infinite conjugate one, f'/EPD, also for
+        # a finite object
         if p.surfaces[p.stop_index].semi_diameter is None:
             p.surfaces[p.stop_index].semi_diameter = 1.0
         p.epd = abs(p.system().paraxial().efl)/f_number
     if field_type in (2, 3):
         p.fields = _fields_from_image_heights(p, fields, real=field_type == 3)
+    elif field_type == 0 and not p.infinite_object:
+        # angles of the chief rays aimed at the paraxial entrance pupil: object heights
+        if p.surfaces[p.stop_index].semi_diameter is None:
+            p.surfaces[p.stop_index].semi_diameter = 1.0
+        L = p.object_distance + p.system().paraxial().ep_z
+        p.fields = [(-L*math.tan(a), -L*math.tan(b)) for a, b in fields]
 
     return p
 
