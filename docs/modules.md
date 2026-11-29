@@ -312,7 +312,12 @@ been around; the tier says what to build on.
   (Abbe, Hopkins or SOCS imaging); `litho.pvband`: PV bands of the
   corrected mask over focus, dose and mask bias, hotspot checks (pinch,
   bridge, missing and extra features by distance transforms on a periodic
-  raster) and a loop of OPC, PV check and local retargeting;
+  raster) and a loop of OPC, PV check and local retargeting; `litho.ilt`:
+  inverse lithography, pixelated masks optimized by gradients through the
+  SOCS kernels with a sigmoid resist, through focus and dose, with a
+  minimum feature size (blur, projection and the robust formulation),
+  total variation and grey level penalties, a mask rule check, and joint
+  source and mask optimization;
   `litho.illuminator`: a ray traced KrF
   illuminator for the Caldwell lens (zoom-axicon of US 5,675,401 adapted
   to fused silica, diffuser, glass rod, REMA objective of US 5,982,558):

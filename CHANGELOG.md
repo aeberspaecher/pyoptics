@@ -5,6 +5,12 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Inverse lithography (`litho.ilt`: `PixelMask` with exact Fourier
+  coefficients, `MaskOptimizer` with gradients through the SOCS kernels
+  and a sigmoid resist through focus and dose, minimum feature size by
+  blur and projection, total variation and grey level penalties,
+  `mask_rule_check()`, joint source and mask optimization with
+  `source_opt.SourcePixels`; notebook 834 (inverse lithography))
 * 3D resist profiles for contact holes and pillars (`litho.resist3d`: the
   resist chain of `litho.resist` with diffusion and the development front
   in x, y and z, hole outlines through the resist, equivalent diameter,

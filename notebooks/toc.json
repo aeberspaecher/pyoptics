@@ -397,12 +397,13 @@
     },
     {
      "title": "Optimization and stochastics",
-     "intro": "Source optimization, OPC, PV bands and hotspots, and the noise of photons and acids.",
+     "intro": "Source optimization, OPC, PV bands and hotspots, inverse lithography with source and mask optimization, and the noise of photons and acids.",
      "notebooks": [
       "830_litho_source_optimization",
       "831_litho_opc",
       "832_litho_stochastics_flare_focus_blur",
-          "833_litho_pv_bands_hotspots"
+      "833_litho_pv_bands_hotspots",
+      "834_litho_inverse_lithography"
      ]
     },
     {

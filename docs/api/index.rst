@@ -148,6 +148,7 @@ Lithography
    pyoptics.litho.source_opt
    pyoptics.litho.opc
    pyoptics.litho.pvband
+   pyoptics.litho.ilt
    pyoptics.litho.illuminator
    pyoptics.litho.plot
 
