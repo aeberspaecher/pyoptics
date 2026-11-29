@@ -5,6 +5,12 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Mask making effects (`litho.mask_making`: `EBeamWriter`, the proximity
+  blur of an e-beam writer with backscatter and PEC as a made layout with
+  shrunk small features and rounded corners; `rounded_layout`;
+  `MaskCDErrorMap` with signature, density loading and a random field;
+  wafer CD errors through the MEEF, mask linearity and the MEEF of the
+  made mask; notebook 816 (mask making effects))
 * Lens heating (`litho.heating`: pupil fill with the reticle's diffraction
   orders, absorbed power and heat flow in each element of a ray traced lens
   in disk eigenmodes, the drift of Zernikes and placements across the slit

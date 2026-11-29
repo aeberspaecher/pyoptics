@@ -434,6 +434,7 @@ def test_pancake_sketch():
     (sketch.litho_stochastics_layout, ("shot_noise", "roughness", "contacts", "flare",
                                        "focus_blur")),
     (sketch.multiconfig_layout, ("configurations", "jacobian", "overrides")),
+    (sketch.mask_making_layout, ("process", "scattering", "corners", "chain", "alt_psm")),
 ])
 def test_3d_sensing_sketches(draw, kinds):
     for kind in kinds:
