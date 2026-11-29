@@ -78,6 +78,9 @@ exchangeable:
 - `opc`: optical proximity correction of Manhattan polygons: bias tables
   through pitch, SRAF rules, fragments and edge placement errors,
   model-based OPC,
+- `pvband`: process variability bands of a corrected mask over focus,
+  dose and mask bias, hotspot checks (pinching, bridging, missing and
+  extra features) and a loop of OPC, PV check and local retargeting,
 - `illuminator`: a ray traced KrF illuminator (`KrFIlluminator`) for the
   Caldwell lens: zoom-axicon (US 5,675,401), glass rod and REMA objective
   (US 5,982,558); conventional and annular settings, the pupil fill at any
@@ -148,6 +151,7 @@ from . import rcwa
 from . import jones_pupil
 from . import source_opt
 from . import opc
+from . import pvband
 from . import illuminator
 from . import budget
 from . import stochastics
