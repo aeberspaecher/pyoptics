@@ -276,6 +276,8 @@ class LithoSimulation(object):
         point(s), shape np.shape(s_x) + (2, 2)."""
 
         P = self.projector
+        if hasattr(self.stack, "region_jones"):  # multi-level stacks: one Jones matrix per level
+            return self.stack.region_jones(s_x, s_y, P.NA, P.wavelength, P.magnification)
         try:
             J_clear, J_abs = self.stack.jones(s_x, s_y, P.NA, P.wavelength, P.magnification)
         except Exception:  # a stack for single points only; errors reappear below
@@ -286,7 +288,9 @@ class LithoSimulation(object):
                 for a, b in zip(np.ravel(s_x), np.ravel(s_y))]))
             J_clear = J_clear.reshape(np.shape(s_x) + (2, 2))
             J_abs = J_abs.reshape(np.shape(s_x) + (2, 2))
-        if self.layout.tone == "clear":
+        if hasattr(self.layout, "feature_levels"):  # a LevelLayout on a binary stack
+            J = {"clear": J_clear, "absorber": J_abs}
+        elif self.layout.tone == "clear":
             J = {"field": J_clear, "feature": J_abs}
         else:
             J = {"field": J_abs, "feature": J_clear}
@@ -297,6 +301,16 @@ class LithoSimulation(object):
                                         for J_bl in bl.jones())
 
         return J
+
+    def _region_coefficients(self, layout, m, n):
+        """Fourier coefficients of the regions of a layout, keyed as the
+        region Jones matrices of the stack (levels for multi-level stacks)."""
+
+        if hasattr(self.stack, "region_jones") and not hasattr(layout, "feature_levels"):
+            from .multilevel import LevelLayout
+
+            layout = LevelLayout.from_layout(layout)
+        return layout.region_coefficients(m, n, self._boundary_width())
 
     def _boundary_width(self):
         bl = getattr(self.stack, "boundary_layer", None)
@@ -496,8 +510,7 @@ class LithoSimulation(object):
         shape and (len(foci), 3) + image shape."""
 
         m, n, f_x, f_y = self.orders()
-        coeffs = (None if hasattr(self.stack, "order_jones")
-                  else self.layout.region_coefficients(m, n, self._boundary_width()))
+        coeffs = None if hasattr(self.stack, "order_jones") else self._region_coefficients(self.layout, m, n)
         I_xyz = self._intensity(coeffs, f_x, f_y, x, [0.0] if y is None else y, foci, depth)
         if self.normalize:
             I_xyz = I_xyz/self._open_frames(foci, depth)[:, None, None, None]

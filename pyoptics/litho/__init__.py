@@ -18,7 +18,7 @@ exchangeable:
   stack (`ThinMask`: Kirchhoff transmissions such as binary or attenuated
   PSM; `FilmMask`: transmissions of the absorber computed with
   `pyoptics.thin_films`, angle and polarization dependent; `RigorousMask`:
-  RCWA of the patterned absorber for 1D layouts), the thin ones optionally
+  RCWA of the patterned absorber for 1D and 2D layouts), the thin ones optionally
   with a polarization dependent boundary layer at the edges (`BoundaryLayer`)
   as an approximation to thick mask effects,
 - `Projector`: the projection lens (NA, wavelength, immersion, vectorial or
@@ -53,6 +53,17 @@ exchangeable:
   size and dose to clear,
 - `rcwa`: rigorous mask diffraction of 1D layouts (RCWA), `RigorousMask`
   for Abbe and Hopkins imaging, calibration of the boundary layer model,
+- `rcwa2d`: RCWA of crossed (2D periodic) gratings of rectangles with Li's
+  factorization (contact holes, line ends), used by `RigorousMask` for 2D
+  layouts,
+- `multilevel`: masks with more than two levels (alternating PSM with an
+  etched shifter, tri-tone masks): `LevelLayout`, and the same materials
+  (`LevelStack`) as a Kirchhoff film model (`FilmLevelMask`) or rigorously
+  (`RigorousLevelMask`, 1D or 2D RCWA); `ThinLevelMask` with given
+  transmissions,
+- `quasi_rigorous`: `QuasiRigorousMask`, Kirchhoff plus a library of
+  rigorous edge spectra (edge domain decomposition), a best guess at fast
+  "quasi-rigorous" mask models such as HyperLith's QuasiRig,
 - `fdtd_mask`: rigorous mask diffraction with the FDTD (`FDTDMask`, the
   same interface as `RigorousMask`) for 1D and 2D layouts (contact holes),
   per source point or at normal incidence,
@@ -133,3 +144,9 @@ from . import focus_blur
 from . import euv
 from .rcwa import RigorousMask
 from .fdtd_mask import FDTDMask
+from . import rcwa2d
+from . import multilevel
+from . import quasi_rigorous
+from .multilevel import (LevelLayout, LevelStack, ThinLevelMask, FilmLevelMask, RigorousLevelMask,
+                         etch_depth_for_phase)
+from .quasi_rigorous import QuasiRigorousMask

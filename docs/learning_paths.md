@@ -132,7 +132,10 @@ builds up an imaging simulation one part at a time.
 | 7 | {doc}`810 Rigorous mask (RCWA) <notebooks/810_litho_rigorous_mask>` | Rigorous mask diffraction with RCWA, mask 3D effects. |
 | 8 | {doc}`811 Mask models compared <notebooks/811_litho_mask_models>` | Kirchhoff, film, boundary layer and RCWA side by side. |
 | 9 | {doc}`812 FDTD mask for lithography <notebooks/812_litho_fdtd_mask>` | An FDTD mask for lines and contact holes. |
-| 10 | {doc}`821 Jones pupils <notebooks/821_litho_jones_pupil>` | Polarization of the projection lens as a Jones pupil. |
+| 10 | {doc}`813 2D RCWA for contacts <notebooks/813_litho_rcwa_2d>` | Crossed grating RCWA with Li's rules for contact holes. |
+| 11 | {doc}`814 Multi-level masks <notebooks/814_litho_multilevel_masks>` | Alternating PSMs and tri-tone masks, Kirchhoff and rigorous. |
+| 12 | {doc}`815 Quasi-rigorous mask model <notebooks/815_litho_quasi_rigorous_mask>` | Kirchhoff plus an edge library against the RCWA. |
+| 13 | {doc}`821 Jones pupils <notebooks/821_litho_jones_pupil>` | Polarization of the projection lens as a Jones pupil. |
 
 **The projection lens and the scanner:** {doc}`451 Lens focus from rays to waves <notebooks/451_lens_focus_waves>`, {doc}`820 Lens aberrations across the slit <notebooks/820_litho_lens_aberrations>`, {doc}`822 Telecentricity across the slit <notebooks/822_litho_telecentricity>`, {doc}`403 Magnification, distortion, telecentricity <notebooks/403_magnification_distortion_telecentricity>`
 (overlay), {doc}`405 Delano diagrams <notebooks/405_litho_delano_lens_design>`, {doc}`401 Seidel aberrations <notebooks/401_seidel_caldwell_lens>`, {doc}`413 Monte Carlo tolerancing <notebooks/413_monte_carlo_tolerancing>`, {doc}`824 Lens tolerances and wafer yield <notebooks/824_lens_tolerances_wafer_yield>` (from lens tolerances to CD uniformity, best focus and overlay, and what the manipulators recover), {doc}`823 KrF illuminator <notebooks/823_litho_illuminator>`, {doc}`605 Homogenizers <notebooks/605_homogenizers>`.

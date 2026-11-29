@@ -369,11 +369,14 @@
     },
     {
      "title": "Masks",
-     "intro": "Rigorous mask diffraction with RCWA and FDTD, compared with thin mask models.",
+     "intro": "Rigorous mask diffraction with RCWA (1D and 2D) and FDTD, compared with thin mask models; masks with more than two levels (alternating PSM, tri-tone) and a quasi-rigorous edge library model.",
      "notebooks": [
       "810_litho_rigorous_mask",
       "811_litho_mask_models",
-      "812_litho_fdtd_mask"
+      "812_litho_fdtd_mask",
+      "813_litho_rcwa_2d",
+      "814_litho_multilevel_masks",
+      "815_litho_quasi_rigorous_mask"
      ]
     },
     {

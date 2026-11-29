@@ -258,6 +258,17 @@ been around; the tier says what to build on.
   factorization, conical incidence, enhanced transmittance matrices; exact
   against `thin_films`, energy conserving), `RigorousMask` for Abbe and
   Hopkins imaging and a calibration of the boundary layer model;
+  `litho.rcwa2d`: RCWA of crossed gratings of rectangles with Li's
+  factorization for crossed gratings (exact against the 1D RCWA in its 1D
+  limit, against the FDTD for contacts), used by `RigorousMask` for 2D
+  layouts (notebook 813, 2D RCWA for contacts); `litho.multilevel`: masks
+  with more than two levels (`LevelLayout`, alternating PSMs with an etched
+  shifter, tri-tone masks, undercut), one material description
+  (`LevelStack`) as Kirchhoff film model or rigorously in 1D and 2D
+  (notebook 814, multi-level masks); `litho.quasi_rigorous`:
+  `QuasiRigorousMask`, Kirchhoff plus a library of rigorous edge spectra
+  (edge domain decomposition, our best guess at quasi-rigorous models such
+  as HyperLith's QuasiRig; notebook 815, quasi-rigorous mask model);
   `litho.FDTDMask`: rigorous mask diffraction of any 1D or 2D layout
   (contact holes, line ends) with the 3D FDTD, the same interface as
   `RigorousMask`, checked against RCWA for lines (orders, images, CD);
