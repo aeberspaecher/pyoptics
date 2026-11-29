@@ -357,7 +357,7 @@
    "chapters": [
     {
      "title": "Imaging and resist",
-     "intro": "Vectorial and Hopkins imaging, process windows, resist (in a cross section and in 3D for contacts) and arbitrary layouts.",
+     "intro": "Vectorial and Hopkins imaging, process windows, resist, arbitrary layouts and double patterning.",
      "notebooks": [
       "800_vectorial_imaging_lithography",
       "801_lithography_toolbox",
@@ -365,7 +365,8 @@
       "803_litho_fourier_interpolation_cd",
       "804_litho_resist_swing",
       "805_litho_arbitrary_layouts",
-      "806_litho_resist_3d_contacts"
+      "806_litho_double_patterning",
+      "807_litho_resist_3d_contacts"
      ]
     },
     {

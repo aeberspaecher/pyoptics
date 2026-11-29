@@ -5,6 +5,16 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* 3D resist profiles for contact holes and pillars (`litho.resist3d`: the
+  resist chain of `litho.resist` with diffusion and the development front
+  in x, y and z, hole outlines through the resist, equivalent diameter,
+  CDs along x and y, whether a hole clears, dose to size; notebook 807
+  (3D resist profiles for contacts))
+* Multiple exposure and double patterning (`litho.multipatterning`:
+  `LinePattern` with CDs, spaces, pitches and pitch walk, `from_image()`,
+  `double_exposure()`, LELE with overlay, SADP and SAQP spacer flows,
+  core/gap and alpha/beta/gamma spaces; notebook 806 (double patterning
+  and pitch walk))
 * 2D RCWA, multi-level masks and a quasi-rigorous mask model (`litho.rcwa2d`:
   crossed gratings with Li's factorization, `RigorousMask` for 2D layouts;
   `litho.multilevel`: `LevelLayout`, `LevelStack`, alternating PSMs,

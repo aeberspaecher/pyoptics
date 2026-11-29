@@ -257,7 +257,7 @@ been around; the tier says what to build on.
   `litho.resist3d`: the same resist chain in 3D for contact holes and
   pillars (diffusion in x, y and z, the development front in 3D, hole
   outlines through the resist, equivalent diameter, CDs in x and y,
-  whether a hole clears; notebook 806, 3D resist profiles for contacts);
+  whether a hole clears; notebook 807, 3D resist profiles for contacts);
   `litho.rcwa`: rigorous mask diffraction of 1D layouts by RCWA (Li's
   factorization, conical incidence, enhanced transmittance matrices; exact
   against `thin_films`, energy conserving), `RigorousMask` for Abbe and
@@ -273,6 +273,9 @@ been around; the tier says what to build on.
   `QuasiRigorousMask`, Kirchhoff plus a library of rigorous edge spectra
   (edge domain decomposition, our best guess at quasi-rigorous models such
   as HyperLith's QuasiRig; notebook 815, quasi-rigorous mask model);
+  `litho.multipatterning`: double exposure, LELE with overlay, SADP and
+  SAQP spacer flows on 1D line patterns, with CDs, the space classes and
+  the pitch walk (notebook 806, double patterning and pitch walk);
   `litho.FDTDMask`: rigorous mask diffraction of any 1D or 2D layout
   (contact holes, line ends) with the 3D FDTD, the same interface as
   `RigorousMask`, checked against RCWA for lines (orders, images, CD);
