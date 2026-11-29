@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Gridded sag and energy maps in the ray trace (`raytrace.SurfaceMap`,
 `raytrace.MapSurface`, ``energy_map``) and the polishing error models of

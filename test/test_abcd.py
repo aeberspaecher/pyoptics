@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test ABCD matrices, Gaussian beam propagation, resonator modes and the
 Collins integral against textbook formulas.

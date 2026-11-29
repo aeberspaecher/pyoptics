@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the tools for the merit function landscape (`lens_landscape`,
 notebook 412, global optimization and saddle points): on an analytic

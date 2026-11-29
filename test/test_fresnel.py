@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of pyoptics.fresnel (Fresnel lenses, facets and kinoforms)."""
 

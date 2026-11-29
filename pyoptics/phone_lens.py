@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Smartphone camera lenses: plastics, operands and six and five element designs.
 
 A phone main camera lens is a stack of four to seven injection moulded

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the Forbes Q aspheres (notebook 420, Forbes Q aspheres)."""
 
@@ -49,6 +48,31 @@ def test_qbfs_surface_sag_vertex_and_rim():
     # paraxial: sag ~ c r^2/2
     r = 1e-3
     assert np.isclose(s.sag(np.array([r**2]))[0], s.c*r**2/2, rtol=1e-6)
+
+
+def test_qbfs_surface_on_a_conic():
+    # Forbes 2011, eqs. 2.1 to 2.4: conic base, departure over the cosine of its normal angle
+    c, K, rn = 1/25.0, -0.7, 10.0
+    a = (0.05, -0.01, 0.002)
+    s = qa.QbfsSurface(1/c, 1.0, a, rn, conic=K)
+    r = np.linspace(0, rn, 9)
+    x = (r/rn)**2
+    conic = c*r**2/(1 + np.sqrt(1 - (1 + K)*c**2*r**2))
+    slope = c*r/np.sqrt(1 - (1 + K)*c**2*r**2)
+    cos = 1/np.sqrt(1 + slope**2)
+    D = x*(1 - x)*sum(am*qa.qbfs(m, x) for m, am in enumerate(a))
+    assert np.allclose(s.sag(r**2), conic + D/cos, rtol=0, atol=1e-13)
+    # analytic slope, vertex curvature and r**4 term
+    r2 = np.linspace(0.5, rn**2, 11)
+    h = 1e-6
+    fd = (s.sag(r2 + h) - s.sag(r2 - h))/h
+    assert np.allclose(s._slope_over_r(r2), fd, rtol=0, atol=1e-7)
+    r = np.linspace(1e-3, 0.2, 40)
+    fit = np.polyfit(r**2, s.sag(r**2) - r**2*s.c/(1 + np.sqrt(1 - s.c**2*r**2)), 3)
+    assert np.isclose(fit[-3], s.fourth_order_departure(), rtol=1e-6)
+    # K = 0 is the plain Q-bfs surface
+    assert np.allclose(qa.QbfsSurface(1/c, 1.0, a, rn, conic=0.0).sag(r**2),
+                       qa.sag_qbfs(r, c, rn, a), rtol=0, atol=1e-15)
 
 
 def test_qcon_surface_matches_conic_plus_departure():
@@ -179,6 +203,7 @@ def test_compiled_intersections_match_numpy(monkeypatch):
     rng = np.random.default_rng(3)
     surfaces = [
         qa.QbfsSurface(-80.0, q=(0.02, -0.01, 0.004), norm_radius=12.0),
+        qa.QbfsSurface(-80.0, q=(0.02, -0.01, 0.004), norm_radius=12.0, conic=-0.7),
         qa.QconSurface(-80.0, q=(0.02, -0.01, 0.004), norm_radius=12.0, conic=-0.6),
         qa.Q2DSurface(-80.0, cos={(0, 0): 0.01, (2, 1): 0.004, (3, 0): -0.003},
                       sin={(1, 1): 0.002}, norm_radius=12.0),

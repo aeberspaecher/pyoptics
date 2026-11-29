@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Surface scattering models (BSDFs) for Monte Carlo ray tracing.
 
 The models are written in direction cosine space: a direction leaving a
@@ -60,10 +57,6 @@ __all__ = ["BSDF", "Lambertian", "Gaussian", "ABg", "Mixture", "beta_to_directio
            "direction_to_beta"]
 
 
-def _rng(rng):
-    return rng if isinstance(rng, np.random.Generator) else np.random.default_rng(rng)
-
-
 def _arc_inside(rho, b):
     """Angle (radians) of the circle of radius rho about a point at distance
     b from the origin that lies inside the unit disk."""
@@ -120,7 +113,7 @@ def beta_to_direction(beta, normal, e1, e2):
     return beta[:, :1]*e1 + beta[:, 1:]*e2 + bz[:, None]*normal
 
 
-class BSDF(object):
+class BSDF:
     """Base class of the scattering models (see the module docstring)."""
 
     def bsdf(self, beta, beta0):
@@ -176,7 +169,7 @@ class Lambertian(BSDF):
         return np.full(np.shape(b0), self.rho)
 
     def sample(self, beta0, rng=None):
-        rng = _rng(rng)
+        rng = np.random.default_rng(rng)
         n = len(beta0)
         r = np.sqrt(rng.random(n))
         phi = 2*np.pi*rng.random(n)
@@ -223,7 +216,7 @@ class _ShiftInvariant(BSDF):
         return np.interp(np.clip(b0, 0.0, 1.0), bt, tis)
 
     def sample(self, beta0, rng=None, max_rounds=200):
-        rng = _rng(rng)
+        rng = np.random.default_rng(rng)
         rho_t, cdf, _, _ = self._tables()
         beta0 = np.asarray(beta0, float)
         out = np.full(beta0.shape, np.nan)
@@ -320,7 +313,7 @@ class Mixture(BSDF):
         return sum(c.tis(b0) for c in self.components)
 
     def sample(self, beta0, rng=None):
-        rng = _rng(rng)
+        rng = np.random.default_rng(rng)
         b0 = np.linalg.norm(beta0, axis=-1)
         w = np.array([c.tis(b0) for c in self.components])  # (K, N)
         cum = np.cumsum(w, axis=0)

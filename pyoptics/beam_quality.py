@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Beam widths, divergence and beam propagation ratio M² after ISO 11146.
 
 The beam width is defined by the second moments of the intensity
@@ -73,6 +70,7 @@ import numpy as np
 
 from .bases import local_coordinates
 from .utils import ensure_meshgrid
+from . import fft as _fft
 
 
 SecondMoments = namedtuple("SecondMoments", ["x_c", "y_c", "sigma_x2", "sigma_y2", "sigma_xy2"])
@@ -272,7 +270,7 @@ def beam_widths(I, x, y, background=0.0, iterate=True, window=3.0, max_iter=50, 
             if converged:
                 break
         else:
-            warnings.warn("Beam width iteration did not converge within {} steps".format(max_iter))
+            warnings.warn("Beam width iteration did not converge within {} steps".format(max_iter), stacklevel=2)
 
     return widths
 
@@ -358,11 +356,11 @@ def moment_matrix(field, x, y, wavelength):
     f_x = np.fft.fftfreq(E.shape[1], dx)
     f_y = np.fft.fftfreq(E.shape[0], dy)
     F_x, F_y = np.meshgrid(f_x, f_y)
-    E_f = np.fft.fft2(E)
+    E_f = _fft.fft2(E)
     S = np.abs(E_f)**2
     S /= S.sum()
-    dE_x = np.fft.ifft2(2j*np.pi*F_x*E_f)
-    dE_y = np.fft.ifft2(2j*np.pi*F_y*E_f)
+    dE_x = _fft.ifft2(2j*np.pi*F_x*E_f)
+    dE_y = _fft.ifft2(2j*np.pi*F_y*E_f)
     k = 2*np.pi/wavelength
     # local directions weighted with the intensity:
     J_x = np.imag(np.conj(E)*dE_x)/k

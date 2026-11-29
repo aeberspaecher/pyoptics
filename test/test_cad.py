@@ -221,7 +221,7 @@ def test_spheres_continue_to_the_rim():
     """The default land: the spheres go on to the rim (one SPHERE face per
     side, no flat land), bevels at 45 degrees from the continued surface."""
 
-    rc, rm, b = 11.5, 12.7, 0.3
+    rm, b = 12.7, 0.3
     model = cad.system_model(doublet(), n_rays=3, mechanics=cad.Mechanics(margin=1.2))
     lens = model.lenses[0]
     r = np.linspace(0, rm, 20001)

@@ -12,14 +12,10 @@ series and the same formulas as the NumPy methods.
 
 import numpy as np
 
-try:
-    import numba as nb
-except ImportError:  # pragma: no cover - depends on the installation
-    nb = None
+from ._numba import available, nb
 
-available = nb is not None
-
-# radial part: QBFS (sphere c_bfs plus u^2 (1 - u^2) S / root), QCON (conic
+# radial part: QBFS (conic of curvature c_bfs plus u^2 (1 - u^2) S/cos, cos the
+# cosine of the normal angle of the base), QCON (conic
 # plus u^4 S), SPHERE (sphere c only, the base of a Q2D surface)
 QBFS, QCON, SPHERE = 0, 1, 2
 # freeform part: none, added to the sag (Q-con + Q2D), divided by the base
@@ -40,10 +36,10 @@ def _clenshaw(t, a, n):
 def _radial(kind, c, K, rn2, a, na, da, r2):
     """Sag and (dz/dr)/r of the rotationally symmetric part."""
 
-    if kind == QCON:
-        arg = 1.0 - (1.0 + K)*c*c*r2
-    else:
+    if kind == SPHERE:
         arg = 1.0 - c*c*r2
+    else:
+        arg = 1.0 - (1.0 + K)*c*c*r2
     if arg < 0.0:
         return np.nan, np.nan
     root = np.sqrt(arg)
@@ -57,9 +53,14 @@ def _radial(kind, c, K, rn2, a, na, da, r2):
     dS = 2.0*_clenshaw(t, da, max(na - 1, 1)) if na > 1 else 0.0
     if kind == QCON:
         return z + x*x*S, s + 2.0*(2.0*x*S + x*x*dS)/rn2
-    # Q-bfs: c is c_bfs
-    dD = ((1.0 - 2.0*x)*S + x*(1.0 - x)*dS)/rn2/root + x*(1.0 - x)*S*c*c/(2.0*root**3)
-    return z + x*(1.0 - x)*S/root, s + 2.0*dD
+    # Q-bfs: c is c_bfs, K the conic of the base; the departure is divided by
+    # the cosine of the normal angle of the base, g = sqrt(A/B) = 1/cos
+    A = 1.0 - K*c*c*r2
+    if A <= 0.0:
+        return np.nan, np.nan
+    g = np.sqrt(A)/root
+    dD = ((1.0 - 2.0*x)*S + x*(1.0 - x)*dS)/rn2*g + x*(1.0 - x)*S*c*c/(2.0*g*arg*arg)
+    return z + x*(1.0 - x)*S*g, s + 2.0*dD
 
 
 def _q2d(x, y, rf, ms, kinds, A, dA, lens):

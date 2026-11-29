@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Plots for lithography simulations (needs matplotlib).
 
 - plot_source(): source points in the sigma plane with their polarization,

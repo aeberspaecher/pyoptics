@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the FDTD solver against exact results: thin film stacks
 (thin_films), the dielectric cylinder (analytical.cylinder_field), PML

@@ -52,10 +52,13 @@ touches. Finished work moves to [`CHANGELOG.md`](CHANGELOG.md).
 
 ## 8xx Lithography
 
-* **large**, `litho`: RCWA for 2D masks (the FDTD mask model covers them,
-  slowly); ray traced stress birefringence (DUV, see the roadmap in the
-  project files)
-* **medium**, `litho`, `polygons`: masks with more than two regions
-  (alternating PSM, tri-tone) for polygon layouts; non-Manhattan polygons in
-  `FDTDMask` (subpixel averaging of oblique edges) and in the fragment based
-  OPC
+* **large**, `litho`: ray traced stress birefringence (DUV, see the roadmap
+  in the project files)
+* **medium**, `litho`: 2D RCWA for EUV reflective masks (`euv.ReflectiveMask`
+  is 1D); symmetry reduction of the 2D RCWA (even/odd modes at normal
+  incidence); corner and edge-pair libraries for `QuasiRigorousMask`
+  (notebook 815, quasi-rigorous mask model, shows where edges interact)
+* **medium**, `litho`, `polygons`: multi-level masks for non-Manhattan
+  polygon layouts; non-Manhattan polygons in `FDTDMask` (subpixel averaging
+  of oblique edges), in the 2D RCWA (staircase or Li's normal vector
+  method) and in the fragment based OPC

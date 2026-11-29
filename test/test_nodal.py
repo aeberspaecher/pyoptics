@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of nodal (nodal aberration theory) against the ray tracer."""
 

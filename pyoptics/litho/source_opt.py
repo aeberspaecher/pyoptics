@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Source optimization ("SO lite"): a pixelated source optimized for a set
 of clips.
 
@@ -50,7 +47,7 @@ import numpy as np
 from .illumination import Illumination, _grid
 
 
-class SourcePixels(object):
+class SourcePixels:
     """Pixels of a freeform source, grouped by a symmetry.
 
     Parameters
@@ -215,7 +212,7 @@ def _edge_images(sim, foci, h):
     return I.reshape(len(foci), 3)
 
 
-class SourceOptimizer(object):
+class SourceOptimizer:
     """Pixelated source optimization for a set of clips.
 
     Parameters

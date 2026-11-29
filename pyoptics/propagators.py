@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Propagators for electromagnetic fields.
 
 The following propagators are available:
@@ -108,8 +105,7 @@ from math import pi, ceil
 import numpy as np
 
 from . import fft as _fft
-from .fft import (fft2, ifft2, fftfreq, fftshift, ifftshift, FT, inv_FT, FT_unitary,
-                  inv_FT_unitary, zoom_FT, zoom_inv_FT)
+from .fft import (fft2, ifft2, fftfreq, fftshift, ifftshift, FT, inv_FT, zoom_FT, zoom_inv_FT)
 from .utils import (freq_grid, frequencies, wavenumber, k_z, TWOPI, simpson_weights,
                     weight_grid, ensure_meshgrid, get_dx, pad, unpad)
 
@@ -602,11 +598,12 @@ def fresnel_TF(field, x_prime, y_prime, z, wavelength, n=1.0):
     """
 
     k = wavenumber(wavelength, n)
-    F_x, F_y = freq_grid(x_prime, y_prime, wavenumbers=False, normal_order=False)
+    f_x, f_y = (frequencies(c, wavenumbers=False, normal_order=False)
+                for c in _linear_coords(x_prime, y_prime))
 
     wl_medium = wavelength/n
 
-    TF = np.exp(1j*k*z)*_exp_i(-pi*wl_medium*z*(F_x**2 + F_y**2))
+    TF = np.exp(1j*k*z)*_chirp(f_x, f_y, -pi*wl_medium*z)
 
     field_propagated = _convolve_fft_order(field, TF)
 
@@ -637,12 +634,12 @@ def fresnel_rescaling(field, x_prime, y_prime, z, wavelength, n=1.0):
     k = wavenumber(wavelength, n)
     wl_medium = wavelength/n
 
-    X_prime, Y_prime, x_new, y_new, X_new, Y_new = _new_coordinates_mesh(x_prime, y_prime, z, wl_medium)
+    x_lin, y_lin, x_new, y_new = _new_coordinates(x_prime, y_prime, z, wl_medium)
 
-    prefactor = np.exp(1j*k*z)/(1j*wl_medium*z)*np.exp(1j*k/(2*z)*(X_new**2 + Y_new**2))
-    dx, dy = get_dx(x_prime), get_dx(y_prime)
+    prefactor = np.exp(1j*k*z)/(1j*wl_medium*z)*_chirp(x_new, y_new, k/(2*z))
+    dx, dy = get_dx(x_lin), get_dx(y_lin)
 
-    field_propagated = prefactor*FT(field*np.exp(1j*k/(2*z)*(X_prime**2 + Y_prime**2)))*dx*dy
+    field_propagated = prefactor*FT(field*_chirp(x_lin, y_lin, k/(2*z)))*dx*dy
 
     return field_propagated, x_new, y_new
 
@@ -670,26 +667,33 @@ def fraunhofer(field, x_prime, y_prime, z, wavelength, n=1.0):
     k = wavenumber(wavelength, n)
     wl_medium = wavelength/n
 
-    X_prime, Y_prime, x_new, y_new, X_new, Y_new = _new_coordinates_mesh(x_prime, y_prime, z, wl_medium)
+    x_lin, y_lin, x_new, y_new = _new_coordinates(x_prime, y_prime, z, wl_medium)
 
-    prefactor = np.exp(1j*k*z)/(1j*wl_medium*z)*np.exp(1j*k/(2*z)*(X_new**2 + Y_new**2))
-    dx, dy = get_dx(x_prime), get_dx(y_prime)
+    prefactor = np.exp(1j*k*z)/(1j*wl_medium*z)*_chirp(x_new, y_new, k/(2*z))
+    dx, dy = get_dx(x_lin), get_dx(y_lin)
 
     field_propagated = prefactor*FT(field)*dx*dy
 
     return field_propagated, x_new, y_new
 
 
-def _new_coordinates_mesh(x_prime, y_prime, z, wavelength):
+def _chirp(x, y, a):
+    """exp(i*a*(x**2 + y**2)) on the grid of the linear x, y, shape (Ny, Nx):
+    the quadratic phase is separable, the outer product of two 1D chirps
+    (much cheaper than the exponential on the full grid)."""
+
+    return _exp_i(a*np.asarray(y)**2)[:, None]*_exp_i(a*np.asarray(x)**2)[None, :]
+
+
+def _new_coordinates(x_prime, y_prime, z, wavelength):
+    """Linear coordinates of the initial plane and the scaled ones of the
+    final plane (Fraunhofer and coordinate scaling Fresnel propagators)."""
+
     _check_centered(x_prime, y_prime, "fraunhofer/fresnel_rescaling")
+    x_lin, y_lin = _linear_coords(x_prime, y_prime)
+    x_new, y_new = _fraunhofer_coord_scale(x_lin, y_lin, z, wavelength)
 
-    # create coordinates meshes for both "object" (primed coordinates) and
-    # "image" space ("new" coordinates):
-    X_prime, Y_prime = ensure_meshgrid(x_prime, y_prime)
-    x_new, y_new = _fraunhofer_coord_scale(x_prime, y_prime, z, wavelength)
-    X_new, Y_new = ensure_meshgrid(x_new, y_new)
-
-    return X_prime, Y_prime, x_new, y_new, X_new, Y_new
+    return x_lin, y_lin, x_new, y_new
 
 
 def _fraunhofer_coord_scale(x, y, z, wavelength):
@@ -1450,4 +1454,4 @@ def suggest_lateral_sampling(L, n, wl):
 
 
 # propagation onto tilted planes, see pyoptics.tilted:
-from .tilted import tilted_plane, vectorial_tilted_plane  # noqa: E402
+from .tilted import tilted_plane, vectorial_tilted_plane  # noqa: E402, F401 (re-exported)

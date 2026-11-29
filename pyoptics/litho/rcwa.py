@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Rigorous coupled wave analysis (RCWA, Fourier modal method) of 1D
 lamellar gratings, for rigorous (thick) mask diffraction.
 
@@ -42,7 +39,9 @@ calibrate_boundary_layer() fits the boundary layer model of the thin and
 film masks (mask.BoundaryLayer) to the rigorous orders.
 
 RigorousMask is a mask stack for LithoSimulation and hopkins.TCC that uses
-rcwa() for 1D layouts (lines along x or y): the absorber layers take the
+rcwa() for 1D layouts (lines along x or y) and `pyoptics.litho.rcwa2d`
+for 2D layouts made of rectangles (contacts, line ends; through
+`pyoptics.litho.multilevel.level_order_jones`): the absorber layers take the
 shape of the layout (features and field), and every source point gets its
 own diffracted orders, so the mask diffraction depends on the angle of
 incidence and the polarization as it should (Abbe). The Hopkins TCC uses
@@ -77,7 +76,7 @@ import numpy as np
 from .mask import FilmMask, _rect_coeffs
 
 
-class Layer(object):
+class Layer:
     """A lamellar layer.
 
     Parameters
@@ -141,20 +140,29 @@ def _sqrt_branch(g2):
     return np.where(flip, -g, g)
 
 
+def _ky(Ky, Kx):
+    """K_y on the shape (B, N) of K_x: K_y is (B,) for 1D gratings (the same
+    for all orders) or (B, N) for 2D gratings."""
+
+    Ky = np.asarray(Ky)
+    return np.broadcast_to(Ky if Ky.ndim == 2 else Ky[:, None], Kx.shape)
+
+
 def _homogeneous(eps, Kx, Ky):
     """W, V, gamma of a homogeneous medium (batched over the leading axis):
     W = I, gamma = K_z, V = Q/gamma."""
 
     B, N = Kx.shape
-    Kz = _sqrt_branch(eps - Kx**2 - Ky[:, None]**2)
+    Ky = _ky(Ky, Kx)
+    Kz = _sqrt_branch(eps - Kx**2 - Ky**2)
     gamma = np.concatenate([Kz, Kz], axis=1)
     V = np.zeros((B, 2*N, 2*N), dtype=complex)
     d = np.arange(N)
     # Q = [[-Kx Ky, Kx^2 - eps], [eps - Ky^2, Ky Kx]] (diagonal blocks), V = Q/gamma
-    V[:, d, d] = -Kx*Ky[:, None]/Kz
+    V[:, d, d] = -Kx*Ky/Kz
     V[:, d, N + d] = (Kx**2 - eps)/Kz
-    V[:, N + d, d] = (eps - Ky[:, None]**2)/Kz
-    V[:, N + d, N + d] = Ky[:, None]*Kx/Kz
+    V[:, N + d, d] = (eps - Ky**2)/Kz
+    V[:, N + d, N + d] = Ky*Kx/Kz
     W = np.broadcast_to(np.eye(2*N, dtype=complex), (B, 2*N, 2*N))
 
     return W, V, gamma, Kz
@@ -164,8 +172,8 @@ def _homogeneous_blocks(eps, Kx, Ky):
     """The V of _homogeneous() as 2 x 2 blocks per order, shape (B, N, 2, 2),
     and K_z (B, N)."""
 
-    Kz = _sqrt_branch(eps - Kx**2 - Ky[:, None]**2)
-    ky = np.broadcast_to(Ky[:, None], Kx.shape)
+    ky = _ky(Ky, Kx)
+    Kz = _sqrt_branch(eps - Kx**2 - ky**2)
     V = np.stack([np.stack([-Kx*ky, Kx**2 - eps], axis=-1),
                   np.stack([eps - ky**2, ky*Kx], axis=-1)], axis=-2)/Kz[..., None, None]
 
@@ -232,20 +240,22 @@ def _layer_modes(layer, period, m_all, Kx, Ky, factorization):
     I = np.eye(N)
 
     # eigenproblems for the distinct k_x
+    # (the K matrices are diagonal: products with them are row and column
+    # scalings, kx[:, None]*M = diag(kx) @ M and M*kx[None, :] = M @ diag(kx))
     kx_unique, index = np.unique(np.round(Kx[:, 0], 12), return_inverse=True)
-    KXu = Kx[np.unique(index, return_index=True)[1]][:, :, None]*I
-    b2_TE, U = np.linalg.eig(E - KXu @ KXu)
-    b2_TM, Vh = np.linalg.eig(E_x @ (I - KXu @ E_inv @ KXu))
+    kxu = Kx[np.unique(index, return_index=True)[1]]
+    b2_TE, U = np.linalg.eig(E - (kxu**2)[:, :, None]*I)
+    b2_TM, Vh = np.linalg.eig(E_x @ (I - kxu[:, :, None]*E_inv*kxu[:, None, :]))
     b2_TE, U, b2_TM, Vh = b2_TE[index], U[index], b2_TM[index], Vh[index]
 
     ky = Ky[:, None]
     g_TE, g_TM = _sqrt_branch(b2_TE - ky**2), _sqrt_branch(b2_TM - ky**2)
-    KX = Kx[:, :, None]*I
+    kx = Kx[:, :, None]
     k3 = Ky[:, None, None]
-    KeK = KX @ E_inv
     # V_TE = Q [0; u]/gamma, W_TM = P [0; v]/gamma
-    V_TE = np.concatenate([KX @ KX @ U - E @ U, k3*(KX @ U)], axis=1)/g_TE[:, None, :]
-    W_TM = np.concatenate([(I - KeK @ KX) @ Vh, -k3*(E_inv @ KX @ Vh)], axis=1)/g_TM[:, None, :]
+    V_TE = np.concatenate([kx**2*U - E @ U, k3*(kx*U)], axis=1)/g_TE[:, None, :]
+    W_TM = np.concatenate([Vh - kx*(E_inv @ (kx*Vh)), -k3*(E_inv @ (kx*Vh))],
+                          axis=1)/g_TM[:, None, :]
     zeros = np.zeros_like(U)
     W = np.concatenate([np.concatenate([zeros, U], axis=1), W_TM], axis=2)
     V = np.concatenate([V_TE, np.concatenate([zeros, Vh], axis=1)], axis=2)
@@ -253,15 +263,16 @@ def _layer_modes(layer, period, m_all, Kx, Ky, factorization):
     return W, V, np.concatenate([g_TE, g_TM], axis=1)
 
 
-class RCWAResult(object):
+class RCWAResult:
     """Result of rcwa(): orders m, K_x (shape (B, N)), K_y (B,), K_z in the
     incidence and exit media (B, N), and the Jones matrices of the
     reflected and transmitted orders, r and t of shape (B, N, 2, 2) (out
     component, in component; tangential E_x, E_y). B is the number of
     directions of incidence."""
 
-    def __init__(self, m, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out):
+    def __init__(self, m, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out, i0=None):
         self.m, self.Kx, self.Ky = m, Kx, Ky
+        self.i0 = int(np.argmin(np.abs(m))) if i0 is None else i0
         self.Kz_in, self.Kz_out = Kz_in, Kz_out
         self.r, self.t = r, t
         self.n_in, self.n_out = n_in, n_out
@@ -269,11 +280,12 @@ class RCWAResult(object):
     def _efficiency(self, J, Kz, jones):
         jones = np.asarray(jones, dtype=complex)
         E = np.einsum("bnij,j->bni", J, jones)
-        E_z = -(self.Kx*E[..., 0] + self.Ky[:, None]*E[..., 1])/Kz
+        Ky = _ky(self.Ky, self.Kx)
+        E_z = -(self.Kx*E[..., 0] + Ky*E[..., 1])/Kz
         power = np.abs(E[..., 0])**2 + np.abs(E[..., 1])**2 + np.abs(E_z)**2
-        i0 = int(np.argmin(np.abs(self.m)))
+        i0 = self.i0
         Kz0 = self.Kz_in[:, i0]
-        E_inc_z = -(self.Kx[:, i0]*jones[0] + self.Ky*jones[1])/Kz0
+        E_inc_z = -(self.Kx[:, i0]*jones[0] + Ky[:, i0]*jones[1])/Kz0
         p_inc = np.sum(np.abs(jones)**2) + np.abs(E_inc_z)**2
 
         return np.where(np.abs(Kz.imag) < 1e-12, Kz.real, 0.0)*power/(Kz0.real*p_inc)[:, None]
@@ -313,15 +325,46 @@ def rcwa(period, layers, wavelength, k_x=0.0, k_y=0.0, n_in=1.0, n_out=1.0, n_or
     """
 
     m = np.arange(-n_orders, n_orders + 1)
-    N = len(m)
     m_all = np.arange(-2*n_orders, 2*n_orders + 1)
     k_x, k_y = np.broadcast_arrays(np.atleast_1d(np.asarray(k_x, dtype=float)),
                                    np.atleast_1d(np.asarray(k_y, dtype=float)))
-    B = len(k_x)
     Kx = k_x[:, None] + m[None, :]*wavelength/period
     Ky = np.asarray(k_y, dtype=float)
     k0 = 2*np.pi/wavelength
 
+    def modes(layer):
+        return _layer_modes(layer, period, m_all, Kx, Ky, factorization)
+
+    r, t, Kz_in, Kz_out = _solve(layers, modes, Kx, Ky, n_orders, n_in, n_out, k0)
+
+    return RCWAResult(m, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out)
+
+
+def _solve(layers, modes, Kx, Ky, i0, n_in, n_out, k0):
+    """Enhanced transmittance matrix solution of a stack of layers.
+
+    Parameters
+    ----------
+    layers : sequence of layers
+        With .thickness, .background and .is_uniform.
+    modes : callable
+        modes(layer) -> W, V, gamma of a patterned layer (batched).
+    Kx, Ky : arrays
+        Normalized transverse wave numbers of the orders, (B, N) and (B,)
+        or (B, N).
+    i0 : int
+        Index of the zeroth (incident) order.
+    n_in, n_out : complex
+    k0 : number
+
+    Returns
+    -------
+    r, t : arrays (B, N, 2, 2)
+        Jones matrices of the reflected and transmitted orders.
+    Kz_in, Kz_out : arrays (B, N)
+    """
+
+    B, N = Kx.shape
     W_I, V_I, _, Kz_in = _homogeneous(complex(n_in)**2, Kx, Ky)
     _, V_II, _, Kz_out = _homogeneous(complex(n_out)**2, Kx, Ky)
 
@@ -339,7 +382,7 @@ def rcwa(period, layers, wavelength, k_x=0.0, k_y=0.0, n_in=1.0, n_out=1.0, n_or
     else:
         f, g = np.broadcast_to(np.eye(2*N, dtype=complex), (B, 2*N, 2*N)), V_II
     for layer in reversed(layers):
-        W, V, gamma = _layer_modes(layer, period, m_all, Kx, Ky, factorization)
+        W, V, gamma = modes(layer)
         X = np.exp(1j*gamma*k0*layer.thickness)  # (B, 2N), |X| <= 1
         Wf, Vg = np.linalg.solve(W, f), np.linalg.solve(V, g)
         a, b = (Wf + Vg)/2, (Wf - Vg)/2
@@ -350,7 +393,6 @@ def rcwa(period, layers, wavelength, k_x=0.0, k_y=0.0, n_in=1.0, n_out=1.0, n_or
         steps.append(("full", a_inv_X))
 
     # top: e_inc + W_I r = f T_1, h_inc - V_I r = g T_1, for unit E_x and E_y of order 0
-    i0 = n_orders
     e_inc = np.zeros((B, 2*N, 2), dtype=complex)
     e_inc[:, i0, 0] = 1.0
     e_inc[:, N + i0, 1] = 1.0
@@ -369,11 +411,20 @@ def rcwa(period, layers, wavelength, k_x=0.0, k_y=0.0, n_in=1.0, n_out=1.0, n_or
     def jones(F):  # (B, 2N, 2) -> (B, N, 2, 2)
         return F.reshape(B, 2, N, 2).transpose(0, 2, 1, 3)
 
-    return RCWAResult(m, Kx, Ky, Kz_in, Kz_out, jones(r), jones(T), n_in, n_out)
+    return jones(r), jones(T), Kz_in, Kz_out
 
 
-class RigorousMask(object):
-    """Mask stack computed rigorously (RCWA) for 1D layouts.
+class RigorousMask:
+    """Mask stack computed rigorously (RCWA) for 1D and 2D layouts.
+
+    2D layouts (rectangles, e.g. contact holes) use the crossed grating
+    RCWA of `pyoptics.litho.rcwa2d`, with n_orders (or the class attribute
+    n_orders_2d) orders per direction; by default as many as those
+    that propagate in the blank, at least 5 (the convergence check is
+    in notebook 813, 2D RCWA for contacts). Its cost grows as the cube of
+    the number of orders, so 2D layouts with many source points are slow;
+    `pyoptics.litho.multilevel.RigorousLevelMask` with incidence="normal"
+    or the quasi-rigorous model are the cheaper alternatives.
 
     The absorber is a stack of layers on the mask blank, as for FilmMask,
     but patterned: in every layer the absorber regions of the layout (the
@@ -414,6 +465,9 @@ class RigorousMask(object):
         self.boundary_layer = None
         self.name = name or "rigorous mask"
         self._cache = {}
+
+    # orders of the 2D RCWA (per direction) when n_orders is None; None: from the period
+    n_orders_2d = None
 
     # RCWA results of the last calls (source points, layouts), since images, cuts and
     # focus-exposure matrices of one simulation need the same orders again
@@ -491,7 +545,7 @@ class RigorousMask(object):
         Parameters
         ----------
         layout : MaskLayout
-            1D layout (lines along x or y).
+            1D layout (lines along x or y) or 2D layout of rectangles.
         m, n : int or arrays
             Order indices in x and y.
         s_x, s_y : numbers or arrays
@@ -507,15 +561,8 @@ class RigorousMask(object):
         -------
         J : array
             Shape (len(s_x), 2, 2, len(n), len(m)).
-
-        Raises
-        ------
-        ValueError
-            For 2D layouts.
         """
 
-        if not layout.is_1d:
-            raise ValueError("RigorousMask supports 1D layouts (lines along x or y) only")
         s_x, s_y = np.atleast_1d(np.asarray(s_x, dtype=float)), np.atleast_1d(np.asarray(s_y, dtype=float))
         key = (layout.pitch_x, layout.pitch_y, tuple(map(tuple, layout.features)), layout.tone,
                tuple(np.atleast_1d(m)), tuple(np.atleast_1d(n)), s_x.tobytes(), s_y.tobytes(), NA,
@@ -528,6 +575,14 @@ class RigorousMask(object):
         return self._cache[key]
 
     def _order_jones(self, layout, m, n, s_x, s_y, NA, wavelength, magnification):
+        if not layout.is_1d:  # crossed grating: 2D RCWA via the level stack of the layers
+            from .multilevel import LevelLayout, LevelStack, level_order_jones
+
+            stack = LevelStack.binary([(a, c, t) for a, c, t in self.layers], self.substrate_n,
+                                      self.exit_n, normalize=self.normalize)
+            n_orders = self.n_orders if self.n_orders is not None else self.n_orders_2d
+            return level_order_jones(stack, LevelLayout.from_layout(layout), m, n, s_x, s_y, NA,
+                                     wavelength, magnification, n_orders, self.factorization)
         axis = 0 if layout.pitch_x is not None else 1
         orders = np.atleast_1d(m if axis == 0 else n)
         M = magnification
@@ -559,7 +614,7 @@ class RigorousMask(object):
         return out
 
 
-class Calibration(object):
+class Calibration:
     """Result of calibrate_boundary_layer(): the boundary_layer, the stack
     with the boundary layer, the scanned widths, the relative rms residual
     of the order amplitudes for each width (TE and TM together) and the

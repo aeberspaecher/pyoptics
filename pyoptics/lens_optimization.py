@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Damped least squares optimization of `raytrace.System` lenses.
 
 Two optimizers:

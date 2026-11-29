@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for pyoptics.lensing: light bending in a GRIN medium, thin lens
 images, magnifications and caustics against closed forms."""

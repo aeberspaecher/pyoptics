@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Interferometry: simulation of interferograms, phase-shifting
 interferometry (PSI) and Fourier-transform fringe analysis (Takeda).
 
@@ -64,12 +61,39 @@ Single-frame analysis:
   interferograms with a carrier
 - find_carrier(): locate the carrier sideband in the spectrum
 
+Lateral resolution:
+
+- instrument_transfer_function(): how a coherent (laser) interferometer
+  passes height ripple of the spatial frequency f: the cutoff of its stop,
+  the defocus of the imaged plane and the pixels
+- stop_cutoff(): the cutoff frequency of a stop in the focus of the
+  collimator
+
 Spherical surfaces (radius of curvature tests):
 
 - aplanatic_directions(): ray directions of a converging test wave
 - sphere_displacement_phase(): phase of a displaced test sphere
 - fit_sphere_displacement(): displacement of a test sphere from the null
   position (confocal or cat's eye) from its measured phase
+
+A laser interferometer images the surface coherently, so the measured
+phase is the true one filtered by an amplitude transfer function, the
+instrument transfer function (ITF). For a weak sinusoidal ripple of the
+height a and the frequency f (phase amplitude 2*k*a << 1) the measured
+amplitude is ITF(f)*a, with ::
+
+    ITF(f) = circ(f/f_c) * cos(pi*wavelength*z*f**2) * sinc(f*pixel),
+
+f_c = r_stop/(wavelength*f_col) the cutoff of a stop of the radius r_stop
+in the focus of the collimator of the focal length f_col (in surface
+coordinates), z the distance between the test surface and the plane that is
+imaged onto the camera (along the light: the ripple's diffraction orders
+make the phase grating an amplitude grating after a quarter of the Talbot
+distance 2 p**2/wavelength and invert it after half of it), and pixel the
+width of a camera pixel projected onto the surface. Ray optics knows only
+the first factor's limit f_c = infinity and the last factor: it transports
+the optical path difference along the rays and sees the full ripple in any
+plane. See de Groot and Colonna de Lega (2006).
 
 A sphere tested with a converging spherical wave (Fizeau transmission
 sphere, Twyman-Green with a diverger lens) gives a null interferogram in two
@@ -113,6 +137,10 @@ K. Creath, "Phase-measurement interferometry techniques", Prog. Opt. 26,
 349-393 (1988).
 
 D. Malacara (ed.), "Optical Shop Testing", 3rd ed., Wiley (2007).
+
+P. de Groot and X. Colonna de Lega, "Interpreting interferometric height
+measurements using the instrument transfer function", in: W. Osten (ed.),
+Fringe 2005, Springer, 30-37 (2006).
 """
 
 import warnings
@@ -768,11 +796,11 @@ def fourier_fringe_analysis(I, x, y, carrier=None, window="tophat",
     k_nyq = pi/max(get_dx(x), get_dx(y))
     if np.max(np.abs(k_c)) + radius > k_nyq:
         warnings.warn("the sideband window reaches beyond the Nyquist "
-                      "frequency: the carrier is too large for the sampling")
+                      "frequency: the carrier is too large for the sampling", stacklevel=2)
     dk = 2*pi/(len(x)*get_dx(x))
     if k_c_abs < 4*dk:
         warnings.warn("the carrier is less than 4 fringes across the field: "
-                      "zero order and sideband overlap")
+                      "zero order and sideband overlap", stacklevel=2)
 
     mean = np.mean(I)
     apod = np.outer(_tukey(I.shape[0], apodize), _tukey(I.shape[1], apodize))
@@ -805,7 +833,7 @@ def fourier_fringe_analysis(I, x, y, carrier=None, window="tophat",
         if captured < 0.9:
             warnings.warn("the sideband window holds only {:.0f} % of the "
                           "sideband power: orders overlap or the window is "
-                          "too small, increase the carrier".format(100*captured))
+                          "too small, increase the carrier".format(100*captured), stacklevel=2)
 
     if not remove_carrier:
         phase = _wrap(phase + k_c[0]*X + k_c[1]*Y)
@@ -941,3 +969,61 @@ def fit_sphere_displacement(phase, directions, wavelength, mask=None,
         d = np.array([0.0, 0.0, coeffs[3]])
 
     return d, residual
+
+
+# --- lateral resolution -----------------------------------------------------
+
+def stop_cutoff(stop_radius, focal_length, wavelength):
+    """Highest spatial frequency of the surface that passes a stop in the
+    focus of the collimator: r_stop/(wavelength*f_col).
+
+    A ripple of the frequency f diffracts the test wave by the angle
+    wavelength*f, which the collimator turns into the distance
+    f_col*wavelength*f from the axis in its focus.
+
+    Parameters
+    ----------
+    stop_radius : number
+        Radius of the stop.
+    focal_length : number
+        Focal length of the collimator (between the cavity and the stop).
+    wavelength : number
+
+    Returns
+    -------
+    f_c : number
+        Cutoff frequency (1/length) in surface coordinates.
+    """
+
+    return stop_radius/(wavelength*focal_length)
+
+
+def instrument_transfer_function(f, wavelength, defocus=0.0, cutoff=np.inf, pixel=0.0):
+    """Instrument transfer function of a coherent interferometer for height
+    ripple (see the module docstring).
+
+    Parameters
+    ----------
+    f : number or array
+        Spatial frequency of the ripple on the surface (1/length; radial
+        frequency for a 2D spectrum).
+    wavelength : number
+    defocus : number, optional
+        Distance between the test surface and the plane imaged onto the
+        camera, measured along the light (only its magnitude matters).
+    cutoff : number, optional
+        Cutoff frequency of the stop, e.g. stop_cutoff().
+    pixel : number, optional
+        Pixel width in surface coordinates (0: point sampling).
+
+    Returns
+    -------
+    itf : number or array
+        Measured over true amplitude of the ripple; negative values invert
+        it.
+    """
+
+    f = np.abs(np.asarray(f, dtype=float))
+    itf = np.cos(pi*wavelength*defocus*f**2)*np.sinc(f*pixel)
+
+    return np.where(f <= cutoff, itf, 0.0)

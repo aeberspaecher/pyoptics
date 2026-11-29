@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Computer-generated holograms (CGHs) for null tests of aspheres.
 
 An asphere is measured in an interferometer by comparing the wave it

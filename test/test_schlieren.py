@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the schlieren and knife-edge tools against analytical results: the
 Hilbert transform image of a knife at the focus, the knife-edge rule for

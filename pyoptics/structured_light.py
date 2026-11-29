@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Triangulation and structured light: laser triangulation sensors, fringe
 projection with phase shifting and temporal phase unwrapping, and the dot
 projector of active stereo depth cameras.
@@ -83,6 +80,7 @@ import numpy as np
 from scipy.ndimage import uniform_filter
 
 from .unwrap import unwrap_with_reference
+from . import fft as _fft
 
 
 __all__ = ["look_at", "Pinhole", "intersect_depth", "triangulation_depth",
@@ -121,7 +119,7 @@ def look_at(position, target, up=(0.0, 1.0, 0.0)):
     return np.array([x, y, z])
 
 
-class Pinhole(object):
+class Pinhole:
     """An ideal pinhole camera or projector.
 
     Parameters
@@ -446,7 +444,7 @@ def order_efficiencies(phase, orders):
     """
 
     n = phase.shape[0]
-    F = np.fft.fft2(np.exp(1j*phase))/phase.size
+    F = _fft.fft2(np.exp(1j*phase))/phase.size
     iy, ix = _order_index(orders, n)
     return np.abs(F[iy, ix])**2
 
@@ -497,14 +495,14 @@ def fanout_ifta(n, orders, n_iter=200, levels=None, rng=None, quantize_from=0.5,
     w = np.ones(len(orders))
     q0 = int(n_iter*quantize_from)
     for it in range(n_iter):
-        F = np.fft.fft2(np.exp(1j*phase))
+        F = _fft.fft2(np.exp(1j*phase))
         a = np.abs(F[iy, ix])
         if it > 5:
             w *= np.sqrt(a.mean()/np.maximum(a, 1e-12))**0.5
         G = F.copy()
         target = w*np.sqrt(np.sum(np.abs(F)**2)/np.sum(w**2))
         G[iy, ix] = target*np.exp(1j*np.angle(F[iy, ix]))
-        phase = np.mod(np.angle(np.fft.ifft2(G)), TWO_PI)
+        phase = np.mod(np.angle(_fft.ifft2(G)), TWO_PI)
         if levels is not None and it >= q0:
             step = TWO_PI/levels
             frac = min(1.0, (it - q0 + 1)/max(1, n_iter - q0 - 10))
@@ -529,7 +527,7 @@ def _refine_levels(phase, orders, levels, sweeps, rng):
     n = phase.shape[0]
     iy, ix = _order_index(orders, n)
     t = np.exp(1j*phase)
-    F = np.fft.fft2(t)[iy, ix]/phase.size
+    F = _fft.fft2(t)[iy, ix]/phase.size
     cost = _uniform_cost(np.abs(F)**2)
     vals = np.exp(1j*TWO_PI*np.arange(levels)/levels)
     for _ in range(sweeps):

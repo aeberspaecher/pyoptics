@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Nodal aberration theory: the third order aberrations of optical
 systems whose surfaces are decentred and tilted
 (notebook 436, off-axis mirrors and nodal aberrations).
@@ -318,7 +315,7 @@ def _products(system, field):
         if cdC != 0:
             if Ab == 0:
                 warnings.warn("Surface {}: the chief ray passes the centre of curvature, "
-                              "sigma is infinite.".format(i))
+                              "sigma is infinite.".format(i), stacklevel=2)
                 s_sph[i] = np.inf
             else:
                 s_sph[i] = n_s[i]*cdC/Ab

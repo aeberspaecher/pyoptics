@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the 2D FDFD solver: plane-wave injection, scattering by a
 dielectric cylinder and the resonances of a microdisk against the exact

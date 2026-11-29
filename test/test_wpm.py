@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the wave propagation method against analytical results and the
 homogeneous propagators.

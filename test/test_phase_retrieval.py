@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for phase retrieval (phase_retrieval) and the IFTA module (ifta).
 """

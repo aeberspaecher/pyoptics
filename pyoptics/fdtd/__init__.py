@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Finite-difference time-domain (FDTD) solver for Maxwell's equations in
 1D, 2D and 3D.
 

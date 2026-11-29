@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Monte Carlo tolerancing of `raytrace.System` lenses.
 
 A tolerance analysis asks how good the *built* lenses are, given that every

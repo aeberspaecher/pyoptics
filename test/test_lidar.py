@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the LiDAR module: link budget, detectors, eye safety, FMCW,
 coherent detection and beam scanners."""

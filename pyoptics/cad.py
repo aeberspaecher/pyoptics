@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Export of `raytrace.System` lens systems to CAD (STEP) with build123d.
 
 The lenses, mirror substrates and the image plane of a sequential system
@@ -931,7 +928,6 @@ def _outline_face(kind, a, b, scale):
     # a grown hull: one periodic B-spline through the boundary of the hull
     # with disks of radius margin on its vertices, evenly resampled (one
     # side face instead of a face per edge and corner arc)
-    from .off_axis import _hull
 
     ring = _outline_points(kind, pts, margin)
     closed = np.vstack([ring, ring[:1]])

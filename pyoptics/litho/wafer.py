@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Wafer stack: a resist layer on a thin film stack, for images inside the
 resist.
 
@@ -76,7 +73,7 @@ def _thicknesses(layers):
     return np.array([t for n, k, t in layers], dtype=float)
 
 
-class WaferStack(object):
+class WaferStack:
     """Resist on a substrate with optional layers above and below.
 
     Parameters
@@ -351,7 +348,7 @@ def _average(values, weights):
     return (values*w).sum(axis=-1)/w.sum()
 
 
-class SwingCurve(object):
+class SwingCurve:
     """Result of swing_curve(): thickness, reflectance (of the whole
     stack), absorbed (fraction of the incident power absorbed in the resist)
     and substrate_reflectance (seen from the resist), averaged over the

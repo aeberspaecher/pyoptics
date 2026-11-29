@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the y-ybar (Delano) diagram against paraxial ray traces, thin and
 thick lens formulas and the cardinal points of abcd.

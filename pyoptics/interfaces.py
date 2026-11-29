@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Fresnel coefficients of a single planar interface between two media.
 
 All functions take the angle of incidence ``phi_1`` (in radians, measured

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Acousto-optics: diffraction of light by sound, Raman-Nath against
 Bragg diffraction, modulators (AOM), deflectors (AOD) and tunable filters
 (AOTF) (notebook 214, acousto-optics; the AOTF of

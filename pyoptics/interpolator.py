@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Trigonometric (Fourier) interpolation of images and fields, with spectral
 windows against the Gibbs phenomenon.
 
@@ -465,7 +462,7 @@ def level_crossings(x, f, level, smoothing=None, order=1, f_cutoff=None, refine=
     return out[order_], rising[order_]
 
 
-class ImageInterpolator(object):
+class ImageInterpolator:
     """Base class: an image on an equidistant, periodic grid.
 
     Parameters
@@ -518,7 +515,7 @@ class TrigInterpolator(ImageInterpolator):
     """
 
     def __init__(self, image, x, y, f_cutoff=None, assume_circular_NA=True, smoothing=None, order=1):
-        super(TrigInterpolator, self).__init__(image, x, y)
+        super().__init__(image, x, y)
         self.assume_circular_NA = assume_circular_NA
         self.smoothing, self.order = smoothing, order
         self.f_cutoff = f_cutoff

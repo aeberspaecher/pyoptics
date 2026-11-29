@@ -5,6 +5,61 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Instrument transfer function of laser interferometers
+  (`interferometry.instrument_transfer_function()`: stop cutoff, the
+  cos(pi wavelength z f**2) of a defocused camera and the pixel sinc;
+  `interferometry.stop_cutoff()`) and `sketch.fizeau_flat_test()`; a field
+  traced Fizeau test of a polished flat with phase shifting, the Talbot loss
+  of mid-spatial frequencies that the ray model misses and the retrace error
+  of a singlet collimator against the ray trace; notebook 506 (measuring
+  polishing errors)
+* Inverse lithography (`litho.ilt`: `PixelMask` with exact Fourier
+  coefficients, `MaskOptimizer` with gradients through the SOCS kernels
+  and a sigmoid resist through focus and dose, minimum feature size by
+  blur and projection, total variation and grey level penalties,
+  `mask_rule_check()`, joint source and mask optimization with
+  `source_opt.SourcePixels`; notebook 834 (inverse lithography))
+* 3D resist profiles for contact holes and pillars (`litho.resist3d`: the
+  resist chain of `litho.resist` with diffusion and the development front
+  in x, y and z, hole outlines through the resist, equivalent diameter,
+  CDs along x and y, whether a hole clears, dose to size; notebook 807
+  (3D resist profiles for contacts))
+* Mask making effects (`litho.mask_making`: `EBeamWriter`, the proximity
+  blur of an e-beam writer with backscatter and PEC as a made layout with
+  shrunk small features and rounded corners; `rounded_layout`;
+  `MaskCDErrorMap` with signature, density loading and a random field;
+  wafer CD errors through the MEEF, mask linearity and the MEEF of the
+  made mask; notebook 816 (mask making effects))
+* Lens heating (`litho.heating`: pupil fill with the reticle's diffraction
+  orders, absorbed power and heat flow in each element of a ray traced lens
+  in disk eigenmodes, the drift of Zernikes and placements across the slit
+  over a `PowerSchedule` of lots, `Manipulators` that correct it on the
+  `budget.LithoErrors` vector per wafer or continuously, idealized
+  `ZernikeManipulator` wavefront manipulators; notebook 825 (lens heating))
+* PV bands and hotspot checks (`litho.pvband`: images of a corrected mask
+  over focus, dose and mask bias, PV bands and their width at the OPC
+  sites, pinch, bridge, open, short, missing and extra features by
+  distance transforms on a periodic raster, the hotspot-free process
+  window, and a loop of OPC, PV check and local retargeting;
+  `opc.model_opc(target_offsets=...)`; notebook 833 (PV bands and
+  hotspots))
+* Multiple exposure and double patterning (`litho.multipatterning`:
+  `LinePattern` with CDs, spaces, pitches and pitch walk, `from_image()`,
+  `double_exposure()`, LELE with overlay, SADP and SAQP spacer flows,
+  core/gap and alpha/beta/gamma spaces; notebook 806 (double patterning
+  and pitch walk))
+* 2D RCWA, multi-level masks and a quasi-rigorous mask model (`litho.rcwa2d`:
+  crossed gratings with Li's factorization, `RigorousMask` for 2D layouts;
+  `litho.multilevel`: `LevelLayout`, `LevelStack`, alternating PSMs,
+  tri-tone masks and undercut as Kirchhoff film, thin or rigorous models;
+  `litho.quasi_rigorous`: `QuasiRigorousMask`, Kirchhoff plus a library of
+  rigorous edge spectra, a best guess at HyperLith's QuasiRig; notebooks
+  813 (2D RCWA for contacts), 814 (multi-level masks) and 815
+  (quasi-rigorous mask model))
+* Zemax Q-type aspheres (`lens_files`: QED_TYPE read into and written from
+  `qaspheres.QbfsSurface` and `QconSurface`; `QbfsSurface` takes a conic
+  base as in OpticStudio, Forbes 2011; the surfaces of notebook 420
+  (Forbes Q aspheres))
 * Notebooks renumbered with three digits in reading order: ten parts,
   chapters on multiples of ten with free numbers for new notebooks
   (`notebooks/toc.json`, `scripts/renumber_notebooks.py`,

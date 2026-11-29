@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Super-resolution fluorescence microscopy: structured illumination (SIM),
 stimulated emission depletion (STED) and single molecule localization
 (PALM/STORM).

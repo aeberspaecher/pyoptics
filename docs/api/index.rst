@@ -83,6 +83,7 @@ Imaging and ray tracing
    pyoptics.superresolution
    pyoptics.schlieren
    pyoptics.raytrace
+   pyoptics.lens_catalog
    pyoptics.cad
    pyoptics.lens_files
    pyoptics.nsrt
@@ -132,13 +133,23 @@ Lithography
    pyoptics.litho.metrics
    pyoptics.litho.lens
    pyoptics.litho.budget
+   pyoptics.litho.heating
    pyoptics.litho.hopkins
    pyoptics.litho.resist
+   pyoptics.litho.resist3d
    pyoptics.litho.rcwa
+   pyoptics.litho.rcwa2d
+   pyoptics.litho.multilevel
+   pyoptics.litho.quasi_rigorous
+   pyoptics.litho.topography
+   pyoptics.litho.mask_making
+   pyoptics.litho.multipatterning
    pyoptics.litho.euv
    pyoptics.litho.jones_pupil
    pyoptics.litho.source_opt
    pyoptics.litho.opc
+   pyoptics.litho.pvband
+   pyoptics.litho.ilt
    pyoptics.litho.illuminator
    pyoptics.litho.plot
 

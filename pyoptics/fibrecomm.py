@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """A basic intensity modulated fibre link: bit patterns, pulse propagation
 through a dispersive fibre, receiver noise, eye diagrams, the bit error rate
 and the budgets of a link.

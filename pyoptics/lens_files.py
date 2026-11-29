@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Reading and writing lens prescriptions: patent tables, Zemax and CODE V.
 
 A `Prescription` is what a lens file holds: the surfaces of a sequential
@@ -29,7 +26,8 @@ handle three formats:
   entrance pupil diameter, fields, units) are comment lines ``# key: value``.
 - Zemax OpticStudio sequential files (`read_zmx()`, `write_zmx()`, ``.zmx``,
   text; UTF-16 or UTF-8): surface types STANDARD, EVENASPH, TOROIDAL,
-  BICONIC, COORDBRK and PARAXIAL, glasses by catalogue name
+  BICONIC, COORDBRK, PARAXIAL and the Q-type asphere QED_TYPE (Q-bfs and
+  Q-con, read into `qaspheres.QbfsSurface` and `QconSurface`), glasses by catalogue name
   (``GLAS N-BK7 ...``) or as model glasses (``GLAS ___BLANK 1 0 n_d V_d``),
   mirrors (``GLAS MIRROR``), the entrance pupil diameter (ENPD), the image
   space F-number (FNUM) or "float by stop size" (FLOA), field angles,
@@ -88,13 +86,19 @@ programs themselves.
 
 Not covered: multiple configurations, solves and pickups (their current
 values are read), apertures other than circular semi-diameters, surface
-types other than those above (Zernike, gratings, diffractive and Q-type
-surfaces raise NotImplementedError), coatings, and units other than mm,
+types other than those above (Zernike, gratings, diffractive and Q2D
+freeform surfaces raise NotImplementedError), coatings, and units other than mm,
 cm and m.
 
 References
 ----------
-Zemax OpticStudio User Manual (surface types, coordinate breaks).
+Zemax OpticStudio User Manual (surface types, coordinate breaks). The
+Q-type asphere (QED_TYPE) has the extra data 1: type (0 Q-bfs, 1 Q-con),
+2: number of terms, 3: normalization radius, 4, 5, ...: the coefficients
+a_0, a_1, ... ; its Q-con is G. W. Forbes, Opt. Express 15, 5218 (2007),
+eqs. 2 and 3, its Q-bfs Forbes, Opt. Express 19, 9923 (2011), eqs. 2.1 to
+2.4 (a conic base of the curvature CURV and conic CONI, see
+`qaspheres.QbfsSurface`).
 
 CODE V Command Reference Manual, Synopsys (sequence file commands).
 
@@ -112,6 +116,7 @@ import numpy as np
 
 from . import glasses as _glasses
 from .materials import LAMBDA_C, LAMBDA_F, LAMBDA_d, Material
+from .qaspheres import QbfsSurface, QconSurface
 from .raytrace import (NM_PER_UNIT, BiconicSurface, CoordinateBreak, IdealLens, Surface, System,
                        ToroidalSurface, _field_xy)
 
@@ -176,7 +181,7 @@ def _medium_from_spec(spec, offset=0.0, where=""):
     if isinstance(spec, _glasses.Glass):
         if offset:
             warnings.warn("{}: glass {} with an index offset is written as a model glass."
-                          .format(where, spec.name))
+                          .format(where, spec.name), stacklevel=2)
             return _Medium("model", spec.n_d + offset, spec.V_d)
         return _Medium("glass", glass=spec)
     if isinstance(spec, tuple) and len(spec) == 2:
@@ -186,7 +191,7 @@ def _medium_from_spec(spec, offset=0.0, where=""):
         nd, nF, nC = (float(np.real(f(w))) for w in (LAMBDA_d, LAMBDA_F, LAMBDA_C))
         warnings.warn("{}: material {!r} is written as a model glass n_d = {:.6f}, V_d = {:.3f}; "
                       "its dispersion is only approximated.".format(where, spec, nd,
-                                                                   (nd - 1)/(nF - nC)))
+                                                                   (nd - 1)/(nF - nC)), stacklevel=2)
         return _Medium("model", nd + offset, (nd - 1)/(nF - nC))
 
     return _medium_from_index(float(spec) + offset)
@@ -260,17 +265,28 @@ def find_glass(name, vendors=None):
     return _glasses.load(v)[k]
 
 
+# Withdrawn glasses that old patents and lens files name, with no lead free
+# successor of the same name in the catalogues: n_d, V_d.
+_OBSOLETE_GLASSES = {
+    "KZFS1": (1.61310, 44.30),    # SCHOTT KzFS1 (613443)
+}
+
+
 def _special_material(name):
     """Materials that are not in the glass catalogues: fused silica (by
     its usual names in lens files) as `raytrace.fused_silica`."""
 
-    from .raytrace import fused_silica
+    from .lens_catalog import fused_silica
     key = _norm_name(name)
     if key in ("FSILICA", "SILICA", "FUSEDSILICA", "C7980", "C7980UV", "C7980IR", "CORNING7980",
                "UVFS", "SIO2", "LITHOSIL", "SUPRASIL", "HPFS7980", "QUARTZFUSED"):
         return fused_silica
     if key == "B270":     # SCHOTT B 270 crown (condenser lenses, windows)
         return (1.5230, 58.5)
+    if key in ("CAF2", "CALCIUMFLUORIDE", "CAFL"):   # calcium fluoride crystal
+        return (1.43385, 94.99)
+    if key in _OBSOLETE_GLASSES:
+        return _OBSOLETE_GLASSES[key]
     return None
 
 
@@ -285,7 +301,7 @@ def _resolve_medium(name, nd, vd, use_catalog, vendors=None, where=""):
             return _Medium("function", glass=special)
         if special is not None:
             warnings.warn("{}: {} as the model glass n_d = {}, V_d = {}.".format(where, name,
-                                                                                *special))
+                                                                                *special), stacklevel=2)
             return _Medium("model", *special)
         if use_catalog:
             g = find_glass(name, vendors)
@@ -296,18 +312,18 @@ def _resolve_medium(name, nd, vd, use_catalog, vendors=None, where=""):
                 g = find_glass("N-" + name, vendors)
                 if g is not None:
                     warnings.warn("{}: glass {!r} is not in the catalogues, using {} instead."
-                                  .format(where, name, g.name))
+                                  .format(where, name, g.name), stacklevel=2)
                     return _Medium("glass", glass=g)
             if g is not None:
                 if nd and abs(nd - g.n_d) > 5e-4 and (nd, vd) != (1.5, 40.0):
                     warnings.warn("{}: glass {} has n_d = {:.5f} in the catalogue, {:.5f} in the "
-                                  "file.".format(where, name, g.n_d, nd))
+                                  "file.".format(where, name, g.n_d, nd), stacklevel=2)
                 return _Medium("glass", glass=g)
             if not nd:
                 raise KeyError("{}: no glass {!r} in the catalogues and no n_d given."
                                .format(where, name))
             warnings.warn("{}: glass {!r} not in the catalogues, using n_d = {}, V_d = {}."
-                          .format(where, name, nd, vd))
+                          .format(where, name, nd, vd), stacklevel=2)
         elif not nd:
             raise ValueError("{}: glass {!r} without n_d.".format(where, name))
     if not nd or nd == 1.0 and not vd:
@@ -466,7 +482,7 @@ class Prescription:
             f = _field_xy(system.max_field)
             fields = [(0.0, 0.0)] + ([f] if any(f) else [])
         if any(system.image_decenter) or any(system.image_tilt):
-            warnings.warn("The decentre and tilt of the image plane are not written.")
+            warnings.warn("The decentre and tilt of the image plane are not written.", stacklevel=2)
         ep_r = system._pupils()[1]
 
         return cls([s for s in system.surfaces], system.stop_index, wavelengths, primary,
@@ -813,9 +829,8 @@ def read_patent(source, units=None, wavelengths_nm=None, epd=None, fields=None, 
     obj = None
     if re.match(r"(?i)^obj|^0$", rows[0]["label"].strip()):
         obj = rows.pop(0)
-    image = None
     if rows and re.match(r"(?i)^im", rows[-1]["label"].strip()):
-        image = rows.pop()
+        rows.pop()
     object_distance = np.inf
     n_object = 1.0
     if obj is not None:
@@ -899,7 +914,7 @@ def read_patent(source, units=None, wavelengths_nm=None, epd=None, fields=None, 
     if stop is not None:
         stop_index = numbers.index(str(stop))
     if stop_index is None:
-        warnings.warn("No stop marked (STO); the first surface is the stop.")
+        warnings.warn("No stop marked (STO); the first surface is the stop.", stacklevel=2)
         stop_index = 0
     surfaces = [Surface(**kw, **mk) for kw, mk in zip(kwargs, _apply_media(media, n_object))]
 
@@ -1068,7 +1083,7 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
             continue
         key = t[0].upper()
         if key == "SURF":
-            cur = {"type": "STANDARD", "parm": {}, "curv": 0.0, "disz": 0.0, "glas": None,
+            cur = {"type": "STANDARD", "parm": {}, "xdat": {}, "curv": 0.0, "disz": 0.0, "glas": None,
                    "diam": None, "coni": 0.0, "stop": False, "label": None}
             surfs.append(cur)
             continue
@@ -1091,6 +1106,8 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
             cur["coni"] = float(t[1])
         elif key == "PARM":
             cur["parm"][int(t[1])] = float(t[2])
+        elif key == "XDAT":
+            cur["xdat"][int(t[1])] = float(t[2])
         elif key == "STOP":
             cur["stop"] = True
         elif key == "COMM" and len(t) > 1:
@@ -1160,7 +1177,7 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
         m = _resolve_medium(*_zmx_glas(obj["glas"]), use_catalog, vendors, "object")
         n_object = m.nd_vd[0] if m.kind in ("const", "model", "glass") else 1.0
     if image["curv"]:
-        warnings.warn("The curved image surface is read as a plane.")
+        warnings.warn("The curved image surface is read as a plane.", stacklevel=2)
 
     items = []  # (surface, medium, is_stop, cb_order)
     for i, s in enumerate(body):
@@ -1203,6 +1220,8 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
                                    s["disz"], s["label"])
         elif typ == "PARAXIAL":
             surf = IdealLens(P.get(1, np.inf), **kw)
+        elif typ == "QED_TYPE":
+            surf = _zmx_qtype(s, R, kw, where)
         else:
             raise NotImplementedError("{}: surface type {} is not supported.".format(where, typ))
         if medium.kind == "mirror" and typ in ("COORDBRK", "PARAXIAL"):
@@ -1228,16 +1247,42 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
 
     p = Prescription(surfaces, stop_index, [w*1e3/NM_PER_UNIT[units] for w in wl_um], primary,
                      object_distance, fields, epd, n_object, units, name)
-    if f_number is not None:   # image space F/# (object at infinity): EPD = f'/F#
-        if not p.infinite_object:
-            raise NotImplementedError("FNUM needs an object at infinity.")
+    if f_number is not None:
+        # Zemax's image space F/# is the infinite conjugate one, f'/EPD, also for
+        # a finite object
         if p.surfaces[p.stop_index].semi_diameter is None:
             p.surfaces[p.stop_index].semi_diameter = 1.0
         p.epd = abs(p.system().paraxial().efl)/f_number
     if field_type in (2, 3):
         p.fields = _fields_from_image_heights(p, fields, real=field_type == 3)
+    elif field_type == 0 and not p.infinite_object:
+        # angles of the chief rays aimed at the paraxial entrance pupil: object heights
+        if p.surfaces[p.stop_index].semi_diameter is None:
+            p.surfaces[p.stop_index].semi_diameter = 1.0
+        L = p.object_distance + p.system().paraxial().ep_z
+        p.fields = [(-L*math.tan(a), -L*math.tan(b)) for a, b in fields]
 
     return p
+
+
+def _zmx_qtype(s, R, kw, where):
+    """Q-type asphere (QED_TYPE) from the extra data of a surface."""
+
+    X = s["xdat"]
+    kind = int(X.get(1, 0.0))
+    if kind not in (0, 1):
+        raise NotImplementedError("{}: Q-type asphere of type {} (only 0, Q-bfs, and 1, Q-con)."
+                                  .format(where, kind))
+    n_terms = int(X.get(2, 0.0))
+    q = [X.get(4 + j, 0.0) for j in range(n_terms)]
+    while q and q[-1] == 0:
+        q.pop()
+    rn = X.get(3, 0.0)
+    if q and not rn > 0:
+        raise ValueError("{}: Q-type asphere without a normalization radius.".format(where))
+    cls = QbfsSurface if kind == 0 else QconSurface
+
+    return cls(R, q=q, norm_radius=rn or 1.0, conic=s["coni"], **kw)
 
 
 def _fields_from_image_heights(p, heights, real):
@@ -1345,6 +1390,7 @@ def write_zmx(lens, path=None, **kwargs):
     Surfaces and `IdealLens`es become STANDARD or EVENASPH (conic and
     aspheric terms) and PARAXIAL surfaces, `ToroidalSurface` TOROIDAL,
     `BiconicSurface` (without polynomial terms) BICONIC,
+    `qaspheres.QbfsSurface` and `QconSurface` QED_TYPE,
     `CoordinateBreak` COORDBRK. A decentred or tilted surface is
     framed by two coordinate breaks.
 
@@ -1366,14 +1412,15 @@ def write_zmx(lens, path=None, **kwargs):
     zunit = {"mm": "MM", "cm": "CM", "m": "METER"}.get(p.units)
     if zunit is None:
         raise NotImplementedError("Zemax files in {} are not supported.".format(p.units))
-    types = (Surface, IdealLens, ToroidalSurface, BiconicSurface, CoordinateBreak)
+    types = (Surface, IdealLens, ToroidalSurface, BiconicSurface, CoordinateBreak, QbfsSurface,
+             QconSurface)
     media = _media(p)
     gcat = []
     body = []  # lines per Zemax surface
     before = _medium_from_index(p.n_object)
 
     def surface(lines, typ, curv, disz, medium, stop=False, sd=None, conic=0.0, parms=(),
-                label=None):
+                label=None, xdat=()):
         out = []
         if label:
             out.append('  COMM {}'.format(label))
@@ -1389,6 +1436,7 @@ def write_zmx(lens, path=None, **kwargs):
             out.append("  DIAM {} 1 0 0 1 \"\"".format(_g(sd)))
         if conic:
             out.append("  CONI {}".format(_g(conic)))
+        out += ["  XDAT {} {} 0 0 1 0 0 \"\"".format(j, _g(v)) for j, v in xdat]
         lines.append(out)
 
     for i, (s, m) in enumerate(zip(p.surfaces, media)):
@@ -1423,6 +1471,15 @@ def write_zmx(lens, path=None, **kwargs):
                 raise NotImplementedError("Zemax BICONIC has no polynomial terms.")
             surface(body, "BICONIC", s.c, thickness, m, stop, s.semi_diameter, s.conic,
                     [(1, 0.0 if np.isinf(s.R_x) else s.R_x), (2, s.conic_x)], s.label)
+        elif type(s) in (QbfsSurface, QconSurface):
+            if len(s.q) > 100:
+                raise NotImplementedError("Zemax QED_TYPE: at most 100 terms.")
+            # CURV: the curvature of the base (c_bfs for Q-bfs)
+            c = s.c_bfs if type(s) is QbfsSurface else s.c
+            xdat = [(1, 0.0 if type(s) is QbfsSurface else 1.0), (2, float(len(s.q))),
+                    (3, s.norm_radius)] + [(j + 4, a) for j, a in enumerate(s.q)]
+            surface(body, "QED_TYPE", c, thickness, m, stop, s.semi_diameter, s.conic,
+                    label=s.label, xdat=xdat)
         elif any(s.aspheric):
             if len(s.aspheric) > 7:
                 raise NotImplementedError("Zemax EVENASPH: at most 7 aspheric terms (r**16).")
@@ -1630,7 +1687,7 @@ def read_seq(source, use_catalog=True):
         m = _resolve_medium(*_seq_glass(obj["glass"]), use_catalog, where="object")
         n_object = m.nd_vd[0] if m.kind != "air" else 1.0
     if image is not None and not np.isinf(image["R"]):
-        warnings.warn("The curved image surface is read as a plane.")
+        warnings.warn("The curved image surface is read as a plane.", stacklevel=2)
 
     surfaces, media, stop_index = [], [], None
     eff = _medium_from_index(n_object)  # medium in front of the surface
@@ -1699,7 +1756,7 @@ def _seq_glass_token(m):
     a = int(round((nd - 1)*1e6))
     if not 0 < a < 1e6 or abs(1 + a/1e6 - nd) > 1e-12 or abs(round(vd*1e4)/1e4 - vd) > 1e-12:
         warnings.warn("CODE V glass code {:06d}.{:06d}: n_d and V_d are rounded to 6 and 4 "
-                      "decimals.".format(a, int(round(vd*1e4))))
+                      "decimals.".format(a, int(round(vd*1e4))), stacklevel=2)
     return "{:06d}.{:06d}".format(a, int(round(vd*1e4)))
 
 

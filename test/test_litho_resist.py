@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the swing curve functions of pyoptics.litho.wafer and the resist
 model of pyoptics.litho.resist.

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Sources: time profiles, soft current sources and the total-field /
 scattered-field (TFSF) plane wave.
 
@@ -32,7 +29,7 @@ from .boundaries import Bloch
 from .grid import OFFSETS
 
 
-class GaussianPulse(object):
+class GaussianPulse:
     """Sine carrier under a Gaussian envelope (no DC component).
 
     s(t) = amplitude*exp(-(t - delay)**2/(2 tau**2))*sin(omega_0 (t - delay))
@@ -70,7 +67,7 @@ class GaussianPulse(object):
         return "GaussianPulse(wavelength=%g, bandwidth=%g)" % (self.wavelength, self.bandwidth)
 
 
-class ContinuousWave(object):
+class ContinuousWave:
     """sin(omega t), switched on smoothly over a ramp time (raised cosine).
 
     Parameters
@@ -95,7 +92,7 @@ class ContinuousWave(object):
         return "ContinuousWave(wavelength=%g)" % self.wavelength
 
 
-class Source(object):
+class Source:
     """Base class. Subclasses implement setup(sim), inject_h(sim, t) and
     inject_e(sim, t)."""
 

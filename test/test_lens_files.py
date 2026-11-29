@@ -4,6 +4,7 @@ The files read here are written by the tests themselves (no sample files of
 the vendors); round trips write a system, read it back and compare traces.
 """
 
+import math
 import warnings
 
 import numpy as np
@@ -435,6 +436,13 @@ def test_zemax_fnum_and_image_height_fields():
     p = lf.read_zmx(_singlet_zmx("FNUM 4 0"))
     assert p.epd == pytest.approx(efl/4, rel=1e-12)
     assert p.system().paraxial().f_number == pytest.approx(4.0, rel=1e-9)
+    # also for a finite object: Zemax's F/# is the infinite conjugate one
+    p = lf.read_zmx(_singlet_zmx("FNUM 4 0").replace("DISZ INFINITY", "DISZ 500"))
+    assert p.object_distance == pytest.approx(500.0)
+    assert p.epd == pytest.approx(efl/4, rel=1e-12)
+    # field angles with a finite object: object heights of chief rays aimed at the
+    # entrance pupil (here on the first surface, the stop)
+    assert p.fields[1] == pytest.approx((0.0, -500*math.tan(math.radians(5))), rel=1e-12)
     # field type 2: paraxial image height 3 mm
     p = lf.read_zmx(_singlet_zmx(ftyp="FTYP 2 0 2 1 0 0 0", yfln="YFLN 0 3"))
     s = p.system()
@@ -460,6 +468,11 @@ def test_zemax_glass_fallbacks():
     assert p.surfaces[0].material is rt.fused_silica
     p = lf.read_zmx(_singlet_zmx(glass="GLAS L-TIM28_MOLD 0 0 1.5 40 0 0 0 0 0 0"))
     assert p.surfaces[0].material.name == "L-TIM28"
+    # calcium fluoride and withdrawn glasses with placeholder indices
+    for name, nd in (("CAF2", 1.43385), ("KZFS1", 1.6131)):
+        with pytest.warns(UserWarning, match="model glass"):
+            p = lf.read_zmx(_singlet_zmx(glass="GLAS {} 0 0 1.5 4.0E+1 0 0 0 0 0 0".format(name)))
+        assert p.surfaces[0].material[0] == pytest.approx(nd)
 
 
 def test_zemax_semi_diameters_do_not_have_to_clip():
@@ -468,3 +481,82 @@ def test_zemax_semi_diameters_do_not_have_to_clip():
     assert p.surfaces[1].semi_diameter is None
     p = lf.read_zmx(_singlet_zmx(), aperture_margin=1.01)
     assert p.surfaces[1].semi_diameter == pytest.approx(30.3)
+
+
+def _q_type_zmx(kind, xdat, coni=-0.6):
+    lines = "\n".join('  XDAT {} {:.12E} 0 0 1.0 0.0 0 ""'.format(j + 1, v)
+                       for j, v in enumerate(xdat))
+    return """VERS 200914 0 0
+MODE SEQ
+UNIT MM X W X CM MR CPMM
+ENPD 30
+FTYP 0 0 1 1 0 0 0
+XFLN 0
+YFLN 0
+WAVM 1 0.55 1
+PWAV 1
+SURF 0
+  TYPE STANDARD
+  CURV 0.0
+  DISZ INFINITY
+SURF 1
+  STOP
+  TYPE QED_TYPE
+  CURV 0.05
+{}
+  DISZ 12
+  GLAS N-BK7 0 0 1.5168 64.17 0 0 0 0 0 0
+  CONI {}
+  DIAM 16
+SURF 2
+  TYPE STANDARD
+  CURV 0.0
+  DISZ 30
+  DIAM 16
+SURF 3
+  TYPE STANDARD
+  CURV 0.0
+  DISZ 0
+""".format(lines, coni)
+
+
+def test_zemax_q_type_asphere():
+    from pyoptics import qaspheres as qa
+
+    # extra data: type (0 Q-bfs, 1 Q-con), number of terms, normalization radius, a_0, a_1, ...
+    p = lf.read_zmx(_q_type_zmx(0, [0, 3, 17.0, -0.3, 0.05, -0.01, 0.7]))
+    s = p.surfaces[0]
+    assert type(s) is qa.QbfsSurface
+    assert s.R == pytest.approx(20.0) and s.conic == -0.6 and s.norm_radius == 17.0
+    assert s.q == (-0.3, 0.05, -0.01)      # terms beyond the number of terms are ignored
+    assert s.semi_diameter == 16.0 and p.stop_index == 0
+    p = lf.read_zmx(_q_type_zmx(1, [1, 2, 15.0, 1e-3, -2e-4]))
+    s = p.surfaces[0]
+    assert type(s) is qa.QconSurface
+    assert (s.R, s.conic, s.norm_radius, s.q) == (pytest.approx(20.0), -0.6, 15.0, (1e-3, -2e-4))
+    with pytest.raises(NotImplementedError):
+        lf.read_zmx(_q_type_zmx(2, [2, 1, 15.0, 1e-3]))
+
+
+@pytest.mark.parametrize("make", [
+    lambda: __import__("pyoptics.qaspheres").qaspheres.QbfsSurface(
+        20.0, 12.0, q=(-0.3, 0.05, -0.01), norm_radius=17.0, conic=-0.6, semi_diameter=16.0,
+        material=glasses.get("N-BK7"), label="Q-bfs"),
+    lambda: __import__("pyoptics.qaspheres").qaspheres.QbfsSurface(
+        30.0, 12.0, q=(0.2, -0.03), norm_radius=16.0, semi_diameter=16.0,
+        material=glasses.get("N-BK7")),
+    lambda: __import__("pyoptics.qaspheres").qaspheres.QconSurface(
+        20.0, 12.0, q=(1e-3, -2e-4, 5e-5), norm_radius=15.0, conic=-0.6, semi_diameter=16.0,
+        material=glasses.get("N-BK7"))])
+def test_round_trip_zemax_q_type(make):
+    system = rt.System([make(), rt.Surface(np.inf, 30.0, n_after=1.0, semi_diameter=16.0)], 0,
+                       WAVELENGTHS[1], field_angle=np.radians(2.0))
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        p, text = _round_trip(system, "zmx", wavelengths=WAVELENGTHS)
+    assert "TYPE QED_TYPE" in text
+    back = p.system()
+    a, b = system.surfaces[0], back.surfaces[0]
+    assert type(b) is type(a)
+    assert (b.q, b.norm_radius, b.conic, b.label) == (a.q, a.norm_radius, a.conic, a.label)
+    _same_trace(system, back, [0.0, system.max_field])

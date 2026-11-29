@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Freeform beam shaping with geometric optics: ray maps, optimal transport
 and the construction of lens surfaces.
 

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Non-sequential Monte Carlo ray tracing.
 
 In a sequential trace (`pyoptics.raytrace`) every ray meets the surfaces of
@@ -73,7 +70,9 @@ scattering models (`pyoptics.bsdf`) for the reflected (``brdf``) and
 transmitted (``btdf``) side, whose total integrated scatter adds to the
 loss of the specular parts (for Fresnel interfaces it is taken out of
 them). The rest is absorbed. Polarization is neglected: Fresnel and
-coating coefficients are averaged over s and p. Bulk absorption follows
+coating coefficients are averaged over s and p. Fresnel losses are thus on
+by default (`fresnel()`), unlike in the sequential `raytrace.System.trace()`,
+which only has them in `trace_polarization()`; `ideal()` turns them off. Bulk absorption follows
 from the absorption coefficient of a `Medium`. Presets: `fresnel()`,
 `ideal()`, `mirror()`, `absorber()`, `diffuse()`, `ground_glass()`,
 `black_anodized()`, `black_paint()`, `machined_metal()` (invented,
@@ -143,6 +142,7 @@ from . import raytrace as rt
 from . import bsdf as _bsdf
 from . import _nsrt_numba
 from .materials import Material, abbe_dispersion
+from .geometry import unit as _unit
 
 __all__ = ["Medium", "AIR", "FaceProperty", "fresnel", "ideal", "mirror", "absorber", "diffuse",
            "ground_glass", "black_anodized", "black_paint", "machined_metal", "Face",
@@ -159,15 +159,6 @@ EVENTS = "TRSs"
 _T, _R, _SR, _ST = 0, 1, 2, 3
 
 
-def _rng(rng):
-    return rng if isinstance(rng, np.random.Generator) else np.random.default_rng(rng)
-
-
-def _unit(v):
-    v = np.asarray(v, float)
-    return v/np.linalg.norm(v, axis=-1, keepdims=True)
-
-
 def _frame_to(axis):
     """Rotation whose third column is the unit vector axis."""
 
@@ -179,7 +170,7 @@ def _frame_to(axis):
 
 # --- media and face properties ---------------------------------------------
 
-class Medium(object):
+class Medium:
     """Optical medium.
 
     Parameters
@@ -235,7 +226,7 @@ def _fresnel_unpolarized(cos_i, n1, n2):
     return R, 1.0 - R
 
 
-class FaceProperty(object):
+class FaceProperty:
     """What happens to a ray that hits a face (see the module docstring).
 
     Parameters
@@ -438,7 +429,7 @@ def _pick(t1, t2, ok1, ok2, eps):
     return np.minimum(t1, t2)
 
 
-class Face(object):
+class Face:
     """Base class of the analytic faces: a surface in a local frame.
 
     Parameters
@@ -1029,7 +1020,7 @@ def _build_bvh(lo_t, hi_t, leaf_size=4, n_bins=16):
             np.array(node_b, dtype=np.int64), np.array(leaf, dtype=np.bool_), order)
 
 
-class MeshGroup(object):
+class MeshGroup:
     """The part of a `Mesh` that acts as one face (one property, one pair
     of media, one label); the triangles of a CAD solid, say."""
 
@@ -1046,7 +1037,7 @@ class MeshGroup(object):
         return self.mesh.normals[tri]
 
 
-class Mesh(object):
+class Mesh:
     """Triangle mesh in the scene frame, made of one or more groups (each a
     face of the scene). Triangles should be wound counterclockwise seen
     from outside (normals outwards, as build123d tessellates solids), so
@@ -1227,7 +1218,7 @@ def point_source(position, n_rays, power=1.0, axis=(0.0, 0.0, 1.0), half_angle=n
     RaySet
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     u = rng.random((n_rays, 2))
     cos_t = 1 - u[:, 0]*(1 - np.cos(half_angle))
     sin_t = np.sqrt(np.clip(1 - cos_t**2, 0, None))
@@ -1255,7 +1246,7 @@ def collimated_beam(center, direction, radius, n_rays, power=1.0, shape="disk", 
     RaySet
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     if shape == "disk":
         r = radius*np.sqrt(rng.random(n_rays))
         phi = 2*np.pi*rng.random(n_rays)
@@ -1286,7 +1277,7 @@ def lambertian_source(center, normal, radius, n_rays, power=1.0, m=1.0, rng=None
     RaySet
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     u = rng.random((n_rays, 2))
     cos_t = (1 - u[:, 0])**(1/(m + 1.0))
     sin_t = np.sqrt(np.clip(1 - cos_t**2, 0, None))
@@ -1323,7 +1314,7 @@ def system_source(system, field=None, n_rays=1000, power=1.0, fill=1.0, rng=None
     RaySet
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     r = fill*np.sqrt(rng.random(n_rays))
     phi = 2*np.pi*rng.random(n_rays)
     rays = system.rays(field, r*np.cos(phi), r*np.sin(phi), aim=aim)
@@ -1331,7 +1322,7 @@ def system_source(system, field=None, n_rays=1000, power=1.0, fill=1.0, rng=None
                   np.full(n_rays, power/n_rays))
 
 
-class Target(object):
+class Target:
     """Disk that scattered rays are aimed at (importance sampling).
 
     Parameters
@@ -1387,7 +1378,7 @@ class Target(object):
 
 # --- results -----------------------------------------------------------------
 
-class Hits(object):
+class Hits:
     """Rays recorded on a detector face.
 
     Attributes
@@ -1551,7 +1542,7 @@ class Hits(object):
         return H/area, xe, ye
 
 
-class TraceResult(object):
+class TraceResult:
     """Result of `Scene.trace()`.
 
     Attributes
@@ -1616,7 +1607,7 @@ class TraceResult(object):
 
 # --- scene -------------------------------------------------------------------
 
-class Scene(object):
+class Scene:
     """Faces and meshes in one frame, traced non-sequentially.
 
     Parameters
@@ -2116,7 +2107,7 @@ class Scene(object):
         TraceResult
         """
 
-        rng = _rng(rng)
+        rng = np.random.default_rng(rng)
         if not isinstance(rays, RaySet):
             rays = _concat(list(rays))
         P = np.array(rays.points, float).reshape(-1, 3)
@@ -2350,7 +2341,7 @@ class Scene(object):
         tt = np.where(out, escape_length, t)
         k = np.arange(len(P))
         if len(k) > limit:
-            k = np.sort(_rng(0).choice(len(P), limit, replace=False))
+            k = np.sort(np.random.default_rng(0).choice(len(P), limit, replace=False))
         res.segments.append((P[k], P[k] + tt[k, None]*d[k], w[k], last[k]))
 
 
@@ -2477,7 +2468,7 @@ def plot_rays(result, ax=None, plane="yz", max_rays=3000, color=None, cmap="viri
     h, v, _ = _PLANES[plane]
     cm = plt.get_cmap(cmap)
     w_ref = max([s[2].max() for s in result.segments if len(s[2])] + [1e-300])
-    g = _rng(rng)
+    g = np.random.default_rng(rng)
     for gen, (A, B, w, last) in enumerate(result.segments):
         if not len(w):
             continue

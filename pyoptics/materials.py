@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Simple dispersion models for optical materials.
 
 Glass catalogues characterize a glass by its refractive index n_d at the
@@ -456,7 +453,7 @@ def transverse_basis(k):
     return np.stack([s, np.cross(k, s)], axis=-1)
 
 
-class Material(object):
+class Material:
     """Medium for the polarization ray trace (see the module docstring).
 
     Subclasses define index() and, if anisotropic, delta_index(). Directions

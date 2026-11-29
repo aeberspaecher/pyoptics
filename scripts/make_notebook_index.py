@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Write the notebook indexes from ``notebooks/toc.json``.
 

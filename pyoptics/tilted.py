@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Propagation onto tilted planes.
 
 The field u(x, y) is given in the source plane z = 0. The target plane passes

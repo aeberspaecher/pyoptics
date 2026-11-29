@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the zoom lens tools (notebook 431, zoom lenses)."""
 

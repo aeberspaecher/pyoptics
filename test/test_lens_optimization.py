@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the least squares lens optimizer: the bending of a singlet for
 minimum spherical aberration, the solves for length and NA, and the

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the illumination tools against analytical results: Lambertian
 sources, the étendue estimators for uniform and Gaussian beams, the

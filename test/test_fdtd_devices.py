@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of the FDTD device tools: the Lattice shape, the guided band of a
 photonic-crystal line defect, the Q of a point-defect cavity, and the

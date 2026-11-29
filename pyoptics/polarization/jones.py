@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Tools for Jones calculus.
 
 Conventions are the same as in mueller.py: fields vary as

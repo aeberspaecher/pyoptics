@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Off-axis mirror systems: off-axis conic segments, field-biased and
 aperture-offset layouts, unobscured three-mirror anastigmats with freeform
 surfaces, ring fields and full-field displays
@@ -506,12 +503,17 @@ def _local(system, i, P):
     return (P - o) @ R
 
 
-def _hull(points):
-    """Convex hull (counterclockwise) of 2D points (monotone chain)."""
+def _hull_indices(points):
+    """Indices of the points on the convex hull (counterclockwise) of 2D
+    points (monotone chain on the points rounded to 12 digits)."""
 
-    pts = sorted(set(map(tuple, np.round(points, 12))))
+    rounded = np.round(np.asarray(points, float), 12)
+    first = {}
+    for k, p in enumerate(map(tuple, rounded)):
+        first.setdefault(p, k)
+    pts = sorted(first)
     if len(pts) < 3:
-        return np.array(pts)
+        return np.array([first[p] for p in pts], int)
 
     def cross(o, a, b):
         return (a[0] - o[0])*(b[1] - o[1]) - (a[1] - o[1])*(b[0] - o[0])
@@ -526,7 +528,13 @@ def _hull(points):
             upper.pop()
         upper.append(p)
 
-    return np.array(lower[:-1] + upper[:-1])
+    return np.array([first[p] for p in lower[:-1] + upper[:-1]], int)
+
+
+def _hull(points):
+    """Convex hull (counterclockwise) of 2D points (monotone chain)."""
+
+    return np.round(np.asarray(points, float), 12)[_hull_indices(points)]
 
 
 def _signed_distance(hull, q):
@@ -545,6 +553,33 @@ def _signed_distance(hull, q):
     d = np.min(np.hypot(*(q[:, None, :] - closest).transpose(2, 0, 1)), axis=1)
 
     return np.where(inside, -d, d)
+
+
+def _signed_distance_derivative(hull, q, d_hull, d_q):
+    """Derivative of `_signed_distance()` of one point q (2,) to a convex
+    polygon hull (K, 2), from the derivatives d_hull (V, K, 2) of its
+    vertices and d_q (V, 2) of the point. The nearest edge or vertex is
+    held fixed (the distance is piecewise smooth)."""
+
+    a, b = hull, np.roll(hull, -1, axis=0)
+    da, db = d_hull, np.roll(d_hull, -1, axis=1)
+    e = b - a
+    L2 = np.sum(e**2, axis=1)
+    t = np.clip(np.einsum("kj,kj->k", q - a, e)/L2, 0, 1)
+    closest = a + t[:, None]*e
+    dist = np.hypot(*(q - closest).T)
+    k = int(np.argmin(dist))
+    dc = da[:, k] + t[k]*(db[:, k] - da[:, k])  # t held at its value (envelope)
+    if dist[k] > 1e-12*max(np.sqrt(L2[k]), 1.0):
+        g = (q - closest[k])/dist[k]
+        rel = q[None] - a
+        nrm = np.stack([e[:, 1], -e[:, 0]], axis=1)
+        inside = np.all(np.einsum("qj,qj->q", rel, nrm) <= 0)
+        g = -g if inside else g  # the outward direction
+    else:  # on the edge: its outward normal
+        g = np.array([e[k, 1], -e[k, 0]])/np.sqrt(L2[k])
+
+    return (d_q - dc) @ g
 
 
 Footprint = namedtuple("Footprint", ["centre", "radius", "hull", "points"])
@@ -692,6 +727,143 @@ def beam_clearance(system, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.0), s
             B[a, b] = np.sum(dist < 0)/len(t)
 
     return Clearance(obstacles, beams, D, B, names)
+
+
+def _crossing_derivative(lin, j, surf, P, d, t, dP, dd):
+    """Derivatives dt (V,) of the distance t along the line P + t d (local
+    frame of surface j) to the surface, for the line's derivatives dP, dd
+    (V, 3) and the shape parameters of the surface. From the implicit
+    surface equation where t lies on the surface; where it does not (the
+    Newton iteration of a polynomial surface far outside its normalization
+    radius stops short of it), from central differences of
+    surface.intersect() in the six line coordinates and on the perturbed
+    surfaces, so that dt is that of the computed crossing."""
+
+    from .ray_derivatives import _sag_gradient
+
+    V = len(dP)
+    Q = P + t*d
+    z, zx, zy = _sag_gradient(surf, Q[:1], Q[1:2])
+    scale = max(np.hypot(Q[0], Q[1]), getattr(surf, "norm_radius", 0.0), 1.0)
+    if abs(Q[2] - z[0]) <= 1e-9*scale:
+        Nn = np.array([-zx[0], -zy[0], 1.0])
+        dz_p = np.zeros(V)
+        for v in lin.shape[j]:
+            zp = _sag_gradient(lin.plus[v].surfaces[j], Q[:1], Q[1:2])[0]
+            zm = _sag_gradient(lin.minus[v].surfaces[j], Q[:1], Q[1:2])[0]
+            dz_p[v] = (zp[0] - zm[0])/(2*lin.h[v])
+
+        return -((dP + t*dd) @ Nn - dz_p)/(d @ Nn)
+
+    def t_at(s_, P_, d_):
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return s_.intersect(P_[None], d_[None])[0]
+
+    hP, hd = 1e-7*scale, 1e-7
+    gP = np.array([(t_at(surf, P + hP*e, d) - t_at(surf, P - hP*e, d))/(2*hP)
+                   for e in np.eye(3)])
+    gd = np.array([(t_at(surf, P, d + hd*e) - t_at(surf, P, d - hd*e))/(2*hd)
+                   for e in np.eye(3)])
+    dt = dP @ gP + dd @ gd
+    for v in lin.shape[j]:
+        dt[v] += (t_at(lin.plus[v].surfaces[j], P, d)
+                  - t_at(lin.minus[v].surfaces[j], P, d))/(2*lin.h[v])
+
+    return dt
+
+
+def _clearance_derivatives(lin, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.0), spokes=16,
+                           behind=1e4):
+    """`beam_clearance()` distances with their analytic derivatives.
+
+    One differential trace (`ray_derivatives.Linearization`) gives the
+    points of all rays on every surface and their derivatives. A crossing
+    of a beam segment with an obstacle's surface moves with the segment
+    (the ray points at its ends, or the object space direction for the
+    incoming beam) and with the surface (frame and shape: dt from the
+    implicit surface equation, as in the differential trace); the
+    footprint hull moves with the rays that span it. The smallest distance
+    is differentiated at its crossing point, with the nearest hull edge or
+    vertex held fixed (piecewise smooth, like the distance).
+
+    Returns
+    -------
+    D : (obstacles, beams) array
+        As Clearance.distance.
+    dD : (V, obstacles, beams) array
+        Its derivatives (zero where D is inf).
+    """
+
+    px, py = pupil_rings(rings, spokes)
+    rd = lin.trace_fields([tuple(f) for f in fields], px, py, points=True)
+    P, dP = rd.points, rd.dpoints  # (S + 2, N, 3), (V, S + 2, N, 3)
+    system = lin.system
+    V = lin.n_parameters
+    n_s = len(system.surfaces)
+    frames, img_frame = system.frames()
+    obstacles = [i for i, s in enumerate(system.surfaces) if s.mirror]
+    if image:
+        obstacles.append(n_s)
+    beams = list(range(-1, n_s))
+    D = np.full((len(obstacles), len(beams)), np.inf)
+    dD = np.zeros((V,) + D.shape)
+    for a, j in enumerate(obstacles):
+        o, R = frames[j] if j < n_s else img_frame
+        do, dR = lin.do[:, j], lin.dR[:, j]
+        # the footprint (hull of the hits on the obstacle, local x-y):
+        H = P[j + 1]
+        okh = np.all(np.isfinite(H), axis=1)
+        q = ((H[okh] - o) @ R)[:, :2]
+        dq = ((dP[:, j + 1][:, okh] - do[:, None, :]) @ R
+              + np.einsum("nj,mjk->mnk", H[okh] - o, dR))[..., :2]
+        idx = _hull_indices(q)
+        hull, d_hull = q[idx], dq[:, idx]
+        surf = system.surfaces[j] if j < n_s else None
+        for b, k in enumerate(beams):
+            if k in (j - 1, j) or (j == n_s and k == n_s - 1):
+                continue  # arrives at or leaves the obstacle
+            A0, A1 = P[k + 1], P[k + 2]
+            ok = np.all(np.isfinite(A0), axis=1) & np.all(np.isfinite(A1), axis=1)
+            A0, A1 = A0[ok], A1[ok]
+            dA0, dA1 = dP[:, k + 1][:, ok], dP[:, k + 2][:, ok]
+            seg = A1 - A0
+            L = np.linalg.norm(seg, axis=1)
+            u = seg/L[:, None]
+            if k == -1:
+                # the line through the first surface's points along the
+                # object space directions, extended backwards
+                du = rd.dd0[:, ok]
+                L = L + behind
+                A0 = A1 - L[:, None]*u
+                dA0 = dA1 - L[None, :, None]*du
+            else:
+                dseg = dA1 - dA0
+                du = (dseg - np.einsum("mnk,nk->mn", dseg, u)[..., None]*u)/L[:, None]
+            Pl, dl = (A0 - o) @ R, u @ R
+            with np.errstate(invalid="ignore", divide="ignore"):
+                t = surf.intersect(Pl, dl) if surf is not None else -Pl[:, 2]/dl[:, 2]
+            cross = np.isfinite(t) & (t > 1e-9*L) & (t < L*(1 - 1e-9))
+            if not np.any(cross):
+                continue
+            Q = Pl[cross, :2] + t[cross, None]*dl[cross, :2]
+            dist = _signed_distance(hull, Q) - rim
+            m = int(np.argmin(dist))
+            D[a, b] = float(dist[m])
+            # derivative of the crossing point m
+            n_ = np.flatnonzero(cross)[m]
+            tm = t[n_]
+            Pm, dlm = Pl[n_], dl[n_]
+            dPm = (dA0[:, n_] - do) @ R + (A0[n_] - o) @ dR
+            ddm = du[:, n_] @ R + u[n_] @ dR
+            if surf is None:
+                Nn = np.array([0.0, 0.0, 1.0])
+                dt = -((dPm + tm*ddm) @ Nn)/(dlm @ Nn)
+            else:
+                dt = _crossing_derivative(lin, j, surf, Pm, dlm, tm, dPm, ddm)
+            dQ = (dPm + tm*ddm + dt[:, None]*dlm)[:, :2]
+            dD[:, a, b] = _signed_distance_derivative(hull, Q[m], d_hull, dQ)
+
+    return D, dD
 
 
 # --- field maps ----------------------------------------------------------------
@@ -1155,7 +1327,15 @@ def clearance_penalty(fields, minimum=5.0, tolerance=1.0, rim=0.0, image=True,
     -------
     operand : callable
         operand(system) returns max(0, minimum - distance)/tolerance for
-        every pair of obstacle and beam.
+        every pair of obstacle and beam; operand.linearize(lin) also their
+        analytic Jacobian (`ray_derivatives`, one differential trace
+        instead of a trace per variable). The distance is piecewise
+        smooth: its derivative holds the closest crossing and the nearest
+        edge or vertex of the footprint hull fixed. A crossing that the
+        surface's intersect() does not converge to (a polynomial surface
+        far outside its normalization radius) is differentiated by
+        central differences of intersect() instead, which only follow its
+        last Newton step.
     """
 
     def operand(system):
@@ -1168,19 +1348,22 @@ def clearance_penalty(fields, minimum=5.0, tolerance=1.0, rim=0.0, image=True,
         return _clean(np.maximum(0.0, minimum - np.where(np.isfinite(d), d, 1e9))/tolerance)
 
     def linearize(lin):
-        # without a beam closer than minimum, the penalties are zero in a
-        # neighbourhood of the system and so is their Jacobian; else
-        # differences (NotImplementedError)
+        # analytic (ray_derivatives): the distance of the closest crossing
+        # of each beam with each obstacle, differentiated at that crossing
         try:
-            c = beam_clearance(lin.system, fields, rim=rim, image=image, rings=rings, spokes=spokes)
-        except (ValueError, IndexError):
+            D, dD = _clearance_derivatives(lin, fields, rim=rim, image=image, rings=rings,
+                                           spokes=spokes)
+        except (ValueError, IndexError) as err:
+            raise NotImplementedError from err
+        if np.any(np.isnan(D)):
             raise NotImplementedError
-        d = c.distance.ravel()
-        d = np.where(np.isfinite(d), d, 1e9)
-        if np.any(np.isnan(c.distance)) or np.any(d <= minimum):
-            raise NotImplementedError
+        d = D.ravel()
+        J = -dD.reshape(lin.n_parameters, -1).T/tolerance
+        active = np.isfinite(d) & (d < minimum)
+        J[~active] = 0.0
+        r = np.maximum(0.0, minimum - np.where(np.isfinite(d), d, 1e9))/tolerance
 
-        return np.zeros(len(d)), np.zeros((len(d), lin.n_parameters))
+        return r, np.where(np.isfinite(J), J, 0.0)
 
     operand.linearize = linearize
 

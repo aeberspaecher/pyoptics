@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of pyoptics.litho.euv, the block treatment of plane layers in
 litho.rcwa, the secondary electron blur of litho.stochastics and the Jones
@@ -11,7 +10,7 @@ import numpy as np
 import pytest
 
 from pyoptics.litho import (Illumination, LithoSimulation, MaskLayout, Projector, ThinMask, euv, lens,
-                            metrics, stochastics as st)
+                            stochastics as st)
 from pyoptics.litho.rcwa import Layer, rcwa
 from pyoptics.thin_films import _r_t
 

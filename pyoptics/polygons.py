@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Polygons: area and moments, the exact Fourier transform, point
 containment and clipping.
 

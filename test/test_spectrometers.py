@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the ray traced grating surface and the spectrometer builders against
 the grating equation, Shafer's coma condition and the dispersion formulas.

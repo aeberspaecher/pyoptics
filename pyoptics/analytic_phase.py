@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Propagation with analytic handling of the wavefront phase.
 
 Behind a lens, near a point source or far from a waist, a field has a
@@ -168,7 +165,7 @@ def _spacing(x):
     return (x[-1] - x[0])/(len(x) - 1)
 
 
-class QuadraticPhaseField(object):
+class QuadraticPhaseField:
     """A field (or spectrum) u = A*exp(i*psi) with a sampled amplitude A and the
     analytic phase psi = alpha_x*x**2 + alpha_y*y**2 + beta_x*x + beta_y*y + gamma.
 

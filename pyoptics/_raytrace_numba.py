@@ -17,12 +17,7 @@ agree with NumPy to rounding (about 1e-12 of the lengths), not bit for bit.
 
 import numpy as np
 
-try:
-    import numba as nb
-except ImportError:  # pragma: no cover - depends on the installation
-    nb = None
-
-available = nb is not None
+from ._numba import available, nb
 
 # surface kinds:
 STANDARD, BREAK, IDEAL, AXICON, TOROID, BICONIC, QBFS, QCON, Q2D, QCONQ2D = range(10)
@@ -41,22 +36,25 @@ def _chebval(coef, n, t):
 
 
 def _q_sag_slope(kind, c, K, Qc, dQc, n_Q, rn2, r2):
-    """Sag and (dz/dr)/r of a Q-bfs (c: curvature of the best fit sphere)
-    or Q-con (c, K: base conic) asphere; Qc, dQc: Chebyshev series in
-    t = 2 x - 1 of the polynomial sum and of its derivative in t."""
+    """Sag and (dz/dr)/r of a Q-bfs (c, K: base conic, c the curvature of
+    the best fit sphere for K = 0) or Q-con (c, K: base conic) asphere; Qc,
+    dQc: Chebyshev series in t = 2 x - 1 of the polynomial sum and of its
+    derivative in t."""
 
     if kind == QBFS:
-        root = np.sqrt(1.0 - c*c*r2)
+        root = np.sqrt(1.0 - (1.0 + K)*c*c*r2)
         z = c*r2/(1.0 + root)
         s = c/root
         if n_Q > 0:
+            # departure over the cosine of the normal angle of the base: g = 1/cos
+            g = np.sqrt(1.0 - K*c*c*r2)/root
             x = r2/rn2
             t = 2.0*x - 1.0
             S = _chebval(Qc, n_Q, t)
             dS = 2.0*_chebval(dQc, n_Q - 1, t)
-            z += x*(1.0 - x)*S/root
-            dD = ((1.0 - 2.0*x)*S + x*(1.0 - x)*dS)/rn2/root \
-                + x*(1.0 - x)*S*c*c/(2.0*root**3)
+            z += x*(1.0 - x)*S*g
+            dD = ((1.0 - 2.0*x)*S + x*(1.0 - x)*dS)/rn2*g \
+                + x*(1.0 - x)*S*c*c/(2.0*g*root**4)
             s += 2.0*dD
         return z, s
     sq = np.sqrt(1.0 - (1.0 + K)*c*c*r2)
@@ -231,7 +229,7 @@ def _intersect_q(kind, c, K, A0, Qc, dQc, n_Q, rn2, x, y, z, ex, ey, ez):
     """Q-bfs or Q-con: from the base sphere or conic by Newton steps on the
     full sag (as qaspheres._QSurface.intersect)."""
 
-    t = _intersect_conic(c, K if kind == QCON else 0.0, A0, 0, x, y, z, ex, ey, ez)
+    t = _intersect_conic(c, K, A0, 0, x, y, z, ex, ey, ez)
     if not np.isfinite(t):
         t = -z/ez
     prev = np.inf
@@ -486,7 +484,15 @@ def trace(P, d, opl, frames, surfaces, kinds, n, clip):
         reflected or (clip) vignetted, from that surface on.
     """
 
-    S, N = len(surfaces), len(P)
+    return run(pack(frames, surfaces, kinds), P, d, opl, n, clip)
+
+
+def pack(frames, surfaces, kinds):
+    """The surface parameters as the arrays of the kernel (independent of
+    the rays: computed once while a system is fixed, e.g. while rays are
+    aimed, and reused by run())."""
+
+    S = len(surfaces)
     O = np.zeros((S, 3))
     R = np.zeros((S, 3, 3))
     c, K, cone, f = np.zeros(S), np.zeros(S), np.zeros(S), np.zeros(S)
@@ -556,14 +562,24 @@ def trace(P, d, opl, frames, surfaces, kinds, n, clip):
         g_coef[k, :len(coef)] = coef
         if len(coef) > 1:
             g_dcoef[k, :len(coef) - 1] = np.polynomial.chebyshev.chebder(coef)
+    return (O, R, np.asarray(kinds, dtype=np.int64), c, K, A, n_A, cone, f, mirror, sd, cx, Kx, B,
+            n_B, rn, Qc, dQc, n_Q, g_start, g_end, g_kind, g_m, g_coef, g_dcoef, g_n, rf, x0, y0)
+
+
+def run(packed, P, d, opl, n, clip):
+    """Trace rays with the surface parameters from pack(); returns as trace()."""
+
+    (O, R, kinds, c, K, A, n_A, cone, f, mirror, sd, cx, Kx, B, n_B, rn, Qc, dQc, n_Q, g_start,
+     g_end, g_kind, g_m, g_coef, g_dcoef, g_n, rf, x0, y0) = packed
+    S, N = len(O), len(P)
     out_P = np.empty((S + 1, N, 3))
     out_d = np.empty((S + 1, N, 3))
     out_opl = np.empty((S + 1, N))
     valid = np.empty(N, dtype=np.bool_)
     _kernel(np.ascontiguousarray(P, dtype=float), np.ascontiguousarray(d, dtype=float),
-           np.ascontiguousarray(opl, dtype=float), O, R, np.asarray(kinds, dtype=np.int64), c, K, A,
-           n_A, cone, f, mirror, sd, np.asarray(n, dtype=float), bool(clip), cx, Kx, B, n_B, rn,
-           Qc, dQc, n_Q, g_start, g_end, g_kind, g_m, g_coef, g_dcoef, g_n, rf, x0, y0, out_P, out_d,
-           out_opl, valid)
+            np.ascontiguousarray(opl, dtype=float), O, R, kinds, c, K, A,
+            n_A, cone, f, mirror, sd, np.asarray(n, dtype=float), bool(clip), cx, Kx, B, n_B, rn,
+            Qc, dQc, n_Q, g_start, g_end, g_kind, g_m, g_coef, g_dcoef, g_n, rf, x0, y0, out_P, out_d,
+            out_opl, valid)
 
     return out_P, out_d, out_opl, valid

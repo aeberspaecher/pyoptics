@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test the optical vortex tools against analytical results: charges and OAM
 of LG modes, the spiral spectrum of multilevel and fractional plates, vortex

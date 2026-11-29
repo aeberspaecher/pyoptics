@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Shack-Hartmann wavefront sensor: spot images, centroids and reconstruction.
 
 A Shack-Hartmann sensor is a square array of n x n lenslets of pitch p and
@@ -90,7 +87,7 @@ def _as_array(value, P_x, P_y, default):
     return np.broadcast_to(np.asarray(value), P_x.shape)
 
 
-class ShackHartmann(object):
+class ShackHartmann:
     """Shack-Hartmann sensor with n x n square lenslets.
 
     Parameters

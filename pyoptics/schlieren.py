@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Schlieren, shadowgraph and the knife-edge tests of Foucault and Ronchi.
 
 A schlieren system and the Foucault test are the same optics: a

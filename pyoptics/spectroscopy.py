@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Spectroscopy: line shapes, absorption, instrument functions, Fourier
 transform spectrometers, Fabry-Perot interferometers and birefringent
 filters (notebooks 910 (grating and prism spectrometers) to 913 (spectral lines and absorption) and 915 (imaging spectroscopy)).

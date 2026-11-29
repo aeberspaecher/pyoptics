@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Scatterometry: the profile of a periodic structure from its zero order
 reflection, computed with the RCWA of `litho.rcwa`.
 

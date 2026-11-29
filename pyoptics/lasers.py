@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Lasers: gain, threshold, modes, pulses and semiconductor laser diodes.
 
 SI units throughout (m, s, W, J, Hz) unless a function says otherwise; the
@@ -135,10 +132,11 @@ L. A. Coldren, S. W. Corzine and M. L. Mashanovitch, "Diode Lasers and
 Photonic Integrated Circuits", 2nd ed., Wiley (2012), chapters 2, 5 and 6.
 """
 
+import math
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.integrate import solve_ivp
+from scipy.integrate import odeint
 from scipy.optimize import brentq
 from scipy.special import lambertw, wrightomega
 
@@ -389,29 +387,34 @@ def rate_equations(t, r, tau, tau_c, beta=1E-8, n0=0.0, p0=None, loss=1.0, absor
         q_a, tau_a, s = absorber
         y0.append(1.0)
 
-    def rhs(tt, y):
-        n, lp = y[0], y[1]
-        p = np.exp(min(lp, 700.0))
-        dn = (r_f(tt) - n - n*p)/tau
-        q = q_f(tt)
-        out = [dn, 0.0]
-        if absorber is not None:
-            a = y[2]
-            q = q + q_a*a
-            out.append((1 - a)/tau_a - s*a*p/tau)
-        out[1] = ((n - q) + beta*max(n, 0.0)/p)/tau_c
-        return out
+    exp = math.exp
+
+    # plain floats and odeint (LSODA called directly, without solve_ivp's
+    # Python stepping): a Q switched run takes about a million steps
+    if absorber is None:
+        def rhs(y, tt):
+            n, lp = y
+            p = exp(min(lp, 700.0))
+            return ((r_f(tt) - n - n*p)/tau,
+                    ((n - q_f(tt)) + beta*max(n, 0.0)/p)/tau_c)
+    else:
+        def rhs(y, tt):
+            n, lp, a = y
+            p = exp(min(lp, 700.0))
+            return ((r_f(tt) - n - n*p)/tau,
+                    ((n - q_f(tt) - q_a*a) + beta*max(n, 0.0)/p)/tau_c,
+                    (1 - a)/tau_a - s*a*p/tau)
 
     if max_step is None:
         dt = np.min(np.diff(t)) if len(t) > 1 else tau
         max_step = min(tau, dt)/2
-    sol = solve_ivp(rhs, (t[0], t[-1]), y0, t_eval=t, method="LSODA", rtol=rtol, atol=atol,
-                    max_step=max_step)
-    if not sol.success:
-        raise RuntimeError(sol.message)
-    n, p = sol.y[0], np.exp(sol.y[1])
+    y, info = odeint(rhs, y0, t, rtol=rtol, atol=atol, hmax=max_step, mxstep=10**9,
+                     full_output=True)
+    if info["message"] != "Integration successful.":
+        raise RuntimeError(info["message"])
+    n, p = y[:, 0], np.exp(y[:, 1])
     if absorber is not None:
-        return n, p, sol.y[2]
+        return n, p, y[:, 2]
     return n, p
 
 

@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Shapes that make up a structure.
 
 Every shape has a method contains(x[, y[, z]]) that takes broadcastable
@@ -31,7 +28,7 @@ Lett. 34, 2778-2780 (2009).
 import numpy as np
 
 
-class Shape(object):
+class Shape:
     """Base class: a region of space, defined by contains()."""
 
     def contains(self, *coords):
@@ -171,7 +168,7 @@ class Limacon(PolarShape):
         if not 0 <= eps < 1:
             raise ValueError("the limacon needs 0 <= eps < 1")
         self.R, self.eps = float(radius), float(eps)
-        super(Limacon, self).__init__(center, lambda phi: self.R*(1 + self.eps*np.cos(phi)))
+        super().__init__(center, lambda phi: self.R*(1 + self.eps*np.cos(phi)))
 
     def dradius(self, phi):
         """dr/dphi."""
@@ -201,7 +198,7 @@ class Stadium(PolarShape):
         if radius <= 0 or half_length < 0:
             raise ValueError("the stadium needs radius > 0 and half_length >= 0")
         self.R, self.a = float(radius), float(half_length)
-        super(Stadium, self).__init__(center, self._r)
+        super().__init__(center, self._r)
 
     def _r(self, phi):
         c, s = np.abs(np.cos(phi)), np.abs(np.sin(phi))

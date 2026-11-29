@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Optical glass catalogues: dispersion formulas, glass maps and partial
 dispersion.
 

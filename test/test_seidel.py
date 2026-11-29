@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Test powers, Petzval sum, third order image surfaces, distortion and
 primary colour of raytrace.System against closed forms and real or paraxial

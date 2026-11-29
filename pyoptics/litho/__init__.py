@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Lithography imaging toolbox.
 
 The building blocks of a lithographic imaging simulation, each one
@@ -18,7 +15,7 @@ exchangeable:
   stack (`ThinMask`: Kirchhoff transmissions such as binary or attenuated
   PSM; `FilmMask`: transmissions of the absorber computed with
   `pyoptics.thin_films`, angle and polarization dependent; `RigorousMask`:
-  RCWA of the patterned absorber for 1D layouts), the thin ones optionally
+  RCWA of the patterned absorber for 1D and 2D layouts), the thin ones optionally
   with a polarization dependent boundary layer at the edges (`BoundaryLayer`)
   as an approximation to thick mask effects,
 - `Projector`: the projection lens (NA, wavelength, immersion, vectorial or
@@ -42,6 +39,10 @@ exchangeable:
   sensitivities per slit position, CD, placement and best focus changes of
   Monte Carlo lenses, their statistics and the yield, with scanner
   compensators,
+- `heating`: lens heating: absorbed power per element from the pupil fill
+  and the reticle's diffraction orders, heat flow in disk eigenmodes, the
+  drift of Zernikes and placements across the slit during a lot, and its
+  correction with manipulators (per wafer or continuous),
 - `hopkins`: Hopkins imaging with transmission cross coefficients (`TCC`)
   and their SOCS decomposition, exact against Abbe for thin masks and fast
   for many masks with the same optics,
@@ -51,8 +52,28 @@ exchangeable:
   exposure, post-exposure bake (acid diffusion, quencher, amplification),
   Mack development with a fast marching front, resist profiles, dose to
   size and dose to clear,
+- `resist3d`: the same resist chain in 3D (x, y and z) for contact holes
+  and pillars: diffusion in all directions, the development front in 3D,
+  hole outlines through the resist, equivalent diameter, CDs in x and y,
+  sidewall angle and whether a hole clears,
 - `rcwa`: rigorous mask diffraction of 1D layouts (RCWA), `RigorousMask`
   for Abbe and Hopkins imaging, calibration of the boundary layer model,
+- `rcwa2d`: RCWA of crossed (2D periodic) gratings of rectangles with Li's
+  factorization (contact holes, line ends), used by `RigorousMask` for 2D
+  layouts,
+- `multilevel`: masks with more than two levels (alternating PSM with an
+  etched shifter, tri-tone masks): `LevelLayout`, and the same materials
+  (`LevelStack`) as a Kirchhoff film model (`FilmLevelMask`) or rigorously
+  (`RigorousLevelMask`, 1D or 2D RCWA); `ThinLevelMask` with given
+  transmissions,
+- `quasi_rigorous`: `QuasiRigorousMask`, Kirchhoff plus a library of
+  rigorous edge spectra (edge domain decomposition), a best guess at fast
+  "quasi-rigorous" mask models such as HyperLith's QuasiRig,
+- `topography`: exposure over wafer topography (steps, sloped walls,
+  patterns of earlier layers under a planarizing resist or BARC): the
+  field inside the resist from the 2D RCWA of the wafer for every source
+  point, reflective notching and the swing over topography, and the resist
+  chain of `resist` on such images,
 - `fdtd_mask`: rigorous mask diffraction with the FDTD (`FDTDMask`, the
   same interface as `RigorousMask`) for 1D and 2D layouts (contact holes),
   per source point or at normal incidence,
@@ -67,6 +88,13 @@ exchangeable:
 - `opc`: optical proximity correction of Manhattan polygons: bias tables
   through pitch, SRAF rules, fragments and edge placement errors,
   model-based OPC,
+- `pvband`: process variability bands of a corrected mask over focus,
+  dose and mask bias, hotspot checks (pinching, bridging, missing and
+  extra features) and a loop of OPC, PV check and local retargeting,
+- `ilt`: inverse lithography: a pixelated mask optimized by gradients
+  through the SOCS kernels, with a minimum feature size (blur and
+  projection), total variation and grey level penalties, a mask rule
+  check, and joint source and mask optimization with `source_opt` pixels,
 - `illuminator`: a ray traced KrF illuminator (`KrFIlluminator`) for the
   Caldwell lens: zoom-axicon (US 5,675,401), glass rod and REMA objective
   (US 5,982,558); conventional and annular settings, the pupil fill at any
@@ -90,6 +118,18 @@ exchangeable:
   oblique chief ray, also for anamorphic projectors), the mask-side cones
   and chief ray angle, obscured pupils, a Schwarzschild objective and the
   RLS figure of merit,
+- `mask_making`: what the mask shop makes of the drawn layout: the
+  proximity blur of the e-beam writer (double Gaussian, backscatter by
+  pattern density, PEC) as a made layout with shrunk small features and
+  rounded corners (`EBeamWriter`), geometric corner rounding
+  (`rounded_layout`), mask CD error maps over the field (`MaskCDErrorMap`:
+  signature, density loading, correlated random part) and their way to the
+  wafer through the MEEF (`wafer_cd_errors`, `mask_linearity`,
+  `made_meef`),
+- `multipatterning`: double exposure (sum of images), litho-etch-litho-etch
+  with overlay, self-aligned double and quadruple patterning (spacers on
+  mandrels) on 1D line patterns: CDs, spaces and the pitch walk from CD,
+  film thickness and overlay errors,
 - `plot`: source, mask, pupil fill, images, Bossung plots, process windows.
 
 All lengths are image-side (wafer scale) values; mask dimensions are given
@@ -121,15 +161,29 @@ from . import metrics
 from . import lens
 from . import hopkins
 from . import resist
+from . import resist3d
 from . import rcwa
 from . import jones_pupil
 from . import source_opt
 from . import opc
+from . import pvband
+from . import ilt
 from . import illuminator
 from . import budget
+from . import heating
 from . import stochastics
 from . import flare
 from . import focus_blur
 from . import euv
 from .rcwa import RigorousMask
 from .fdtd_mask import FDTDMask
+from . import rcwa2d
+from . import multilevel
+from . import quasi_rigorous
+from . import topography
+from . import multipatterning
+from .multilevel import (LevelLayout, LevelStack, ThinLevelMask, FilmLevelMask, RigorousLevelMask,
+                         etch_depth_for_phase)
+from .quasi_rigorous import QuasiRigorousMask
+from . import mask_making
+from .mask_making import EBeamWriter, MaskCDErrorMap

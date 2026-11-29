@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Far field of a 2D solution from outgoing cylindrical waves.
 
 Outside a circle of radius rho that contains all sources and scatterers,
@@ -40,7 +37,7 @@ M. Abramowitz and I. A. Stegun, "Handbook of Mathematical Functions", Dover
 import numpy as np
 
 
-class FarField(object):
+class FarField:
     """Far-field pattern: angles phi (radians, from +x), complex amplitude
     F(phi), intensity abs(F)**2 normalized to a mean of 1 over the circle,
     and the cylindrical harmonics (m, a_m) of the outgoing field."""

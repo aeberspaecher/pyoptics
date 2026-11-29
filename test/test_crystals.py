@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests of pyoptics.crystals: plane waves in crystals, the 4 x 4 matrix
 method, refraction at crystal surfaces, polarizing prisms and rotators."""

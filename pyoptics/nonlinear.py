@@ -1,6 +1,3 @@
-#!/usr/bin/env python
-#-*- coding:utf-8 -*-
-
 """Nonlinear optics: second-order (chi(2)) frequency conversion with
 birefringent and quasi-phase matching, parametric amplification and
 oscillators, and third-order (chi(3)) effects: the optical Kerr effect,
@@ -558,13 +555,13 @@ def acceptance_bandwidth(dk_of_x, x0, length, span=None):
     edges = []
     step = span/100
     for direction in (-1, 1):
-        a, fa = x0, f(x0)
+        a, _fa = x0, f(x0)
         for _ in range(100000):
             b = a + direction*step
             fb = f(b)
             if fb < 0:
                 break
-            a, fa = b, fb
+            a, _fa = b, fb
         else:
             raise RuntimeError("acceptance_bandwidth: no half maximum found")
         edges.append(brentq(f, min(a, b), max(a, b)))

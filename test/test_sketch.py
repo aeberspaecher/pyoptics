@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Tests for the schematic drawings in pyoptics.sketch.
 
@@ -53,6 +52,8 @@ def test_paraxial_ray_imaging():
     sketch.fpm_microscope,
     sketch.twyman_green,
     sketch.fizeau_interferometer,
+    sketch.fizeau_flat_test,
+    lambda ax: sketch.fizeau_flat_test(ax, focus="reference"),
     sketch.cgh_null_test,
     lambda ax: sketch.cgh_null_test(ax, show="zones"),
     sketch.shack_hartmann_sensor,
@@ -434,6 +435,7 @@ def test_pancake_sketch():
     (sketch.litho_stochastics_layout, ("shot_noise", "roughness", "contacts", "flare",
                                        "focus_blur")),
     (sketch.multiconfig_layout, ("configurations", "jacobian", "overrides")),
+    (sketch.mask_making_layout, ("process", "scattering", "corners", "chain", "alt_psm")),
 ])
 def test_3d_sensing_sketches(draw, kinds):
     for kind in kinds:

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-#-*- coding:utf-8 -*-
 
 """Check the exact series solutions for a dielectric cylinder and sphere
 (pyoptics.analytical) and compare the WPM with the cylinder solution.
