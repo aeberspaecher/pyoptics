@@ -78,6 +78,10 @@ exchangeable:
 - `opc`: optical proximity correction of Manhattan polygons: bias tables
   through pitch, SRAF rules, fragments and edge placement errors,
   model-based OPC,
+- `ilt`: inverse lithography: a pixelated mask optimized by gradients
+  through the SOCS kernels, with a minimum feature size (blur and
+  projection), total variation and grey level penalties, a mask rule
+  check, and joint source and mask optimization with `source_opt` pixels,
 - `illuminator`: a ray traced KrF illuminator (`KrFIlluminator`) for the
   Caldwell lens: zoom-axicon (US 5,675,401), glass rod and REMA objective
   (US 5,982,558); conventional and annular settings, the pupil fill at any
@@ -136,6 +140,7 @@ from . import rcwa
 from . import jones_pupil
 from . import source_opt
 from . import opc
+from . import ilt
 from . import illuminator
 from . import budget
 from . import stochastics

@@ -287,7 +287,11 @@ been around; the tier says what to build on.
   (`MaskLayout.from_polygons`, exact unions of rectangles): bias tables
   through pitch, SRAF rules with a printability check, fragmentation, edge
   placement errors and model-based OPC with a regularized Jacobian update
-  (Abbe, Hopkins or SOCS imaging); `litho.illuminator`: a ray traced KrF
+  (Abbe, Hopkins or SOCS imaging); `litho.ilt`: inverse lithography,
+  pixelated masks optimized by gradients through the SOCS kernels with a
+  sigmoid resist, through focus and dose, with a minimum feature size
+  (blur and projection), total variation and grey level penalties, a mask
+  rule check, and joint source and mask optimization; `litho.illuminator`: a ray traced KrF
   illuminator for the Caldwell lens (zoom-axicon of US 5,675,401 adapted
   to fused silica, diffuser, glass rod, REMA objective of US 5,982,558):
   sigma 0.32 to 0.83 and annular settings, pupil fill per field point as

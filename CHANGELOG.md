@@ -5,6 +5,12 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Inverse lithography (`litho.ilt`: `PixelMask` with exact Fourier
+  coefficients, `MaskOptimizer` with gradients through the SOCS kernels
+  and a sigmoid resist through focus and dose, minimum feature size by
+  blur and projection, total variation and grey level penalties,
+  `mask_rule_check()`, joint source and mask optimization with
+  `source_opt.SourcePixels`; notebook 833 (inverse lithography))
 * 2D RCWA, multi-level masks and a quasi-rigorous mask model (`litho.rcwa2d`:
   crossed gratings with Li's factorization, `RigorousMask` for 2D layouts;
   `litho.multilevel`: `LevelLayout`, `LevelStack`, alternating PSMs,

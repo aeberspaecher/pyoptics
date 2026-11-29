@@ -525,13 +525,14 @@ The ray traced projection lens across the slit, Jones pupils, telecentricity, th
 - {doc}`823 KrF illuminator <notebooks/823_litho_illuminator>`
 - {doc}`824 Lens tolerances and wafer yield <notebooks/824_lens_tolerances_wafer_yield>`
 
-### Optimization and stochastics (830–832)
+### Optimization and stochastics (830–833)
 
-Source optimization, OPC, and the noise of photons and acids.
+Source optimization, OPC, inverse lithography with source and mask optimization, and the noise of photons and acids.
 
 - {doc}`830 Source optimization <notebooks/830_litho_source_optimization>`
 - {doc}`831 OPC <notebooks/831_litho_opc>`
 - {doc}`832 Litho stochastics, flare and focus blur <notebooks/832_litho_stochastics_flare_focus_blur>`
+- {doc}`833 Inverse lithography <notebooks/833_litho_inverse_lithography>`
 
 ### EUV (840–842)
 
@@ -565,6 +566,7 @@ notebooks/824_lens_tolerances_wafer_yield
 notebooks/830_litho_source_optimization
 notebooks/831_litho_opc
 notebooks/832_litho_stochastics_flare_focus_blur
+notebooks/833_litho_inverse_lithography
 notebooks/840_euv_multilayers_reflective_masks
 notebooks/841_euv_projector_pupil
 notebooks/842_euv_stochastics_flare
