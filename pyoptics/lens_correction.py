@@ -183,7 +183,7 @@ def invert_radial(r, r_from, r_to):
     return np.interp(r, r_from, r_to)
 
 
-def warp_coordinates(shape, pitch, r_ideal, r_sensor, out_pitch=None, centre=None):
+def warp_coordinates(shape, pitch, r_ideal, r_sensor, out_pitch=None, centre=None, out_centre=None):
     """Sensor pixel coordinates to sample for every pixel of the corrected
     image.
 
@@ -207,6 +207,10 @@ def warp_coordinates(shape, pitch, r_ideal, r_sensor, out_pitch=None, centre=Non
         Position of the axis in pixels, on the sensor and in the corrected
         image alike (default: the centre, (n_y - 1)/2, (n_x - 1)/2). With
         it, a crop away from the axis is corrected on its own.
+    out_centre : (row, col), optional
+        Position of the axis in the corrected image, if it differs from
+        `centre` (e.g. to put the corrected crop where the sensor crop
+        lands after the correction).
 
     Returns
     -------
@@ -217,8 +221,9 @@ def warp_coordinates(shape, pitch, r_ideal, r_sensor, out_pitch=None, centre=Non
     ny, nx = shape
     out_pitch = pitch if out_pitch is None else out_pitch
     cy, cx = ((ny - 1)/2, (nx - 1)/2) if centre is None else centre
-    y = (np.arange(ny) - cy)*out_pitch
-    x = (np.arange(nx) - cx)*out_pitch
+    oy, ox = (cy, cx) if out_centre is None else out_centre
+    y = (np.arange(ny) - oy)*out_pitch
+    x = (np.arange(nx) - ox)*out_pitch
     X, Y = np.meshgrid(x, y)
     r = np.hypot(X, Y)
     rs = invert_radial(r, r_ideal, r_sensor)

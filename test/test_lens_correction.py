@@ -89,3 +89,13 @@ def test_gain_table_and_radial_map():
     img, g = lc.apply_gain_table(np.ones((9, 13)), t)
     assert np.allclose(g[[0, 0, -1, -1], [0, -1, 0, -1]], m[[0, 0, -1, -1], [0, -1, 0, -1]])
     assert np.max(np.abs(g - m)) < 0.1
+
+
+def test_warp_of_an_off_axis_crop():
+    # an output crop with its own axis position samples the sensor where the mapping says
+    r_u = np.linspace(0, 5, 200)
+    r_d = r_u*(1 + 0.05*r_u**2)
+    rows, cols = lc.warp_coordinates((5, 5), 1e-3, r_u, r_d, centre=(-1000.0, -2000.0), out_centre=(-900.0, -1800.0))
+    r_out = np.hypot(2 + 900, 2 + 1800)*1e-3
+    m = np.interp(r_out, r_u, r_d)/r_out
+    assert np.isclose(rows[2, 2], -1000 + 902*m) and np.isclose(cols[2, 2], -2000 + 1802*m)
