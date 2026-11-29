@@ -50,7 +50,8 @@ differentiated analytically; paraxial operands (`seidel()`,
 `paraxial_target()`, `clearances()`...) by `Linearization.derivative()`;
 other operands, parameters that change something the
 differential trace does not cover (wavelength, field, surfaces other than
-`raytrace.Surface`, Q-bfs, Q-con and Zernike surfaces and coordinate breaks)
+`raytrace.Surface`, Q-bfs, Q-con, Q2D, Zernike, map, toroidal and biconic
+surfaces (also `QconQ2DSurface`) and coordinate breaks)
 and constraints get central differences of `Linearization.jacobian()`.
 Rays are traced without vignetting (clip=False), as by the operands.
 
@@ -78,13 +79,14 @@ Operands and constraints of `lens_optimization` with ``jac="analytic"``:
   everything else, e.g. own functions and other constraints.
 
 Variables (`lens_optimization`): `Curvature`, `Conic`, `Aspheric`,
-`QCoefficient`, `ZernikeTerm`, `Thickness`, `AirSpace`, `ObjectDistance`
+`QCoefficient`, `ZernikeTerm`, `CurvatureX` and `ConicX` (toroidal and
+biconic surfaces), `Thickness`, `AirSpace`, `ObjectDistance`
 (finite objects), `Tilt`, `Decenter`, `ImageTilt` and the model glasses
 (`GlassIndex`, `GlassAbbe`, through the derivatives of the indices) are
 analytic, with the paraxial solves applied. Parameters that change
 the wavelength, the field or the object space index, and surfaces other
-than `raytrace.Surface`, Q-bfs, Q-con, Zernike surfaces and coordinate
-breaks (ideal lenses, gratings, diffractive surfaces, axicons, tabulated
+than `raytrace.Surface`, Q-bfs, Q-con, Zernike, map, toroidal and biconic
+surfaces and coordinate breaks (ideal lenses, gratings, diffractive surfaces, axicons, tabulated
 surfaces), get central differences column by column
 (`Linearization.unsupported` lists them). Rays are traced without
 vignetting (clip=False).
@@ -102,15 +104,15 @@ forward difference Jacobian traces all operands V times. So:
   many real rays and have a ``linearize`` method (`ray_errors()`,
   `wavefront()`, `polychromatic_ray_errors()`, `spot_rms()`,
   `off_axis.field_wavefront()`, the chief ray operands). Examples: the
-  KrF lens of notebook 43 (Delano diagrams) with 96 variables and 308 residuals:
+  KrF lens of notebook 405 (Delano diagrams) with 96 variables and 308 residuals:
   1.3 s instead of 17 s per Jacobian (`LensOptimizer`), 1.5 s instead of
   12 s (`DampedLeastSquares` with 82 clearance constraints); the freeform
   three mirror anastigmat with 29 variables of
-  notebook 155 (off-axis mirrors and nodal aberrations): 0.16 s instead
+  notebook 436 (off-axis mirrors and nodal aberrations): 0.16 s instead
   of 4.3 s; the six mirror EUV projector: 0.85 s instead of 20 s.
 - **Keep differences** ("2-point", the default) for small problems (fewer
   than about 10 variables: the 2V systems of the linearization cost as much
-  as the V traces they save; notebooks 58 (lens optimization) and 154
+  as the V traces they save; notebooks 410 (lens optimization) and 412
   (global optimization and saddle points)), for merit functions without real
   rays (Seidel sums and other paraxial data: nothing to trace, the
   analytic mode takes central differences, twice the work), and when the
@@ -120,7 +122,7 @@ forward difference Jacobian traces all operands V times. So:
 - Parameters that the differential trace does not cover (see above) are
   differentiated column by column, so a few of them cost little.
 - The more accurate Jacobian can change the path of an optimization: in
-  ill conditioned problems the analytic run may go further (notebook 149
+  ill conditioned problems the analytic run may go further (notebook 434
   (scan lenses): merit 494 instead of 561) or stop elsewhere. For a check of
   an operand's ``linearize``, compare with `Linearization.finite_difference()`.
 
@@ -184,16 +186,17 @@ dopl : (V, N) array
 # attributes of a surface that are not its shape:
 _FRAME = {"thickness", "decenter", "tilt"}
 _INDEX = {"n_after", "material", "index_offset"}
-_IGNORED = {"label", "coating", "semi_diameter"}
+_IGNORED = {"label", "coating", "semi_diameter", "energy_map"}
 _NOT_SHAPE = _FRAME | _INDEX | _IGNORED | {"mirror"}
 # system attributes that the derivatives cover:
 _SYSTEM_OK = {"object_distance", "image_decenter", "image_tilt", "background"}
 
 
 def _shape_types():
-    from .qaspheres import QbfsSurface, QconSurface
+    from .qaspheres import QbfsSurface, QconSurface, Q2DSurface, QconQ2DSurface
 
-    return (rt.Surface, QbfsSurface, QconSurface, rt.ZernikeSurface)
+    return (rt.Surface, QbfsSurface, QconSurface, rt.ZernikeSurface, rt.MapSurface,
+            Q2DSurface, QconQ2DSurface, rt.ToroidalSurface, rt.BiconicSurface)
 
 
 def _differs(a, b):
@@ -215,7 +218,9 @@ def _public(obj):
 def _sag_gradient(s, x, y):
     """Sag z and gradient (z_x, z_y) of a surface at local points."""
 
-    if isinstance(s, rt.ZernikeSurface):
+    if isinstance(s, rt._AnamorphicSurface):
+        return s._sag_derivatives(x, y, 1)
+    if hasattr(s, "sag_xy"):  # Zernike and Q2D freeforms
         zx, zy = s._gradient(x, y)
         return s.sag_xy(x, y), zx, zy
     r2 = x**2 + y**2
@@ -227,23 +232,26 @@ def _sag_gradient(s, x, y):
 def _hessian(s, x, y, scale):
     """Second derivatives (z_xx, z_xy, z_yy) of the sag: rotationally
     symmetric part from a central difference of the slope over r in r**2,
-    the Zernike departure from central differences of its analytic
-    gradient."""
+    the Q2D parts analytic, the Zernike and MapSurface departures from
+    their analytic Hessians; toroidal and biconic surfaces analytically."""
 
+    if isinstance(s, rt._AnamorphicSurface):
+        return s.hessian_xy(x, y)
+    if hasattr(s, "sag_hessian"):
+        # Q2DSurface: analytic
+        return s.sag_hessian(x, y)
     r2 = x**2 + y**2
     h2 = 1e-5*scale**2
     sr = s._slope_over_r(r2)
     ds = (s._slope_over_r(r2 + h2) - s._slope_over_r(r2 - h2))/(2*h2)
     zxx, zxy, zyy = sr + 2*x**2*ds, 2*x*y*ds, sr + 2*y**2*ds
-    if isinstance(s, rt.ZernikeSurface) and s.zernike:
-        h = 1e-5*s.norm_radius
-        gxp, gyp = s.departure_gradient(x + h, y)
-        gxm, gym = s.departure_gradient(x - h, y)
-        zxx = zxx + (gxp - gxm)/(2*h)
-        zxy = zxy + (gyp - gym)/(2*h)
-        gxp, gyp = s.departure_gradient(x, y + h)
-        gxm, gym = s.departure_gradient(x, y - h)
-        zyy = zyy + (gyp - gym)/(2*h)
+    if isinstance(s, rt.ZernikeSurface) and s._has_departure():
+        hxx, hxy, hyy = s.departure_hessian(x, y)
+        zxx, zxy, zyy = zxx + hxx, zxy + hxy, zyy + hyy
+    elif hasattr(s, "departure_hessian") and (getattr(s, "cos", ()) or getattr(s, "sin", ())):
+        # Q-con + Q2D: analytic Hessian of the departure
+        Dxx, Dxy, Dyy = s.departure_hessian(x, y)
+        zxx, zxy, zyy = zxx + Dxx, zxy + Dxy, zyy + Dyy
 
     return zxx, zxy, zyy
 

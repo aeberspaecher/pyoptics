@@ -20,7 +20,7 @@ Primitives (all draw onto a given matplotlib Axes):
 - paraxial_ray(), draw_ray(): trace a ray through a sequence of thin lenses
   (in either direction along z) and draw it.
 
-Microscope sketches used by the example notebooks 52 (Abbe image formation) to 55 (Fourier ptychography):
+Microscope sketches used by the example notebooks 300 (Abbe image formation) and 310 (phase contrast and DIC) to 312 (Fourier ptychography):
 
 - koehler_microscope(): a transmitted light microscope with Köhler
   illumination, the illumination and image forming ray paths and the two
@@ -41,246 +41,326 @@ two edge rays), arrow(), wavefront().
 
 Setup sketches for the other example notebooks:
 
-- fold_mirror(): coated 45° fold mirror with s and p (notebook 14, coated laser mirror).
+- fold_mirror(): coated 45° fold mirror with s and p (notebook 203, coated laser mirror).
 - twyman_green(): Twyman-Green interferometer with a PZT phase shifter
-  (notebook 23, interferometry).
+  (notebook 500, interferometry).
 - fizeau_interferometer(): Fizeau interferometer with a transmission
-  sphere, confocal and cat's eye positions (notebook 24, radius interferometer).
+  sphere, confocal and cat's eye positions (notebook 502, radius interferometer).
+- cgh_null_test(): a CGH null test of a concave asphere in the beam of a
+  transmission sphere, the diffraction orders of the tilt carrier or the
+  alignment zones (notebook 503, CGH null testing of aspheres).
 - shack_hartmann_sensor(), phase_diversity_setup(): two ways to measure a
-  lens (notebook 25, Shack-Hartmann vs phase diversity).
+  lens (notebook 510, Shack-Hartmann vs phase diversity).
 - holography_setup(): off-axis digital holography, lensless or with a
-  microscope (notebooks 26 (digital holography) and 27 (holographic microscopy)).
+  microscope (notebooks 530 (digital holography) and 531 (holographic microscopy)).
 - krf_illuminator(): the KrF illuminator with its pupil and field planes
-  (notebook 42, KrF illuminator).
+  (notebook 823, KrF illuminator).
 - spatial_filter(): beam expander with a pinhole that removes a ghost
-  (notebook 56, Gaussian beam decomposition).
+  (notebook 452, Gaussian beam decomposition).
 - vortex_interferometer(): Mach-Zehnder with a spiral phase plate, with a
   tilted or a spherical reference wave; mode_converter(): the pi/2
-  cylindrical lens converter between HG and LG modes (notebook 69, optical vortices).
+  cylindrical lens converter between HG and LG modes (notebook 116, optical vortices).
 - axicon_bessel(): an axicon makes a Bessel zone, an obstacle in it casts a
-  short shadow (notebook 68, Bessel and Airy beams).
+  short shadow (notebook 115, Bessel and Airy beams).
 - cubic_phase_airy(): a cubic phase plate and a lens make an Airy beam,
-  whose rays touch a parabolic caustic (notebook 68, Bessel and Airy beams).
+  whose rays touch a parabolic caustic (notebook 115, Bessel and Airy beams).
 - young_extended_source(), vcz_setup(), stellar_interferometer(),
   michelson_interferometer(), hbt_interferometer(): Young's double pinhole
   with an extended source, the van Cittert-Zernike theorem, Michelson's
   stellar interferometer, a Michelson interferometer for temporal coherence
-  and a Hanbury Brown-Twiss intensity interferometer (notebook 74, coherence and stellar interferometry).
+  and a Hanbury Brown-Twiss intensity interferometer (notebook 120, coherence and stellar interferometry).
 - fibre_types(), fibre_acceptance(), skew_ray_end_view(): step-index,
   graded-index and single-mode fibres with their profiles and rays, the
-  acceptance cone and a skew ray seen along the axis (notebook 115, light in a fibre);
+  acceptance cone and a skew ray seen along the axis (notebook 720, light in a fibre);
   slab_transverse_resonance(): the ray picture of a slab mode (notebook
-  116, fibre modes); dispersion_mechanisms(): intermodal, chromatic and polarization
-  mode dispersion (notebooks 117 (dispersion in fibres) and 118 (pulse broadening)); fibre_bragg_grating(): a
-  grating in the core with its spectra (notebook 119, fibre Bragg gratings); fibre_link(): a
-  basic intensity modulated link (notebook 120, fibre link).
+  721, fibre modes); dispersion_mechanisms(): intermodal, chromatic and polarization
+  mode dispersion (notebooks 722 (dispersion in fibres) and 723 (pulse broadening)); fibre_bragg_grating(): a
+  grating in the core with its spectra (notebook 724, fibre Bragg gratings); fibre_link(): a
+  basic intensity modulated link (notebook 725, fibre link).
 - field_tracing_chain(), propagation_operators(), ball_lens_handover(),
   mach_zehnder_defect(), babinet_split(): a field tracing chain as a product
   of operators, what each free-space operator does, rays through a ball lens
   handing over to waves at the caustic, a Mach-Zehnder interferometer with
-  a small defect, and Babinet's principle (notebook 109, field tracing).
+  a small defect, and Babinet's principle (notebook 460, field tracing).
+- lpia_principle(), relief_grating_orders(), rod_lens_lpia_chain(),
+  lpia_output_plane(), plano_convex_orientation(): a structured interface in
+  the thin element and in the local plane interface approximation, a relief
+  grating and its orders, the LPIA chain through a rod lens, where to put
+  the output plane behind a focusing surface, and the two orientations of a
+  plano-convex lens (notebook 462, local plane interface approximation).
+- polishing_layout(): a bonnet tool on an asphere and its removal spot,
+  raster and spiral tool paths, the ripple of overlapping tracks and the
+  turned-down edge under an overhanging tool (notebook 414,
+  polishing errors).
+- mode_decomposition(): a source as modes traced one by one and added
+  incoherently or, for a pulse, coherently; multimode_fibre(): a
+  multimode beam, its embedded Gaussian and a single-mode fibre;
+  led_behind_collimator(): an LED die in the focal plane of a collimator,
+  the tilted plane waves of its emitters on a screen; young_broadband():
+  Young's double slit in broadband light
+  (notebook 461, source models in field tracing).
+- fox_li_unfolded(): the Fox-Li iteration as a row of apertures;
+  aperture_selection(): an aperture that clips TEM01 more than TEM00;
+  thermal_lens_resonator(): plane mirrors and a rod with a thermal lens;
+  unstable_resonator(): a positive-branch confocal unstable resonator and
+  its output beam (notebook 701, laser resonator modes).
+- eyepiece_layout(): an eyepiece behind a telescope objective, the
+  eyepiece traced backwards from the eye pupil, and the exit pupil with
+  pupil aberration (notebook 432, eyepieces).
+- binocular_layout(): a Keplerian telescope, a Porro binocular and a roof
+  prism binocular with its Schmidt–Pechan prism
+  (notebook 433, binoculars and erecting prisms).
 - diode_collimator(), fibre_coupling(): an astigmatic laser diode with an
   aspheric collimator and a focusing lens, and a Gaussian beam focused into
-  a single-mode fibre by a spherical lens or an asphere (notebook 112, field tracing applications).
+  a single-mode fibre by a spherical lens or an asphere (notebook 463, field tracing applications).
 - resonator_unfolded(): a two mirror resonator and the same resonator
   unfolded into a periodic lens guide, one ray through both;
   resonator_types(): plane-parallel, plane-concave, confocal and
   concentric resonators with their eigenmodes, phase fronts and centres of
   curvature; folded_resonator(): a three mirror resonator folded at a
-  concave mirror, tangential and sagittal planes (notebook 08, ABCD matrices).
+  concave mirror, tangential and sagittal planes (notebook 111, ABCD matrices).
 - rainbow_observer(): sun behind the observer, the rain, the antisolar
-  point and the cones of the primary and secondary bow (notebook 71, rainbows and glories).
+  point and the cones of the primary and secondary bow (notebook 906, rainbows and glories).
 - glory_aircraft(): the glory and the cloud bow around the shadow of an
-  aircraft on a cloud deck (notebook 71, rainbows and glories).
+  aircraft on a cloud deck (notebook 906, rainbows and glories).
 - twinkling_star(): starlight through turbulent layers, shadow bands at
   the ground, an eye and a telescope; adaptive_optics_system(): telescope,
   deformable mirror, dichroic, Shack-Hartmann sensor, science camera and
-  the real-time loop (notebook 72, twinkling stars and AO).
+  the real-time loop (notebook 903, twinkling stars and AO).
 - wavefront_shaping_setup(): an SLM imaged onto a diffuser, a thick slab or
   a multimode fibre, a camera behind it and the feedback loop, optionally
   with the flat reference frame for measuring the transmission matrix
-  (notebook 73, wavefront shaping).
+  (notebook 535, wavefront shaping).
 - foucault_tester(): the Foucault knife-edge (or wire, or Ronchi) test of
   a concave mirror at its centre of curvature; schlieren_system(): a lens
   type Toepler schlieren system with a slit source and a knife edge, and a
-  direct shadowgraph (notebook 76, Schlieren and knife-edge).
+  direct shadowgraph (notebook 511, Schlieren and knife-edge).
 - sim_microscope(), sted_microscope(): structured illumination with a
   grating and an order mask, and a STED microscope with a vortex plate,
-  dichroic mirrors and a pinhole (notebook 78, super-resolution microscopy).
+  dichroic mirrors and a pinhole (notebook 313, super-resolution microscopy).
 - grin_rod_imaging(): sine rays in a GRIN rod, inverted and upright
   images at half and full pitch; road_mirage(): direct and bent rays from
-  a car to the eye over a hot road, the inverted image (notebook 77, GRIN optics).
+  a car to the eye over a hot road, the inverted image (notebook 407, GRIN optics).
 - lensless_camera(): a pinhole camera, a coded aperture camera and a
-  diffuser camera (notebook 79, lensless imaging).
+  diffuser camera (notebook 536, lensless imaging).
 - oct_setup(): a time-domain and a spectral-domain optical coherence
-  tomograph with a layered sample (notebook 82, OCT).
+  tomograph with a layered sample (notebook 505, OCT).
 - optical_tweezers(): laser, beam expander overfilling a water immersion
   objective, sample chamber with a bead, condenser and quadrant photodiode;
   ashkin_rays(): two rays refracted by a sphere near the focus and the
   forces they exert; momentum_balance(): the force from the momentum flux
-  through a sphere far away (notebook 75, optical tweezers).
+  through a sphere far away (notebook 314, optical tweezers).
 - pulse_through_lens(): a pulse through a singlet lags behind the phase
   front, most on the axis (Bor's pulse-front delay), not through an
   achromat; pulse_front_tilt(): the tilted pulse front behind a prism or a
-  grating (notebook 81, ultrashort pulses).
+  grating (notebook 117, ultrashort pulses).
 - approximation_map(): the levels of approximation from Maxwell's
   equations to rays and Fraunhofer diffraction and the modules for each;
   sign_conventions(): axes, radii, thicknesses, ray and field angles and
   the two mirror conventions; diffraction_geometry(): the Rayleigh-Sommerfeld
   integral; eikonal_wavefronts(): wavefronts of constant optical path and
-  the rays normal to them (notebook 00, foundations and conventions).
+  the rays normal to them (notebook 000, foundations and conventions).
 - sine_herschel_conditions(): a lens that images an axial point and its
   neighbour in the object plane (sine condition) or on the axis (Herschel
-  condition), with the path differences of one ray (notebook 102, sine and Herschel conditions).
+  condition), with the path differences of one ray (notebook 402, sine and Herschel conditions).
 - phase_space_portraits(): a strip source through free space, a singlet
   and a glass rod, and the phase space behind each; liouville_lens(): field
   and NA through a reducing lens; burning_glass(): the paraxial ideal lens
   and a hyperbolic lens in sunlight; etendue_diffuser(): a diffuser at and
   behind the waist of a Gaussian beam; light_pipe_images(): a light pipe
-  unfolded into mirror copies (notebook 83, étendue).
+  unfolded into mirror copies (notebook 602, étendue).
 - cpc_edge_rays(): the compound parabolic concentrator, its tilted
   parabolas, foci and edge rays, also truncated or dielectric;
   cpc_skew_ray(): a skew ray in a 3D CPC seen along the axis;
-  cpc_secondary(): a CPC secondary in the focus of a lens (notebook 84, nonimaging concentrators).
+  cpc_secondary(): a CPC secondary in the focus of a lens (notebook 603, nonimaging concentrators).
 - koehler_critical(): a microscope illuminator, the filament imaged into
   the aperture diaphragm (Köhler) or the field diaphragm (critical)
-  (notebook 85, Köhler and critical illumination).
+  (notebook 604, Köhler and critical illumination).
 - fly_eye_homogenizer(): one or two lenslet arrays and a condenser that
   overlap the channels into a flat field, with a tilted input (notebook
-  86, homogenizers); the rod integrator is light_pipe_images().
+  605, homogenizers); the rod integrator is light_pipe_images().
 - speckle_formation(): laser light on a rough surface, one resolution cell
   imaged into one grain; speckle_diversity(): polarization, wavelength and
   angle (moving diffuser) diversity; laser_projector(): illumination and
-  observation apertures of a projector and a viewer (notebook 87, speckle reduction).
+  observation apertures of a projector and a viewer (notebook 606, speckle reduction).
 - led_above_plane(): one or several LEDs above a plane and their
   irradiance; photometric_distance(): a Lambertian disk and the inverse
   square law; led_collimator(): a lens, a paraboloid and both together
-  in front of an LED (notebook 88, LED optics).
+  in front of an LED (notebook 607, LED optics).
 - beam_shaping_ray_map(): equal power strips of a Gaussian mapped onto a
   flat top; flattop_beam_shaper(): the two-lens refractive Gaussian to
   flat-top shaper; freeform_projection(): a plano-freeform lens that
-  projects an image (notebook 89, freeform beam shaping).
+  projects an image (notebook 608, freeform beam shaping).
 - bokeh_formation(): blur disks of a background and a foreground point
   around a sharp subject; spherical_aberration_bokeh(): bright and soft
   edged blurs on the two sides of an undercorrected focus;
   cats_eye_vignetting(): an oblique beam cut by the front and rear rims
   and the cat's eye pupil; rippled_asphere(): onion rings from a surface
   ripple; apodized_lens(): a graded filter at the stop and the soft blur
-  it gives (notebook 90, bokeh).
+  it gives (notebook 611, bokeh).
 - iris_diffraction(): a plane wave through a lens and its iris, and the
   star in the focal plane; iris_spikes(): which spike comes from which
   blade, 2n spikes for odd n and n for even n; rounded_iris(): rounded
   blades as arcs and the fans they make; iris_stop_down(): a rounded iris
   at three F-numbers and the stars it makes; sunstar_scene(): the Sun
-  imaged through a stopped down lens (notebook 91, sunstars).
+  imaged through a stopped down lens (notebook 612, sunstars).
 - ghost_reflections(): a double reflection ghost path in a lens;
   ar_coating_layers(): an antireflection multilayer and its interfering
   reflections; ghost_focus(): near-focused and defocused ghosts;
   flare_scene(): ghosts on the line through the Sun and the centre of the
-  frame (notebook 92, flare and ghosts).
+  frame (notebook 613, flare and ghosts).
 - pixel_sampling(): pixels integrating a fine sine and the alias they
   report; bayer_cfa(): the Bayer mosaic and its chrominance carriers in the
   frequency plane; olpf_plates(): two birefringent plates and a quarter
   wave plate splitting a ray into four; microlens_pixels(): microlenses
   focusing the light of the lens onto photodiodes, on and off the axis
-  (notebook 93, the sensor).
+  (notebook 610, the sensor).
 - depth_of_field(): the blur of a near and a far point and the depth of
   field; defocus_and_diffraction(): geometric blur and Airy disk against
   the aperture; scheimpflug_hinge(): a tilted lens, the Scheimpflug line
   and the hinge line; dof_wedge(): the wedge of sharp focus of a tilted
-  lens (notebook 94, depth of field and tilt-shift).
+  lens (notebook 614, depth of field and tilt-shift).
 - plenoptic_camera(): main lens, microlens array and sensor of a light
   field camera; subaperture_parallax(): pixels at the same place under the
   microlenses form a view, out of focus points move between views;
   light_field_refocus(): refocusing on a virtual sensor; plenoptic_tradeoff():
-  positions against directions on the same sensor (notebook 95, light field camera).
+  positions against directions on the same sensor (notebook 616, light field camera).
 - coronagraph_layout(): telescope, focal plane mask (occulting disk or
   vortex), Lyot stop and camera, with the starlight that the mask throws
   to the rim of the pupil image and the planet light that passes
-  (notebook 96, coronagraphs).
+  (notebook 904, coronagraphs).
 - telescope_layout(): Newtonian (paraboloid and flat diagonal), Cassegrain
   or Ritchey-Chrétien (concave primary with a hole, convex secondary) and
   Schmidt camera (corrector plate at the centre of curvature of a
-  spherical mirror, curved focal surface) (notebook 97, telescope zoo).
+  spherical mirror, curved focal surface) (notebook 900, telescope zoo).
 - segment_phasing_layout(): a segmented primary with a pistoned segment
   imaged onto a pupil mask, a grism and a detector with dispersed fringes
   (coarse phasing), or weak lenses and defocused images for phase
-  retrieval (fine phasing) (notebook 98, segmented mirrors).
+  retrieval (fine phasing) (notebook 901, segmented mirrors).
 - lensing_geometry(): observer, lens and source planes of a gravitational
   lens with the two images of a point mass, the angles beta, theta and
   alpha and the distances D_l, D_s, D_ls; or (ring=True) a source behind
-  the lens seen as an Einstein ring (notebook 99, Einstein rings).
+  the lens seen as an Einstein ring (notebook 905, Einstein rings).
 - echelle_layout(): slit, collimator, echelle, cross-disperser, camera and
   the echellogram of stacked orders; or (kind="grooves") the right-angle
   grooves of an echelle in Littrow with theta_B, d and the facet width
-  (notebook 100, echelle spectrograph).
+  (notebook 914, echelle spectrograph).
 - adc_layout(): atmospheric refraction of a star above the curved Earth,
   blue lifted more than red; or (kind="adc") two counter-rotating Amici
-  prisms and the vector sum of their dispersions (notebook 101, atmospheric dispersion corrector).
+  prisms and the vector sum of their dispersions (notebook 902, atmospheric dispersion corrector).
 - zoom_cams(): a four-group zoom lens drawn at three zoom positions with
   the cam curves of the variator and the compensator
-  (notebook 127, zoom lenses).
+  (notebook 431, zoom lenses).
 - qbfs_geometry(): an asphere, its best fit sphere through vertex and rim
   and the departure measured along the normal of the sphere
-  (notebook 128, Forbes Q aspheres).
+  (notebook 420, Forbes Q aspheres).
 - progressive_lens_layout(): the zones of a progressive spectacle lens
   seen from the front (distance zone, corridor, near zone, astigmatic
   flanks, fitting cross and prism reference point), or (view="side") the
   eye turning about its centre of rotation to look into the distance and
   down through the corridor to a page at 40 cm
-  (notebook 129, progressive spectacle lenses).
+  (notebook 435, progressive spectacle lenses).
+- fresnel_zones(): the Fresnel zones of an opening seen from a point on
+  the axis, and the Fresnel number (notebook 100, free-space propagation).
+- iso_caustic(): a beam caustic with the waist, the Rayleigh length, the
+  divergence and the ISO 11146 measurement planes (notebook 112, beam quality).
+- tir_beam_shifts(): a beam at total internal reflection with its
+  Goos-Hänchen shift and evanescent field, and frustrated total internal
+  reflection across a gap (notebook 202, stacks as transfer functions).
+- imaging_pupil(): a point imaged through a 4f system with a pupil, the
+  wavefront error in the pupil and the PSF
+  (notebooks 301 (imaging and Zernikes) and 302 (PSF, MTF and Strehl));
+  otf_overlap(): the OTF as the
+  overlap of two shifted pupils, and the MTF (notebook 302, PSF, MTF and Strehl).
+- alternating_projections(): ER/HIO phase retrieval and Gerchberg-Saxton
+  as projections between two planes
+  (notebooks 532 (phase retrieval) and 534 (IFTA beam shaping));
+  doe_beam_shaper(): a laser, a phase-only element and a lens with the
+  target in the focal plane (notebook 534, IFTA beam shaping);
+  tie_planes(): a phase object and the intensity in front of, in and
+  behind focus (notebook 533, TIE); source_pupil_orders(): diffraction
+  orders of dense lines in the pupil for two source points
+  (notebook 830, source optimization).
+- shg_phase_matching(): wave vectors and the harmonic along the crystal,
+  phase matched, mismatched and quasi-phase matched
+  (notebook 710, second harmonic generation and phase matching);
+  parametric_processes(): energy and momentum of photon splitting and a
+  singly resonant OPO
+  (notebook 711, parametric amplification and OPOs);
+  kerr_self_focusing(): a beam that writes its own lens
+  (notebook 712, Kerr effect and self-focusing).
+- dispersion_broadening(): a short pulse that leaves a fibre long and
+  chirped (notebook 723, pulse broadening); spm_chirp(): the SPM chirp,
+  the opposite chirp of anomalous dispersion and the soliton
+  (notebook 726, SPM and solitons in fibres).
+- high_na_focus(): the field of tilted rays behind an aplanatic lens and
+  its z component (notebook 104, vectorial diffraction); tilted_plane():
+  a beam cut by a rotated plane with its own axes
+  (notebook 102, tilted planes); wpm_slices(): an index distribution cut
+  into slices with the local k_z
+  (notebook 105, wave propagation method); gaussian_beam():
+  waist, Rayleigh length, wavefronts and divergence
+  (notebook 110, Gaussian beams).
+- layer_stack(): partial reflections in a thin film stack
+  (notebook 201, layer stacks); mask_models(): the Kirchhoff, film,
+  boundary layer and rigorous mask models side by side
+  (notebook 811, mask models compared).
+- fdtd_cell(): a periodic FDTD cell with Bloch boundaries, PML, source and
+  monitors (notebooks 222 (FDTD periodic structures) and
+  812 (FDTD mask for lithography)), or a closed cell with a TFSF box around
+  a scatterer (notebook 225, 3D FDTD and nanojet).
 - fresnel_interface(): the plane of incidence with the incident, reflected
   and transmitted rays, their angles and the s and p directions
-  (notebook 10, interfaces and thin films).
+  (notebook 200, interfaces and thin films).
 - kretschmann(): surface plasmon resonance with a prism and a gold film
-  (notebook 59, FDTD metals and plasmons).
+  (notebook 221, FDTD metals and plasmons).
 - yee_grid(): the staggered Yee grid of the 2D FDTD and the leapfrog in
-  time (notebook 57, FDTD basics).
+  time (notebook 220, FDTD basics).
 - lithography_scanner(): laser, illuminator, slit, reticle, 4x projection
-  lens and wafer, with the scan directions (notebooks 31 (vectorial imaging in lithography) to 41 (telecentricity across the slit)).
+  lens and wafer, with the scan directions (notebooks 800 (vectorial imaging in lithography) to 822 (telecentricity across the slit)).
 - tcc_overlap(): the transmission cross coefficient as the overlap of two
-  shifted pupils within the source (notebook 34, Hopkins imaging and SOCS).
+  shifted pupils within the source (notebook 802, Hopkins imaging and SOCS).
 - mask_3d(): a thin mask against a mask whose absorber is about a
-  wavelength thick: shadowing and blurred, shifted edges (notebooks 36 (rigorous mask),
-  37 (mask models compared), 65 (FDTD mask for lithography)).
+  wavelength thick: shadowing and blurred, shifted edges (notebooks 810 (rigorous mask),
+  811 (mask models compared), 812 (FDTD mask for lithography)).
 - waveguide_combiner(): a diffractive waveguide combiner seen from the
   side (in-coupler, total internal reflection, out-coupler replicating the
   pupil) and from the front (in-coupler, fold grating and out-coupler with
-  their grating vectors) (notebook 123, AR waveguide combiners);
+  their grating vectors) (notebook 920, AR waveguide combiners);
   volume_grating_layout(): a thick transmission or reflection volume
-  grating at the Bragg angle with its wave vector triangle (notebook 124,
+  grating at the Bragg angle with its wave vector triangle (notebook 921,
   volume holographic gratings); pancake_lens(): the polarization folded VR
-  lens with its three passes and the ghost (notebook 125, pancake lenses);
+  lens with its three passes and the ghost (notebook 922, pancake lenses);
   hud_layout(): a windshield head-up display and the double image of the
-  windshield's two surfaces (notebook 126, head-up displays).
+  windshield's two surfaces (notebook 923, head-up displays).
 - lidar_layout(): a pulsed time-of-flight LiDAR in sunlight and an FMCW
   LiDAR with its local oscillator and balanced receiver (notebooks
-  130, time-of-flight LiDAR, and 131, FMCW LiDAR); beam_scanner(): galvo
+  930, time-of-flight LiDAR, and 931, FMCW LiDAR); beam_scanner(): galvo
   mirrors, a polygon, a resonant MEMS mirror, an optical phased array
-  and Risley prisms (notebook 132, beam scanning); scan_lens_layout(): a
+  and Risley prisms (notebook 932, beam scanning); scan_lens_layout(): a
   laser processing head, an F-theta and a telecentric scan lens and the
-  two galvo pivots unfolded (notebook 149, scan lenses); hybrid_lens_layout():
+  two galvo pivots unfolded (notebook 434, scan lenses); hybrid_lens_layout():
   the colour of refractive, diffractive and hybrid lenses, the zones of a
-  kinoform, its Sweatt model and its diffraction orders (notebook 151,
+  kinoform, its Sweatt model and its diffraction orders (notebook 422,
   hybrid diffractive lenses);
   structured_light_layout(): a laser triangulation sensor, fringe
   projection and a dot projector with its camera
-  (notebook 133, triangulation and structured light).
+  (notebook 933, triangulation and structured light).
 - crystal_optics_layout(): double refraction in calcite, a Glan-Taylor
   and a Wollaston prism, a Faraday isolator
-  (notebook 138, crystal optics); modulator_layout(): a Pockels cell, a Mach-Zehnder modulator
-  (notebook 139, electro-optic modulators), a nematic cell and a twisted
-  nematic cell (notebook 140, liquid crystals), an acousto-optic modulator
-  and tunable filter (notebook 141, acousto-optics).
+  (notebook 211, crystal optics); modulator_layout(): a Pockels cell, a Mach-Zehnder modulator
+  (notebook 212, electro-optic modulators), a nematic cell and a twisted
+  nematic cell (notebook 213, liquid crystals), an acousto-optic modulator
+  and tunable filter (notebook 214, acousto-optics).
 - laser_layout(): three and four level schemes and a diode pumped laser
-  (notebook 142, laser fundamentals), Q switched and mode-locked cavities
-  (notebook 143, Q-switching and mode-locking) and a laser diode chip
-  (notebook 144, laser diodes).
+  (notebook 700, laser fundamentals), Q switched and mode-locked cavities
+  (notebook 702, Q-switching and mode-locking) and a laser diode chip
+  (notebook 703, laser diodes).
 - litho_stochastics_layout(): photon shot noise, acid and quencher in the
   resist, line edge and width roughness with the edge PSD, contact holes
   with missing and merged ones, flare from a rough lens surface and the
   focus spread from the laser bandwidth and the stage
-  (notebook 152, litho stochastics, flare and focus blur).
+  (notebook 832, litho stochastics, flare and focus blur).
 
 text_scale() is a context manager that enlarges the labels of a sketch,
 for wide layouts that are shown scaled down.
@@ -350,7 +430,13 @@ __all__ = ["lens", "stop", "plane", "prism", "mirror", "detector", "point_source
            "plenoptic_camera", "subaperture_parallax", "light_field_refocus", "plenoptic_tradeoff",
            "coronagraph_layout", "telescope_layout", "segment_phasing_layout",
            "lensing_geometry", "echelle_layout", "sine_herschel_conditions", "adc_layout",
-           "fresnel_interface", "kretschmann", "yee_grid", "lithography_scanner", "tcc_overlap",
+           "fresnel_interface", "kretschmann", "imaging_pupil", "otf_overlap",
+           "fresnel_zones", "iso_caustic", "tir_beam_shifts",
+           "high_na_focus", "tilted_plane", "wpm_slices", "gaussian_beam", "layer_stack",
+           "mask_models", "fdtd_cell",
+           "alternating_projections", "doe_beam_shaper", "tie_planes", "source_pupil_orders",
+           "shg_phase_matching", "parametric_processes", "kerr_self_focusing",
+           "dispersion_broadening", "spm_chirp", "yee_grid", "lithography_scanner", "tcc_overlap",
            "mask_3d", "field_tracing_chain", "propagation_operators", "ball_lens_handover",
            "mach_zehnder_defect", "babinet_split", "diode_collimator", "fibre_coupling",
            "fibre_types", "fibre_acceptance", "skew_ray_end_view", "slab_transverse_resonance",
@@ -361,7 +447,10 @@ __all__ = ["lens", "stop", "plane", "prism", "mirror", "detector", "point_source
            "pancake_lens", "hud_layout", "zoom_cams", "qbfs_geometry",
            "progressive_lens_layout", "lidar_layout", "beam_scanner", "scan_lens_layout",
            "structured_light_layout", "crystal_optics_layout", "modulator_layout", "laser_layout",
-           "hybrid_lens_layout", "litho_stochastics_layout", "text_scale"]
+           "hybrid_lens_layout", "litho_stochastics_layout", "mode_decomposition",
+           "multimode_fibre", "led_behind_collimator", "young_broadband", "fox_li_unfolded",
+           "aperture_selection", "thermal_lens_resonator", "unstable_resonator", "eyepiece_layout",
+           "binocular_layout", "text_scale"]
 
 
 GLASS = "#cfe3f3"
@@ -1593,6 +1682,133 @@ def fizeau_interferometer(ax, cat_eye=True, title=None):
     _finish(ax, (-2.4, 5.6), (-1.6, y_il + 1.0), title)
 
 
+def cgh_null_test(ax, show="orders", title=None):
+    """Sketch of a null test of a concave asphere with a computer-generated
+    hologram (CGH) in the converging beam of a Fizeau transmission sphere.
+
+    The collimated beam of the interferometer enters the transmission
+    sphere (TS), whose last surface (blue) reflects the reference wave.
+    The test wave converges through the CGH. Its tilt carrier sends the
+    order +1 (the null wave) off axis: it focuses beside the TS focus and
+    meets the asphere, which sits on the tilted axis, everywhere at normal
+    incidence, so it returns on itself. The orders 0 and -1 go elsewhere;
+    after the second pass, light of the wrong orders leaves at an angle and
+    misses the stop in the focus of the interferometer.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    show : {"orders", "zones"}, optional
+        "orders": the orders +1, 0 and -1 of the null region. "zones": the
+        alignment zones around the null region instead, a Littrow ring that
+        reflects the light back into the interferometer (aligns the CGH)
+        and a cat's eye ring that focuses onto the vertex of the asphere
+        (sets the spacing).
+    title : str, optional
+    """
+
+    h = 0.75
+    z_ts, z_ref = 0.55, 1.05
+    z_f = 3.6  # TS focus
+    z_c = 2.15  # CGH (pattern on the side facing the asphere)
+    th = 0.22  # carrier angle (exaggerated)
+    R_t = 2.0  # asphere radius (about its centre of curvature, near the +1 focus)
+    d_c = z_f - z_c
+    # converging beam half width on the CGH
+    y_c = h*d_c/(z_f - z_ref)
+    f1 = (z_f + d_c*(np.cos(th) - 1), d_c*np.sin(th))  # +1 focus (rotated about the CGH centre)
+    # collimated beam from the interferometer
+    band(ax, [-1.25, z_ts], [h, h], [-1.25, z_ts], [-h, -h])
+    arrow(ax, -1.2, 1.05, -0.4, 1.05, text="from the Fizeau\ninterferometer", text_pos=(-0.8, 1.22),
+          va="bottom", fontsize=8)
+    arrow(ax, -0.4, -1.05, -1.2, -1.05, text="to the stop and camera", text_pos=(-0.8, -1.2),
+          va="top", fontsize=8)
+    # transmission sphere: a weakly convex front, the reference surface concentric with the focus
+    R_ref = z_f - z_ref
+    yy = np.linspace(-0.92, 0.92, 61)
+    front = z_ts + 0.1 - 0.25*(1 - (yy/0.92)**2)
+    back = z_f - np.sqrt(R_ref**2 - yy**2)
+    ax.add_patch(_patches().Polygon(np.r_[np.c_[front, yy], np.c_[back, yy][::-1]], closed=True,
+                                    facecolor=GLASS, edgecolor=EDGE, lw=1, zorder=3))
+    ax.plot(back, yy, color=REFERENCE, lw=2, zorder=4)
+    label(ax, z_ts + 0.15, -1.0, "TS\n(reference\nsurface)", va="top", fontsize=8)
+    # CGH substrate
+    ax.add_patch(_patches().Rectangle((z_c - 0.1, -1.0), 0.1, 2.0, facecolor=GLASS, edgecolor=EDGE,
+                                      lw=1, zorder=3))
+    for yk in np.linspace(-0.97, 0.97, 40):
+        ax.plot([z_c, z_c + 0.03], [yk, yk + 0.02], color="0.3", lw=0.5, zorder=4)
+    label(ax, z_c - 0.05, -1.08, "CGH", va="top", fontsize=9)
+    # converging test wave from the reference surface to the CGH
+    ys = np.linspace(-h, h, 7)
+    for y0 in ys:
+        z0 = z_f - np.sqrt(R_ref**2 - y0**2)
+        yc = y0*d_c/(z_f - z0)
+        ax.plot([z_ts - 0.05, z0], [y0, y0], color=LASER, lw=0.9, alpha=0.6, zorder=3.5)
+        ax.plot([z0, z_c], [y0, yc], color=LASER, lw=0.9, zorder=2)
+    # asphere: concave, centred on the +1 focus, on the tilted axis
+    phi = np.linspace(-0.42, 0.42, 81) + th
+    za, ya = f1[0] + R_t*np.cos(phi), f1[1] + R_t*np.sin(phi)
+    ax.add_patch(_patches().Polygon(np.r_[np.c_[za, ya], np.c_[za + 0.25*np.cos(th), ya + 0.25*np.sin(th)][::-1]],
+                                    closed=True, facecolor="0.88", edgecolor="0.5", lw=0.6, zorder=3))
+    ax.plot(za, ya, color=TEST, lw=2.2, zorder=4)
+    label(ax, za[-1] + 0.1, ya[-1] + 0.12, "concave asphere\n(on the axis of order +1)", fontsize=8,
+          va="bottom", color=TEST)
+    ax.plot([z_c, f1[0] + (R_t + 0.4)*np.cos(th)], [0.0, f1[1] + (R_t + 0.4)*np.sin(th)], color="0.5",
+            lw=0.6, ls="-.", zorder=1)
+    ax.plot([z_c, z_f + 1.4], [0.0, 0.0], color="0.5", lw=0.6, ls=":", zorder=1)
+    if show == "orders":
+        def order(m, color, ls, lw, to_asphere):
+            fm = (z_f + d_c*(np.cos(m*th) - 1), d_c*np.sin(m*th))
+            for y0 in ys:
+                yc = y0*d_c/(z_f - z_ref)
+                if to_asphere:
+                    v = np.array([fm[0] - z_c, fm[1] - yc])
+                    v /= np.hypot(*v)
+                    # straight through the focus to the sphere around it
+                    zz = fm[0] + R_t*v[0]
+                    yy_ = fm[1] + R_t*v[1]
+                    ax.plot([z_c, zz], [yc, yy_], color=color, lw=lw, ls=ls, zorder=2)
+                else:
+                    ext = 1.25
+                    ax.plot([z_c, z_c + ext*(fm[0] - z_c)], [yc, yc + ext*(fm[1] - yc)], color=color,
+                            lw=lw, ls=ls, zorder=2, alpha=0.8)
+            return fm
+        order(1, LASER, "-", 0.9, True)
+        f0 = order(0, STRAY, "--", 0.7, False)
+        fm1 = order(-1, "#8e5ba8", "--", 0.7, False)
+        ax.plot(*f1, "o", color="0.2", ms=3, zorder=6)
+        label(ax, f1[0] - 0.05, f1[1] + 0.13, "+1", fontsize=9, va="bottom")
+        label(ax, f0[0] + 0.05, f0[1] + 0.07, "0", fontsize=9, va="bottom", color=STRAY)
+        label(ax, fm1[0] + 0.05, fm1[1] - 0.08, "-1", fontsize=9, va="top", color="#8e5ba8")
+        label(ax, 4.2, -1.12, "orders 0, -1 (and +2, -2, ...)\nleave at other angles", fontsize=8,
+              va="top", color=STRAY)
+    else:
+        # alignment zones in the rim of the beam around the null region
+        for y0, kind in ((h, "littrow"), (0.85*h, "cat"), (-h, "littrow"), (-0.85*h, "cat")):
+            yc = y0*d_c/(z_f - z_ref)
+            if kind == "littrow":
+                z0 = z_f - np.sqrt(R_ref**2 - y0**2)
+                arrow(ax, z_c - 0.12, yc + (yc - y0)*0.12/(z_c - z0), z0 + 0.4,
+                      y0 + (yc - y0)*0.4/(z_c - z0), color=REFERENCE, lw=1.0)
+            else:
+                vz = f1[0] + R_t*np.cos(th) - z_c
+                vy = f1[1] + R_t*np.sin(th) - yc
+                ax.plot([z_c, z_c + vz], [yc, yc + vy], color="#2ca02c", lw=0.9, zorder=2)
+        ax.plot([f1[0] + R_t*np.cos(th)], [f1[1] + R_t*np.sin(th)], "o", color="#2ca02c", ms=4, zorder=6)
+        label(ax, z_c - 0.25, 1.12, "Littrow ring: reflects the\nlight back (aligns the CGH)",
+              fontsize=8, va="bottom", color=REFERENCE)
+        label(ax, 4.2, -1.12, "cat's eye ring: focuses on the vertex\n(sets the spacing)",
+              fontsize=8, va="top", color="#2ca02c")
+        for y0 in np.linspace(-0.6*h, 0.6*h, 5):
+            yc = y0*d_c/(z_f - z_ref)
+            v = np.array([f1[0] - z_c, f1[1] - yc])
+            v /= np.hypot(*v)
+            ax.plot([z_c, f1[0] + R_t*v[0]], [yc, f1[1] + R_t*v[1]], color=LASER, lw=0.6, alpha=0.5,
+                    zorder=2)
+        label(ax, 2.95, 0.62, "null region", fontsize=8, color=LASER, va="bottom")
+    _finish(ax, (-1.4, 6.6), (-1.6, 1.9), title)
+
+
 def _lens_under_test(ax, z_lens, f, h, n_rays=9, spherical=0.25, z_end=None, color=LASER):
     """Collimated beam through a plano-convex singlet (plane side first) with
     spherical aberration: the marginal rays cross the axis before the
@@ -1703,9 +1919,9 @@ def holography_setup(ax, microscope=False, title=None):
     The expanded laser beam is split into an object arm, which passes the
     sample, and a reference arm. A second beam splitter recombines them on
     the camera, the reference tilted by the angle theta that puts the
-    carrier fringes into the hologram. Without a microscope (notebook 26, digital holography)
+    carrier fringes into the hologram. Without a microscope (notebook 530, digital holography)
     the camera records the object wave a distance d behind the sample, with
-    a microscope (notebook 27, holographic microscopy) objective and tube lens image the sample onto
+    a microscope (notebook 531, holographic microscopy) objective and tube lens image the sample onto
     the camera (with an optional defocus).
 
     Parameters
@@ -1849,7 +2065,7 @@ def _fold(y, h):
 
 
 def krf_illuminator(ax, title=None):
-    """Sketch of the KrF illuminator of notebook 42, unfolded and not to
+    """Sketch of the KrF illuminator of notebook 823, unfolded and not to
     scale.
 
     Secondary source (laser, beam shaper and diffuser), zoom-axicon
@@ -1948,7 +2164,7 @@ def krf_illuminator(ax, title=None):
 
 def spatial_filter(ax, pinhole=True, title=None):
     """Sketch of a spatial filter: a 3x beam expander with a pinhole in the
-    common focus (the setup of notebook 56, Gaussian beam decomposition).
+    common focus (the setup of notebook 452, Gaussian beam decomposition).
 
     The clean part of the input beam (orange) is focused onto the axis and
     passes the pinhole. Light that travels in other directions, from a
@@ -2026,7 +2242,7 @@ def _profile_image(ax, z, y, size, image, cmap=None):
 
 def vortex_interferometer(ax, reference="tilted", title=None):
     """Sketch of a Mach-Zehnder interferometer that measures the charge of an
-    optical vortex (notebook 69, optical vortices).
+    optical vortex (notebook 116, optical vortices).
 
     The expanded laser beam is split. In one arm a spiral phase plate makes
     the vortex beam, the other arm is the reference. A second beam splitter
@@ -2086,7 +2302,7 @@ def vortex_interferometer(ax, reference="tilted", title=None):
 
 def mode_converter(ax, title=None, images=None):
     """Sketch of the pi/2 cylindrical lens mode converter of Beijersbergen et
-    al. (notebook 69, optical vortices).
+    al. (notebook 116, optical vortices).
 
     Two cylindrical lenses of focal length f (power in the plane of the
     drawing) a distance d = sqrt(2)*f apart turn a Hermite-Gaussian mode
@@ -2131,7 +2347,7 @@ def mode_converter(ax, title=None, images=None):
 
 def axicon_bessel(ax, obstacle=True, title=None):
     """Sketch of a Bessel beam made by an axicon, optionally with an
-    obstacle in the Bessel zone (the setup of notebook 68, Bessel and Airy beams).
+    obstacle in the Bessel zone (the setup of notebook 115, Bessel and Airy beams).
 
     A collimated beam of radius w falls on an axicon (a glass cone), which
     tilts all rays towards the axis by the same angle θ. The two halves of
@@ -2199,7 +2415,7 @@ def axicon_bessel(ax, obstacle=True, title=None):
 
 def cubic_phase_airy(ax, title=None):
     """Sketch of an Airy beam made by a cubic phase plate and a lens (the
-    setup of notebook 68, Bessel and Airy beams).
+    setup of notebook 115, Bessel and Airy beams).
 
     The cubic phase φ ∝ y³ tilts the rays by an angle ∝ y², the same for
     both halves of the beam. Behind the lens they no longer meet in a focus
@@ -2267,7 +2483,7 @@ def _fringe_curve(ax, z0, y, phase, period, amplitude, visibility=1.0, color="0.
 
 def young_extended_source(ax, title=None):
     """Sketch of Young's double pinhole lit by an extended incoherent source
-    (section 1 of notebook 74, coherence and stellar interferometry).
+    (section 1 of notebook 120, coherence and stellar interferometry).
 
     The source sits in the front focal plane of a collimator. Each source
     point sends a plane wave onto the pinholes, tilted by its height over
@@ -2321,7 +2537,7 @@ def young_extended_source(ax, title=None):
 
 
 def vcz_setup(ax, title=None):
-    """Sketch of the van Cittert-Zernike theorem (section 2 of notebook 74, coherence and stellar interferometry).
+    """Sketch of the van Cittert-Zernike theorem (section 2 of notebook 120, coherence and stellar interferometry).
 
     An incoherent source of diameter D: every point radiates a spherical
     wave with its own random phase (drawn in different colours). A distance
@@ -2366,7 +2582,7 @@ def vcz_setup(ax, title=None):
 
 
 def stellar_interferometer(ax, title=None):
-    """Sketch of Michelson's stellar interferometer (section 3 of notebook 74, coherence and stellar interferometry).
+    """Sketch of Michelson's stellar interferometer (section 3 of notebook 120, coherence and stellar interferometry).
 
     Light of a star falls on two outer mirrors a baseline B apart. They and
     two inner mirrors a fixed distance h apart send it into a telescope,
@@ -2424,7 +2640,7 @@ def stellar_interferometer(ax, title=None):
 
 def michelson_interferometer(ax, title=None):
     """Sketch of a Michelson interferometer measuring temporal coherence
-    (section 4 of notebook 74, coherence and stellar interferometry).
+    (section 4 of notebook 120, coherence and stellar interferometry).
 
     A collimated beam from a broadband source is split; one mirror is fixed,
     the other moves by Delta/2, which gives the optical path difference
@@ -2470,7 +2686,7 @@ def michelson_interferometer(ax, title=None):
 
 def hbt_interferometer(ax, title=None):
     """Sketch of a Hanbury Brown-Twiss intensity interferometer (section 5
-    of notebook 74, coherence and stellar interferometry).
+    of notebook 120, coherence and stellar interferometry).
 
     Two light collectors a baseline B apart focus starlight onto
     photodetectors. Their photocurrents are band-pass filtered (electronic
@@ -2546,7 +2762,7 @@ def _person(ax, z, y, height=0.9, color="0.2"):
 
 
 def rainbow_observer(ax, sun_elevation=25.0, title=None):
-    """Sketch of where a rainbow appears (the geometry of notebook 71, rainbows and glories).
+    """Sketch of where a rainbow appears (the geometry of notebook 906, rainbows and glories).
 
     The Sun shines from behind the observer onto a curtain of rain. The
     line from the Sun through the observer's eye meets the ground at the
@@ -2635,7 +2851,7 @@ def rainbow_observer(ax, sun_elevation=25.0, title=None):
 
 
 def glory_aircraft(ax, title=None):
-    """Sketch of the glory seen from an aircraft (notebook 71, rainbows and glories).
+    """Sketch of the glory seen from an aircraft (notebook 906, rainbows and glories).
 
     The Sun shines from behind the aircraft onto a deck of cloud. Its shadow
     falls on the cloud around the antisolar point; the cloud droplets
@@ -2715,7 +2931,7 @@ def _wavy(s, amplitude, n_waves, phase=0.0):
 
 
 def twinkling_star(ax, title=None):
-    """Sketch of starlight passing turbulent layers (the setup of notebook 72, twinkling stars and AO).
+    """Sketch of starlight passing turbulent layers (the setup of notebook 903, twinkling stars and AO).
 
     A plane wave from a star (at the top) crosses a few thin turbulent layers
     at different heights, each moving with its own wind. Every layer
@@ -2778,7 +2994,7 @@ def twinkling_star(ax, title=None):
 
 
 def adaptive_optics_system(ax, title=None):
-    """Sketch of an adaptive optics system (the setup of notebook 72, twinkling stars and AO).
+    """Sketch of an adaptive optics system (the setup of notebook 903, twinkling stars and AO).
 
     The telescope (drawn as a lens) images the star; a collimator makes the
     beam parallel and images the pupil onto the deformable mirror (DM). A
@@ -2898,7 +3114,7 @@ def _slm(ax, z, h, n=10, reference=False, text=None, text_y=None, fontsize=9):
 
 
 def wavefront_shaping_setup(ax, medium="diffuser", reference=False, feedback=True, title=None):
-    """Sketch of wavefront shaping through a scattering medium (notebook 73, wavefront shaping).
+    """Sketch of wavefront shaping through a scattering medium (notebook 535, wavefront shaping).
 
     A collimated laser beam falls onto a segmented phase SLM, which a 4f
     relay images onto the entrance face of the medium. A lens behind the
@@ -3016,7 +3232,7 @@ def _ronchi_bars(ax, z, y, h, n=9, zorder=6):
 
 def foucault_tester(ax, test="knife", title=None):
     """Sketch of the Foucault knife-edge test of a concave mirror (notebook
-    76, Schlieren and knife-edge).
+    511, Schlieren and knife-edge).
 
     A pinhole source next to the centre of curvature C of the mirror is
     imaged back onto the other side of C. A knife edge (or a wire, a slit,
@@ -3092,7 +3308,7 @@ def _candle_plume(ax, z, y_base, height, width=0.3, color="#c0392b"):
 
 def schlieren_system(ax, method="schlieren", title=None):
     """Sketch of a lens type Toepler schlieren system and of a direct
-    shadowgraph (notebook 76, Schlieren and knife-edge).
+    shadowgraph (notebook 511, Schlieren and knife-edge).
 
     A lamp and condenser light a slit source in the focus of the first lens,
     which makes a parallel beam through the test section (a candle plume).
@@ -3169,7 +3385,7 @@ def _fold_up_backslash(z_m, z_unf, y_unf):
 
 
 def sim_microscope(ax, title=None):
-    """Sketch of a structured illumination microscope with a grating (notebook 78, super-resolution microscopy).
+    """Sketch of a structured illumination microscope with a grating (notebook 313, super-resolution microscopy).
 
     A phase grating in a plane conjugate to the specimen diffracts the
     collimated laser beam. A mask in the following pupil plane blocks the
@@ -3259,7 +3475,7 @@ def sim_microscope(ax, title=None):
 
 
 def sted_microscope(ax, images=None, title=None):
-    """Sketch of a STED microscope (notebook 78, super-resolution microscopy).
+    """Sketch of a STED microscope (notebook 313, super-resolution microscopy).
 
     An excitation beam (blue) and a depletion beam (red) are combined by a
     dichroic mirror and focused by the same objective. The depletion beam
@@ -3366,7 +3582,7 @@ HOT_AIR = "#f4c99a"
 def grin_rod_imaging(ax, title=None):
     """Sketch of a GRIN rod lens: an object in contact with the front face,
     rays that run on sine curves about the axis, an inverted image at half a
-    pitch and an upright one after a full pitch (notebook 77, GRIN optics).
+    pitch and an upright one after a full pitch (notebook 407, GRIN optics).
 
     The index falls from the axis outwards (shaded); a point on the axis is
     focused again every half pitch, a parallel bundle at a quarter pitch.
@@ -3415,7 +3631,7 @@ def grin_rod_imaging(ax, title=None):
 
 
 def road_mirage(ax, title=None):
-    """Sketch of the inferior mirage over a hot road (notebook 77, GRIN optics).
+    """Sketch of the inferior mirage over a hot road (notebook 407, GRIN optics).
 
     The air just above the road is hotter and has a lower index. Rays from
     the top of a distant car reach the eye on a direct, nearly straight
@@ -3478,7 +3694,7 @@ def road_mirage(ax, title=None):
 
 
 def lensless_camera(ax, kind="pinhole", title=None):
-    """Sketch of a lensless camera (notebook 79, lensless imaging).
+    """Sketch of a lensless camera (notebook 536, lensless imaging).
 
     - "pinhole": an object, a pinhole of diameter d and a screen at the
       distance v. Each object point casts a blurred spot (the shadow of the
@@ -3579,7 +3795,7 @@ def lensless_camera(ax, kind="pinhole", title=None):
 
 
 def oct_setup(ax, kind="spectral", title=None):
-    """Sketch of an optical coherence tomograph (notebook 82, OCT).
+    """Sketch of an optical coherence tomograph (notebook 505, OCT).
 
     A superluminescent diode (SLD) feeds a Michelson interferometer: the
     reference arm ends in a mirror, the sample arm focuses into a layered
@@ -3696,7 +3912,7 @@ def _ray_through_sphere(p0, d, c, R, n_rel):
 
 
 def optical_tweezers(ax, title=None):
-    """Sketch of an optical tweezers setup (notebook 75).
+    """Sketch of an optical tweezers setup (notebook 314).
 
     A laser beam is expanded so that it overfills the back aperture of a
     high NA water immersion objective, which focuses it into a sample
@@ -3775,7 +3991,7 @@ def optical_tweezers(ax, title=None):
 
 
 def ashkin_rays(ax, offset=(0.6, 0.0), n_rel=1.35, title=None):
-    """Ashkin's picture of the forces on a sphere in a focus (notebook 75, optical tweezers).
+    """Ashkin's picture of the forces on a sphere in a focus (notebook 314, optical tweezers).
 
     Two rays a and b from the edge of the objective's aperture converge
     towards the focus f, are refracted by a sphere (index ratio n_rel; the
@@ -3833,7 +4049,7 @@ def ashkin_rays(ax, offset=(0.6, 0.0), n_rel=1.35, title=None):
 
 
 def momentum_balance(ax, title=None):
-    """The force on a scatterer from the momentum flux far away (notebook 75, optical tweezers).
+    """The force on a scatterer from the momentum flux far away (notebook 314, optical tweezers).
 
     The focused beam comes in through the left part of a large sphere
     around the focus and leaves through the right part. A bead near the
@@ -3887,7 +4103,7 @@ PHASE_FRONT = "0.45"
 
 
 def pulse_through_lens(ax, achromat=False, title=None):
-    """Sketch of Bor's pulse-front delay in a lens (notebook 81, ultrashort pulses).
+    """Sketch of Bor's pulse-front delay in a lens (notebook 117, ultrashort pulses).
 
     A collimated beam carries a short pulse (red band) on a plane phase
     front. Behind a singlet the phase fronts (grey arcs) converge on the
@@ -3957,7 +4173,7 @@ def pulse_through_lens(ax, achromat=False, title=None):
 
 def pulse_front_tilt(ax, element="prism", title=None):
     """Sketch of the pulse-front tilt behind a prism or a grating (notebook
-    81, ultrashort pulses).
+    117, ultrashort pulses).
 
     The colours leave the element at different angles (angular dispersion
     d theta/d lambda). The phase fronts stay normal to the beam, but the
@@ -4045,7 +4261,7 @@ def pulse_front_tilt(ax, element="prism", title=None):
 
 
 # ---------------------------------------------------------------------------
-# Foundations and conventions (notebook 00)
+# Foundations and conventions (notebook 000)
 # ---------------------------------------------------------------------------
 
 def _box(ax, x, y, w, h, title, lines=(), modules=None, color="#eef4fa", edgecolor=EDGE,
@@ -4070,7 +4286,7 @@ def _box(ax, x, y, w, h, title, lines=(), modules=None, color="#eef4fa", edgecol
 def approximation_map(ax, title=None):
     """The levels of approximation from Maxwell's equations down to rays and
     Fraunhofer diffraction, with the pyoptics modules that work on each
-    level (notebook 00, foundations and conventions).
+    level (notebook 000, foundations and conventions).
 
     Every arrow names the assumption that leads from one level to the next.
     Polarization (Jones and Stokes vectors) branches off where the field is
@@ -4169,7 +4385,7 @@ def approximation_map(ax, title=None):
 
 def sign_conventions(ax, title=None):
     """Coordinates and sign conventions of pyoptics in one meridional
-    section (notebook 00, foundations and conventions): the axes, the direction of propagation, the
+    section (notebook 000, foundations and conventions): the axes, the direction of propagation, the
     signs of radii, thicknesses, ray angles and field angles, and the two
     mirror conventions of `abcd` (unfolded) and `raytrace` (real geometry).
 
@@ -4249,7 +4465,7 @@ def sign_conventions(ax, title=None):
 
 def diffraction_geometry(ax, title=None):
     """Geometry of the Rayleigh-Sommerfeld diffraction integral (notebook
-    00, foundations and conventions): a plane wave on an aperture in the plane z = 0, secondary wavelets
+    000, foundations and conventions): a plane wave on an aperture in the plane z = 0, secondary wavelets
     exp(ikr)/r from its points, the distance r and the angle theta from a
     point Q of the aperture to the observation point P.
 
@@ -4298,7 +4514,7 @@ def diffraction_geometry(ax, title=None):
 
 def eikonal_wavefronts(ax, n2=1.5, title=None):
     """Rays and wavefronts of a point source in front of a glass block
-    (notebook 00, foundations and conventions): the wavefronts are the surfaces of constant optical path
+    (notebook 000, foundations and conventions): the wavefronts are the surfaces of constant optical path
     S, computed along the refracted rays, and the rays are their normals
     (grad S = n s). In the glass the wavefronts are closer by 1/n, and they
     are no longer spheres: the virtual source of the refracted rays is
@@ -4354,7 +4570,7 @@ def eikonal_wavefronts(ax, n2=1.5, title=None):
 
 
 # ---------------------------------------------------------------------------
-# illumination optics: étendue and nonimaging concentrators (notebooks 83 (étendue) and 84 (nonimaging concentrators))
+# illumination optics: étendue and nonimaging concentrators (notebooks 602 (étendue) and 603 (nonimaging concentrators))
 
 SOURCE_COLORS = ("#3b4cc0", "0.45", "#b40426")   # bottom, centre and top of a source
 ABSORBER = "0.12"
@@ -4509,7 +4725,7 @@ def _phase_poly(ax, z0, y0, sx, sy, xp, color, filled=True, zorder=4):
 
 
 def phase_space_portraits(ax, title=None):
-    """Sketch of the three systems of notebook 83 (étendue), section 1, and what they
+    """Sketch of the three systems of notebook 602 (étendue), section 1, and what they
     do to the phase space of a strip source.
 
     A strip source (width w, every point emitting into abs(p) <= NA, the
@@ -4592,7 +4808,7 @@ def phase_space_portraits(ax, title=None):
 
 
 def liouville_lens(ax, text="reduction lens (Caldwell's KrF lens, 4×)", title=None):
-    """Sketch of Liouville's theorem in a reducing lens (notebook 83, étendue, section 2).
+    """Sketch of Liouville's theorem in a reducing lens (notebook 602, étendue, section 2).
 
     Three points of an object field of radius h each emit into a cone of
     numerical aperture NA; the lens images the field 4x reduced, and the
@@ -4641,7 +4857,7 @@ def liouville_lens(ax, text="reduction lens (Caldwell's KrF lens, 4×)", title=N
 
 
 def burning_glass(ax, lens="hyperbolic", title=None):
-    """Sketch of a lens as a burning glass (notebook 83, étendue, sections 3 and 4).
+    """Sketch of a lens as a burning glass (notebook 602, étendue, sections 3 and 4).
 
     lens="ideal": the paraxial ideal lens of lens design programs sends
     every parallel bundle to the point where its chief ray meets the focal
@@ -4717,7 +4933,7 @@ def burning_glass(ax, lens="hyperbolic", title=None):
 
 
 def etendue_diffuser(ax, title=None):
-    """Sketch of a diffuser in a Gaussian beam (notebook 83, étendue, section 5).
+    """Sketch of a diffuser in a Gaussian beam (notebook 602, étendue, section 5).
 
     Two cases: the diffuser at the waist, and further on where the beam is
     wider. A diffuser adds the rms spread sigma_d to the direction sines;
@@ -4770,7 +4986,7 @@ def etendue_diffuser(ax, title=None):
 
 
 def light_pipe_images(ax, title=None):
-    """Sketch of a light pipe and its mirror images (notebook 83, étendue, section 6).
+    """Sketch of a light pipe and its mirror images (notebook 602, étendue, section 6).
 
     A lens focuses a small spot on the entrance of a glass rod. Inside, the
     rays are reflected at the walls (solid); unfolded (dashed), they run
@@ -4825,7 +5041,7 @@ def _cpc_walls(theta, a_exit, z0=0.0, y0=0.0, truncation=None, n=300):
 
 
 def cpc_edge_rays(ax, acceptance=20.0, ray_angle=None, n=1.0, truncation=None, title=None):
-    """Sketch of a 2D compound parabolic concentrator (notebook 84, nonimaging concentrators).
+    """Sketch of a 2D compound parabolic concentrator (notebook 603, nonimaging concentrators).
 
     Each wall is a parabola (dashed: its continuation to the vertex) whose
     axis is tilted by the acceptance angle theta_a and whose focus lies on
@@ -4921,7 +5137,7 @@ def cpc_edge_rays(ax, acceptance=20.0, ray_angle=None, n=1.0, truncation=None, t
 
 
 def cpc_skew_ray(ax, acceptance=20.0, title=None):
-    """Sketch of a skew ray in a 3D CPC, seen along the axis (notebook 84, nonimaging concentrators,
+    """Sketch of a skew ray in a 3D CPC, seen along the axis (notebook 603, nonimaging concentrators,
     section 3).
 
     The entrance (radius a) and exit (radius a') circles; a meridional ray
@@ -4996,10 +5212,10 @@ def cpc_skew_ray(ax, acceptance=20.0, title=None):
 
 
 def cpc_secondary(ax, title=None):
-    """Sketch of a CPC secondary behind a lens (notebook 84, nonimaging concentrators, section 6).
+    """Sketch of a CPC secondary behind a lens (notebook 603, nonimaging concentrators, section 6).
 
     Sunlight (the edge of the Sun exaggerated) through the hyperbolic lens of
-    notebook 83 (étendue) at f/0.5; a CPC in the focal plane with the rim angle of the
+    notebook 602 (étendue) at f/0.5; a CPC in the focal plane with the rim angle of the
     lens as its acceptance angle collects the coma-blurred image of the Sun
     and concentrates it on a smaller absorber at its exit (magnified in the
     inset).
@@ -5063,7 +5279,7 @@ def cpc_secondary(ax, title=None):
 
 def koehler_critical(ax, mode="koehler", title=None):
     """Sketch of a microscope illuminator with Köhler or critical
-    illumination (notebook 85, Köhler and critical illumination).
+    illumination (notebook 604, Köhler and critical illumination).
 
     Lamp filament, collector, field diaphragm, aperture diaphragm (in the
     front focal plane of the condenser), condenser and specimen. Rays from
@@ -5146,7 +5362,7 @@ def _lens_at(ax, z, y, h, thickness=None, zorder=3):
 
 
 def fly_eye_homogenizer(ax, imaging=True, tilt=0.0, title=None):
-    """Sketch of a fly's eye (lenslet array) homogenizer (notebook 86, homogenizers).
+    """Sketch of a fly's eye (lenslet array) homogenizer (notebook 605, homogenizers).
 
     A beam with a bell-shaped profile meets an array of lenslets of pitch p
     and focal length f; with imaging=True a second array sits in the focal
@@ -5274,7 +5490,7 @@ def _rough_screen(ax, z, h, amplitude=0.07, depth=0.25, seed=1, text=None, fonts
 
 
 def speckle_formation(ax, title=None):
-    """Sketch of how speckle forms (notebook 87, speckle reduction).
+    """Sketch of how speckle forms (notebook 606, speckle reduction).
 
     Laser light falls on a rough surface; every point reflects it with a
     random phase 4 pi h/lambda. A lens of numerical aperture NA images the
@@ -5327,7 +5543,7 @@ def speckle_formation(ax, title=None):
 
 def speckle_diversity(ax, method="angle", title=None):
     """Sketches of the three ways to make uncorrelated speckle patterns
-    (notebook 87, speckle reduction).
+    (notebook 606, speckle reduction).
 
     - "polarization": a depolarizing screen scatters polarized light into
       two orthogonal polarizations with independent speckle; a detector
@@ -5447,7 +5663,7 @@ def speckle_diversity(ax, method="angle", title=None):
 
 
 def laser_projector(ax, title=None):
-    """Sketch of a laser projector, its screen and a viewer (notebook 87, speckle reduction).
+    """Sketch of a laser projector, its screen and a viewer (notebook 606, speckle reduction).
 
     The projection lens of aperture D illuminates a point of the screen at
     the distance z from the cone NA_ill = D/(2z) (when a moving diffuser
@@ -5505,7 +5721,7 @@ def _lobe(ax, z, y, m, scale, direction=-90.0, color=LED_COLOR, alpha=0.25, zord
 
 def led_above_plane(ax, n_leds=1, spacing=1.6, m=1.0, title=None):
     """Sketch of LEDs above a plane and the irradiance they make (notebook
-    88, LED optics).
+    607, LED optics).
 
     One LED at the height h with the intensity pattern I_0 cos(theta)**m
     lights a point of the plane at the distance r = h/cos(theta) under the
@@ -5572,7 +5788,7 @@ def led_above_plane(ax, n_leds=1, spacing=1.6, m=1.0, title=None):
 
 
 def photometric_distance(ax, title=None):
-    """Sketch of the inverse square law and its limit (notebook 88, LED optics).
+    """Sketch of the inverse square law and its limit (notebook 607, LED optics).
 
     A Lambertian disk of radius a and radiance L gives on its axis the
     irradiance pi L a**2/(a**2 + d**2); a point source of the same intensity
@@ -5607,7 +5823,7 @@ def photometric_distance(ax, title=None):
 
 
 def led_collimator(ax, kind="hybrid", title=None):
-    """Sketch of LED collimators (notebook 88, LED optics), drawn to scale (mm) for the
+    """Sketch of LED collimators (notebook 607, LED optics), drawn to scale (mm) for the
     design of the notebook: a 1 mm die, a stigmatic (hyperbolic) lens with
     the focal length 10 mm and the semi-diameter 8 mm, and a paraboloid
     with the focal length 4 mm whose rim ends where the lens takes over.
@@ -5683,7 +5899,7 @@ def led_collimator(ax, kind="hybrid", title=None):
 
 
 def beam_shaping_ray_map(ax, title=None):
-    """Sketch of the ray map of a beam shaper (notebook 89, freeform beam shaping).
+    """Sketch of the ray map of a beam shaper (notebook 608, freeform beam shaping).
 
     A Gaussian beam is cut into rings (here: strips) of equal power, dense
     in the centre, sparse in the wings; the shaper sends each of them to a
@@ -5722,7 +5938,7 @@ def beam_shaping_ray_map(ax, title=None):
 
 def flattop_beam_shaper(ax, title=None):
     """Sketch of the two-lens refractive Gaussian to flat-top shaper
-    (notebook 89, freeform beam shaping): a plano-aspheric lens spreads the centre of the beam and
+    (notebook 608, freeform beam shaping): a plano-aspheric lens spreads the centre of the beam and
     bends the wings in, a second lens at the distance D collimates the rays
     again. The equal optical path of all rays keeps the output wavefront
     plane. The sags are exaggerated.
@@ -5771,7 +5987,7 @@ def flattop_beam_shaper(ax, title=None):
 
 def freeform_projection(ax, image=None, title=None):
     """Sketch of a plano-freeform lens that projects a prescribed
-    irradiance (notebook 89, freeform beam shaping): a collimated beam, the lens with its freeform
+    irradiance (notebook 608, freeform beam shaping): a collimated beam, the lens with its freeform
     exit surface and the rays to the target plane at the distance L, where
     an image (optional 2D array) forms.
 
@@ -5829,7 +6045,7 @@ def _blur_bar(ax, z, y0, y1, color, width=0.12):
 
 def bokeh_formation(ax, title=None):
     """Sketch of the blur of points in front of and behind the focused
-    distance (notebook 90, bokeh): a lens focused on a subject images it sharply
+    distance (notebook 611, bokeh): a lens focused on a subject images it sharply
     onto the sensor; a point farther away (background) comes to a focus in
     front of the sensor, a nearer one (foreground) behind it, and both cut
     the sensor in a blur disk, the circle of confusion. Thin lens, f = 2.
@@ -5869,7 +6085,7 @@ def bokeh_formation(ax, title=None):
 
 def spherical_aberration_bokeh(ax, title=None):
     """Sketch of why spherical aberration makes the blur bright edged on one
-    side of the focus and soft on the other (notebook 90, bokeh). A lens with
+    side of the focus and soft on the other (notebook 611, bokeh). A lens with
     undercorrected spherical aberration focuses the marginal rays short of
     the paraxial focus. In front of the foci (the sensor plane of a
     foreground point, whose image lies behind the sensor) the outer rays
@@ -5910,7 +6126,7 @@ def spherical_aberration_bokeh(ax, title=None):
 
 
 def cats_eye_vignetting(ax, angle=0.22, title=None):
-    """Sketch of mechanical vignetting (notebook 90, bokeh): a lens with a front
+    """Sketch of mechanical vignetting (notebook 611, bokeh): a lens with a front
     group, a stop and a rear group. The axial beam fills the stop; an
     oblique beam is cut at the top by the front rim and at the bottom by
     the rear rim (rays lost there dashed). Seen from the off-axis point,
@@ -5972,7 +6188,7 @@ def cats_eye_vignetting(ax, angle=0.22, title=None):
 
 
 def rippled_asphere(ax, title=None):
-    """Sketch of onion rings (notebook 90, bokeh): a lens surface with a small
+    """Sketch of onion rings (notebook 611, bokeh): a lens surface with a small
     radial ripple (exaggerated) tilts the rays a little, alternately
     inwards and outwards. Near the focus that does not matter, but on a
     sensor far from the focus (a strongly blurred point) the rays have
@@ -6016,7 +6232,7 @@ def rippled_asphere(ax, title=None):
 
 
 def apodized_lens(ax, title=None):
-    """Sketch of an apodized lens (notebook 90, bokeh): a radially graded neutral
+    """Sketch of an apodized lens (notebook 611, bokeh): a radially graded neutral
     density filter at the stop, clear in the middle and dark towards the
     rim (as in the STF and APD portrait lenses). The blur of an
     out-of-focus point is a shadow of the pupil transmission: a flat disk
@@ -6092,7 +6308,7 @@ def _star(ax, z, y, angles, length, color="0.2", lw=2.0, alpha=0.9, zorder=3):
 
 
 def iris_diffraction(ax, title=None):
-    """Sketch of how an iris makes a star (notebook 91, sunstars): a plane wave from a
+    """Sketch of how an iris makes a star (notebook 612, sunstars): a plane wave from a
     distant point passes the lens and its iris diaphragm (front view
     above); in the focal plane the light is the Fraunhofer diffraction
     pattern of the opening, abs(FT of the opening)**2, a bright core with
@@ -6126,7 +6342,7 @@ def iris_diffraction(ax, title=None):
 
 
 def iris_spikes(ax, n_blades=7, title=None):
-    """Sketch of which spike comes from which blade (notebook 91, sunstars): each
+    """Sketch of which spike comes from which blade (notebook 612, sunstars): each
     straight edge of the iris (left) diffracts light into a streak along its
     normal, in both directions (right, same colours). For an odd number of
     blades no two edges are parallel and the iris makes 2 n spikes; for an
@@ -6164,7 +6380,7 @@ def iris_spikes(ax, n_blades=7, title=None):
 
 
 def rounded_iris(ax, title=None):
-    """Sketch of an iris with rounded blades (notebook 91, sunstars): every blade edge
+    """Sketch of an iris with rounded blades (notebook 612, sunstars): every blade edge
     is an arc of radius rho (dashed circles); the opening is where all the
     disks overlap, a circle of radius rho at the opening the blades are made
     for and a polygon with bulged sides when closed further (left; straight
@@ -6210,7 +6426,7 @@ def rounded_iris(ax, title=None):
 
 def iris_stop_down(ax, title=None):
     """Sketch of an iris with rounded blades being stopped down (notebook
-    91, sunstars): round at the opening the blades are made for (here f/2.8), with
+    612, sunstars): round at the opening the blades are made for (here f/2.8), with
     corners and nearly straight sides at f/8 and f/16, where the arcs are
     long compared to the opening; and the star grows: its spikes reach out
     the farther, the smaller the opening.
@@ -6242,7 +6458,7 @@ def iris_stop_down(ax, title=None):
 
 
 def sunstar_scene(ax, title=None):
-    """Sketch of a sunstar (notebook 91, sunstars): the Sun, 0.53 deg across, is imaged
+    """Sketch of a sunstar (notebook 612, sunstars): the Sun, 0.53 deg across, is imaged
     by a wide angle lens stopped down to a small iris as a disk a few
     hundred micrometres across, far brighter than the rest of the scene
     (about 10^5 times the white of a sunlit page); the diffraction streaks
@@ -6278,7 +6494,7 @@ GHOST_COLOR = "#8e5ba8"
 
 
 def ghost_reflections(ax, title=None):
-    """Sketch of a ghost path in a camera lens (notebook 92, flare and ghosts): most of the
+    """Sketch of a ghost path in a camera lens (notebook 613, flare and ghosts): most of the
     light passes the lens to its image on the sensor; a little is reflected
     at a surface j, travels back, is reflected forward again at an earlier
     surface i and reaches the sensor as a second, out-of-focus image, the
@@ -6316,7 +6532,7 @@ def ghost_reflections(ax, title=None):
 
 
 def ar_coating_layers(ax, title=None):
-    """Sketch of an antireflection coating (notebook 92, flare and ghosts): thin films on the
+    """Sketch of an antireflection coating (notebook 613, flare and ghosts): thin films on the
     glass, each a fraction of a wavelength thick; the weak reflections at
     their interfaces come back with phases that nearly cancel, over a band
     of wavelengths for a multilayer. A ghost is reflected twice, so it
@@ -6349,7 +6565,7 @@ def ar_coating_layers(ax, title=None):
 
 
 def ghost_focus(ax, title=None):
-    """Sketch of the paraxial ghost analysis (notebook 92, flare and ghosts): a beam of height
+    """Sketch of the paraxial ghost analysis (notebook 613, flare and ghosts): a beam of height
     y_in through a ghost path ends as a blur of radius abs(a) y_in on the
     sensor. A ghost focused near the sensor (a close to 0, top) piles its
     light into a small, bright spot; a ghost focused far from it (bottom)
@@ -6378,7 +6594,7 @@ def ghost_focus(ax, title=None):
 
 
 def flare_scene(ax, title=None):
-    """Sketch of where ghosts appear (notebook 92, flare and ghosts): for a centred lens, every
+    """Sketch of where ghosts appear (notebook 613, flare and ghosts): for a centred lens, every
     ghost of a bright source lies on the line through the source's image and
     the centre of the frame, on either side of the centre, as copies of the
     iris (when the ghost path passes the stop) of different sizes and
@@ -6410,7 +6626,7 @@ BAYER_COLORS = {"R": "#d6604d", "G": "#5aa469", "B": "#2a7ab9"}
 
 
 def pixel_sampling(ax, title=None):
-    """Sketch of sampling by pixels (notebook 93, the sensor): each pixel integrates the
+    """Sketch of sampling by pixels (notebook 610, the sensor): each pixel integrates the
     irradiance over its aperture and reports one value; a pattern finer than
     two pixels per period (above the Nyquist frequency 1/2p) gives the same
     values as a coarser one, its alias.
@@ -6441,7 +6657,7 @@ def pixel_sampling(ax, title=None):
 
 
 def bayer_cfa(ax, title=None):
-    """Sketch of the Bayer colour filter array (notebook 93, the sensor): left, the
+    """Sketch of the Bayer colour filter array (notebook 610, the sensor): left, the
     mosaic of red, green and blue filters (RGGB); right, its frequency plane:
     luminance at the centre, the chrominance R - B on the carriers
     (1/2p, 0) and (0, 1/2p), and G - (R + B)/2 on the corners (1/2p, 1/2p),
@@ -6480,7 +6696,7 @@ def bayer_cfa(ax, title=None):
 
 
 def olpf_plates(ax, title=None):
-    """Sketch of a birefringent optical low pass filter (notebook 93, the sensor): the
+    """Sketch of a birefringent optical low pass filter (notebook 610, the sensor): the
     first plate splits a ray into an ordinary ray and an extraordinary ray
     displaced by d; a quarter wave plate turns both linear polarizations
     into circular ones, so that the second plate, its optic axis turned by
@@ -6520,7 +6736,7 @@ def olpf_plates(ax, title=None):
 
 
 def microlens_pixels(ax, title=None):
-    """Sketch of pixels with microlenses (notebook 93, the sensor): each microlens images
+    """Sketch of pixels with microlenses (notebook 610, the sensor): each microlens images
     the exit pupil of the camera lens onto the photodiode below the colour
     filter. For light from the centre of the frame (left) the image lands
     on the photodiode; for a large chief ray angle (right) it walks off,
@@ -6565,7 +6781,7 @@ FOCUS_COLOR = "#5aa469"
 
 
 def depth_of_field(ax, title=None):
-    """Sketch of the depth of field (notebook 94, depth of field and tilt-shift): a lens focused on a point
+    """Sketch of the depth of field (notebook 614, depth of field and tilt-shift): a lens focused on a point
     images a nearer point behind the sensor and a farther point in front of
     it; on the sensor both are disks. As long as the disks are smaller than
     the acceptable circle of confusion c, the points look sharp.
@@ -6597,7 +6813,7 @@ def depth_of_field(ax, title=None):
 
 
 def defocus_and_diffraction(ax, title=None):
-    """Sketch of the optimum aperture (notebook 94, depth of field and tilt-shift): a point a little out of
+    """Sketch of the optimum aperture (notebook 614, depth of field and tilt-shift): a point a little out of
     focus gives a geometric blur that shrinks as the aperture closes (the
     cone narrows), while the Airy disk of diffraction grows; their sum is
     smallest where the two are about equal.
@@ -6627,7 +6843,7 @@ def defocus_and_diffraction(ax, title=None):
 
 
 def scheimpflug_hinge(ax, title=None):
-    """Sketch of a tilted lens (notebook 94, depth of field and tilt-shift), side view: the sensor plane,
+    """Sketch of a tilted lens (notebook 614, depth of field and tilt-shift), side view: the sensor plane,
     the lens plane and the plane of sharp focus meet in one line (the
     Scheimpflug line); the plane of focus also passes through the hinge
     line, where the front focal plane of the lens meets the plane through
@@ -6672,7 +6888,7 @@ def scheimpflug_hinge(ax, title=None):
 
 
 def dof_wedge(ax, title=None):
-    """Sketch of the depth of field of a tilted lens (notebook 94, depth of field and tilt-shift): the near
+    """Sketch of the depth of field of a tilted lens (notebook 614, depth of field and tilt-shift): the near
     and far limits are planes through the hinge line too, so that the zone
     of sharp focus is a wedge, about J high above and below the plane of
     focus at the hyperfocal distance H; tall objects near the camera leave
@@ -6745,7 +6961,7 @@ def _plenoptic_ray(ax, zo, yo, u, f, z_mla, gap, centres, color, lw=1.0, ls="-",
 
 
 def plenoptic_camera(ax, title=None):
-    """Sketch of a plenoptic camera (notebook 95, light field camera): a microlens array in the
+    """Sketch of a plenoptic camera (notebook 616, light field camera): a microlens array in the
     image plane of the main lens and a sensor one microlens focal length
     behind it. Light from an object point in focus meets on one microlens,
     which spreads it over the pixels behind it by direction: each pixel
@@ -6772,7 +6988,7 @@ def plenoptic_camera(ax, title=None):
 
 
 def subaperture_parallax(ax, title=None):
-    """Sketch of sub-aperture views (notebook 95, light field camera): the pixels at the same
+    """Sketch of sub-aperture views (notebook 616, light field camera): the pixels at the same
     place under every microlens see the scene through the same part of
     the aperture, they form one view. A point in focus (grey) is seen by
     all views on the same microlens; a point out of focus (here a near
@@ -6803,7 +7019,7 @@ def subaperture_parallax(ax, title=None):
 
 
 def light_field_refocus(ax, title=None):
-    """Sketch of refocusing (notebook 95, light field camera): a far point is imaged in front of
+    """Sketch of refocusing (notebook 616, light field camera): a far point is imaged in front of
     the microlenses; its rays meet in a virtual image plane and spread
     over several microlenses. Adding up the pixels that these rays reach,
     one from each view at a shifted position, gives the photograph a
@@ -6831,7 +7047,7 @@ def light_field_refocus(ax, title=None):
 
 
 def plenoptic_tradeoff(ax, title=None):
-    """Sketch of the trade-off of a plenoptic camera (notebook 95, light field camera): the same
+    """Sketch of the trade-off of a plenoptic camera (notebook 616, light field camera): the same
     sensor behind few large microlenses (many directions, few positions)
     or many small ones (many positions, few directions).
 
@@ -6865,7 +7081,7 @@ PLANET_COLOR = "#2a7ab9"
 
 
 def coronagraph_layout(ax, mask="lyot", dm=False, title=None):
-    """Sketch of a Lyot-style coronagraph (notebook 96, coronagraphs).
+    """Sketch of a Lyot-style coronagraph (notebook 904, coronagraphs).
 
     The telescope (drawn as a lens, its aperture is the entrance pupil)
     focuses the star onto a focal plane mask; a second lens images the pupil
@@ -6953,7 +7169,7 @@ def _sag(z_vertex, R, y):
 
 
 def telescope_layout(ax, kind="cassegrain", title=None):
-    """Sketch of a reflecting telescope (notebook 97, telescope zoo).
+    """Sketch of a reflecting telescope (notebook 900, telescope zoo).
 
     Parameters
     ----------
@@ -7069,7 +7285,7 @@ def telescope_layout(ax, kind="cassegrain", title=None):
 
 
 def segment_phasing_layout(ax, method="dfs", title=None):
-    """Sketch of the phasing of a segmented telescope (notebook 98, segmented mirrors).
+    """Sketch of the phasing of a segmented telescope (notebook 901, segmented mirrors).
 
     The segmented primary is drawn as a lens made of segments (one of them
     displaced: a piston error). A collimator forms an image of the pupil.
@@ -7157,7 +7373,7 @@ def segment_phasing_layout(ax, method="dfs", title=None):
 
 
 def lensing_geometry(ax, ring=False, title=None):
-    """Sketch of a thin gravitational lens (notebook 99, Einstein rings).
+    """Sketch of a thin gravitational lens (notebook 905, Einstein rings).
 
     The observer (left), the lens plane and the source plane; the rays of a
     point mass lens are bent in the lens plane by the angle alpha-hat and
@@ -7222,7 +7438,7 @@ def lensing_geometry(ax, ring=False, title=None):
 
 
 def sine_herschel_conditions(ax, kind="sine", title=None):
-    """Sketch of the sine condition or the Herschel condition (notebook 102, sine and Herschel conditions).
+    """Sketch of the sine condition or the Herschel condition (notebook 402, sine and Herschel conditions).
 
     A lens images the axial point P perfectly onto P'. kind="sine": the
     neighbouring point Q a small height eta above P is imaged onto Q' at
@@ -7291,7 +7507,7 @@ def sine_herschel_conditions(ax, kind="sine", title=None):
 
 
 def echelle_layout(ax, kind="instrument", title=None):
-    """Sketch of an echelle spectrograph (notebook 100).
+    """Sketch of an echelle spectrograph (notebook 914).
 
     Parameters
     ----------
@@ -7400,7 +7616,7 @@ def echelle_layout(ax, kind="instrument", title=None):
 
 def adc_layout(ax, kind="adc", title=None):
     """Sketch of atmospheric refraction or of an atmospheric dispersion
-    corrector (notebook 101, atmospheric dispersion corrector).
+    corrector (notebook 902, atmospheric dispersion corrector).
 
     Parameters
     ----------
@@ -7500,7 +7716,7 @@ def adc_layout(ax, kind="adc", title=None):
 
 
 def fresnel_interface(ax, theta=50.0, n1=1.0, n2=1.5, title=None):
-    """Sketch of a plane wave at an interface (notebooks 10 (interfaces and thin films) and 13 (stacks as transfer functions)): the
+    """Sketch of a plane wave at an interface (notebooks 200 (interfaces and thin films) and 202 (stacks as transfer functions)): the
     plane of incidence (the drawing plane) holds the incident, reflected and
     transmitted rays and the normal. s polarization is normal to it (dots,
     out of the drawing), p polarization lies in it (arrows across each ray).
@@ -7565,7 +7781,7 @@ def fresnel_interface(ax, theta=50.0, n1=1.0, n2=1.5, title=None):
 
 def kretschmann(ax, theta=68.0, title=None):
     """Sketch of surface plasmon resonance in the Kretschmann configuration
-    (notebook 59, FDTD metals and plasmons), not to scale: p-polarized light in a glass prism is
+    (notebook 221, FDTD metals and plasmons), not to scale: p-polarized light in a glass prism is
     totally reflected at a thin gold film; at the angle where the parallel
     wavenumber in the glass matches that of the surface plasmon on the
     water side, the evanescent field excites the plasmon and the reflected
@@ -7607,7 +7823,7 @@ def kretschmann(ax, theta=68.0, title=None):
 
 
 def yee_grid(ax, title=None):
-    """Sketch of the 2D Yee grid of the FDTD (notebook 57, FDTD basics) for the Ez
+    """Sketch of the 2D Yee grid of the FDTD (notebook 220, FDTD basics) for the Ez
     polarization: Ez on the cell corners, Hx (pointing along x) half a cell
     up, Hy (along y) half a cell to the right, so every curl in Maxwell's equations is a centred
     difference; on the right the leapfrog in time, E at whole steps and H
@@ -7662,7 +7878,7 @@ def yee_grid(ax, title=None):
 
 
 def lithography_scanner(ax, title=None):
-    """Sketch of an optical scanner for lithography (notebooks 31 (vectorial imaging in lithography) to 41 (telecentricity across the slit)):
+    """Sketch of an optical scanner for lithography (notebooks 800 (vectorial imaging in lithography) to 822 (telecentricity across the slit)):
     the illuminator shapes the source (sigma, poles, polarization) and lights
     a slit on the reticle; the projection lens images the reticle 4x reduced
     onto the resist on the wafer. Reticle and wafer move through the slit in
@@ -7712,7 +7928,7 @@ def lithography_scanner(ax, title=None):
 
 
 def tcc_overlap(ax, sigma=0.7, f1=0.75, f2=-0.6, title=None):
-    """Sketch of the transmission cross coefficient (notebook 34, Hopkins imaging and SOCS) in the
+    """Sketch of the transmission cross coefficient (notebook 802, Hopkins imaging and SOCS) in the
     pupil plane, in units of NA/lambda: a source point s lets the orders f1
     and f2 pass if both s + f1 and s + f2 lie in the pupil, i.e. if s lies in
     the pupil shifted by -f1 and in the one shifted by -f2. TCC(f1, f2) is
@@ -7754,7 +7970,7 @@ def tcc_overlap(ax, sigma=0.7, f1=0.75, f2=-0.6, title=None):
 
 
 def mask_3d(ax, title=None):
-    """Sketch of mask topography (notebooks 36 (rigorous mask), 37 (mask models compared) and 65 (FDTD mask for lithography)): the absorber is
+    """Sketch of mask topography (notebooks 810 (rigorous mask), 811 (mask models compared) and 812 (FDTD mask for lithography)): the absorber is
     about as thick as the wavelength, so the light near an edge is not just
     cut off as in the thin (Kirchhoff) mask model: oblique light is shadowed
     by the absorber walls, the edges diffract and the transmitted phase
@@ -7799,7 +8015,7 @@ def mask_3d(ax, title=None):
 
 
 def radiance_geometry(ax, title=None):
-    """Sketch of the definition of radiance (notebook 105, radiometry and photometry).
+    """Sketch of the definition of radiance (notebook 600, radiometry and photometry).
 
     A surface element dA sends the flux d^2 Phi into the small cone dOmega
     around a direction at the angle theta from its normal. Seen from that
@@ -7866,7 +8082,7 @@ def radiance_geometry(ax, title=None):
 
 
 def cos4_law(ax, title=None):
-    """Sketch of the cos^4 law of image irradiance (notebook 106, radiometry of images).
+    """Sketch of the cos^4 law of image irradiance (notebook 601, radiometry of images).
 
     A lens images a uniform Lambertian object at infinity. An off-axis
     image point at the field angle theta receives less light than the
@@ -7911,7 +8127,7 @@ def cos4_law(ax, title=None):
 
 
 # --------------------------------------------------------------------------
-# field tracing (notebook 109)
+# field tracing (notebook 460)
 # --------------------------------------------------------------------------
 
 FIELD_COLOR = "#d6604d"
@@ -8334,7 +8550,7 @@ def fibre_coupling(ax, lens="aspheric", title=None):
     _finish(ax, (-0.1, z_f + 2.1), (-1.25, 1.25), title)
 
 
-# ---------------------------------------------------------------- fibres (notebooks 115 (light in a fibre) to 120 (fibre link))
+# ---------------------------------------------------------------- fibres (notebooks 720 (light in a fibre) to 725 (fibre link))
 
 CORE = "#cfe3f3"
 CLADDING = "#eef4f8"
@@ -8362,7 +8578,7 @@ def _zigzag(z0, z1, y0, slope, a):
 
 
 def fibre_types(ax, title=None):
-    """Sketch of the three classic fibres (notebook 115, light in a fibre).
+    """Sketch of the three classic fibres (notebook 720, light in a fibre).
 
     For a step-index multimode, a graded-index multimode and a step-index
     single-mode fibre: the cross section, the index profile n(r) and rays
@@ -8429,7 +8645,7 @@ def fibre_types(ax, title=None):
 
 
 def fibre_acceptance(ax, n0=1.0, n1=1.48, n2=1.46, title=None):
-    """Sketch of the acceptance angle of a fibre (notebook 115, light in a fibre).
+    """Sketch of the acceptance angle of a fibre (notebook 720, light in a fibre).
 
     A ray from the medium n0 hits the flat end face at the angle theta_0,
     is refracted into the core and meets the core-cladding interface at
@@ -8490,7 +8706,7 @@ def fibre_acceptance(ax, n0=1.0, n1=1.48, n2=1.46, title=None):
 
 def skew_ray_end_view(ax, title=None):
     """Sketch of a meridional and a skew ray seen along the fibre axis
-    (notebook 115, light in a fibre).
+    (notebook 720, light in a fibre).
 
     The meridional ray passes through the axis and stays in one plane. The
     skew ray never meets the axis: its projection is a polygon of equal
@@ -8523,7 +8739,7 @@ def skew_ray_end_view(ax, title=None):
 
 def slab_transverse_resonance(ax, title=None):
     """Sketch of a ray in a slab waveguide and the transverse resonance
-    condition (notebook 116, fibre modes).
+    condition (notebook 721, fibre modes).
 
     A plane wave bounces between the two interfaces at the angle theta to
     the axis. After a round trip across the slab (thickness d) its phase has
@@ -8558,8 +8774,8 @@ def slab_transverse_resonance(ax, title=None):
 
 
 def dispersion_mechanisms(ax, title=None):
-    """Sketch of the three ways a pulse spreads in a fibre (notebooks 117 (dispersion in fibres)
-    and 118 (pulse broadening)).
+    """Sketch of the three ways a pulse spreads in a fibre (notebooks 722 (dispersion in fibres)
+    and 723 (pulse broadening)).
 
     Intermodal: the same wavelength in different modes (ray angles) takes
     different times. Chromatic: different wavelengths of the source travel
@@ -8586,7 +8802,7 @@ def dispersion_mechanisms(ax, title=None):
 
 
 def fibre_bragg_grating(ax, title=None):
-    """Sketch of a fibre Bragg grating (notebook 119, fibre Bragg gratings).
+    """Sketch of a fibre Bragg grating (notebook 724, fibre Bragg gratings).
 
     A periodic index modulation of period Lambda in the core reflects the
     narrow band around the Bragg wavelength lambda_B = 2 n_eff Lambda, where
@@ -8624,7 +8840,7 @@ def fibre_bragg_grating(ax, title=None):
 
 
 def fibre_link(ax, title=None):
-    """Sketch of a basic intensity modulated fibre link (notebook 120).
+    """Sketch of a basic intensity modulated fibre link (notebook 725).
 
     A laser driven by the bit pattern (directly or through an external
     modulator), connectors and splices, fibre spans, a photodiode (PIN or
@@ -8710,7 +8926,7 @@ RESONATORS = {"plane-parallel": (40.0, 40.0), "plane-concave": (np.inf, 4.0),
 def resonator_types(ax, kind="confocal", title=None):
     """Sketch of a two mirror resonator of length 2 with its Gaussian
     eigenmode (shaded, the radius w(z)), phase fronts that fit the mirrors
-    and the centres of curvature C1 and C2 of the mirrors (notebook 08, ABCD matrices).
+    and the centres of curvature C1 and C2 of the mirrors (notebook 111, ABCD matrices).
 
     Parameters
     ----------
@@ -8718,7 +8934,7 @@ def resonator_types(ax, kind="confocal", title=None):
     kind : str, optional
         "plane-parallel" (nearly flat mirrors, R = 20 L), "plane-concave"
         (R2 = 2 L), "confocal" (R = 1.02 L) or "concentric" (R = 0.52 L):
-        the four resonators of notebook 08 (ABCD matrices) in units of L/2.
+        the four resonators of notebook 111 (ABCD matrices) in units of L/2.
     title : str, optional
     """
 
@@ -8759,7 +8975,7 @@ def resonator_types(ax, kind="confocal", title=None):
 
 def resonator_unfolded(ax, R=3.0, L=1.6, round_trips=3, title=None):
     """Sketch of a two mirror resonator and the same resonator unfolded into
-    a periodic sequence of lenses with f = R/2 (notebook 08, ABCD matrices). One ray is
+    a periodic sequence of lenses with f = R/2 (notebook 111, ABCD matrices). One ray is
     traced through both: the bounces inside the resonator are the passes
     through the lenses, and one round trip is one period of the lens guide.
 
@@ -8814,7 +9030,7 @@ def resonator_unfolded(ax, R=3.0, L=1.6, round_trips=3, title=None):
 
 
 def folded_resonator(ax, theta=20.0, title=None):
-    """Sketch of a folded three mirror resonator (notebook 08, ABCD matrices): a plane end
+    """Sketch of a folded three mirror resonator (notebook 111, ABCD matrices): a plane end
     mirror M1, the distance d1 to a concave folding mirror hit at the angle
     of incidence theta, and the arm d to a second plane end mirror M2. The
     plane of the drawing is the tangential plane; the sagittal direction
@@ -8886,7 +9102,7 @@ def folded_resonator(ax, theta=20.0, title=None):
 
 
 # ---------------------------------------------------------------------------
-# spectroscopy (notebooks 110 (grating and prism spectrometers), 111 (Fourier transform spectroscopy), 113 (Fabry–Perot and filters), 114 (spectral lines and absorption) and 122 (imaging spectroscopy))
+# spectroscopy (notebooks 910 (grating and prism spectrometers), 911 (Fourier transform spectroscopy), 912 (Fabry–Perot and filters), 913 (spectral lines and absorption) and 915 (imaging spectroscopy))
 # ---------------------------------------------------------------------------
 
 _SPECTRUM = {"blue": "#3b5bdb", "green": "#2f9e44", "red": "#e03131"}
@@ -8956,7 +9172,7 @@ def _segment_hit(p, d, a, b):
 
 
 def spectrometer_layout(ax, kind="czerny_turner", title=None):
-    """Sketch of a dispersive spectrometer (notebook 110, grating and prism spectrometers).
+    """Sketch of a dispersive spectrometer (notebook 910, grating and prism spectrometers).
 
     Parameters
     ----------
@@ -9074,7 +9290,7 @@ def spectrometer_layout(ax, kind="czerny_turner", title=None):
 
 
 def fts_layout(ax, kind="michelson", title=None):
-    """Sketch of a Fourier transform spectrometer (notebook 111, Fourier transform spectroscopy).
+    """Sketch of a Fourier transform spectrometer (notebook 911, Fourier transform spectroscopy).
 
     Parameters
     ----------
@@ -9166,7 +9382,7 @@ def fts_layout(ax, kind="michelson", title=None):
 
 
 def fabry_perot_layout(ax, kind="etalon", title=None):
-    """Sketch of a Fabry-Perot etalon or a Lyot filter (notebook 113, Fabry–Perot and filters).
+    """Sketch of a Fabry-Perot etalon or a Lyot filter (notebook 912, Fabry–Perot and filters).
 
     Parameters
     ----------
@@ -9258,7 +9474,7 @@ def fabry_perot_layout(ax, kind="etalon", title=None):
 
 def absorption_layout(ax, kind="cell", title=None):
     """Sketch of an absorption measurement or of the rotational structure of
-    a vibrational band (notebook 114, spectral lines and absorption).
+    a vibrational band (notebook 913, spectral lines and absorption).
 
     Parameters
     ----------
@@ -9352,7 +9568,7 @@ def absorption_layout(ax, kind="cell", title=None):
 
 
 def imaging_spectrometer_layout(ax, kind="pushbroom", title=None):
-    """Sketch of an imaging spectrometer (notebook 122, imaging spectroscopy).
+    """Sketch of an imaging spectrometer (notebook 915, imaging spectroscopy).
 
     Parameters
     ----------
@@ -9512,7 +9728,7 @@ def imaging_spectrometer_layout(ax, kind="pushbroom", title=None):
 
 
 # --------------------------------------------------------------------------
-# AR/VR and head-up displays (notebooks 123 (AR waveguide combiners) to 126 (head-up displays))
+# AR/VR and head-up displays (notebooks 920 (AR waveguide combiners) to 923 (head-up displays))
 # --------------------------------------------------------------------------
 
 AR_IMAGE = "#2f9e44"
@@ -9539,7 +9755,7 @@ def _eye_icon(ax, z, y, size=0.35, facing="left", zorder=6):
 
 
 def waveguide_combiner(ax, kind="side", title=None):
-    """Sketch of a diffractive waveguide combiner (notebook 123, AR waveguide combiners).
+    """Sketch of a diffractive waveguide combiner (notebook 920, AR waveguide combiners).
 
     Parameters
     ----------
@@ -9638,7 +9854,7 @@ def waveguide_combiner(ax, kind="side", title=None):
 
 
 def volume_grating_layout(ax, kind="transmission", title=None):
-    """Sketch of a thick volume holographic grating (notebook 124, volume holographic gratings).
+    """Sketch of a thick volume holographic grating (notebook 921, volume holographic gratings).
 
     Parameters
     ----------
@@ -9706,7 +9922,7 @@ def volume_grating_layout(ax, kind="transmission", title=None):
 
 
 def pancake_lens(ax, ghost=True, title=None):
-    """Sketch of a pancake (polarization folded) VR lens (notebook 125, pancake lenses).
+    """Sketch of a pancake (polarization folded) VR lens (notebook 922, pancake lenses).
 
     Display with a polarizer and a quarter wave plate (circular light), a
     curved half mirror, a quarter wave plate and a reflective polarizer;
@@ -9768,7 +9984,7 @@ def pancake_lens(ax, ghost=True, title=None):
 
 
 def hud_layout(ax, kind="layout", title=None):
-    """Sketch of a windshield head-up display (notebook 126, head-up displays).
+    """Sketch of a windshield head-up display (notebook 923, head-up displays).
 
     Parameters
     ----------
@@ -10088,7 +10304,7 @@ def progressive_lens_layout(ax, view="front", title=None):
 
 
 # --------------------------------------------------------------------------
-# 3D sensing and LiDAR (notebooks 130, time-of-flight LiDAR, to 133, triangulation and
+# 3D sensing and LiDAR (notebooks 930, time-of-flight LiDAR, to 133, triangulation and
 # structured light)
 # --------------------------------------------------------------------------
 
@@ -10108,7 +10324,7 @@ def _pulse(ax, z, y, width=0.5, height=0.35, color=NIR, sigma=0.06):
 
 
 def lidar_layout(ax, kind="tof", title=None):
-    """Sketch of a LiDAR (notebooks 130, time-of-flight LiDAR, and 131,
+    """Sketch of a LiDAR (notebooks 930, time-of-flight LiDAR, and 931,
     FMCW LiDAR).
 
     Parameters
@@ -10209,7 +10425,7 @@ def lidar_layout(ax, kind="tof", title=None):
 
 
 def beam_scanner(ax, kind="galvo", title=None):
-    """Sketch of a beam scanner (notebook 132, beam scanning).
+    """Sketch of a beam scanner (notebook 932, beam scanning).
 
     Parameters
     ----------
@@ -10311,7 +10527,7 @@ def beam_scanner(ax, kind="galvo", title=None):
 
 
 def scan_lens_layout(ax, kind="ftheta", title=None):
-    """Sketch of a scan lens behind a scanner (notebook 149, scan lenses).
+    """Sketch of a scan lens behind a scanner (notebook 434, scan lenses).
 
     Parameters
     ----------
@@ -10420,7 +10636,7 @@ def scan_lens_layout(ax, kind="ftheta", title=None):
 
 def structured_light_layout(ax, kind="triangulation", title=None):
     """Sketch of a triangulation sensor
-    (notebook 133, triangulation and structured light).
+    (notebook 933, triangulation and structured light).
 
     Parameters
     ----------
@@ -10524,8 +10740,8 @@ def _beam_element(ax, z, y, angle, size, color, text=None, text_offset=(0.0, 0.0
 
 def metrology_layout(ax, kind="csi", title=None):
     """Sketch of a surface or thin film metrology instrument (notebooks
-    134, coherence scanning interferometry, 135, ellipsometry, 136,
-    scatterometry, and 137, deflectometry).
+    504, coherence scanning interferometry, 520, ellipsometry, 521,
+    scatterometry, and 512, deflectometry).
 
     Parameters
     ----------
@@ -10749,7 +10965,7 @@ def _ray(ax, pts, color=LASER, lw=1.4, arrow_at=None, ls="-", zorder=5):
 
 
 def crystal_optics_layout(ax, kind="calcite", title=None):
-    """Sketch of crystal optics and polarization devices (notebook 138,
+    """Sketch of crystal optics and polarization devices (notebook 211,
     crystal optics).
 
     Parameters
@@ -10864,8 +11080,8 @@ def crystal_optics_layout(ax, kind="calcite", title=None):
 
 def modulator_layout(ax, kind="pockels", title=None):
     """Sketch of an electro-optic, liquid crystal or acousto-optic light
-    modulator (notebooks 139, electro-optic modulators, 140, liquid
-    crystals, and 141, acousto-optics).
+    modulator (notebooks 212, electro-optic modulators, 213, liquid
+    crystals, and 214, acousto-optics).
 
     Parameters
     ----------
@@ -11031,7 +11247,7 @@ def _mirror_block(ax, z, h, width=0.18, color="0.3", text=None, text_y=None, fon
 
 def laser_layout(ax, kind="end_pumped", title=None):
     """Sketch of laser level schemes and layouts (notebooks
-    142 (laser fundamentals), 143 (Q-switching and mode-locking) and 144 (laser diodes)).
+    700 (laser fundamentals), 702 (Q-switching and mode-locking) and 703 (laser diodes)).
 
     Parameters
     ----------
@@ -11170,7 +11386,7 @@ def _photon(ax, z0, y0, z1, y1, color, n_waves=3.0, amplitude=0.07, lw=1.2, zord
 
 
 def detector_layout(ax, kind="pin", title=None):
-    """Sketch of photodetectors and photon experiments (notebook 148,
+    """Sketch of photodetectors and photon experiments (notebook 730,
     detectors and photon statistics).
 
     Parameters
@@ -11282,7 +11498,7 @@ def _kinoform_plate(ax, z0, h, n_zones, depth, thickness, side=1.0, color=GLASS,
 
 def hybrid_lens_layout(ax, kind="hybrid", title=None):
     """Sketch of diffractive and hybrid lenses
-    (notebook 151, hybrid diffractive lenses).
+    (notebook 422, hybrid diffractive lenses).
 
     Parameters
     ----------
@@ -11397,7 +11613,7 @@ def hybrid_lens_layout(ax, kind="hybrid", title=None):
                          "'sweatt' or 'orders'")
 
 
-# ------------------ notebook 152, litho stochastics, flare and focus blur
+# ------------------ notebook 832, litho stochastics, flare and focus blur
 
 LITHO_COLORS = {"photon": "#7b4fb3", "acid": "#d6604d", "quencher": "#2a7ab9",
                 "resist": "#f2e3b3", "resist_edge": "#a88a3c", "substrate": "#9a9a9a",
@@ -11417,7 +11633,7 @@ def _rough_edge(y, x0, amplitude, seed, smooth=6):
 
 def litho_stochastics_layout(ax, kind="shot_noise", title=None):
     """Sketch of stochastic effects, flare and focus blur in lithography
-    (notebook 152, litho stochastics, flare and focus blur).
+    (notebook 832, litho stochastics, flare and focus blur).
 
     Parameters
     ----------
@@ -11589,7 +11805,7 @@ def litho_stochastics_layout(ax, kind="shot_noise", title=None):
                          "'focus_blur'")
 
 
-# ------------------ notebook 153, multi-configuration optimization
+# ------------------ notebook 411, multi-configuration optimization
 
 MULTICONFIG_COLORS = {"shared": "#2a7ab9", "config": ("#d6604d", "#5aa469", "#8e5ba8"),
                       "merit": "#e0a000", "zero": "#f4f4f2"}
@@ -11597,7 +11813,7 @@ MULTICONFIG_COLORS = {"shared": "#2a7ab9", "config": ("#d6604d", "#5aa469", "#8e
 
 def multiconfig_layout(ax, kind="configurations", title=None):
     """Sketch of the optimization of several configurations of one lens
-    (notebook 153, multi-configuration optimization).
+    (notebook 411, multi-configuration optimization).
 
     Parameters
     ----------
@@ -11727,8 +11943,8 @@ EUV_COLORS = {"mo": "#5a6f8f", "si": "#e8d7a8", "ru": "#b07a3a", "absorber": "#3
 def euv_layout(ax, kind="multilayer", title=None):
     """Sketches of EUV optics.
 
-    Used in notebooks 156 (EUV multilayers and reflective masks) and
-    157 (EUV projector and pupil).
+    Used in notebooks 840 (EUV multilayers and reflective masks) and
+    841 (EUV projector and pupil).
 
     Parameters
     ----------
@@ -11835,3 +12051,2337 @@ def euv_layout(ax, kind="multilayer", title=None):
         _finish(ax, (-0.45, 0.95), (-0.36, 0.36), title)
     else:
         raise ValueError("unknown kind {!r}".format(kind))
+
+
+# ------------------ notebook 462, local plane interface approximation
+
+
+def _surface_hits(h_fun, dh_fun, z0, y, d=np.array([1.0, 0.0]), n1=1.5, n2=1.0):
+    """Ray (z0, y) along d meets z = h_fun(y) (fixed point iteration);
+    returns the hit point, the unit normal (towards -z) and the refracted
+    direction."""
+    p = np.array([z0, y], dtype=float)
+    s = 0.0
+    for _ in range(50):
+        q = p + s*d
+        s = s + (h_fun(q[1]) - q[0])/(d[0] - dh_fun(q[1])*d[1])
+    q = p + s*d
+    nrm = np.array([-1.0, dh_fun(q[1])])
+    nrm = nrm/np.linalg.norm(nrm)
+    k = 1 - (n1/n2)**2*(1 - np.dot(nrm, d)**2)
+    d2 = _refract(d, nrm, n1, n2) if k > 0 else None
+    return q, nrm, d2
+
+
+def lpia_principle(ax, kind="lpia", title=None):
+    """Sketch of a structured interface (glass on the left, air on the
+    right, light along z) in the thin element approximation (kind="tea":
+    the rays cross the profile straight and get its optical thickness as a
+    phase in one plane) or in the local plane interface approximation
+    (kind="lpia": every local plane wave is refracted at the tangent plane
+    where it meets the surface, with the Fresnel coefficients of that
+    plane, and goes straight on to an output plane behind the profile).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    kind : {"lpia", "tea"}, optional
+    title : str, optional
+    """
+
+    mpatches = _patches()
+    P, d = 2.0, 0.55
+    h_fun = lambda y: d/2*(1 + np.cos(2*np.pi*y/P))
+    dh_fun = lambda y: -d/2*2*np.pi/P*np.sin(2*np.pi*y/P)
+    ys = np.linspace(-2.1, 2.1, 300)
+    z_in, z_out, z_end = -1.6, d + 0.05, 2.3
+    poly = np.r_[np.c_[np.full(2, z_in - 0.4), [-2.1, 2.1]][::-1], np.c_[h_fun(ys), ys]]
+    poly = np.r_[np.c_[h_fun(ys), ys], [[z_in - 0.4, 2.1], [z_in - 0.4, -2.1]]]
+    ax.add_patch(mpatches.Polygon(poly, closed=True, facecolor=GLASS, edgecolor="none", zorder=1))
+    ax.plot(h_fun(ys), ys, color=EDGE, lw=1.6, zorder=3)
+    label(ax, z_in - 0.15, -2.35, "glass, $n$", fontsize=9, ha="left")
+    label(ax, 1.9, -2.35, "air", fontsize=9)
+    y_rays = np.linspace(-1.75, 1.75, 9)
+    if kind == "tea":
+        ax.plot([0.0, 0.0], [-2.1, 2.1], color=FIELD_COLOR, lw=2.2, zorder=4)
+        label(ax, -0.2, 2.35, "one plane:\n$t = e^{ik_0(n-1)h}$", fontsize=8, color=FIELD_COLOR,
+              va="bottom")
+        for y in y_rays:
+            ax.plot([z_in, z_end - 0.1], [y, y], color=RAY_COLOR, lw=1.0, zorder=3)
+            ax.annotate("", xy=(z_end, y), xytext=(z_in, y),
+                        arrowprops=dict(arrowstyle="-|>", color=RAY_COLOR, lw=1.0), zorder=3)
+        label(ax, 1.45, -2.65, "no deflection,\nno angle dependence", fontsize=8, color="0.35",
+              va="top")
+    else:
+        for y in y_rays:
+            q, nrm, d2 = _surface_hits(h_fun, dh_fun, z_in, y)
+            t = np.array([-nrm[1], nrm[0]])
+            ax.plot([q[0] - 0.35*t[0], q[0] + 0.35*t[0]], [q[1] - 0.35*t[1], q[1] + 0.35*t[1]],
+                    color="0.25", lw=1.6, zorder=4)
+            ax.plot([z_in, q[0]], [y, y], color=RAY_COLOR, lw=1.0, zorder=3)
+            s = (z_end - q[0])/d2[0]
+            ax.annotate("", xy=q + s*d2, xytext=q,
+                        arrowprops=dict(arrowstyle="-|>", color=RAY_COLOR, lw=1.0), zorder=3)
+        ax.plot([z_out, z_out], [-2.1, 2.1], color="0.35", lw=1.0, ls="--", zorder=2)
+        label(ax, z_out + 0.05, 2.35, "output plane:\nray field summation", fontsize=8,
+              va="bottom", ha="left", color="0.3")
+        label(ax, -0.9, 2.35, "tangent planes:\nSnell, $t_s$, $t_p$", fontsize=8, va="bottom",
+              color="0.25")
+    ax.plot([z_in, z_in], [-2.1, 2.1], color="0.55", lw=0.8, ls=":", zorder=2)
+    label(ax, z_in, -2.6, "input field", fontsize=8, color="0.4")
+    _finish(ax, (z_in - 0.45, z_end + 0.15), (-2.8, 3.05), title)
+
+
+def lpia_output_plane(ax, plane="behind", title=None):
+    """Sketch of a strongly focusing interface (glass on the left) and two
+    choices of the output plane of the LPIA step. plane="behind": the
+    refracted rays are carried geometrically to a plane behind the surface
+    and cross on the way (geometrical optics fails at the caustic).
+    plane="input": the transmitted field is carried back to the input plane
+    (virtual rays that diverge backwards, nothing crosses), and the
+    spectrum of plane waves takes it forward through the caustic.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    plane : {"behind", "input"}, optional
+    title : str, optional
+    """
+
+    mpatches = _patches()
+    R, n = 1.6, 1.5
+    z_in = 0.0
+    zc = z_in + 0.25
+    h_fun = lambda y: zc + np.sqrt(np.maximum(R**2 - y**2, 0.0))
+    dh_fun = lambda y: -y/np.sqrt(np.maximum(R**2 - y**2, 1E-9))
+    ys = np.linspace(-1.35, 1.35, 200)
+    poly = np.r_[np.c_[h_fun(ys), ys], [[z_in - 0.3, 1.35], [z_in - 0.3, -1.35]]]
+    ax.add_patch(mpatches.Polygon(poly, closed=True, facecolor=GLASS, edgecolor="none", zorder=1))
+    ax.plot(h_fun(ys), ys, color=EDGE, lw=1.6, zorder=3)
+    z_v = zc + R
+    rays = []
+    for y in np.linspace(-0.9, 0.9, 9):
+        q, nrm, d2 = _surface_hits(h_fun, dh_fun, z_in, y, n1=n, n2=1.0)
+        rays.append((y, q, d2))
+        ax.plot([z_in, q[0]], [y, y], color=RAY_COLOR, lw=1.0, zorder=3)
+    if plane == "behind":
+        z_o = z_v + 2.0
+        for y, q, d2 in rays:
+            s = (z_o - q[0])/d2[0]
+            ax.plot([q[0], q[0] + s*d2[0]], [q[1], q[1] + s*d2[1]], color=RAY_COLOR, lw=1.0,
+                    zorder=3)
+        ax.plot([z_o, z_o], [-1.5, 1.5], color="0.35", lw=1.2, ls="--", zorder=4)
+        label(ax, z_o, 1.75, "output plane", fontsize=8, color="0.3")
+        # where the outermost rays cross the axis
+        y, q, d2 = rays[0]
+        s = -q[1]/d2[1]
+        zx = q[0] + s*d2[0]
+        ax.plot(zx, 0.0, "x", color=STRAY, ms=9, mew=2, zorder=5)
+        label(ax, zx, -1.75, "rays cross:\ngeometrical optics fails", fontsize=8, color=STRAY,
+              va="top")
+        z_lim = z_o + 0.4
+    else:
+        z_o = z_in
+        for y, q, d2 in rays:
+            s = (z_o - q[0])/d2[0]
+            ax.plot([q[0], q[0] + s*d2[0]], [q[1], q[1] + s*d2[1]], color=RAY_COLOR, lw=0.9,
+                    ls=":", zorder=3)
+            ax.plot([q[0], q[0] + 0.35/d2[0]*d2[0]], [q[1], q[1] + 0.35/d2[0]*d2[1]],
+                    color=RAY_COLOR, lw=1.0, zorder=3)
+        ax.add_patch(mpatches.Rectangle((z_o, -1.5), z_v + 2.4 - z_o, 3.0, facecolor=WAVE_COLOR,
+                                        alpha=0.08, edgecolor="none", zorder=0))
+        ax.plot([z_o, z_o], [-1.5, 1.5], color="0.35", lw=1.2, ls="--", zorder=4)
+        label(ax, z_o, 1.75, "output plane = input plane\n(virtual rays, dotted)", fontsize=8,
+              color="0.3", va="bottom")
+        label(ax, z_v + 1.3, -1.75, "Propagate (spectrum of plane\nwaves) through the caustic",
+              fontsize=8, color=WAVE_COLOR, va="top")
+        z_lim = z_v + 2.4
+    label(ax, z_in + 0.3, -1.2, "glass", fontsize=8, ha="left")
+    _finish(ax, (z_in - 0.35, z_lim), (-2.45, 2.35), title)
+
+
+def rod_lens_lpia_chain(ax, title=None):
+    """Sketch of the LPIA chain through a dielectric rod: the front surface
+    (LocalPlaneInterface, output plane just behind it), the spectrum of
+    plane waves through the glass to the axis, the back surface with its
+    output plane back on the axis, and the spectrum of plane waves through
+    the focus to the observation plane.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mpatches = _patches()
+    a, n = 1.0, 1.5
+    t = np.linspace(0, 2*np.pi, 200)
+    ax.add_patch(mpatches.Polygon(np.c_[a*np.cos(t), a*np.sin(t)], closed=True,
+                                  facecolor=GLASS, edgecolor=EDGE, lw=1.2, zorder=2))
+    z_obs = 2.1
+    for h in np.linspace(-0.6, 0.6, 9):
+        z1 = -np.sqrt(a**2 - h**2)
+        p1 = np.array([z1, h])
+        d1 = _refract(np.array([1.0, 0.0]), p1/a, 1.0, n)
+        s = -2*np.dot(p1, d1)
+        p2 = p1 + s*d1
+        d2 = _refract(d1, -p2/a, n, 1.0)
+        s3 = (z_obs - p2[0])/d2[0]
+        ax.plot([-1.6, z1], [h, h], color=RAY_COLOR, lw=0.9, zorder=3)
+        ax.plot([p1[0], p2[0]], [p1[1], p2[1]], color=RAY_COLOR, lw=0.9, zorder=3)
+        ax.plot([p2[0], p2[0] + s3*d2[0]], [p2[1], p2[1] + s3*d2[1]], color=RAY_COLOR, lw=0.9,
+                zorder=3)
+    z_f1 = -np.sqrt(a**2 - 0.6**2)
+    for z, text in ((-a, "input\n$z=-a$"), (z_f1 + 0.02, None), (0.0, "axis"),
+                    (z_obs, "observation\nplane")):
+        ax.plot([z, z], [-1.25, 1.25], color="0.4", lw=1.0, ls="--", zorder=4)
+        if text:
+            label(ax, z, -1.35, text, fontsize=8, va="top", color="0.3")
+    ax.add_patch(mpatches.Rectangle((z_f1 + 0.02, -1.25), -z_f1 - 0.02, 2.5, facecolor=WAVE_COLOR,
+                                    alpha=0.10, edgecolor="none", zorder=1))
+    ax.add_patch(mpatches.Rectangle((0.0, -1.25), z_obs, 2.5, facecolor=WAVE_COLOR, alpha=0.06,
+                                    edgecolor="none", zorder=0))
+    y_box = 1.75
+    boxes = ((-1.0, 0.6, "LPIA\nfront", RAY_COLOR), (-0.35, 0.45, "SPW", WAVE_COLOR),
+             (0.55, 0.6, "LPIA\nback", RAY_COLOR), (1.6, 0.45, "SPW", WAVE_COLOR))
+    for z, w, text, color in boxes:
+        _operator_box(ax, z, y_box, text, color, width=w, height=0.5, fontsize=8)
+    for (z0, w0, _, _), (z1, w1, _, _) in zip(boxes[:-1], boxes[1:]):
+        ax.annotate("", xy=(z1 - w1/2 - 0.02, y_box), xytext=(z0 + w0/2 + 0.02, y_box),
+                    arrowprops=dict(arrowstyle="-|>", color="0.4", lw=0.8), zorder=6)
+    _finish(ax, (-1.65, 2.6), (-2.0, 2.15), title)
+
+
+def plano_convex_orientation(ax, face="front", title=None):
+    """Sketch of a plano-convex lens focusing a collimated beam, with the
+    curved face towards the light (face="front", the refraction shared by
+    both faces, little spherical aberration) or behind (face="back", all
+    the refraction at the curved face, the marginal rays focus much
+    shorter). Rays are traced exactly.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    face : {"front", "back"}, optional
+    title : str, optional
+    """
+
+    mpatches = _patches()
+    R, n, half, base = 2.0, 1.5, 1.0, 0.08
+    sag = R - np.sqrt(R**2 - half**2)
+    t_c = sag + base
+    ys = np.linspace(-half, half, 200)
+    if face == "front":
+        curve = np.c_[R - np.sqrt(R**2 - ys**2), ys]
+        poly = np.r_[curve, [[t_c, half], [t_c, -half]]]
+        surfaces = [("sphere", 0.0), ("plane", t_c)]
+    else:
+        curve = np.c_[t_c - (R - np.sqrt(R**2 - ys**2)), ys]
+        poly = np.r_[[[0.0, -half], [0.0, half]], curve[::-1]]
+        surfaces = [("plane", 0.0), ("sphere", t_c)]
+    ax.add_patch(mpatches.Polygon(poly, closed=True, facecolor=GLASS, edgecolor=EDGE, lw=1.2,
+                                  zorder=2))
+    f = R/(n - 1)
+    z_end = t_c + f + 0.8
+    for y in np.linspace(-0.9, 0.9, 11):
+        p, d = np.array([-0.8, y]), np.array([1.0, 0.0])
+        pts = [p]
+        media = [(1.0, n), (n, 1.0)]
+        for (kind, z_s), (n1, n2) in zip(surfaces, media):
+            if kind == "plane":
+                s = (z_s - p[0])/d[0]
+                q = p + s*d
+                nrm = np.array([-1.0, 0.0])
+            else:
+                # sphere with its vertex at z_s, convex towards the light
+                # (front) or towards the image (back)
+                c = np.array([z_s + R, 0.0]) if face == "front" else np.array([z_s - R, 0.0])
+                o = p - c
+                b = np.dot(o, d)
+                disc = b**2 - (np.dot(o, o) - R**2)
+                s = -b - np.sqrt(disc) if face == "front" else -b + np.sqrt(disc)
+                q = p + s*d
+                nrm = (q - c)/R
+                if np.dot(nrm, d) > 0:
+                    nrm = -nrm
+            d = _refract(d, nrm, n1, n2)
+            p = q
+            pts.append(p)
+        s = (z_end - p[0])/d[0]
+        pts.append(p + s*d)
+        pts = np.array(pts)
+        marginal = abs(y) > 0.8
+        ax.plot(pts[:, 0], pts[:, 1], color=STRAY if marginal else RAY_COLOR, lw=0.9, zorder=3)
+        if marginal and y < 0:
+            z_m = p[0] - p[1]*d[0]/d[1]          # where the marginal ray crosses the axis
+    ax.plot(z_m, 0.0, "x", color=STRAY, ms=7, mew=1.8, zorder=5)
+    ax.plot([z_m, z_m], [0.08, 0.95], color=STRAY, lw=0.6, zorder=1)
+    label(ax, z_m, 1.0, "marginal\nfocus", fontsize=8, va="bottom", color=STRAY)
+    z_f = t_c + (f - t_c/n if face == "front" else f)    # paraxial back focal distance
+    ax.plot([z_f, z_f], [-0.9, 0.9], color="0.45", lw=0.8, ls=":", zorder=1)
+    label(ax, z_f, -1.05, "paraxial focus", fontsize=8, va="top", color="0.35")
+    label(ax, 0.3, 1.45, "curved face towards the light" if face == "front"
+          else "flat face towards the light", fontsize=9, va="bottom")
+    _finish(ax, (-0.85, z_end + 0.05), (-1.35, 1.85), title)
+
+
+def relief_grating_orders(ax, kind="sinusoidal", title=None):
+    """Sketch of a surface relief grating etched into glass (light from the
+    glass at normal incidence) and its transmitted orders: a sinusoidal
+    profile (several orders) or a blazed sawtooth of depth lambda/(n - 1)
+    (ideally all light in order +1).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    kind : {"sinusoidal", "blazed"}, optional
+    title : str, optional
+    """
+
+    mpatches = _patches()
+    P, d = 1.0, 0.35
+    ys = np.linspace(-2.0, 2.0, 600)
+    if kind == "blazed":
+        prof = d*np.mod(ys + 2.0, P)/P
+    else:
+        prof = d/2*(1 + np.cos(2*np.pi*ys/P))
+    poly = np.r_[np.c_[prof, ys], [[-1.6, 2.0], [-1.6, -2.0]]]
+    ax.add_patch(mpatches.Polygon(poly, closed=True, facecolor=GLASS, edgecolor="none", zorder=1))
+    ax.plot(prof, ys, color=EDGE, lw=1.4, zorder=3)
+    for y in np.linspace(-1.5, 1.5, 7):
+        ax.plot([-1.5, -0.32], [y, y], color=RAY_COLOR, lw=0.9)
+        ax.annotate("", xy=(-0.25, y), xytext=(-1.5, y),
+                    arrowprops=dict(arrowstyle="-|>", color=RAY_COLOR, lw=0.9))
+    label(ax, -1.05, -2.25, "plane wave\nin the glass", fontsize=8, va="top")
+    orders = (-1, 0, 1, 2) if kind == "sinusoidal" else (1,)
+    widths = {-1: 1.6, 0: 0.8, 1: 1.6, 2: 1.2} if kind == "sinusoidal" else {1: 2.6}
+    sin1 = 0.35
+    for m in orders:
+        s = m*sin1
+        c = np.sqrt(1 - s**2)
+        ax.plot([d + 0.3, d + 0.3 + 1.8*c], [0.0, 1.8*s], color=WAVE_COLOR, lw=widths[m])
+        ax.annotate("", xy=(d + 0.3 + 1.9*c, 1.9*s), xytext=(d + 0.3, 0.0),
+                    arrowprops=dict(arrowstyle="-|>", color=WAVE_COLOR, lw=widths[m]))
+        label(ax, d + 0.3 + 2.15*c, 2.15*s, "{:+d}".format(m) if m else "0", fontsize=9,
+              color=WAVE_COLOR)
+    label(ax, 0.17, 2.2, "period $\\Lambda$, depth $d$", fontsize=8, va="bottom")
+    label(ax, 2.0, -2.25, "transmitted orders\n$\\sin\\theta_m = m\\lambda/\\Lambda$", fontsize=8,
+          va="top", color=WAVE_COLOR)
+    _finish(ax, (-1.65, 2.9), (-2.85, 2.6), title)
+
+
+def polishing_layout(ax, kind="tool", title=None):
+    """Sketches of sub-aperture polishing and the errors it leaves (all
+    proportions exaggerated).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    kind : {"tool", "paths", "ripple", "edge"}, optional
+        "tool": a bonnet tool on a spindle polishes an asphere in a small
+        contact spot whose removal profile is the tool influence function
+        (TIF). "paths": raster and spiral tool paths in a top view of the
+        surface, with the pitch p. "ripple": the removal of neighbouring
+        tracks (Gaussian TIF of width w, pitch p) adds up to a mean removal
+        with a periodic residual. "edge": a tool that overhangs the rim
+        presses harder on the remaining contact area and turns the edge
+        down.
+    title : str, optional
+    """
+
+    mpatches = _patches()
+    tool_color, removal_color = "#e0a000", "#c0392b"
+    if kind == "tool":
+        z = np.linspace(-2.6, 2.6, 300)
+        top = 1.0 - 0.11*z**2
+        ax.add_patch(mpatches.Polygon(np.r_[np.c_[z, top], [[2.6, -0.4], [-2.6, -0.4]]], closed=True,
+                                      facecolor=GLASS, edgecolor=EDGE, lw=1.2, zorder=2))
+        z0 = 0.9
+        y0 = 1.0 - 0.11*z0**2
+        nz, ny = 0.22*z0, 1.0
+        nn = np.hypot(nz, ny)
+        nz, ny = nz/nn, ny/nn
+        rb = 0.55
+        cz, cy = z0 + rb*nz, y0 + rb*ny
+        ax.add_patch(mpatches.Circle((cz, cy), rb, facecolor=tool_color, edgecolor="0.3", lw=1,
+                                     zorder=4))
+        # spindle, tilted by the precession angle against the local normal
+        a = np.radians(20.0)
+        sz, sy = nz*np.cos(a) - ny*np.sin(a), nz*np.sin(a) + ny*np.cos(a)
+        ax.plot([cz, cz + 1.4*sz], [cy, cy + 1.4*sy], color="0.3", lw=7, solid_capstyle="butt",
+                zorder=3)
+        label(ax, cz + 1.55*sz + 0.1, cy + 1.55*sy, "spindle (precessed)", fontsize=8, ha="left")
+        label(ax, cz + 0.75, cy - 0.05, "bonnet", fontsize=8, ha="left")
+        # contact spot
+        zz = np.linspace(z0 - 0.3, z0 + 0.3, 40)
+        ax.plot(zz, 1.0 - 0.11*zz**2 - 0.015, color=removal_color, lw=3, zorder=5)
+        arrow(ax, z0 - 0.7, y0 + 0.45, z0 - 1.9, y0 + 0.45 + 0.11*(z0**2 - (z0 - 1.2)**2),
+              color="0.25", text="traverse along\nthe tool path", text_pos=(z0 - 1.6, y0 + 1.0),
+              fontsize=8)
+        # TIF below the part
+        u = np.linspace(-0.9, 0.9, 200)
+        ax.plot(z0 + u, -0.75 - 0.45*np.exp(-u**2/(2*0.22**2)), color=removal_color, lw=1.4)
+        ax.plot(z0 + u, -0.75 + 0*u, color="0.5", lw=0.6)
+        label(ax, z0 + 1.05, -1.0, "removal profile of the spot\n(tool influence function,\n"
+              "FWHM $w$)", fontsize=8, ha="left", color=removal_color)
+        label(ax, -1.6, 0.25, "asphere", fontsize=9)
+        _finish(ax, (-2.8, 4.0), (-1.5, 3.4), title)
+    elif kind == "paths":
+        t = np.linspace(0, 2*np.pi, 200)
+        for zc, name in ((-1.4, "raster"), (1.4, "spiral")):
+            ax.add_patch(mpatches.Circle((zc, 0), 1.15, facecolor=GLASS, edgecolor=EDGE, lw=1.2))
+            if name == "raster":
+                ys = np.arange(-1.05, 1.06, 0.15)
+                pts = []
+                for k, y in enumerate(ys):
+                    h = np.sqrt(max(1.15**2 - y**2, 0)) - 0.05
+                    seg = [(zc - h, y), (zc + h, y)]
+                    pts += seg if k % 2 == 0 else seg[::-1]
+                pts = np.array(pts)
+                ax.plot(pts[:, 0], pts[:, 1], color=tool_color, lw=1.1)
+                arrow(ax, zc + 1.3, ys[6], zc + 1.3, ys[7], color="0.2", style="<|-|>")
+                label(ax, zc + 1.45, 0.5*(ys[6] + ys[7]), "$p$", fontsize=9, ha="left")
+            else:
+                th = np.linspace(0, 7*2*np.pi, 1500)
+                r = 1.1*(1 - th/th[-1])
+                ax.plot(zc + r*np.cos(th), r*np.sin(th), color=tool_color, lw=1.1)
+                arrow(ax, zc + 0.943, 0.0, zc + 1.1, 0.0, color="0.2", style="<|-|>")
+                label(ax, zc + 1.02, 0.12, "$p$", fontsize=9, va="bottom")
+            label(ax, zc, -1.35, name, fontsize=9, va="top")
+        _finish(ax, (-2.8, 3.0), (-1.7, 1.35), title)
+    elif kind == "ripple":
+        p, w = 1.0, 0.9
+        s = w/(2*np.sqrt(2*np.log(2)))
+        x = np.linspace(-3.2, 3.2, 800)
+        total = 0*x
+        for k in range(-6, 7):
+            g = 0.55*np.exp(-(x - k*p)**2/(2*s**2))
+            total += g
+            if abs(k) <= 2:
+                ax.plot(x, -g, color=removal_color, lw=0.8, ls="--")
+        mean = total[(x > -2) & (x < 2)].mean()
+        ax.plot(x, 0*x, color="0.5", lw=0.8)
+        ax.plot(x, -total, color=EDGE, lw=1.8)
+        ax.plot(x, -mean + 0*x, color="0.4", lw=0.8, ls=":")
+        label(ax, -3.3, 0.12, "surface before", fontsize=8, ha="left", va="bottom")
+        label(ax, 3.3, -mean - 0.12, "mean removal $D$", fontsize=8, ha="right", va="top")
+        label(ax, -3.3, -1.6, "after: ripple $\\propto 2D\\,e^{-2\\pi^2 s^2/p^2}$, "
+              "$s = w/2.355$", fontsize=8, ha="left", color=EDGE)
+        arrow(ax, 0, 0.35, p, 0.35, color="0.2", style="<|-|>", text="$p$", text_pos=(0.5*p, 0.5),
+              fontsize=9)
+        label(ax, -2.1, -0.75, "one track\n(TIF across it)", fontsize=8, color=removal_color)
+        _finish(ax, (-3.4, 3.4), (-1.8, 0.75), title)
+    elif kind == "edge":
+        ax.add_patch(mpatches.Rectangle((-2.5, -0.8), 4.0, 0.8, facecolor=GLASS, edgecolor="none"))
+        z = np.linspace(-2.5, 1.5, 300)
+        prof = -0.22*np.clip((z - 0.5)/1.0, 0, None)**2
+        ax.plot(z, prof, color=EDGE, lw=1.6)
+        ax.plot([1.5, 1.5], [prof[-1], -0.8], color=EDGE, lw=1.2)
+        ax.plot(z[z > 0.4], 0*z[z > 0.4], color="0.5", lw=0.8, ls=":")
+        ax.add_patch(mpatches.Rectangle((0.3, 0.05), 2.0, 0.3, facecolor=tool_color, edgecolor="0.3",
+                                        lw=1, alpha=0.9))
+        label(ax, 1.3, 0.55, "tool overhangs the rim", fontsize=8)
+        for zp in np.linspace(0.45, 1.4, 6):
+            hgt = 0.12 + 0.45*((zp - 0.4)/1.0)**3
+            y_top = -0.22*max(zp - 0.5, 0)**2
+            arrow(ax, zp, y_top, zp, y_top - hgt, color=removal_color)
+        label(ax, 0.2, -0.45, "pressure rises\ntowards the edge", fontsize=8, color=removal_color,
+              ha="right")
+        label(ax, 1.65, -0.35, "turned-\ndown\nedge", fontsize=8, ha="left", color=EDGE)
+        _finish(ax, (-2.6, 2.6), (-1.0, 0.9), title)
+    else:
+        raise ValueError("kind must be 'tool', 'paths', 'ripple' or 'edge'.")
+
+
+# ---------------------------------------------------------------------------
+# notebook 461 (source models in field tracing) and
+# notebook 701 (laser resonator modes)
+# ---------------------------------------------------------------------------
+
+_MODE_COLORS = ("#2a7ab9", "#5aa469", "#d6604d")
+
+
+def _hg(n, xi):
+    """Hermite-Gaussian function of order n (unnormalized, peak about 1)."""
+
+    h = [np.ones_like(xi), 2*xi]
+    for k in range(1, n):
+        h.append(2*xi*h[k] - 2*k*h[k - 1])
+    u = h[n]*np.exp(-xi**2/2)
+    return u/np.abs(u).max()
+
+
+def _profile(ax, z, y, s, values, width, height, color, lw=1.2, ls="-", baseline=True,
+             zorder=5):
+    """A transverse profile drawn sideways: z + width*values(s), y + height*s."""
+
+    if baseline:
+        ax.plot([z, z], [y - height, y + height], color="0.75", lw=0.6, zorder=zorder - 1)
+    ax.plot(z + width*values, y + height*s, color=color, lw=lw, ls=ls, zorder=zorder)
+
+
+def _flow_box(ax, z, y, w, h, text, color="0.94", fontsize=8):
+    ax.add_patch(_patches().FancyBboxPatch((z - w/2, y - h/2), w, h, boxstyle="round,pad=0.04",
+                                           facecolor=color, edgecolor="0.35", lw=0.9, zorder=3))
+    label(ax, z, y, text, fontsize=fontsize)
+
+
+def mode_decomposition(ax, kind="incoherent", title=None):
+    """Sketch of a source decomposed into modes that a field tracing chain
+    traces one by one (notebook 461, source models in field tracing).
+
+    - "incoherent": the coherent modes of a partially coherent beam
+      (Hermite-Gaussians with the weights w_j); each is traced through the
+      chain, and the detector adds the irradiances w_j abs(E_j)^2.
+    - "pulse": the spectral components of a pulse at the frequencies
+      omega_j; the detector adds the fields with their complex amplitudes
+      a_j, and the sum is a short pulse.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    kind : str, optional
+        "incoherent" or "pulse".
+    title : str, optional
+    """
+
+    if kind not in ("incoherent", "pulse"):
+        raise ValueError("kind must be 'incoherent' or 'pulse'.")
+    rows = [1.5, 0.0, -1.5]
+    s = np.linspace(-1, 1, 201)
+    z_in, z_chain, z_out, z_sum = 0.0, 2.1, 3.7, 5.9
+    weights = [0.6, 0.27, 0.13]
+    for j, (y, col) in enumerate(zip(rows, _MODE_COLORS)):
+        if kind == "incoherent":
+            _profile(ax, z_in, y, s, _hg(j, 2.6*s), 0.45, 0.6, col)
+            label(ax, z_in - 0.5, y, f"$E_{j}$", fontsize=9, ha="right", color=col)
+            label(ax, z_in + 0.55, y + 0.62, f"$w_{j}$ = {weights[j]:.2f}", fontsize=8,
+                  ha="left", color=col)
+            _profile(ax, z_out, y, s, _hg(j, 3.0*s)**2, 0.55, 0.6, col)
+            label(ax, z_out + 0.6, y + 0.62, f"$|E_{j}'|^2$", fontsize=8, ha="left", color=col)
+        else:
+            # one spectral component: a harmonic field and its oscillation in time
+            _profile(ax, z_in, y, s, np.exp(-(2.2*s)**2), 0.45, 0.6, col)
+            label(ax, z_in - 0.5, y, f"$\\omega_{j}$", fontsize=9, ha="right", color=col)
+            t = np.linspace(-1, 1, 300)
+            w_j = 7.0 + 2.2*(j - 1)
+            ax.plot(z_out + 0.55*t + 0.55, y + 0.3*np.cos(w_j*np.pi*t), color=col, lw=1.0,
+                    zorder=5)
+            label(ax, z_out + 0.55, y + 0.62, f"$a_{j} E_{j}' e^{{-i\\omega_{j} t}}$",
+                  fontsize=8, color=col)
+        arrow(ax, z_in + 0.65, y, z_chain - 0.65, y, color="0.35")
+        _flow_box(ax, z_chain, y, 1.1, 0.7, "chain\n(one λ)" if kind == "pulse" else "chain")
+        arrow(ax, z_chain + 0.65, y, z_out - 0.15, y, color="0.35")
+        arrow(ax, z_out + 1.2, y, z_sum - 0.35, 0.0 + 0.25*np.sign(y), color="0.35")
+    ax.add_patch(_patches().Circle((z_sum, 0.0), 0.28, facecolor="white", edgecolor="0.2", lw=1.2,
+                                   zorder=4))
+    label(ax, z_sum, 0.0, "+", fontsize=14, zorder=6)
+    z_res = z_sum + 0.6
+    if kind == "incoherent":
+        total = sum(w*_hg(j, 3.0*s)**2 for j, w in enumerate(weights))
+        _profile(ax, z_res, 0.0, s, total/total.max(), 0.6, 0.9, "k", lw=1.8)
+        label(ax, z_res + 0.35, -1.15, "$I = \\sum_j w_j |E_j'|^2$", fontsize=9, va="top")
+        label(ax, z_in + 0.2, -2.35, "mutually incoherent modes: irradiances add",
+              fontsize=9, ha="left", va="top")
+    else:
+        t = np.linspace(-1, 1, 400)
+        env = np.exp(-(3.2*t)**2)
+        ax.plot(z_res + 0.7 + 0.8*t, 0.9*env*np.cos(7*np.pi*t), color="k", lw=1.2, zorder=5)
+        ax.plot(z_res + 0.7 + 0.8*t, 0.9*env, color="k", lw=0.8, ls="--", zorder=5)
+        label(ax, z_res + 0.7, -1.15, "$E(t) = \\sum_j a_j E_j' e^{-i\\omega_j t}$", fontsize=9,
+              va="top")
+        label(ax, z_in + 0.2, -2.35, "mutually coherent frequencies: fields add",
+              fontsize=9, ha="left", va="top")
+    label(ax, z_in + 0.2, 2.45, "source = modes", fontsize=9, va="bottom")
+    label(ax, z_chain, 2.45, "each traced\non its own", fontsize=9, va="bottom")
+    label(ax, z_sum + 0.6, 2.45, "detector", fontsize=9, va="bottom")
+    _finish(ax, (-1.1, z_res + 1.7), (-2.75, 3.2), title)
+
+
+def multimode_fibre(ax, M2=2.0, title=None):
+    """Sketch of a multimode laser beam focused into a single-mode fibre
+    (notebook 461, source models in field tracing).
+
+    The beam (shaded) has the second-moment radius W and the divergence of
+    M^2 times a Gaussian beam's; its fundamental mode, the embedded Gaussian
+    (dashed), is narrower by sqrt(M^2) everywhere. A fibre matched to the
+    focus of the embedded Gaussian takes the power of that mode and nothing
+    else: the higher order modes are orthogonal to the fibre mode. The bars
+    show the thermal mode powers p_n, proportional to kappa^n.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    M2 : number, optional
+        Beam quality factor drawn.
+    title : str, optional
+    """
+
+    P = _patches()
+    m = np.sqrt(M2)
+    W, f, z_l = 0.62, 2.6, 1.6
+    z_f = z_l + f
+    w0 = 0.09*m                                   # waist of the real beam
+    z = np.linspace(z_l, z_f + 0.9, 200)
+    w = np.sqrt(w0**2 + (W*(z - z_f)/f)**2)
+    we = w/m
+    # the beam before the lens and behind it
+    band(ax, [0.0, z_l], [W, W], [0.0, z_l], [-W, -W], color=LASER, alpha=0.22, edges=False)
+    band(ax, z, w, z, -w, color=LASER, alpha=0.22, edges=False)
+    ax.plot([0.0, z_l], [W, W], color=LASER, lw=0.9)
+    ax.plot([0.0, z_l], [-W, -W], color=LASER, lw=0.9)
+    ax.plot(z, w, color=LASER, lw=0.9)
+    ax.plot(z, -w, color=LASER, lw=0.9)
+    for sgn in (1, -1):
+        ax.plot([0.0, z_l], [sgn*W/m, sgn*W/m], color=REFERENCE, lw=1.1, ls="--", zorder=4)
+        ax.plot(z, sgn*we, color=REFERENCE, lw=1.1, ls="--", zorder=4)
+    lens(ax, z_l, 0.95, text="lens f", text_y=-1.05)
+    # the fibre: cladding and core, the core matched to the embedded Gaussian
+    ax.add_patch(P.Rectangle((z_f, -0.38), 1.6, 0.76, facecolor=CLADDING, edgecolor=FIBRE_EDGE,
+                             lw=0.8, zorder=2))
+    ax.add_patch(P.Rectangle((z_f, -w0/m), 1.6, 2*w0/m, facecolor="#f6d7b0", edgecolor="none",
+                             zorder=2.5))
+    s = np.linspace(-1, 1, 101)
+    _profile(ax, z_f + 1.95, 0.0, s, np.exp(-2*(0.45*s/(w0/m))**2), 0.4, 0.45, REFERENCE,
+             baseline=False)
+    label(ax, z_f + 0.8, -0.5, "single-mode fibre", fontsize=8, va="top")
+    label(ax, z_f + 2.15, 0.55, "fibre mode", fontsize=8, va="bottom", color=REFERENCE)
+    label(ax, 0.8, W + 0.1, f"beam, radius W, $M^2$ = {M2:g}", fontsize=8, va="bottom",
+          color=LASER)
+    label(ax, 0.6, -W - 0.1, "embedded Gaussian (dashed),\nradius $W/\\sqrt{M^2}$", fontsize=8,
+          va="top", color=REFERENCE)
+    # thermal mode powers
+    kappa = (M2 - 1)/(M2 + 1)
+    p = (1 - kappa)*kappa**np.arange(6)
+    z_b, y_b = 0.0, 1.35
+    for n, pn in enumerate(p):
+        ax.add_patch(P.Rectangle((z_b + 0.28*n, y_b), 0.2, 1.1*pn,
+                                 facecolor=REFERENCE if n == 0 else "0.7", edgecolor="none",
+                                 zorder=3))
+        label(ax, z_b + 0.28*n + 0.1, y_b - 0.05, str(n), fontsize=7, va="top")
+    label(ax, z_b + 1.85, y_b + 0.55, "mode powers\n$p_n \\propto \\kappa^n$", fontsize=8,
+          ha="left")
+    label(ax, z_f + 0.8, 1.2,
+          "coupled: only $p_0 = (1-\\kappa)^2$\n" + f"= {(1 - kappa)**2:.2f} for both axes",
+          fontsize=8, color=REFERENCE)
+    _finish(ax, (-0.2, z_f + 2.6), (-1.45, 2.75), title)
+
+
+def led_behind_collimator(ax, title=None):
+    """Sketch of an LED die in the front focal plane of a collimator, and a
+    screen far behind it (notebook 461, source models in field tracing).
+
+    Every emitter of the die becomes a plane wave tilted by its height over
+    the focal length, cut by the lens aperture. The emitters are mutually
+    incoherent, so the screen shows the sum of the shifted copies of the
+    aperture (black): the aperture convolved with the image of the die,
+    without the diffraction ripples of a single emitter. Directly behind
+    the lens the coherence width is about lambda f/D for a die of width D
+    (van Cittert-Zernike with the distance replaced by f).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    f, r, z_s = 1.6, 0.55, 5.4
+    ys = [0.2, 0.0, -0.2]
+    colours = [STAR, IMAGING, STAR2]
+    ax.add_patch(_patches().Rectangle((-0.06, -0.24), 0.12, 0.48, facecolor="#fbe7b0",
+                                      edgecolor=ILLUMINATION, lw=1, zorder=3))
+    for y0, col in zip(ys, colours):
+        point_source(ax, 0.0, y0, color=col, size=40)
+        u = -y0/f                                       # tilt behind the lens
+        top, bot = r + u*(z_s - f), -r + u*(z_s - f)
+        band(ax, [f, z_s], [r, top], [f, z_s], [-r, bot], color=col, alpha=0.12, edges=False)
+        for h in (r, -r):
+            ax.plot([0.0, f, z_s], [y0, h, h + u*(z_s - f)], color=col, lw=0.8, alpha=0.9,
+                    zorder=2)
+    lens(ax, f, 0.75, text="collimator f,\naperture", text_y=-0.95)
+    stop(ax, f + 0.1, 0.75, openings=((0.0, r),), width=0.05)
+    ax.plot([z_s, z_s], [-1.1, 1.1], color="0.35", lw=2.5, zorder=4)
+    label(ax, z_s, -1.2, "screen", va="top")
+    # irradiance: the sum of the shifted aperture copies (a trapezoid)
+    y = np.linspace(-1.1, 1.1, 400)
+    shifts = np.linspace(-0.2, 0.2, 31)/f*(z_s - f)
+    total = np.mean([(np.abs(y + d) < r).astype(float) for d in shifts], axis=0)
+    for y0, col in zip(ys, colours):
+        d = y0/f*(z_s - f)
+        ax.plot(z_s + 0.12 + 0.3*(np.abs(y + d) < r), y, color=col, lw=0.8, zorder=5)
+    ax.plot(z_s + 0.12 + 0.6*total, y, color="k", lw=1.6, zorder=6)
+    label(ax, z_s + 0.5, 1.2, "one emitter (colour)\nall of them (black)", fontsize=8,
+          va="bottom")
+    label(ax, 0.0, -0.35, "LED die,\nwidth D", fontsize=8, va="top")
+    arrow(ax, 0.0, -0.95, f - 0.1, -0.95, style="<|-|>", color="0.4", text="f",
+          text_pos=(f/2, -1.03), va="top")
+    label(ax, (f + z_s)/2 + 0.3, 1.15, "each emitter: a plane wave tilted by y/f", fontsize=8,
+          va="bottom")
+    label(ax, f, 0.85, "coherence width\n≈ λf/D", fontsize=8, va="bottom", color=STRAY)
+    _finish(ax, (-0.5, z_s + 1.2), (-1.55, 1.75), title)
+
+
+def young_broadband(ax, title=None):
+    """Sketch of Young's double slit in broadband light
+    (notebook 461, source models in field tracing). Every wavelength makes fringes with a
+    period lambda L/d; they agree at the centre of the screen and drift
+    apart where the path difference d y/L approaches the coherence length
+    lambda^2/Delta lambda, and the sum (black) loses its visibility.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    d, L = 0.5, 4.0
+    for z0 in (-1.2, -0.8, -0.4):
+        ax.plot([z0, z0], [-0.9, 0.9], color="0.4", lw=1.1)
+    label(ax, -0.8, -1.0, "broadband\nplane wave", fontsize=8, va="top")
+    stop(ax, 0.0, 1.0, openings=((d/2 - 0.03, d/2 + 0.03),), width=0.05)
+    label(ax, 0.0, 1.1, "slits, d apart", fontsize=8, va="bottom")
+    ax.plot([L, L], [-1.3, 1.3], color="0.35", lw=2.5, zorder=4)
+    label(ax, L, -1.4, "screen", va="top", fontsize=8)
+    y_p = 1.0
+    for ys in (d/2, -d/2):
+        ax.plot([0.0, L], [ys, y_p], color="0.3", lw=0.8)
+        ax.plot([0.0, L], [ys, 0.0], color="0.6", lw=0.6, ls=":")
+    ax.plot([L], [y_p], "o", color="k", ms=4, zorder=6)
+    label(ax, L - 0.1, y_p + 0.1, "OPD = d y/L", fontsize=8, ha="right", va="bottom")
+    y = np.linspace(-1.3, 1.3, 600)
+    lams = [0.8, 1.0, 1.25]
+    cols = [_SPECTRUM["blue"], _SPECTRUM["green"], _SPECTRUM["red"]]
+    period0 = 0.3
+    for lam, col in zip(lams, cols):
+        _fringe_curve(ax, L + 0.12, y, 0.0, period0*lam, 0.18, color=col, lw=0.7)
+    lam = np.linspace(0.7, 1.4, 25)
+    total = np.mean([1 + np.cos(2*np.pi*y/(period0*la)) for la in lam], axis=0)
+    ax.plot(L + 0.6 + 0.2*total, y, color="k", lw=1.5, zorder=6)
+    label(ax, L + 0.45, 1.45, "each λ, and the sum", fontsize=8, va="bottom")
+    label(ax, L + 1.3, 0.0, "fringes\nagree", fontsize=8, ha="left")
+    label(ax, L + 1.3, 1.0, "OPD ≈ λ²/Δλ:\nwashed out", fontsize=8, ha="left", color=STRAY)
+    _finish(ax, (-1.5, L + 2.4), (-1.75, 1.8), title)
+
+
+def _transit_profile(t, s):
+    """Field amplitude after a few transits of a Fox-Li iteration: from a
+    uniform start with edge ripples (t = 0) towards the smooth mode (t = 1)."""
+
+    flat = np.ones_like(s) + 0.3*(1 - t)*np.cos(14*(1 - np.abs(s)))*np.abs(s)**6
+    mode = np.cos(0.47*np.pi*s)
+    return np.where(np.abs(s) <= 1, (1 - t)*flat + t*mode, 0.0)
+
+
+def fox_li_unfolded(ax, transits=5, title=None):
+    """Sketch of the Fox-Li iteration (notebook 701, laser resonator modes).
+
+    Top: two plane mirrors of half width a, a distance L apart. Bottom: the
+    same resonator unfolded into a row of apertures; a uniform field enters,
+    each transit diffracts it and the next aperture cuts off the light that
+    spills past the edge (the diffraction loss). After many transits the
+    field no longer changes its shape: it is the lowest-loss mode, an
+    eigenfunction of the round trip.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    transits : int, optional
+        Number of transits drawn.
+    title : str, optional
+    """
+
+    a, L = 0.6, 1.3
+    y_top = 2.0
+    # the resonator
+    for z_m in (0.0, L):
+        ax.plot([z_m, z_m], [y_top - a, y_top + a], color="0.25", lw=3.0, zorder=4)
+    band(ax, [0.0, L], [y_top + a, y_top + a], [0.0, L], [y_top - a, y_top - a], color=LASER,
+         alpha=0.15, edges=False)
+    arrow(ax, -0.25, y_top - a, -0.25, y_top + a, style="<|-|>", color="0.4")
+    label(ax, -0.32, y_top, "2a", fontsize=8, ha="right")
+    arrow(ax, 0.0, y_top + a + 0.15, L, y_top + a + 0.15, style="<|-|>", color="0.4", text="L",
+          text_pos=(L/2, y_top + a + 0.28), va="bottom")
+    label(ax, L + 0.4, y_top + 0.2, "plane mirrors, Fresnel number $N = a^2/(\\lambda L)$",
+          fontsize=9, ha="left")
+    label(ax, L + 0.4, y_top - 0.25, "unfolded: one aperture per transit", fontsize=9,
+          ha="left")
+    # the unfolded row of apertures
+    s = np.linspace(-1.0, 1.0, 301)
+    ts = np.r_[0.0, 1 - 0.55**np.arange(1, transits)]
+    for k in range(transits + 1):
+        stop(ax, k*L, 1.0, openings=((0.0, a),), width=0.05)
+    for k, t in enumerate(ts):
+        z0 = k*L + 0.12
+        prof = _transit_profile(t, s)
+        ax.plot([z0, z0], [-a, a], color="0.75", lw=0.6)
+        ax.plot(z0 + 0.45*prof, a*s, color=LASER, lw=1.2, zorder=5)
+        if k > 0:
+            for sgn in (1, -1):
+                arrow(ax, k*L - 0.35, sgn*(a - 0.05), k*L - 0.05, sgn*(a + 0.28), color=STRAY,
+                      lw=0.8)
+    label(ax, 0.12, -1.15, "uniform\nstart", fontsize=8, va="top")
+    label(ax, transits*L - L + 0.3, -1.15, "lowest-loss\nmode", fontsize=8, va="top")
+    label(ax, 1.5*L, 1.1, "light spilling past the edge: diffraction loss", fontsize=8,
+          color=STRAY, va="bottom")
+    label(ax, transits*L + 0.25, 0.0, "$K E = \\gamma E$", fontsize=10, ha="left")
+    _finish(ax, (-0.6, transits*L + 1.2), (-1.55, y_top + a + 0.55), title)
+
+
+def aperture_selection(ax, ratio=1.4, title=None):
+    """Sketch of mode selection with an aperture in a half-symmetric
+    resonator (notebook 701, laser resonator modes): a plane mirror with an
+    aperture of radius a = ratio*w in front of it, a concave mirror, the
+    TEM00 mode (radius w on the plane mirror) and the wider TEM01 mode. The
+    profiles on the left show how much of each mode the aperture cuts off
+    (red).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    ratio : number, optional
+        Aperture radius in units of the TEM00 radius on the plane mirror.
+    title : str, optional
+    """
+
+    L, R2, wl = 3.0, 6.0, 0.06
+    z_R = np.sqrt(L*(R2 - L))                     # waist on the plane mirror
+    w0 = np.sqrt(wl*z_R/np.pi)
+    z = np.linspace(0.0, L, 101)
+    w = w0*np.sqrt(1 + (z/z_R)**2)
+    band(ax, z, np.sqrt(3)*w, z, -np.sqrt(3)*w, color=REFERENCE, alpha=0.12, edges=False)
+    band(ax, z, w, z, -w, color=LASER, alpha=0.3, edges=False)
+    ax.plot([0.0, 0.0], [-1.0, 1.0], color="0.25", lw=3.0, zorder=4)
+    _mirror_arc(ax, L, -R2, -1.0, 1.0)
+    a = ratio*w0
+    stop(ax, 0.15, 1.0, openings=((0.0, a),), width=0.06)
+    # profiles at the aperture, drawn to the left of the plane mirror
+    y = np.linspace(-1.0, 1.0, 401)
+    for k, (prof, col, name) in enumerate([
+            (np.exp(-2*y**2/w0**2), LASER, "TEM$_{00}$"),
+            ((2*y**2/w0**2)*np.exp(1 - 2*y**2/w0**2), REFERENCE, "TEM$_{01}$")]):
+        zb = -0.45 - 0.95*k
+        ax.plot([zb, zb], [-1.0, 1.0], color="0.75", lw=0.6)
+        ax.plot(zb - 0.6*prof, y, color=col, lw=1.2, zorder=5)
+        out = np.abs(y) > a
+        for sgn in (1, -1):
+            sel = out & (sgn*y > 0)
+            ax.fill_betweenx(y[sel], zb, zb - 0.6*prof[sel], color=STRAY, alpha=0.5, lw=0,
+                             zorder=4)
+        label(ax, zb - 0.3, 1.1, name, fontsize=8, color=col, va="bottom")
+    for sgn in (1, -1):
+        ax.plot([-2.15, 0.15], [sgn*a, sgn*a], color="0.4", lw=0.6, ls=":")
+    label(ax, 0.15, -1.15, f"aperture\na ≈ {ratio:g} w", fontsize=8, va="top")
+    label(ax, L, -1.15, "concave\nmirror R", fontsize=8, va="top")
+    label(ax, L/2, 0.9, "TEM$_{01}$ is wider:\nthe aperture costs it more", fontsize=8,
+          color=REFERENCE, va="bottom")
+    label(ax, -1.0, -1.15, "clipped (red)", fontsize=8, color=STRAY, va="top")
+    _finish(ax, (-2.3, L + 0.4), (-1.55, 1.55), title)
+
+
+def _lens_guide_mode(f, d, wl):
+    """Radius w(z) of the Gaussian mode between two plane mirrors a
+    distance 2d apart with a thin lens f in the middle, sampled over the
+    resonator, or None if unstable."""
+
+    def P(L):
+        return np.array([[1.0, L], [0.0, 1.0]])
+
+    T = np.array([[1.0, 0.0], [-1/f, 1.0]])
+    M = P(d) @ T @ P(d) @ P(d) @ T @ P(d)          # from mirror 1 round trip
+    A, B, C, D = M.ravel()
+    if abs((A + D)/2) >= 1:
+        return None
+    # self-consistent q at mirror 1: 1/q = (D - A)/(2B) - i sqrt(1 - m^2)/|B|
+    m = (A + D)/2
+    inv_q = (D - A)/(2*B) - 1j*np.sqrt(1 - m**2)/abs(B)
+    q = 1/inv_q
+    z = np.linspace(0.0, 2*d, 201)
+    w = np.empty_like(z)
+    for i, zi in enumerate(z):
+        Mz = P(zi) if zi <= d else P(zi - d) @ T @ P(d)
+        qz = (Mz[0, 0]*q + Mz[0, 1])/(Mz[1, 0]*q + Mz[1, 1])
+        w[i] = np.sqrt(-wl/(np.pi*np.imag(1/qz)))
+    return z, w
+
+
+def thermal_lens_resonator(ax, f=30.0, title=None):
+    """Sketch of a resonator with two plane mirrors and a pumped laser rod
+    in the middle whose thermal lens (focal length f) makes it stable
+    (notebook 701, laser resonator modes). The shaded mode follows from
+    the ABCD round trip: a weak lens (long f) gives a large mode that the
+    rod aperture and the mirrors clip; near the far edge of stability
+    (f -> L/4) the mode is focused onto the mirrors and spreads out at the
+    rod.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    f : number, optional
+        Focal length of the thermal lens; the resonator length is 4 (stable
+        for f > 1).
+    title : str, optional
+    """
+
+    P = _patches()
+    L, h_rod, l_rod = 4.0, 0.42, 0.9
+    res = _lens_guide_mode(f, L/2, 0.07)
+    if res is None:
+        raise ValueError("the resonator is unstable for f <= L/4 = 1.")
+    z, w = res
+    band(ax, z, w, z, -w, color=LASER, alpha=0.3, edges=True)
+    for z_m in (0.0, L):
+        ax.plot([z_m, z_m], [-0.75, 0.75], color="0.25", lw=3.0, zorder=4)
+    ax.add_patch(P.Rectangle((L/2 - l_rod/2, -h_rod), l_rod, 2*h_rod, facecolor=GLASS,
+                             edgecolor=EDGE, lw=1, alpha=0.8, zorder=2))
+    for sgn in (1, -1):
+        for zp in np.linspace(L/2 - 0.3, L/2 + 0.3, 3):
+            arrow(ax, zp, sgn*0.95, zp, sgn*(h_rod + 0.04), color=ILLUMINATION, lw=1.0)
+    # where the mode is wider than the rod, the rod clips it
+    inside = np.abs(z - L/2) <= l_rod/2
+    if np.any(w[inside] > 0.9*h_rod):
+        for sgn in (1, -1):
+            ax.fill_between(z[inside], sgn*0.9*h_rod, sgn*np.maximum(w[inside], 0.9*h_rod),
+                            color=STRAY, alpha=0.45, lw=0, zorder=3)
+        label(ax, L/2 + l_rod/2 + 0.1, h_rod + 0.1, "clipped\nby the rod", fontsize=8,
+              ha="left", va="bottom", color=STRAY)
+    # the thermal lens: a parabolic index profile in the rod
+    yy = np.linspace(-h_rod, h_rod, 41)
+    ax.plot(L/2 + 0.25*(1 - (yy/h_rod)**2) - 0.12, yy, color=STRAY, lw=1.0, zorder=3)
+    label(ax, L/2, 1.0, "pump", fontsize=8, va="bottom", color=ILLUMINATION)
+    label(ax, L/2, -1.0, f"rod: thermal lens f = {f:g}\n(index highest on the axis)",
+          fontsize=8, va="top")
+    label(ax, 0.0, -0.85, "plane\nmirror", fontsize=8, va="top")
+    label(ax, L, -0.85, "plane\nmirror", fontsize=8, va="top")
+    _finish(ax, (-0.4, L + 0.4), (-1.6, 1.35), title)
+
+
+def unstable_resonator(ax, M=2.0, title=None):
+    """Sketch of a positive-branch confocal unstable resonator
+    (notebook 701, laser resonator modes). A large concave mirror and a small convex
+    mirror share their focal point F (behind the small mirror). A
+    collimated ray that hits the small mirror seems to come from F, and the
+    large mirror sends it back collimated, M = R1/abs(R2) times further from
+    the axis. Rays that pass the edge of the small mirror leave the cavity
+    as an annular (for strips: two-strip) output beam; the geometric output
+    coupling is 1 - 1/M for strips and 1 - 1/M^2 for round mirrors.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    M : number, optional
+        Magnification (larger than 1).
+    title : str, optional
+    """
+
+    f1 = 4.0
+    f2 = f1/M                       # |focal length| of the convex mirror
+    L = f1 - f2
+    z_F = f1
+    a = 0.35                        # half width of the small mirror
+    h1 = 1.05*M*a
+    _mirror_arc(ax, 0.0, 2*f1, -h1, h1)
+    _mirror_arc(ax, L, 2*f2, -a, a)
+    z_out = L + 1.6
+    # the output beam between a and M a
+    for sgn in (1, -1):
+        band(ax, [L, z_out], [sgn*M*a, sgn*M*a], [L, z_out], [sgn*a, sgn*a], color=LASER,
+             alpha=0.25, edges=False)
+    # rays: collimated towards the small mirror, diverging back as from F
+    ys = a/M**np.arange(3)[::-1]
+    for y in ys:
+        for sgn in (1, -1):
+            yy = sgn*y
+            ax.plot([0.0, L], [yy, yy], color=LASER, lw=1.0, zorder=3)
+            ax.plot([L, 0.0], [yy, yy*z_F/(z_F - L)], color=LASER, lw=1.0, zorder=3)
+            ax.plot([L, z_F], [yy, 0.0], color=LASER, lw=0.6, ls=":", zorder=2)
+    for sgn in (1, -1):
+        ax.plot([0.0, z_out], [sgn*M*a, sgn*M*a], color=LASER, lw=1.0, zorder=3)
+        arrow(ax, z_out - 0.3, sgn*0.75*(M + 1)/2*a, z_out, sgn*0.75*(M + 1)/2*a, color=LASER)
+    ax.plot([z_F], [0.0], "o", color="k", ms=4, zorder=6)
+    label(ax, z_F, -0.12, "F", fontsize=9, va="top")
+    ax.axhline(0.0, color="0.6", lw=0.6, ls="-.", zorder=0)
+    label(ax, 0.0, -h1 - 0.1, "concave $R_1$", fontsize=8, va="top")
+    label(ax, L, -a - 0.1, "convex $R_2$", fontsize=8, va="top")
+    label(ax, z_out + 0.1, (M + 1)/2*a, "output\nbeam", fontsize=8, ha="left", color=LASER)
+    label(ax, L/2, h1 + 0.15, f"each round trip ×M, M = $R_1/|R_2|$ = {M:g}", fontsize=8,
+          va="bottom")
+    label(ax, (L + z_F)/2 + 0.3, -h1 - 0.1, "output coupling\n1 − 1/M (strips)",
+          fontsize=8, va="top", color=STRAY)
+    _finish(ax, (-0.4, z_out + 0.9), (-h1 - 0.6, h1 + 0.5), title)
+
+
+
+
+def eyepiece_layout(ax, kind="telescope", title=None):
+    """Sketches of an eyepiece in a telescope (notebook 432, eyepieces).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    kind : {"telescope", "reversed", "pupil"}, optional
+        "telescope": a Keplerian telescope, objective, field stop in the
+        common focal plane, eyepiece, exit pupil (the image of the
+        objective) at the eye relief behind the eyepiece, the real field
+        angle and the apparent field angle. "reversed": the same eyepiece
+        traced backwards, as it is designed: the eye pupil is the aperture
+        stop, parallel beams at the apparent field angles come to a focus
+        in the field stop. "pupil": spherical aberration of the exit pupil,
+        the chief rays of the outer field cross the axis closer to the
+        eyepiece; an eye at the paraxial pupil loses parts of the outer
+        field (kidney beans).
+    title : str, optional
+    """
+
+    f_o, f_e = 6.0, 1.5
+    z_e = f_o + f_e
+    z_xp = z_e + f_e*(f_o + f_e)/f_o
+    lenses = [(0.0, f_o), (z_e, f_e)]
+    if kind == "telescope":
+        D = 1.2
+        lens(ax, 0.0, 1.45, text="objective\n$f_\\mathrm{o}$, diameter $D$", text_y=-1.65)
+        lens(ax, z_e, 0.95, text="eyepiece\n$f_\\mathrm{e}$", text_y=-1.65)
+        w = 0.085
+        stop(ax, f_o, 0.95, openings=((0.0, f_o*w*1.05),), width=0.06)
+        label(ax, f_o, -1.15, "field stop", fontsize=8, va="top")
+        for y0 in (-D/2, 0.0, D/2):
+            draw_ray(ax, lenses, -1.8, y0, 0.0, z_xp + 1.5, color=IMAGING, lw=1.0, arrow=y0 == 0)
+            draw_ray(ax, lenses, -1.8, y0 - 1.8*w, w, z_xp + 1.5, color=STRAY, lw=1.0,
+                     arrow=y0 == 0)
+        ax.plot([-1.6, 0], [0, 0], color="0.5", lw=0.6)
+        label(ax, -1.2, 0.75, "real field\nangle $\\omega$", fontsize=8, color=STRAY)
+        label(ax, z_xp + 1.25, -0.95, "apparent field\nangle $\\omega'$", fontsize=8, color=STRAY)
+        ax.plot([z_xp, z_xp + 1.5], [0, 0], color="0.5", lw=0.6)
+        stop(ax, z_xp, 0.6, openings=((0.0, D/2*f_e/f_o*1.05),), width=0.05, color="0.55")
+        label(ax, z_xp, 0.72, "exit pupil\n$D' = D f_\\mathrm{e}/f_\\mathrm{o}$", fontsize=8,
+              va="bottom")
+        arrow(ax, z_e, -1.0, z_xp, -1.0, style="<|-|>", text="eye relief", text_pos=(
+            0.5*(z_e + z_xp), -1.15), fontsize=8, va="top")
+        _finish(ax, (-2.3, z_xp + 2.0), (-2.3, 1.9), title)
+    elif kind == "reversed":
+        z0 = 0.0
+        zl = 1.0
+        fz = zl + f_e
+        stop(ax, z0, 0.7, openings=((0.0, 0.22),), width=0.05)
+        label(ax, z0 - 0.3, -0.85, "eye pupil\n= aperture stop", fontsize=8, va="top")
+        lens(ax, zl, 1.0, text="eyepiece", text_y=-1.45)
+        stop(ax, fz, 0.9, openings=((0.0, 0.8),), width=0.05)
+        label(ax, fz, -1.05, "field stop\n(image plane)", fontsize=8, va="top")
+        cols = [IMAGING, "#5aa469", STRAY]
+        for ang, c in zip((0.0, 0.25, 0.5), cols):
+            for p in (-0.2, 0.0, 0.2):
+                draw_ray(ax, [(zl, f_e)], z0 - 0.9, p - 0.9*ang, ang, fz, color=c, lw=0.9,
+                         arrow=p == 0.0)
+        label(ax, z0 - 0.5, 0.85, "parallel beams at the\napparent field angles", fontsize=8)
+        arrow(ax, z0 - 1.2, 1.35, fz + 0.4, 1.35, text="trace direction (reversed)",
+              text_pos=(0.5*(z0 - 1.2 + fz + 0.4), 1.5), fontsize=8, va="bottom")
+        _finish(ax, (-1.4, fz + 0.6), (-1.6, 1.75), title)
+    elif kind == "pupil":
+        zl = 0.0
+        lens(ax, zl, 1.2, text="eyepiece", text_y=-1.35)
+        xs = [2.0, 1.75, 1.35]
+        cols = [IMAGING, "#5aa469", STRAY]
+        for (h, zc, c) in zip((0.25, 0.6, 0.95), xs, cols):
+            for s in (1, -1):
+                ax.plot([-1.2, zl], [s*h*0.55 + s*0.0, s*h], color=c, lw=0.9, alpha=0.6)
+                ax.plot([zl, zc + 0.9], [s*h, s*h - s*h/zc*(zc + 0.9)], color=c, lw=1.1)
+        ax.plot([2.0, 2.0], [-0.55, 0.55], color="0.3", lw=2)
+        label(ax, 2.0, 0.65, "eye pupil at the\nparaxial eye relief", fontsize=8, va="bottom")
+        label(ax, 1.15, -0.95, "outer chief rays\ncross the axis earlier", fontsize=8, color=STRAY)
+        _finish(ax, (-1.3, 3.1), (-1.6, 1.5), title)
+    else:
+        raise ValueError("kind must be 'telescope', 'reversed' or 'pupil'.")
+
+
+def binocular_layout(ax, kind="porro", title=None):
+    """Sketches of the two kinds of binoculars
+    (notebook 433, binoculars and erecting prisms).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    kind : {"porro", "roof", "kepler"}, optional
+        "kepler": objective and eyepiece alone, the image upside down.
+        "porro": a Porro prism system between objective and eyepiece; the
+        path is folded twice (the two prisms are crossed in reality and
+        drawn in one plane here), the objectives sit further apart than
+        the eyepieces. "roof": a Schmidt-Pechan roof prism, objective and
+        eyepiece on one axis.
+    title : str, optional
+    """
+
+    mpatches = _patches()
+    prism_face, prism_edge = "#cfe3f3", EDGE
+    if kind == "kepler":
+        f_o, f_e = 5.0, 1.25
+        lens(ax, 0, 1.0, text="objective", text_y=-1.25)
+        lens(ax, f_o + f_e, 0.6, text="eyepiece", text_y=-1.25)
+        lenses = [(0, f_o), (f_o + f_e, f_e)]
+        for y0 in (-0.6, 0, 0.6):
+            draw_ray(ax, lenses, -1.0, y0 + 0.08, -0.08, 8.2, color=IMAGING, lw=0.9, arrow=y0 == 0)
+        ax.annotate("", xy=(f_o, -0.45), xytext=(f_o, 0.0),
+                    arrowprops=dict(arrowstyle="-|>", color=STRAY, lw=1.6))
+        label(ax, f_o + 0.1, -0.7, "inverted\nimage", fontsize=8, color=STRAY)
+        _finish(ax, (-1.2, 8.4), (-1.6, 1.3), title)
+    elif kind == "porro":
+        lens(ax, 0, 1.0, text="objective", text_y=-1.3)
+        tri1 = np.array([[2.0, -0.9], [3.6, 0.7], [2.0, 2.3]])
+        tri2 = np.array([[1.4, 1.0], [1.4, 4.2], [-0.2, 2.6]])
+        for tri in (tri1, tri2):
+            ax.add_patch(mpatches.Polygon(tri, closed=True, facecolor=prism_face,
+                                          edgecolor=prism_edge, lw=1, zorder=2))
+        path = np.array([[-1.0, 0.0], [2.9, 0.0], [2.9, 1.4], [1.0, 1.4], [1.0, 3.8], [5.6, 3.8]])
+        ax.plot(path[:, 0], path[:, 1], color=IMAGING, lw=1.3, zorder=3)
+        ax.add_patch(mpatches.Ellipse((4.8, 3.8), 0.22, 1.1, facecolor=GLASS, edgecolor=EDGE,
+                                      lw=1, zorder=3))
+        label(ax, 4.8, 3.05, "eyepiece", fontsize=9, va="top")
+        label(ax, 3.75, 0.0, "Porro\nprism 1", fontsize=8, ha="left")
+        label(ax, -0.35, 3.6, "Porro\nprism 2", fontsize=8, ha="right")
+        label(ax, 2.2, -2.0, "two TIR reflections in each prism; the prisms are\ncrossed "
+              "(drawn in one plane), together they turn the image by 180°", fontsize=8)
+        _finish(ax, (-1.6, 6.0), (-2.6, 4.5), title)
+    elif kind == "roof":
+        from . import prisms as _prisms
+        lens(ax, 0, 1.0, text="objective", text_y=-1.3)
+        sp = _prisms.schmidt_pechan(0.7)
+        z0 = 1.2
+        for pr_ in sp:
+            pr_.section = pr_.section + np.array([z0, 0.0])
+        _prisms.draw_section(ax, sp, start=(-1.0, 0.0), direction=(1.0, 0.0),
+                             ray_color=IMAGING)
+        pts, _ = _prisms.section_trace(sp, (-1.0, 0.0), (1.0, 0.0))
+        ax.plot([pts[-2][0], 9.2], [0, 0], color=IMAGING, lw=1.4)
+        lens(ax, 8.6, 0.55, text="eyepiece", text_y=-1.3)
+        label(ax, 3.6, 1.5, "Schmidt–Pechan prism: half-penta prism and\nSchmidt roof prism "
+              "(dashed: the roof edge)", fontsize=8)
+        _finish(ax, (-1.6, 9.4), (-3.2, 2.1), title)
+    else:
+        raise ValueError("kind must be 'kepler', 'porro' or 'roof'.")
+
+
+def imaging_pupil(ax, title=None):
+    """Sketch of scalar imaging through a 4f system with a pupil
+    (notebooks 301 (imaging and Zernikes) and 302 (PSF, MTF and Strehl)): a point in the
+    object plane, the first lens turns its spherical wave into a plane wave
+    in the pupil (the common focal plane), the stop of radius f NA cuts the
+    plane waves to ``|k_perp| <= k NA``, a wavefront error W tilts and bends the
+    wave there, and the second lens focuses it into the amplitude point
+    spread function h = F^-1[P] with P = A exp(i Phi), Phi = 2 pi W/lambda.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    f, h = 2.0, 1.0
+    lenses = [(f, f), (3*f, f)]
+    for z in (f, 3*f):
+        lens(ax, z, 1.35*h)
+    label(ax, f, -1.55*h, "lens 1", fontsize=9, va="top")
+    label(ax, 3*f, -1.55*h, "lens 2", fontsize=9, va="top")
+    stop(ax, 2*f, 1.4*h, openings=((0.0, h),))
+    # the cone from the axial object point, cut by the pupil
+    for u in np.linspace(-h/f, h/f, 7):
+        draw_ray(ax, lenses, 0.0, 0.0, u, 4*f, color=IMAGING, lw=0.9, alpha=0.75,
+                 arrow=abs(u) > 0.99*h/f)
+    plane(ax, 0.0, 1.5*h)
+    plane(ax, 4*f, 1.5*h)
+    point_source(ax, 0.0, 0.0, color=ILLUMINATION, size=40)
+    label(ax, 0.0, -1.75*h, "object plane", fontsize=9, va="top")
+    label(ax, 4*f, -1.75*h, "image plane", fontsize=9, va="top")
+    # aberrated wavefront in the pupil
+    yy = np.linspace(-h, h, 60)
+    W = 0.12*((yy/h)**4 - (yy/h)**2) + 0.05*yy/h
+    ax.plot(2*f - 0.45 + W, yy, color=STRAY, lw=1.4, zorder=6)
+    ax.plot([2*f - 0.45]*2, [-h, h], color="0.4", lw=0.8, ls=":", zorder=6)
+    label(ax, 2*f - 0.75, 1.15*h, "W(P$_x$, P$_y$)", fontsize=9, color=STRAY, ha="right")
+    label(ax, 2*f, 1.62*h, "pupil, radius f·NA", fontsize=9, va="bottom")
+    # NA angle at the object
+    a = np.linspace(0, np.arctan(h/f), 20)
+    ax.plot(0.9*np.cos(a), 0.9*np.sin(a), color="0.3", lw=0.8)
+    label(ax, 1.15, 0.22, "θ", fontsize=10)
+    label(ax, 0.2, 1.15*h, "NA = n sin θ", fontsize=9, ha="left")
+    # PSF profile at the image plane
+    yp = np.linspace(-0.9, 0.9, 200)
+    v = 7.0*yp
+    from scipy.special import j1
+    vs = np.where(np.abs(v) < 1e-9, 1e-9, v)
+    airy = (2*j1(vs)/vs)**2
+    ax.fill_betweenx(yp, 4*f, 4*f + 0.8*airy, color=IMAGING, alpha=0.35, lw=0, zorder=5)
+    ax.plot(4*f + 0.8*airy, yp, color=IMAGING, lw=1.0, zorder=5)
+    label(ax, 4*f + 0.95, 0.55, "|h|²", fontsize=9, ha="left", color=IMAGING)
+    label(ax, 2*f, -2.25*h,
+          "pupil function P = A exp(iΦ), Φ = 2πW/λ, on |k$_⊥$| ≤ k NA\n"
+          "amplitude PSF h = F$^{-1}$[P]:  the image of a point", fontsize=9, va="top")
+    _finish(ax, (-0.6, 4*f + 1.6), (-3.0*h, 1.9*h), title)
+
+
+def otf_overlap(ax, f=0.7, title=None):
+    """Sketch of the optical transfer function as the overlap of two
+    shifted pupils (notebook 302, PSF, MTF and Strehl), with frequencies in
+    units of NA/lambda. Left: the pupil P(k) and its copy shifted by the
+    spatial frequency f; the shaded overlap, normalized by the pupil area,
+    is the OTF of an aberration free circular pupil (with aberrations the
+    phases in the overlap add with opposite signs and lower it). It
+    vanishes at the incoherent cutoff f = 2 NA/lambda. Right: the resulting
+    MTF with the frequency of the left panel marked.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    f : number, optional
+        Spatial frequency in units of NA/lambda, between 0 and 2.
+    title : str, optional
+    """
+
+    mp = _patches()
+    xs = np.linspace(-1.6, 2.9, 900)
+    X, Y = np.meshgrid(xs, np.linspace(-1.3, 1.3, 600))
+    over = (np.hypot(X, Y) < 1) & (np.hypot(X - f, Y) < 1)
+    ax.contourf(X, Y, over.astype(float), levels=[0.5, 1.5], colors=[IMAGING], alpha=0.55, zorder=1)
+    ax.add_patch(mp.Circle((0, 0), 1.0, facecolor="none", edgecolor=IMAGING, lw=1.5, zorder=3))
+    ax.add_patch(mp.Circle((f, 0), 1.0, facecolor="none", edgecolor=EMISSION, lw=1.5, ls="--",
+                           zorder=3))
+    ax.plot([0, f], [0, 0], "o", ms=3, color="0.2", zorder=4)
+    arrow(ax, 0, -1.12, f, -1.12, color="0.2", lw=1.0, style="<|-|>")
+    label(ax, f/2, -1.3, "f", fontsize=10, va="top")
+    label(ax, -0.75, 1.05, "P(k)", fontsize=9, color=IMAGING, ha="right")
+    label(ax, f + 0.75, 1.05, "P(k − f)", fontsize=9, color=EMISSION, ha="left")
+    arrow(ax, f/2 + 1.25, -0.75, f/2 + 0.1, -0.3, color="0.2", lw=0.8)
+    label(ax, f/2 + 1.3, -0.8, "overlap", fontsize=8, ha="left")
+    label(ax, f/2, -1.65,
+          "OTF(f) = ∫ P(k) P*(k − f) d²k / ∫ |P|² d²k\n"
+          "(the autocorrelation of the pupil; cutoff at f = 2 NA/λ)", fontsize=9, va="top")
+    # MTF curve
+    z0, w, hgt = 3.4, 2.6, 2.0
+    nu = np.linspace(0, 1, 200)
+    mtf = 2/np.pi*(np.arccos(nu) - nu*np.sqrt(1 - nu**2))
+    ax.plot([z0, z0 + w], [-1.0, -1.0], color="0.3", lw=0.8)
+    ax.plot([z0, z0], [-1.0, -1.0 + hgt], color="0.3", lw=0.8)
+    ax.plot(z0 + w*nu, -1.0 + hgt*mtf, color=IMAGING, lw=1.6)
+    m = 2/np.pi*(np.arccos(f/2) - f/2*np.sqrt(1 - (f/2)**2))
+    ax.plot([z0 + w*f/2]*2, [-1.0, -1.0 + hgt*m], color="0.4", ls=":", lw=0.9)
+    ax.plot(z0 + w*f/2, -1.0 + hgt*m, "o", ms=4, color=IMAGING)
+    label(ax, z0 - 0.08, -1.0 + hgt, "1", fontsize=8, ha="right")
+    label(ax, z0, -1.12, "0", fontsize=8, va="top")
+    label(ax, z0 + w, -1.12, "2 NA/λ", fontsize=8, va="top")
+    label(ax, z0 + w/2, -1.45, "spatial frequency", fontsize=8, va="top")
+    label(ax, z0 + 0.12, -1.0 + hgt + 0.15, "MTF", fontsize=9, ha="left", color=IMAGING)
+    _finish(ax, (-1.7, z0 + w + 0.3), (-2.3, 1.45), title)
+
+
+def fresnel_zones(ax, n_zones=4, title=None):
+    """Sketch of the Fresnel zones of an opening
+    (notebook 100, free-space propagation): a plane wave falls on a slit or a square opening of half
+    width a, and an observation point P lies on the axis at the distance z.
+    The edge of zone m is where the path to P is longer by m lambda/2 than
+    the axial path, at the height rho_m = sqrt(m lambda z) (paraxially).
+    Neighbouring zones send light of opposite phase to P, so the number of
+    zones in the opening, the Fresnel number N_F = a^2/(lambda z), decides
+    whether P sees the geometric shadow with fringes (N_F >> 1) or the far
+    field (N_F <~ 1). The heights are drawn to scale for the given number of
+    zones; the wavelength is exaggerated.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    n_zones : int, optional
+        Fresnel number of the drawn opening.
+    title : str, optional
+    """
+
+    mp = _patches()
+    a, z = 1.5, 5.0
+    lz = a**2/n_zones
+    rho = np.sqrt(lz*np.arange(n_zones + 1))
+    for y_a, y_b in ((a, 2.1), (-2.1, -a)):
+        ax.add_patch(mp.Rectangle((-0.06, y_a), 0.12, y_b - y_a, facecolor=METAL,
+                                  edgecolor="none", zorder=3))
+    for m in range(n_zones):
+        col = IMAGING if m % 2 == 0 else STRAY
+        for s in (1, -1):
+            ax.add_patch(mp.Rectangle((-0.05, s*rho[m] if s > 0 else -rho[m + 1]), 0.1,
+                                      rho[m + 1] - rho[m], facecolor=col, alpha=0.6,
+                                      edgecolor="none", zorder=4))
+        label(ax, -0.18, (rho[m] + rho[m + 1])/2, "+" if m % 2 == 0 else "−", fontsize=10,
+              ha="right", color=col)
+    for zz in (-2.0, -1.5, -1.0, -0.5):
+        ax.plot([zz, zz], [-1.8, 1.8], color=ILLUMINATION, lw=1.0)
+    arrow(ax, -2.3, 2.05, -1.2, 2.05, color="#8a6300", lw=1.2)
+    label(ax, -1.75, 2.3, "plane wave", fontsize=9, color="#8a6300")
+    P = np.array([z, 0.0])
+    ax.plot(*P, "o", color=LASER, ms=6, zorder=6)
+    label(ax, z + 0.15, 0.12, "P", fontsize=10, ha="left", color=LASER)
+    for m in range(1, n_zones + 1):
+        ax.plot([0, z], [rho[m], 0], color="0.45", lw=0.7, alpha=0.8)
+    label(ax, 1.2, rho[1] - 0.05, "z + λ/2", fontsize=7.5, ha="left", va="top", color="0.3")
+    label(ax, 1.2, 0.8*rho[-1] + 0.12, f"z + {n_zones}λ/2", fontsize=7.5, ha="left",
+          va="bottom", color="0.3")
+    ax.plot([0, z], [0, 0], color="0.2", lw=0.9)
+    label(ax, z/2, -0.18, "z", fontsize=10, va="top", style="italic")
+    arrow(ax, -0.75, 0, -0.75, a, color="0.2", lw=0.9, style="<|-|>")
+    label(ax, -0.95, a/2 + 0.2, "a", fontsize=10, ha="right", style="italic")
+    label(ax, 2.6, -1.2,
+          "zone edges: ρ$_m$ = √(m λ z)\n"
+          "neighbouring zones (+, −) arrive at P in antiphase\n"
+          f"Fresnel number N$_F$ = a²/(λz) = number of zones (here {n_zones})",
+          fontsize=9, va="center")
+    _finish(ax, (-2.6, 6.6), (-2.3, 2.6), title)
+
+
+def iso_caustic(ax, title=None):
+    """Sketch of a beam caustic and an ISO 11146 measurement
+    (notebook 112, beam quality): the second moment diameter d(z) = d0 sqrt(1 + ((z -
+    z0)/z_R)^2) around the waist, its asymptotes with the full divergence
+    angle Theta, the Rayleigh length z_R, and the measurement planes of the
+    standard: at least ten, about half of them within one Rayleigh length of
+    the waist and about half beyond two Rayleigh lengths. A hyperbola fitted
+    to d^2(z) gives d0, z0, Theta and M^2 = pi d0 Theta/(4 lambda).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    d0, zr = 0.5, 1.0
+    z = np.linspace(-4.2, 4.2, 300)
+    d = d0*np.sqrt(1 + (z/zr)**2)
+    ax.fill_between(z, -d/2, d/2, color=LASER, alpha=0.22, lw=0)
+    ax.plot(z, d/2, color=LASER, lw=1.4)
+    ax.plot(z, -d/2, color=LASER, lw=1.4)
+    th = d0/zr/2
+    for s in (1, -1):
+        ax.plot(z, s*th*z, color="0.45", lw=0.8, ls="--")
+    ax.plot([-4.4, 4.4], [0, 0], color="0.6", lw=0.7, ls="-.")
+    arrow(ax, 0, -d0/2, 0, d0/2, color="0.15", lw=0.9, style="<|-|>")
+    label(ax, 0.0, -d0/2 - 0.08, "d$_0$", fontsize=10, va="top")
+    for s in (1, -1):
+        ax.plot([s*zr]*2, [-1.55, 1.55], color="0.5", lw=0.7, ls=":")
+        ax.plot([s*2*zr]*2, [-1.55, 1.55], color="0.5", lw=0.7, ls=":")
+    label(ax, zr, 1.65, "z$_R$", fontsize=9, va="bottom")
+    label(ax, 2*zr, 1.65, "2z$_R$", fontsize=9, va="bottom")
+    label(ax, -zr, 1.65, "−z$_R$", fontsize=9, va="bottom")
+    label(ax, -2*zr, 1.65, "−2z$_R$", fontsize=9, va="bottom")
+    arc = np.linspace(-np.arctan(th), np.arctan(th), 30)
+    ax.plot(3.0*np.cos(arc), 3.0*np.sin(arc), color="0.3", lw=0.8)
+    label(ax, 3.15, 0.0, "Θ", fontsize=10, ha="left")
+    zin = np.array([-0.9, -0.55, -0.25, 0.25, 0.55, 0.9])
+    zout = np.array([-4.0, -3.2, -2.4, 2.4, 3.2, 4.0])
+    for zz in np.r_[zin, zout]:
+        dd = d0*np.sqrt(1 + (zz/zr)**2)
+        ax.plot([zz, zz], [-dd/2, dd/2], color=IMAGING, lw=1.6, zorder=4)
+        ax.plot([zz], [dd/2], "o", ms=3.5, color=IMAGING, zorder=5)
+    label(ax, 0.0, -1.85, "ISO 11146: ≥ 10 planes, about half within ±z$_R$ of the waist,\n"
+          "about half beyond 2 z$_R$; fit d²(z) = a + bz + cz²", fontsize=9, va="top", color=IMAGING)
+    label(ax, -3.0, 1.3, "d(z) = d$_0$ √(1 + (z/z$_R$)²)", fontsize=9)
+    label(ax, 2.9, -1.25, "M² = π d$_0$ Θ / (4λ)", fontsize=9)
+    _finish(ax, (-4.6, 4.6), (-2.7, 2.1), title)
+
+
+def tir_beam_shifts(ax, kind="goos_haenchen", theta=50.0, n=1.5, title=None):
+    """Sketch of a beam at total internal reflection
+    (notebook 202, stacks as transfer functions).
+
+    kind="goos_haenchen": a beam in glass (index n) hits the interface to
+    air beyond the critical angle. Each plane wave of the beam is reflected
+    completely, but with a phase that depends on its angle; the reflected
+    beam therefore leaves shifted along the interface by the Goos-Hänchen
+    shift, of the order of a wavelength, and the field reaches into the air
+    as an evanescent wave that decays like ``exp(-kappa |z|)``.
+
+    kind="ftir": a second glass block a distance d below the first one
+    catches the evanescent wave before it has decayed, and part of the light
+    tunnels through the gap (frustrated total internal reflection), with a
+    transmission that falls roughly like exp(-2 kappa d).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    kind : {"goos_haenchen", "ftir"}, optional
+    theta : number, optional
+        Angle of incidence in degrees (beyond the critical angle).
+    n : number, optional
+        Index of the glass.
+    title : str, optional
+    """
+
+    mp = _patches()
+    ti = np.radians(theta)
+    w = 0.32
+    L = 2.2
+
+    def clipped_band(clip, *args, **kwargs):
+        # a beam band cut off at an interface: clip its new artists to the glass
+        before = set(map(id, ax.patches + ax.collections + ax.lines))
+        band(ax, *args, **kwargs)
+        rect = mp.Rectangle(clip[0], clip[1], clip[2], transform=ax.transData,
+                            facecolor="none", edgecolor="none")
+        for art in ax.patches + ax.collections + ax.lines:
+            if id(art) not in before:
+                art.set_clip_path(rect)
+    d_in = np.array([np.sin(ti), -np.cos(ti)])
+    d_r = np.array([np.sin(ti), np.cos(ti)])
+    nrm = lambda d: np.array([-d[1], d[0]])
+    gap = 0.55 if kind == "ftir" else None
+    ax.add_patch(mp.Rectangle((-2.8, 0), 5.6, 2.3, facecolor=GLASS, edgecolor="none"))
+    ax.plot([-2.8, 2.8], [0, 0], color=EDGE, lw=1.2)
+    if gap is not None:
+        ax.add_patch(mp.Rectangle((-2.8, -gap - 1.6), 5.6, 1.6, facecolor=GLASS, edgecolor="none"))
+        ax.plot([-2.8, 2.8], [-gap, -gap], color=EDGE, lw=1.2)
+    # evanescent field below the interface
+    depth = gap if gap is not None else 1.2
+    zz = np.linspace(0, -depth, 40)
+    for k in range(len(zz) - 1):
+        ax.add_patch(mp.Rectangle((-0.9, zz[k + 1]), 1.8, zz[k] - zz[k + 1], facecolor=LASER,
+                                  alpha=0.45*np.exp(-3.0*abs(zz[k])), edgecolor="none", zorder=1))
+    shift = 0.0 if kind == "ftir" else 0.45
+    p0 = -L*d_in
+    # incident beam as a band
+    o = w*nrm(d_in)
+    clipped_band(((-3.0, 0.0), 6.0, 3.0), [p0[0] + o[0], o[0]], [p0[1] + o[1], o[1]],
+         [p0[0] - o[0], -o[0]], [p0[1] - o[1], -o[1]], color=LASER, alpha=0.3)
+    arrow(ax, *(0.6*p0), *(0.3*p0), color=LASER, lw=1.4)
+    # reflected beam, shifted along the interface
+    q0 = np.array([shift, 0.0])
+    q1 = q0 + L*d_r
+    o = w*nrm(d_r)
+    clipped_band(((-3.0, 0.0), 6.0, 3.0), [q0[0] + o[0], q1[0] + o[0]], [q0[1] + o[1], q1[1] + o[1]],
+         [q0[0] - o[0], q1[0] - o[0]], [q0[1] - o[1], q1[1] - o[1]],
+         color=LASER, alpha=0.3 if kind == "goos_haenchen" else 0.22)
+    arrow(ax, *(q0 + 0.55*L*d_r), *(q0 + 0.8*L*d_r), color=LASER, lw=1.4)
+    if kind == "goos_haenchen":
+        ax.plot([0, 0], [0, 1.4], color="0.4", lw=0.7, ls=":")
+        ax.plot([shift, shift], [0, 1.4], color="0.4", lw=0.7, ls=":")
+        arrow(ax, 0, 1.3, shift, 1.3, color="0.15", lw=0.9, style="<|-|>")
+        label(ax, shift/2, 1.45, "Δ$_{GH}$", fontsize=9, va="bottom")
+        label(ax, 0.0, -1.45, "evanescent field ~ exp(−κ|z|),  κ = k$_0$√(n² sin²θ − 1)\n"
+              "|r| = 1, but the phase of r depends on the angle:\n"
+              "the reflected beam is shifted by Δ$_{GH}$ ≈ λ", fontsize=8.5, va="top")
+        lo = -2.6
+    else:
+        t0 = np.array([0.0, -gap])
+        t1 = t0 + 1.4*d_in
+        o = w*nrm(d_in)
+        clipped_band(((-3.0, -gap - 2.0), 6.0, 2.0), [t0[0] + o[0], t1[0] + o[0]], [t0[1] + o[1], t1[1] + o[1]],
+             [t0[0] - o[0], t1[0] - o[0]], [t0[1] - o[1], t1[1] - o[1]], color=LASER, alpha=0.12)
+        arrow(ax, *(t0 + 0.6*d_in), *(t0 + 1.0*d_in), color=LASER, lw=1.0)
+        arrow(ax, -2.0, 0, -2.0, -gap, color="0.15", lw=0.9, style="<|-|>")
+        label(ax, -2.15, -gap/2, "d", fontsize=10, ha="right", style="italic")
+        label(ax, 2.4, -gap/2, "air gap", fontsize=8, ha="right", color="0.35")
+        label(ax, 0.0, -gap - 1.75, "the second block catches the evanescent wave:\n"
+              "T ~ exp(−2κd) for κd ≫ 1, R = 1 − T", fontsize=8.5, va="top")
+        lo = -gap - 2.5
+    label(ax, -2.7, 2.05, f"glass, n = {n:g}", fontsize=8.5, ha="left")
+    label(ax, -2.7, -0.2, "air", fontsize=8.5, ha="left", va="top")
+    tc = np.degrees(np.arcsin(1/n))
+    label(ax, 1.6, 2.05, f"θ = {theta:g}° > θ$_c$ = {tc:.1f}°", fontsize=8.5, ha="center")
+    _finish(ax, (-2.9, 2.9), (lo, 2.35), title)
+
+
+def _loop_box(ax, z, y, w, h, text, color="0.2", face="white", fontsize=9):
+    mp = _patches()
+    ax.add_patch(mp.FancyBboxPatch((z - w/2, y - h/2), w, h, boxstyle="round,pad=0.04,rounding_size=0.12",
+                                   facecolor=face, edgecolor=color, lw=1.2, zorder=3))
+    label(ax, z, y, text, fontsize=fontsize, color="0.1", zorder=4)
+
+
+def alternating_projections(ax, kind="fienup", title=None):
+    """Diagram of the iterative Fourier transform algorithms as alternating
+    projections between two planes.
+
+    kind="fienup": support based phase retrieval (notebook 532, phase retrieval). The
+    current object estimate g_k is Fourier transformed, its modulus is
+    replaced by the measured ``|F|`` (the phase is kept), and the result is
+    transformed back; in the object plane the support and positivity
+    constraints give the next estimate (error reduction or hybrid
+    input-output).
+
+    kind="gs": Gerchberg-Saxton design of a phase-only element
+    (notebook 534, IFTA beam shaping). In the element plane the known
+    input amplitude A_in is imposed and the phase kept; in the far field the
+    target amplitude sqrt(I_target) is imposed and the phase kept.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    kind : {"fienup", "gs"}, optional
+    title : str, optional
+    """
+
+    if kind == "gs":
+        left = "element plane\n(DOE)"
+        right = "far field\n(focal plane of a lens)"
+        lc = "impose the input amplitude:\nu ← A$_{in}$ exp(i arg u)\n(the element is phase only)"
+        rc = "impose the target:\nU ← √I$_{target}$ exp(i arg U)"
+        top = "U = F{u}"
+        bottom = "u = F$^{-1}${U}"
+        result = "result: the phase φ = arg u of the element"
+    else:
+        left = "object plane"
+        right = "detector\n(far field)"
+        lc = "object constraints:\nsupport (and positivity);\nER: g = 0 outside,\nHIO: g$_k$ − β g′ outside"
+        rc = "measured modulus:\nG ← |F| exp(i arg G)\n(keep the phase)"
+        top = "G = F{g$_k$}"
+        bottom = "g′ = F$^{-1}${G}"
+        result = "result: g with |F{g}| = |F| inside the constraints"
+    _loop_box(ax, -2.0, 0.0, 2.2, 1.0, left, color=IMAGING, face="#eaf2fa")
+    _loop_box(ax, 2.0, 0.0, 2.2, 1.0, right, color=LASER, face="#fbeeec")
+    # the two transforms as arcs with arrow heads
+    t = np.linspace(-0.85, 0.85, 40)
+    for sgn in (1, -1):
+        ax.plot(t, sgn*(0.35 + 0.45*(1 - (t/0.85)**2)), color="0.2", lw=1.3)
+        tip = 0.85*sgn
+        arrow(ax, tip - 0.12*sgn, sgn*0.39, tip, sgn*0.35, color="0.2", lw=1.3, mutation_scale=12)
+    label(ax, 0.0, 1.05, top, fontsize=9)
+    label(ax, 0.0, -1.05, bottom, fontsize=9)
+    for zc, col in ((-2.0, IMAGING), (2.0, LASER)):
+        ax.plot([zc, zc], [-0.54, -0.9], color=col, lw=1.0)
+    label(ax, -2.0, -1.0, lc, fontsize=8.5, va="top", color=IMAGING)
+    label(ax, 2.0, -1.0, rc, fontsize=8.5, va="top", color=LASER)
+    label(ax, 0.0, 1.55, result, fontsize=8.5, color="0.35")
+    _finish(ax, (-3.4, 3.4), (-2.45, 1.85), title)
+
+
+def doe_beam_shaper(ax, title=None):
+    """Sketch of beam shaping with a diffractive optical element (notebook 534,
+    IFTA beam shaping): a collimated Gaussian laser beam passes a phase-only
+    element with the phase phi(x, y) and a lens of focal length f; the
+    focal plane holds the Fourier transform of the field behind the
+    element, u(x') ~ F{A_in exp(i phi)} at k_x = 2 pi x'/(lambda f), here a
+    letter. The element only redistributes the light, so the efficiency
+    and the uniformity of the pattern are the design goals.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    w = 0.7
+    laser(ax, 0.3, 0.0, length=1.2, height=0.5)
+    ax.fill_between([0.3, 2.0], [-w, -w], [w, w], color=LASER, alpha=0.2, lw=0)
+    for s in (1, -1):
+        ax.plot([0.3, 2.0], [s*w, s*w], color=LASER, lw=0.8)
+    # the DOE: a plate with a stepped surface
+    zz = np.linspace(-0.95, 0.95, 20)
+    rng = np.random.default_rng(3)
+    steps = 0.06*rng.integers(0, 4, len(zz) - 1)
+    for k in range(len(zz) - 1):
+        ax.add_patch(mp.Rectangle((2.0, zz[k]), 0.12 + steps[k], zz[k + 1] - zz[k], facecolor=GLASS,
+                                  edgecolor="none", zorder=3))
+    ax.plot([2.0, 2.0], [-0.95, 0.95], color=EDGE, lw=1.0, zorder=4)
+    label(ax, 2.1, -1.2, "DOE: phase φ(x, y)", fontsize=9, va="top")
+    lens(ax, 3.4, 1.0)
+    label(ax, 3.4, -1.2, "lens, f", fontsize=9, va="top")
+    # diffracted light towards the pattern
+    for yt in (-0.55, -0.2, 0.25, 0.6):
+        for s in (1, -1):
+            ax.plot([3.4, 5.4], [s*w*0.9, yt], color=LASER, lw=0.6, alpha=0.5)
+    ax.plot([5.4, 5.4], [-1.0, 1.0], color="0.4", lw=1.0, ls=":")
+    # the focal plane seen from the front: the target letter F
+    ax.add_patch(mp.Rectangle((5.75, -0.6), 1.2, 1.2, facecolor="white", edgecolor="0.4", lw=0.8,
+                              zorder=3))
+    for (z0, y0, dz, dy) in ((6.1, -0.4, 0.14, 0.8), (6.1, 0.26, 0.5, 0.14), (6.1, -0.04, 0.38, 0.13)):
+        ax.add_patch(mp.Rectangle((z0, y0), dz, dy, facecolor=LASER, edgecolor="none", zorder=4))
+    label(ax, 6.35, 0.75, "front view", fontsize=8, va="bottom", color="0.35")
+    ax.plot([5.42, 5.75], [0.6, 0.6], color="0.6", lw=0.6, ls=":")
+    ax.plot([5.42, 5.75], [-0.6, -0.6], color="0.6", lw=0.6, ls=":")
+    label(ax, 5.4, -1.2, "focal plane:\n|F{A$_{in}$ e$^{iφ}$}|² ≈ I$_{target}$", fontsize=9, va="top")
+    arrow(ax, 3.45, 1.3, 5.4, 1.3, color="0.3", lw=0.8, style="<|-|>", text="f",
+          text_pos=(4.4, 1.45), fontsize=9)
+    label(ax, 0.9, 1.0, "Gaussian beam, A$_{in}$", fontsize=9, color=LASER)
+    _finish(ax, (-1.1, 7.1), (-2.0, 1.7), title)
+
+
+def tie_planes(ax, title=None):
+    """Sketch of the transport-of-intensity equation (notebook 533, TIE): a
+    plane wave of uniform intensity passes a transparent phase object (a
+    bump that delays the light, like a weak lens). In focus, z = 0, the
+    intensity is still uniform; behind it the bump focuses the light (bright
+    centre), in front of it (the back propagated field) the intensity has a
+    dip. The difference of the two defocused images, (I+ - I-)/(2 dz), is the
+    axial derivative that the TIE turns into the phase.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    yy = np.linspace(-1.0, 1.0, 100)
+    bump = 0.25*np.exp(-yy**2/0.12)
+    ax.add_patch(mp.Polygon(np.c_[np.r_[-0.05 - 0.0*yy, (0.05 + bump)[::-1]],
+                                  np.r_[yy, yy[::-1]]], closed=True, facecolor=GLASS,
+                            edgecolor=EDGE, lw=1.0, zorder=3))
+    label(ax, 0.05, 1.1, "phase object φ(x, y)", fontsize=9, va="bottom")
+    for yr in np.linspace(-0.9, 0.9, 13):
+        ax.plot([-3.2, 0.0], [yr, yr], color=ILLUMINATION, lw=0.8)
+        slope = -0.5*yr*np.exp(-yr**2/0.12)
+        ax.plot([0.15, 3.6], [yr, yr + slope*3.45], color=ILLUMINATION, lw=0.8)
+    label(ax, -2.6, 1.15, "uniform intensity I$_0$", fontsize=9, color="#8a6300")
+    dz = 1.6
+    prof = {-dz: 1 - 0.55*np.exp(-yy**2/0.05), 0.0: np.ones_like(yy), dz: 1 + 1.1*np.exp(-yy**2/0.03)}
+    names = {-dz: "z = −Δz\nI$_−$ (back propagated)", 0.0: "z = 0\nI (in focus)", dz: "z = +Δz\nI$_+$"}
+    for zc in (-dz, 0.0, dz):
+        zp = zc + 0.45 if zc == 0.0 else zc
+        ax.plot([zc, zc], [-1.0, 1.0], color="0.5", lw=0.8, ls="--" if zc < 0 else ":")
+        p = prof[zc]
+        ax.fill_betweenx(yy, zp, zp + 0.35*p, color=IMAGING, alpha=0.3, lw=0, zorder=4)
+        ax.plot(zp + 0.35*p, yy, color=IMAGING, lw=1.1, zorder=4)
+        label(ax, zp + 0.2, -1.2 if zc else -1.75, names[zc], fontsize=8.5, va="top")
+    label(ax, 2.6, 1.2, "intensity profiles", fontsize=8.5, color=IMAGING)
+    label(ax, 0.2, -2.35, r"k ∂I/∂z = −$\nabla_\perp$·(I $\nabla_\perp$φ),   ∂I/∂z ≈ (I$_+$ − I$_−$)/(2Δz)",
+          fontsize=9.5, va="top")
+    _finish(ax, (-3.3, 3.8), (-2.8, 1.5), title)
+
+
+def source_pupil_orders(ax, pitch=1.4, title=None):
+    """Sketch of Abbe imaging of dense lines in the pupil
+    (notebook 830, source optimization), in units of NA/lambda (pupil radius 1): a source point at
+    s sends the diffraction orders of lines of pitch p to s + m lambda/(p NA).
+    Only orders inside the pupil reach the wafer, and at least two must pass
+    to form an image. For a dense pitch (lambda/(p NA) > 1) an on-axis source
+    point passes only the zeroth order; a point at s_x = lambda/(2 p NA)
+    puts the zeroth and the -1st order symmetrically into the pupil
+    (two-beam imaging, no focus dependence). The image is an incoherent sum
+    over source points, linear in their weights, which is what source
+    optimization exploits.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    pitch : number, optional
+        lambda/(p NA) in units of the pupil radius, the order spacing.
+    title : str, optional
+    """
+
+    mp = _patches()
+    ax.add_patch(mp.Circle((0, 0), 1.0, facecolor=GLASS, edgecolor=EDGE, lw=1.4, zorder=1))
+    label(ax, 0.0, 1.12, "pupil, NA", fontsize=9, va="bottom", color=EDGE)
+    for s, col, name in ((0.0, "0.45", "source point s = 0"),
+                         (pitch/2, LASER, "source point s = λ/(2p NA)")):
+        for m in (-2, -1, 0, 1, 2):
+            f = s - m*pitch
+            if abs(f) > 2.6:
+                continue
+            inside = abs(f) < 1.0
+            y = 0.25 if s else -0.25
+            ax.plot([f], [y], "o", ms=8 if m == 0 else 6, color=col,
+                    mfc=col if inside else "white", mew=1.3, zorder=4)
+            label(ax, f, y + (0.2 if s else -0.2), f"{-m:+d}" if m else "0", fontsize=8,
+                  color=col)
+        label(ax, 2.75, 0.25 if s else -0.25, name, fontsize=8.5, ha="left", color=col)
+    arrow(ax, -pitch/2, -0.85, pitch/2, -0.85, color="0.2", lw=0.9, style="<|-|>")
+    label(ax, 0.0, -1.0, "λ/(p NA)", fontsize=8.5, va="top")
+    label(ax, 0.6, -1.55, "filled: order passes the pupil, open: blocked\n"
+          "s = 0 passes only the 0th order (no image); s = λ/(2p NA) passes 0 and −1\n"
+          "image I(x) = Σ$_s$ W$_s$ I$_s$(x): linear in the source weights", fontsize=8.5, va="top")
+    _finish(ax, (-2.8, 5.6), (-2.6, 1.5), title)
+
+
+GREEN = "#2ca02c"
+
+
+def _sketch_curve(ax, z0, y0, x, y, sx, sy, **kwargs):
+    """Plot y(x) with the origin at (z0, y0), scaled by sx and sy."""
+
+    ax.plot(z0 + sx*np.asarray(x), y0 + sy*np.asarray(y), **kwargs)
+
+
+def _time_axes(ax, z0, y0, length, height, xlabel="t", ylabel=None, fontsize=8.5):
+    arrow(ax, z0, y0, z0 + length, y0, color="0.35", lw=0.8)
+    label(ax, z0 + length, y0 - 0.12, xlabel, fontsize=fontsize, va="top", color="0.35")
+    if ylabel is not None:
+        arrow(ax, z0, y0, z0, y0 + height, color="0.35", lw=0.8)
+        label(ax, z0 - 0.08, y0 + height, ylabel, fontsize=fontsize, ha="right", color="0.35")
+
+
+def shg_phase_matching(ax, title=None):
+    """Sketch of phase matching in second harmonic generation
+    (notebook 710, second harmonic generation and phase matching). Left: the wave vectors.
+    Two photons of the fundamental carry 2 k(omega), the harmonic k(2 omega);
+    dispersion makes n(2 omega) > n(omega), so the two differ by
+    Delta k = k(2 omega) - 2 k(omega). Right: the harmonic field along the
+    crystal. Phase matched (Delta k = 0) it grows linearly (the power
+    quadratically); mismatched it grows only over the coherence length
+    L_c = pi/Delta k and then flows back; with the sign of chi(2) flipped
+    every L_c (quasi-phase matching, the poled domains drawn below the
+    curves) it keeps growing in a staircase, on average 2/pi as fast.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    # wave vectors
+    k1 = 1.1
+    for j in range(2):
+        arrow(ax, -4.6 + j*k1, 0.6, -4.6 + (j + 1)*k1, 0.6, color=LASER, lw=1.8, mutation_scale=12)
+    label(ax, -4.6 + k1, 0.85, "2 k(ω)", fontsize=9, color=LASER)
+    arrow(ax, -4.6, -0.1, -4.6 + 2*k1 + 0.45, -0.1, color=GREEN, lw=1.8, mutation_scale=12)
+    label(ax, -4.6 + k1, -0.35, "k(2ω)", fontsize=9, color=GREEN)
+    ax.plot([-4.6 + 2*k1]*2, [0.6, -0.25], color="0.5", lw=0.7, ls=":")
+    ax.plot([-4.6 + 2*k1 + 0.45]*2, [0.6, -0.25], color="0.5", lw=0.7, ls=":")
+    arrow(ax, -4.6 + 2*k1, 0.25, -4.6 + 2*k1 + 0.45, 0.25, color="0.2", lw=0.8, style="<|-|>")
+    label(ax, -4.6 + 2*k1 + 0.6, 0.25, "Δk", fontsize=9, ha="left")
+    label(ax, -3.5, -0.85, "n(2ω) > n(ω):\nthe harmonic outruns\nthe polarization that makes it",
+          fontsize=8.5, va="top")
+    # harmonic field along the crystal
+    z0, y0, L, H = -0.6, -1.1, 5.4, 2.4
+    _time_axes(ax, z0, y0, L + 0.3, H, xlabel="z", ylabel="harmonic field")
+    Lc = 0.6
+    z = np.linspace(0, L, 600)
+    pm = z/L
+    mis = np.abs(np.sin(np.pi*z/(2*Lc)))*2*Lc/(np.pi*L)
+    # quasi-phase matched: field ~ |sum over domains of sign * exp(i dk z)|
+    dk = np.pi/Lc
+    sign = np.where(np.floor(z/Lc) % 2 == 0, 1.0, -1.0)
+    qpm = np.abs(np.cumsum(sign*np.exp(1j*dk*z))*(z[1] - z[0]))/L
+    ax.plot(z0 + z, y0 + H*0.95*pm, color=GREEN, lw=1.6)
+    ax.plot(z0 + z, y0 + H*0.95*qpm, color=IMAGING, lw=1.4)
+    ax.plot(z0 + z, y0 + H*0.95*mis, color=LASER, lw=1.2)
+    label(ax, z0 + L - 0.1, y0 + H*0.95 + 0.05, "phase matched, Δk = 0", fontsize=8.5, ha="right",
+          va="bottom", color=GREEN)
+    label(ax, z0 + L + 0.05, y0 + H*0.95*qpm[-1], "quasi-phase\nmatched", fontsize=8.5, ha="left",
+          color=IMAGING)
+    label(ax, z0 + L + 0.05, y0 + 0.25, "mismatched:\ngrows over L$_c$ = π/Δk only", fontsize=8.5,
+          ha="left", color=LASER)
+    # poled domains
+    for j in range(int(L/Lc)):
+        ax.add_patch(mp.Rectangle((z0 + j*Lc, y0 - 0.55), Lc, 0.28,
+                                  facecolor=GLASS if j % 2 == 0 else "#9fc3e0", edgecolor=EDGE, lw=0.5))
+        label(ax, z0 + (j + 0.5)*Lc, y0 - 0.41, "+" if j % 2 == 0 else "−", fontsize=8)
+    label(ax, z0 + L/2, y0 - 0.65, "poled crystal: sign of χ$^{(2)}$ flipped every L$_c$, period Λ = 2π/Δk",
+          fontsize=8.5, va="top")
+    _finish(ax, (-4.9, 7.2), (-2.2, 1.6), title)
+
+
+def parametric_processes(ax, title=None):
+    """Sketch of parametric amplification
+    (notebook 711, parametric amplification and OPOs). Left: energy diagram, a pump photon omega_p
+    splits at a virtual level into a signal omega_s and an idler omega_i,
+    omega_p = omega_s + omega_i. Middle: momentum, the phase matching
+    k_p = k_s + k_i (+ 2 pi/Lambda in a poled crystal). Right: a singly
+    resonant optical parametric oscillator: the pump passes a nonlinear
+    crystal between two mirrors that reflect only the signal; the idler
+    leaves after one pass.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    # energy diagram
+    ax.plot([-5.6, -3.8], [-1.0, -1.0], color="0.2", lw=1.4)
+    ax.plot([-5.6, -3.8], [1.0, 1.0], color="0.45", lw=1.0, ls="--")
+    label(ax, -3.75, 1.0, "virtual\nlevel", fontsize=8, ha="left", color="0.45")
+    label(ax, -3.75, -1.0, "ground", fontsize=8, ha="left", color="0.3")
+    arrow(ax, -5.3, -1.0, -5.3, 1.0, color=GREEN, lw=2.2, mutation_scale=12)
+    label(ax, -5.4, 0.0, "ω$_p$", fontsize=10, ha="right", color=GREEN)
+    arrow(ax, -4.7, 1.0, -4.7, -0.15, color=LASER, lw=2.0, mutation_scale=12)
+    label(ax, -4.62, 0.45, "ω$_s$", fontsize=10, ha="left", color=LASER)
+    arrow(ax, -4.7, -0.15, -4.7, -1.0, color="#8c564b", lw=1.6, mutation_scale=12)
+    label(ax, -4.62, -0.6, "ω$_i$", fontsize=10, ha="left", color="#8c564b")
+    label(ax, -4.6, -1.4, "energy: ω$_p$ = ω$_s$ + ω$_i$", fontsize=9, va="top")
+    # momentum triangle
+    p0 = np.array([-2.6, -0.8])
+    ks, ki = np.array([1.3, 0.75]), np.array([0.9, -0.35])
+    arrow(ax, *p0, *(p0 + ks + ki), color=GREEN, lw=1.8, mutation_scale=12)
+    arrow(ax, *p0, *(p0 + ks), color=LASER, lw=1.6, mutation_scale=12)
+    arrow(ax, *(p0 + ks), *(p0 + ks + ki), color="#8c564b", lw=1.4, mutation_scale=12)
+    label(ax, *(p0 + ks/2 + [-0.15, 0.2]), "k$_s$", fontsize=10, color=LASER)
+    label(ax, *(p0 + ks + ki/2 + [0.25, 0.1]), "k$_i$", fontsize=10, color="#8c564b")
+    label(ax, *(p0 + (ks + ki)/2 + [0.1, -0.3]), "k$_p$", fontsize=10, color=GREEN)
+    label(ax, -1.5, -1.4, "momentum: k$_p$ = k$_s$ + k$_i$\n(+ 2π/Λ with poling)", fontsize=9, va="top")
+    # singly resonant OPO
+    zc = 2.8
+    for zm, txt in ((0.8, "M1: HR signal,\nHT pump"), (4.8, "M2: 98 % signal,\nHT idler")):
+        ax.add_patch(mp.Rectangle((zm - 0.06, -0.9), 0.12, 1.8, facecolor=GLASS, edgecolor=EDGE, lw=1.0))
+        label(ax, zm, -1.0, txt, fontsize=8, va="top")
+    ax.add_patch(mp.Rectangle((zc - 0.9, -0.35), 1.8, 0.7, facecolor="#f0e6f6", edgecolor="0.4", lw=1.0,
+                              zorder=3))
+    for j in range(6):
+        ax.plot([zc - 0.9 + j*0.3]*2, [-0.35, 0.35], color="0.6", lw=0.5, zorder=4)
+    label(ax, zc, 0.5, "PPLN crystal", fontsize=8.5, va="bottom")
+    arrow(ax, -0.2, 0.0, 0.75, 0.0, color=GREEN, lw=2.0, text="pump", text_pos=(0.1, 0.18),
+          fontsize=8.5)
+    ax.plot([0.86, 4.74], [0.0, 0.0], color=GREEN, lw=1.6, alpha=0.8)
+    for y in (0.65, 0.75):
+        ax.plot([0.86, 4.74], [y, y], color=LASER, lw=1.2)
+    label(ax, 1.6, 0.82, "signal resonates", fontsize=8.5, va="bottom", color=LASER)
+    arrow(ax, 4.86, 0.7, 5.9, 0.7, color=LASER, lw=1.2, text="signal", text_pos=(5.4, 0.85),
+          fontsize=8.5)
+    arrow(ax, 4.86, -0.15, 5.9, -0.15, color="#8c564b", lw=1.6, text="idler", text_pos=(5.4, 0.0),
+          fontsize=8.5)
+    arrow(ax, 4.86, -0.45, 5.9, -0.45, color=GREEN, lw=1.0, text="residual pump",
+          text_pos=(5.4, -0.6), fontsize=8)
+    _finish(ax, (-5.9, 6.3), (-1.8, 1.4), title)
+
+
+def kerr_self_focusing(ax, title=None):
+    """Sketch of self-focusing (notebook 712, Kerr effect and self-focusing).
+    A Gaussian beam enters a Kerr medium, n = n0 + n2 I. The index is
+    highest on the axis, where the intensity is, so the medium acts as a
+    positive lens that the beam writes itself. Below the critical power
+    P_cr = 3.77 lambda^2/(8 pi n0 n2) diffraction wins and the beam spreads;
+    above it the lens gets stronger as the beam contracts and the beam
+    collapses at a finite distance.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    ax.add_patch(mp.Rectangle((0.0, -1.3), 5.2, 2.6, facecolor=GLASS, edgecolor=EDGE, lw=1.0, alpha=0.6))
+    label(ax, 2.6, 1.42, "Kerr medium: n = n$_0$ + n$_2$I", fontsize=9, va="bottom", color=EDGE)
+    # incoming Gaussian profile
+    yy = np.linspace(-1.1, 1.1, 120)
+    prof = np.exp(-2*yy**2/0.5**2)
+    ax.fill_betweenx(yy, -1.6, -1.6 + 0.6*prof, color=LASER, alpha=0.3, lw=0)
+    ax.plot(-1.6 + 0.6*prof, yy, color=LASER, lw=1.1)
+    label(ax, -1.3, -1.35, "intensity I(r)", fontsize=8.5, va="top", color=LASER)
+    # index profile inside the medium
+    ax.plot(0.25 + 0.5*prof, yy, color=EDGE, lw=1.1)
+    label(ax, 0.55, -1.15, "n(r)", fontsize=8.5, color=EDGE)
+    # rays below and above P_cr
+    z_c = 4.2
+    for y0 in np.linspace(-0.6, 0.6, 7):
+        ax.plot([-1.6, 0.0], [y0, y0], color=LASER, lw=0.8)
+        zz = np.linspace(0, z_c, 60)
+        ax.plot(zz, y0*(1 - (zz/z_c)**1.6), color=LASER, lw=0.8)
+    ax.plot([z_c], [0], "*", ms=11, color=LASER, zorder=5)
+    label(ax, z_c, -0.35, "collapse", fontsize=8.5, va="top", color=LASER)
+    label(ax, 2.0, 0.85, "P > P$_{cr}$: the beam writes\nitself a positive lens", fontsize=8.5,
+          color="0.2")
+    # comparison: linear diffraction (dashed envelope)
+    zz = np.linspace(0, 5.2, 60)
+    for s in (1, -1):
+        ax.plot(zz, s*0.6*np.sqrt(1 + (zz/4.0)**2), color="0.45", lw=0.9, ls="--")
+    label(ax, 5.3, 0.9, "P < P$_{cr}$:\ndiffraction wins", fontsize=8.5, ha="left", color="0.4")
+    label(ax, 2.6, -1.55, "P$_{cr}$ = 3.77 λ²/(8π n$_0$ n$_2$), independent of the beam size",
+          fontsize=9, va="top")
+    _finish(ax, (-1.9, 7.0), (-2.0, 1.8), title)
+
+
+def _chirped_pulse(ax, z0, y0, t, env, inst, sx, sy, cmap="coolwarm_r"):
+    """Draw a pulse envelope coloured by its instantaneous frequency
+    (red = low, blue = high)."""
+
+    import matplotlib.pyplot as plt
+    cm = plt.get_cmap(cmap)
+    for k in range(len(t) - 1):
+        c = cm(0.5 + 0.5*np.clip(inst[k], -1, 1))
+        ax.fill_between(z0 + sx*t[k:k + 2], y0, y0 + sy*env[k:k + 2], color=c, alpha=0.55, lw=0)
+    ax.plot(z0 + sx*t, y0 + sy*env, color="0.2", lw=1.0)
+
+
+def dispersion_broadening(ax, title=None):
+    """Sketch of a pulse in a dispersive fibre
+    (notebook 723, pulse broadening). The input pulse is short and unchirped. Its frequencies
+    travel at different group velocities: with the anomalous dispersion of
+    silica at 1550 nm (beta2 < 0) blue runs ahead and red falls behind.
+    After the length L the pulse is longer, lower and chirped,
+    T1 = T0 sqrt(1 + (L/L_D)^2) with L_D = T0^2/abs(beta2); once it leaks
+    into the neighbouring bit slots the ones and zeros can no longer be
+    told apart. Colour shows the instantaneous frequency.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    t = np.linspace(-1.5, 1.5, 200)
+    _time_axes(ax, -4.6, -0.6, 3.2, 1.5, ylabel="power")
+    _chirped_pulse(ax, -3.0, -0.6, t, np.exp(-t**2/0.12), 0*t, 1.0, 1.3)
+    label(ax, -3.0, -0.95, "input: T$_0$, unchirped", fontsize=8.5, va="top")
+    # fibre
+    ax.add_patch(mp.FancyBboxPatch((-1.0, -0.18), 2.6, 0.36, boxstyle="round,pad=0.02,rounding_size=0.15",
+                                   facecolor="#f4f0e2", edgecolor="0.4", lw=1.0))
+    ax.plot([-1.0, 1.6], [0, 0], color="#e8b84a", lw=2.0)
+    label(ax, 0.3, 0.35, "fibre, length L, β$_2$ < 0", fontsize=8.5, va="bottom")
+    arrow(ax, -1.3, 0, -1.05, 0, color="0.3", lw=0.8)
+    arrow(ax, 1.65, 0, 1.9, 0, color="0.3", lw=0.8)
+    # output
+    _time_axes(ax, 2.0, -0.6, 3.6, 1.5, ylabel="power")
+    w = 0.12*3.0**2
+    _chirped_pulse(ax, 3.8, -0.6, t, 0.42*np.exp(-t**2/w), -t/1.2, 1.0, 1.3)
+    label(ax, 3.8, -0.95, "output: T$_1$ = T$_0$√(1 + (L/L$_D$)²)", fontsize=8.5, va="top")
+    label(ax, 2.6, 0.25, "blue\nahead", fontsize=8, color="#3b6fb6")
+    label(ax, 5.0, 0.25, "red\nbehind", fontsize=8, color="#b8473c")
+    # bit slots
+    for tb in (-1.2, 1.2):
+        ax.plot([3.8 + tb]*2, [-0.6, 0.85], color="0.55", lw=0.7, ls=":")
+    label(ax, 3.8, 0.95, "bit slot", fontsize=8, va="bottom", color="0.45")
+    label(ax, 0.3, -1.45, "L$_D$ = T$_0$²/|β$_2$|: 18 km for a 20 ps pulse in standard fibre at 1550 nm",
+          fontsize=9, va="top")
+    _finish(ax, (-4.9, 6.0), (-1.9, 1.3), title)
+
+
+def spm_chirp(ax, title=None):
+    """Sketch of self-phase modulation and the soliton
+    (notebook 726, SPM and solitons in fibres). Left: the Kerr effect gives the pulse a nonlinear
+    phase that follows its power, phi_NL(t) = gamma P(t) z. Its slope is a
+    frequency shift, delta omega = -d phi_NL/dt: the leading edge is shifted
+    to the red, the trailing edge to the blue, and the spectrum broadens.
+    Right: anomalous dispersion (beta2 < 0) chirps the pulse the opposite
+    way. When the two balance, N^2 = L_D/L_NL = 1, the pulse keeps its shape:
+    the fundamental soliton.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    t = np.linspace(-1.5, 1.5, 200)
+    env = np.exp(-t**2/0.25)
+    d_om = 2*t/0.25*env
+    d_om = d_om/np.abs(d_om).max()
+    # SPM
+    _time_axes(ax, -5.2, 0.0, 3.4, 1.3, ylabel="P(t), φ$_{NL}$(t)")
+    _chirped_pulse(ax, -3.5, 0.0, t, env, d_om, 1.0, 1.1)
+    label(ax, -3.5, 1.35, "SPM: φ$_{NL}$ = γ P(t) z", fontsize=9, va="bottom")
+    _time_axes(ax, -5.2, -1.6, 3.4, 0.0)
+    ax.plot([-5.2, -1.8], [-1.6, -1.6], color="0.35", lw=0.8)
+    ax.plot(-3.5 + t, -1.6 + 0.6*d_om, color="0.2", lw=1.2)
+    label(ax, -5.25, -1.6, "δω", fontsize=9, ha="right")
+    label(ax, -4.3, -1.1, "red\nfront", fontsize=8, color="#b8473c")
+    label(ax, -2.7, -2.1, "blue\nback", fontsize=8, color="#3b6fb6")
+    label(ax, -3.5, -2.55, "δω = −∂φ$_{NL}$/∂t", fontsize=9, va="top")
+    # anomalous dispersion
+    _time_axes(ax, -0.8, 0.0, 3.4, 1.3)
+    _chirped_pulse(ax, 0.9, 0.0, t, env, -d_om, 1.0, 1.1)
+    label(ax, 0.9, 1.35, "dispersion, β$_2$ < 0", fontsize=9, va="bottom")
+    label(ax, 0.9, -0.45, "blue runs ahead,\nred falls behind", fontsize=8.5, va="top")
+    # balance
+    label(ax, -1.3, 0.55, "+", fontsize=16)
+    label(ax, 3.0, 0.55, "=", fontsize=16)
+    _time_axes(ax, 3.4, 0.0, 3.0, 1.3)
+    _chirped_pulse(ax, 4.9, 0.0, t, 1/np.cosh(t/0.35), 0*t, 1.0, 1.1)
+    label(ax, 4.9, 1.35, "soliton: shape kept", fontsize=9, va="bottom")
+    for zc in (-3.5, 0.9, 4.9):
+        ax.plot([zc, zc], [0.0, 1.2], color="0.55", lw=0.6, ls=":")
+    label(ax, 4.9, -0.45, "P$_0$ = |β$_2$|/(γ T$_0$²),\nN² = L$_D$/L$_{NL}$ = 1", fontsize=8.5, va="top")
+    _finish(ax, (-5.6, 6.6), (-2.9, 1.8), title)
+
+
+def high_na_focus(ax, theta_max=55.0, title=None):
+    """Sketch of a high NA focus (notebook 104, vectorial diffraction). An
+    aplanatic lens bends each ray of an x polarized collimated beam towards
+    the focus. The field stays perpendicular to the ray (k . E = 0), so on
+    the tilted rays it gets a component along z: E_z = -E_x tan(theta) for
+    one plane wave. Near the axis the E_z of opposite rays cancel, off axis
+    they add up to two lobes along x. A scalar theory, which treats E_x on
+    its own, misses this once sin(theta) is no longer small.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    theta_max : number, optional
+        Half angle of the marginal ray in degrees, NA = n sin(theta_max).
+    title : str, optional
+    """
+
+    h, zf = 1.4, 2.0
+    lens(ax, 0.0, h + 0.15)
+    label(ax, 0.0, -h - 0.3, "aplanatic lens", fontsize=9, va="top")
+    th = np.deg2rad(theta_max)
+    R = h/np.sin(th)
+    zf = R*np.cos(th)
+    for y0 in np.linspace(-h, h, 7):
+        a = np.arcsin(y0/R)
+        z1 = zf - R*np.cos(a)
+        ax.plot([-2.2, 0.0], [y0, y0], color=IMAGING, lw=0.9)
+        ax.plot([0.0, zf], [y0, 0.0], color=IMAGING, lw=0.9)
+        # E field before the lens: along x (up in the drawing)
+        ax.annotate("", xy=(-1.4, y0 + 0.17), xytext=(-1.4, y0 - 0.17),
+                    arrowprops=dict(arrowstyle="-|>", color=LASER, lw=1.1, mutation_scale=8))
+        # after the lens: perpendicular to the ray
+        zm, ym = 0.45*zf, 0.55*y0
+        d = np.array([zf, -y0])/np.hypot(zf, y0)
+        e = np.array([d[1], -d[0]])*(-1)
+        ax.annotate("", xy=(zm + 0.17*e[0], ym + 0.17*e[1]), xytext=(zm - 0.17*e[0], ym - 0.17*e[1]),
+                    arrowprops=dict(arrowstyle="-|>", color=LASER, lw=1.1, mutation_scale=8))
+    ax.plot([zf], [0], "o", color=IMAGING, ms=4)
+    ax.plot([0.0, zf + 0.6], [0, 0], color="0.6", lw=0.6, ls="-.")
+    # marginal angle
+    arc = np.linspace(np.pi - th, np.pi, 30)
+    ax.plot(zf + 0.6*np.cos(arc), 0.6*np.sin(arc), color="0.3", lw=0.8)
+    label(ax, zf - 0.75, 0.22, "θ", fontsize=10)
+    label(ax, -1.4, h + 0.5, "E along x", fontsize=9, color=LASER)
+    label(ax, 0.9*zf, h + 0.5, r"E $\perp$ k: tilted rays carry E$_z$", fontsize=9, color=LASER, ha="left")
+    # decomposition of the marginal field
+    z0, y0 = zf + 1.4, 0.2
+    e = np.array([np.sin(th), np.cos(th)])
+    arrow(ax, z0, y0, z0 + 0.9*e[0], y0 + 0.9*e[1], color=LASER, lw=1.6)
+    arrow(ax, z0, y0, z0, y0 + 0.9*e[1], color="0.45", lw=1.0)
+    arrow(ax, z0, y0, z0 + 0.9*e[0], y0, color="0.45", lw=1.0)
+    ax.plot([z0 + 0.9*e[0]]*2, [y0, y0 + 0.9*e[1]], color="0.6", lw=0.6, ls=":")
+    label(ax, z0 - 0.08, y0 + 0.45*e[1], "E$_x$", fontsize=9, ha="right")
+    label(ax, z0 + 0.45*e[0], y0 - 0.15, "E$_z$", fontsize=9, va="top")
+    label(ax, z0 + 0.45, y0 - 0.55, "marginal ray:\nE$_z$/E$_x$ = ±tan θ", fontsize=8.5, va="top")
+    label(ax, 1.0, -h - 0.75, "NA = n sin θ$_{max}$; scalar optics fails when sin θ is not small",
+          fontsize=9, va="top")
+    _finish(ax, (-2.4, zf + 2.6), (-h - 1.2, h + 0.8), title)
+
+
+def tilted_plane(ax, theta=35.0, title=None):
+    """Sketch of propagation onto a tilted plane (notebook 102, tilted planes).
+    The field is known on the plane z = 0; the observation plane passes
+    through r0 = (0, 0, z0) and is rotated by R, here by theta about the y
+    axis, with its own axes x_hat and normal n_hat. A plane wave with the
+    wave vector k arrives with the transverse wave numbers of
+    k_hat = R^T k, which are no longer on a uniform grid. The beam's
+    footprint on the plane grows by 1/cos(theta), and the two halves of the
+    plane see the beam at different distances.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    theta : number, optional
+        Tilt in degrees.
+    title : str, optional
+    """
+
+    th = np.deg2rad(theta)
+    z0 = 4.0
+    # source plane
+    ax.plot([0, 0], [-1.6, 1.6], color="0.3", lw=1.6)
+    label(ax, 0.0, -1.8, "source plane z = 0\nfield u(x, y, 0)", fontsize=9, va="top")
+    # beam
+    zz = np.linspace(0, 5.6, 50)
+    w = 0.45*np.sqrt(1 + (zz/4.0)**2)
+    band(ax, zz, w, zz, -w, color=LASER, alpha=0.18)
+    ax.plot([0, 5.8], [0, 0], color="0.6", lw=0.6, ls="-.")
+    label(ax, 5.9, 0.0, "z", fontsize=9, ha="left")
+    # tilted plane
+    L = 1.7
+    xh = np.array([np.sin(th), np.cos(th)])          # in-plane axis (z, x components)
+    nh = np.array([np.cos(th), -np.sin(th)])
+    ax.plot([z0 - L*xh[0], z0 + L*xh[0]], [-L*xh[1], L*xh[1]], color=EDGE, lw=2.0)
+    ax.plot([z0, z0], [-1.6, 1.6], color="0.6", lw=0.8, ls=":")
+    label(ax, z0, -1.8, "parallel plane", fontsize=8, va="top", color="0.5")
+    arrow(ax, z0, 0, z0 + 0.9*xh[0], 0.9*xh[1], color=EDGE, lw=1.3)
+    label(ax, z0 + 0.9*xh[0] + 0.1, 0.9*xh[1], r"$\hat{x}$", fontsize=10, ha="left", color=EDGE)
+    arrow(ax, z0, 0, z0 + 0.9*nh[0], 0.9*nh[1], color=EDGE, lw=1.3)
+    label(ax, z0 + 0.9*nh[0] + 0.1, 0.9*nh[1] - 0.1, r"$\hat{n}$", fontsize=10, ha="left", color=EDGE)
+    arc = np.linspace(np.pi/2 - th, np.pi/2, 20)
+    ax.plot(z0 + 1.2*np.cos(arc), 1.2*np.sin(arc), color="0.3", lw=0.8)
+    label(ax, z0 + 0.4, 1.4, "θ", fontsize=10)
+    ax.plot([z0], [0], "o", color=EDGE, ms=4)
+    label(ax, z0 + 0.15, -0.25, "r$_0$", fontsize=9, ha="left")
+    label(ax, z0 + 1.4, -1.55, "tilted plane, axes R e$_x$, R e$_y$,\nnormal R e$_z$", fontsize=9,
+          color=EDGE)
+    # a plane wave
+    arrow(ax, 0.6, 1.1, 1.8, 1.4, color=IMAGING, lw=1.3, text="k", text_pos=(1.3, 1.5),
+          fontsize=10)
+    label(ax, 2.2, 2.0, r"on the tilted plane: $\hat{k} = R^T k$, a non-uniform set of $(\hat{k}_x, \hat{k}_y)$",
+          fontsize=9, color=IMAGING)
+    _finish(ax, (-0.6, 6.3), (-2.5, 2.3), title)
+
+
+def wpm_slices(ax, title=None):
+    """Sketch of the wave propagation method
+    (notebook 105, wave propagation method). The medium
+    with the index n(x, z), here a lens shaped inclusion, is cut into thin
+    slices dz. In each slice the field is decomposed into plane waves
+    (an FFT), and each plane wave advances at each point x by the local
+    k_z(x) = sqrt(n(x)^2 k0^2 - k_x^2). Inside the glass the phase advances
+    faster, so the plane wave entering the slices leaves with a curved
+    wavefront.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    yy = np.linspace(-1.2, 1.2, 80)
+    th = 0.55*(1 - (yy/1.25)**2)
+    ax.add_patch(mp.Polygon(np.c_[np.r_[2.0 - th, (2.0 + th)[::-1]], np.r_[yy, yy[::-1]]],
+                            closed=True, facecolor=GLASS, edgecolor=EDGE, lw=1.0, zorder=1))
+    label(ax, 2.0, 1.55, "n(x, z)", fontsize=9, color=EDGE)
+    zs = np.arange(0.4, 4.0, 0.3)
+    for z in zs:
+        ax.plot([z, z], [-1.5, 1.5], color="0.6", lw=0.6, ls=":")
+    arrow(ax, 1.9, -1.75, 2.2, -1.75, color="0.3", lw=0.8, style="<|-|>")
+    label(ax, 2.05, -1.9, "Δz", fontsize=9, va="top")
+    # wavefronts: flat before, curved behind
+    for z in (-0.2, 0.15):
+        ax.plot([z, z], [-1.3, 1.3], color=IMAGING, lw=1.4)
+    for dz in (0.0, 0.35, 0.7):
+        ax.plot(4.0 + dz + 0.9*(yy/1.25)**2*0.6, yy, color=IMAGING, lw=1.4)
+    arrow(ax, -0.9, 0, -0.35, 0, color=IMAGING, lw=1.2)
+    label(ax, -0.1, -1.55, "plane wave", fontsize=9, color=IMAGING)
+    label(ax, 4.7, -1.55, "curved wavefront", fontsize=9, color=IMAGING)
+    # one slice explained
+    label(ax, 5.9, 0.75, "in each slice:", fontsize=9, ha="left")
+    label(ax, 5.9, 0.45, "Ũ(k$_x$) = FFT of the field\n"
+          "U(x, z + Δz) = Σ Ũ(k$_x$) e$^{ik_x x}$ e$^{ik_z(x)Δz}$\n"
+          "k$_z$(x) = √(n(x)²k$_0$² − k$_x$²)", fontsize=9, ha="left", va="top")
+    _finish(ax, (-1.0, 9.6), (-2.2, 1.8), title)
+
+
+def gaussian_beam(ax, title=None):
+    """Sketch of a Gaussian beam (notebook 110, Gaussian beams): the beam radius
+    w(z) = w0 sqrt(1 + (z/z_R)^2) with the waist w0 at z = 0 and the
+    Rayleigh length z_R = pi w0^2/lambda, where the area has doubled; the
+    wavefronts, flat at the waist, most curved at z = +-z_R, spherical in
+    the far field; the divergence theta = lambda/(pi w0); and the Gouy phase
+    psi(z) = arctan(z/z_R), which adds up to pi from one far field to the
+    other.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    zR, w0 = 1.2, 0.45
+    zz = np.linspace(-3.6, 3.6, 200)
+    w = w0*np.sqrt(1 + (zz/zR)**2)
+    band(ax, zz, w, zz, -w, color=LASER, alpha=0.2, lw=1.4)
+    ax.plot([-3.8, 3.9], [0, 0], color="0.6", lw=0.6, ls="-.")
+    label(ax, 4.0, 0.0, "z", fontsize=9, ha="left")
+    # asymptotes
+    for s in (1, -1):
+        ax.plot([-3.6, 3.6], [-3.6*w0/zR*s, 3.6*w0/zR*s], color="0.5", lw=0.7, ls="--")
+    # wavefronts
+    for z in (-2.6, -1.2, 0.0, 1.2, 2.6):
+        R = z*(1 + (zR/z)**2) if z else np.inf
+        wz = w0*np.sqrt(1 + (z/zR)**2)
+        y = np.linspace(-wz, wz, 40)
+        zc = z - (y**2/(2*R) if np.isfinite(R) else 0*y)
+        ax.plot(zc + (y**2/(2*R)*2 if np.isfinite(R) else 0*y), y, color=IMAGING, lw=1.1)
+    # waist and Rayleigh length
+    arrow(ax, 0.0, 0.0, 0.0, w0, color="0.2", lw=0.9, style="<|-|>")
+    label(ax, 0.1, w0/2, "w$_0$", fontsize=9, ha="left")
+    for z in (-zR, zR):
+        ax.plot([z, z], [-1.4, -w0*np.sqrt(2) - 0.05], color="0.5", lw=0.6, ls=":")
+    arrow(ax, 0.0, -1.3, zR, -1.3, color="0.2", lw=0.9, style="<|-|>")
+    label(ax, zR/2, -1.45, "z$_R$ = πw$_0$²/λ", fontsize=9, va="top")
+    label(ax, 3.0, 1.75, "θ = λ/(πw$_0$)", fontsize=9, color="0.4")
+    label(ax, -2.6, 1.6, "w(z) = w$_0$√(1 + (z/z$_R$)²)", fontsize=9, color=LASER)
+    label(ax, 0.0, 1.55, "wavefronts: flat at the waist,\nmost curved at ±z$_R$", fontsize=9,
+          color=IMAGING)
+    label(ax, 0.0, -2.0, "Gouy phase ψ(z) = arctan(z/z$_R$): π from far field to far field",
+          fontsize=9, va="top")
+    _finish(ax, (-3.9, 4.3), (-2.5, 2.1), title)
+
+
+def layer_stack(ax, title=None):
+    """Sketch of a thin film stack (notebook 201, layer stacks). Light from the
+    ambient medium 0 meets layers j = 1, 2, 3 with the indices n_j and the
+    thicknesses d_j on a substrate. Each interface splits the light; the
+    partial waves reflected at all interfaces interfere, with the phase
+    delta_j = k0 n_j d_j cos(theta_j) per pass through layer j. The transfer
+    matrix method adds them all up and gives R, T and the absorptance
+    A = 1 - R - T. A quarter wave layer (n_j d_j = lambda/4) sends back
+    the reflections of its two faces in antiphase (anti-reflection) or, in
+    a stack of alternating indices, all in phase (Bragg mirror).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    tops = [0.0, -0.5, -0.85, -1.45]
+    cols = ["#e3eef8", "#b9d3ea", "#e3eef8"]
+    for j in range(3):
+        ax.add_patch(mp.Rectangle((-0.5, tops[j + 1]), 6.0, tops[j] - tops[j + 1], facecolor=cols[j],
+                                  edgecolor=EDGE, lw=0.8))
+        label(ax, 5.7, (tops[j] + tops[j + 1])/2, f"n$_{j + 1}$, d$_{j + 1}$", fontsize=9, ha="left")
+    ax.add_patch(mp.Rectangle((-0.5, -2.3), 6.0, 0.85, facecolor="0.85", edgecolor=EDGE, lw=0.8))
+    label(ax, 5.7, -1.85, "substrate", fontsize=9, ha="left")
+    label(ax, 5.7, 0.4, "medium 0", fontsize=9, ha="left")
+    # zig-zag ray through the stack
+    t = np.tan(np.deg2rad(35))
+    z, y = 0.0, 1.0
+    zi = z + (y - 0)*t
+    ax.plot([0.0, zi], [1.0, 0.0], color=IMAGING, lw=1.6)
+    pts = [(zi, 0.0)]
+    tt = [0.45, 0.6, 0.45]
+    for k in range(3):
+        z0, y0 = pts[-1]
+        j = k % 3
+        pts.append((z0 + (tops[j] - tops[j + 1])*tt[j], tops[j + 1]))
+    # forward path
+    zz, yy = zip(*pts)
+    ax.plot(zz, yy, color=IMAGING, lw=1.3)
+    ax.plot([zz[-1], zz[-1] + 0.85*0.4], [tops[3], -2.3], color=IMAGING, lw=1.1)
+    # reflections from each interface go back up
+    for k, (zk, yk) in enumerate(pts):
+        zu, yu = zk, yk
+        for j in range(k - 1, -1, -1):
+            zn = zu + (tops[j] - tops[j + 1])*tt[j]
+            ax.plot([zu, zn], [yu, tops[j]], color=STRAY, lw=0.9, alpha=0.8)
+            zu, yu = zn, tops[j]
+        ax.plot([zu, zu + 1.0*t*0.8], [0.0, 0.8], color=STRAY, lw=1.1 - 0.15*k, alpha=0.9)
+    label(ax, 0.2, 1.2, "incident", fontsize=9, color=IMAGING, ha="left")
+    label(ax, 3.3, 1.0, "partial reflections interfere: R", fontsize=9, color=STRAY)
+    label(ax, 1.9, -2.5, "transmitted: T", fontsize=9, color=IMAGING, va="top")
+    label(ax, 2.5, -3.0, "phase per pass δ$_j$ = k$_0$n$_j$d$_j$cos θ$_j$,   A = 1 − R − T", fontsize=9,
+          va="top")
+    _finish(ax, (-0.7, 7.0), (-3.4, 1.5), title)
+
+
+def mask_models(ax, title=None):
+    """Sketch of the four mask models of notebook 811 (mask models compared),
+    a line of absorber on a mask blank, each with the transmission it
+    assumes below. Kirchhoff: an infinitely thin absorber with the nominal
+    transmission and phase, cut off sharply at the edge. Film: the same
+    shape, but with the transmission of the real absorber film, which
+    depends on the angle and the polarization. Boundary layer: the film
+    model plus a strip of width w at each edge with its own complex
+    transmission, fitted to rigorous results. RCWA: the absorber with its
+    real thickness, Maxwell's equations solved for each source point; light
+    is shadowed and diffracted at the walls.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    names = ["Kirchhoff", "film", "boundary layer", "RCWA"]
+    for k, name in enumerate(names):
+        z0 = 4.0*k
+        ax.add_patch(mp.Rectangle((z0, 0.6), 3.2, 0.25, facecolor=GLASS, edgecolor=EDGE, lw=0.8))
+        thick = 0.45 if k == 3 else 0.06
+        col = "0.25" if k == 0 else "#7d6a55"
+        ax.add_patch(mp.Rectangle((z0 + 1.0, 0.6 - thick), 1.2, thick, facecolor=col, edgecolor="0.2",
+                                  lw=0.6))
+        if k == 2:
+            for ze in (z0 + 0.85, z0 + 2.2):
+                ax.add_patch(mp.Rectangle((ze, 0.6 - thick), 0.15, thick, facecolor=LASER,
+                                          edgecolor="none", alpha=0.8))
+        label(ax, z0 + 1.6, 1.35, name, fontsize=10)
+        # illumination
+        for zi in (z0 + 0.4, z0 + 1.6, z0 + 2.8):
+            ax.annotate("", xy=(zi + 0.1, 0.9), xytext=(zi - 0.1, 1.15),
+                        arrowprops=dict(arrowstyle="-|>", color=ILLUMINATION, lw=0.9, mutation_scale=7))
+        # transmission profile
+        zz = np.linspace(z0, z0 + 3.2, 300)
+        inside = (zz > z0 + 1.0) & (zz < z0 + 2.2)
+        base = -0.4
+        if k == 0:
+            t = np.where(inside, 0.25, 1.0)
+        elif k == 1:
+            t = np.where(inside, 0.3, 1.0)
+        elif k == 2:
+            t = np.where(inside, 0.3, 1.0)
+            edge = ((zz > z0 + 0.85) & (zz < z0 + 1.0)) | ((zz > z0 + 2.2) & (zz < z0 + 2.35))
+            t = np.where(edge, 0.6, t)
+        else:
+            s = 0.08
+            t = 1 - 0.72*(0.5*(np.tanh((zz - z0 - 1.0)/s) - np.tanh((zz - z0 - 2.2)/s)))
+            t = t + 0.12*np.exp(-((zz - z0 - 0.75)/0.15)**2) + 0.12*np.exp(-((zz - z0 - 2.45)/0.15)**2)
+        ax.plot([z0, z0 + 3.2], [base - 0.75, base - 0.75], color="0.6", lw=0.6)
+        ax.plot(zz, base - 0.75 + 0.75*t, color=IMAGING, lw=1.3)
+        sub = ["nominal t, sharp edge", "t(θ, pol.) of the film", "film + edge strips\nfitted to RCWA",
+               "thick absorber,\nMaxwell per source point"][k]
+        label(ax, z0 + 1.6, -1.4, sub, fontsize=8.5, va="top")
+    label(ax, -0.3, -0.75, "|t|", fontsize=9, ha="right", color=IMAGING)
+    _finish(ax, (-0.8, 15.5), (-2.2, 1.7), title)
+
+
+def _hatched_box(ax, z, y, w, h, text=None, fontsize=8.5, color="#9aa7b3"):
+    ax.add_patch(_patches().Rectangle((z, y), w, h, facecolor="#eef1f4", edgecolor=color, hatch="////",
+                                      lw=0.8, zorder=1))
+    if text:
+        label(ax, z + w/2, y + h/2, text, fontsize=fontsize, color="0.3", zorder=4,
+              bbox=dict(facecolor="white", edgecolor="none", pad=1.0))
+
+
+def fdtd_cell(ax, kind="periodic", title=None):
+    """Sketch of an FDTD simulation cell.
+
+    kind="periodic": one period of a grating or mask
+    (notebooks 222 (FDTD periodic structures) and 812 (FDTD mask for lithography)). Bloch-periodic
+    boundaries on the left and right replace the neighbouring periods (one drawn dashed): a field leaving
+    on one side comes back on the other with the phase exp(i k_x L). Absorbing layers (PML) at
+    the top and bottom swallow the outgoing light. A line source launches the plane wave, a
+    monitor above it collects the reflected orders and one below the structure the transmitted
+    orders, k_m = k_x + 2 pi m/L.
+
+    kind="scatterer": an isolated object, here a sphere
+    (notebook 225, 3D FDTD and nanojet). The cell is closed by PML on all sides. The plane wave
+    is injected on the surface of a total-field/scattered-field (TFSF) box: inside, the total
+    field; outside, only the scattered field, which flux planes around the box collect.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    kind : {"periodic", "scatterer"}, optional
+    title : str, optional
+    """
+
+    mp = _patches()
+    if kind == "periodic":
+        L, H, d = 2.4, 4.4, 0.45
+        for s in (-1,):
+            ax.add_patch(mp.Rectangle((s*L, 0), L, H, facecolor="none", edgecolor="0.7", lw=0.8, ls="--"))
+            ax.add_patch(mp.Rectangle((s*L + 0.8, 1.7), 0.8, 0.5, facecolor="0.85", edgecolor="0.6", lw=0.6,
+                                      ls="--"))
+        label(ax, -L/2, H + 0.15, "neighbour period\n(not simulated)", fontsize=8, va="bottom", color="0.5")
+        _hatched_box(ax, 0, H - d, L, d, "PML")
+        _hatched_box(ax, 0, 0, L, d, "PML")
+        ax.add_patch(mp.Rectangle((0, d), L, 1.25 - d, facecolor="#f3f8fc", edgecolor="none"))
+        label(ax, L - 0.1, 0.9, "exit medium", fontsize=8, ha="right", color="0.4")
+        ax.add_patch(mp.Rectangle((0.7, 1.7), 1.0, 0.5, facecolor="#7d6a55", edgecolor="0.2", lw=0.8))
+        label(ax, 1.2, 1.95, "structure", fontsize=7.5, color="white")
+        ax.add_patch(mp.Rectangle((0, 2.2), L, 1.7 - 0.0, facecolor=GLASS, edgecolor="none", alpha=0.5))
+        ax.plot([0, L], [3.4, 3.4], color=LASER, lw=2.0)
+        label(ax, L + 0.1, 3.4, "source line, e$^{ik_x x}$", fontsize=8.5, ha="left", color=LASER)
+        for z in (0.5, 1.2, 1.9):
+            arrow(ax, z, 3.35, z + 0.15, 2.65, color=LASER, lw=1.0)
+        ax.plot([0, L], [3.75, 3.75], color=IMAGING, lw=1.4, ls="--")
+        label(ax, L + 0.1, 3.75, "monitor: reflected orders", fontsize=8.5, ha="left", color=IMAGING)
+        ax.plot([0, L], [1.35, 1.35], color=IMAGING, lw=1.4, ls="--")
+        label(ax, L + 0.1, 1.35, "monitor: transmitted orders", fontsize=8.5, ha="left", color=IMAGING)
+        for z in (0, L):
+            ax.plot([z, z], [0, H], color=EMISSION, lw=2.2)
+        arrow(ax, L - 0.05, 3.0, L + 0.6, 3.0, color=EMISSION, lw=1.0)
+        arrow(ax, -0.6, 3.0, 0.05, 3.0, color=EMISSION, lw=1.0)
+        label(ax, L/2, -0.25, "one period L, Bloch boundaries: F(x + L) = F(x) e$^{ik_x L}$", fontsize=9,
+              va="top", color=EMISSION)
+        _finish(ax, (-L - 0.1, L + 2.9), (-0.7, H + 0.8), title)
+    elif kind == "scatterer":
+        W, d = 4.4, 0.45
+        _hatched_box(ax, 0, 0, W, W)
+        ax.add_patch(mp.Rectangle((d, d), W - 2*d, W - 2*d, facecolor="white", edgecolor="none", zorder=1))
+        label(ax, W/2, W - d/2, "PML on all sides", fontsize=8.5, color="0.3")
+        ax.add_patch(mp.Rectangle((0.9, 0.9), W - 1.8, W - 1.8, facecolor="none", edgecolor=IMAGING, lw=1.3,
+                                  ls="--", zorder=3))
+        label(ax, W/2, 0.7, "flux planes: scattered power", fontsize=8, color=IMAGING)
+        ax.add_patch(mp.Rectangle((1.35, 1.35), W - 2.7, W - 2.7, facecolor="#fbeeec", edgecolor=LASER, lw=1.4,
+                                  zorder=2))
+        label(ax, W/2, 1.5, "TFSF box: total field", fontsize=8, color=LASER)
+        ax.add_patch(mp.Circle((W/2, W/2 + 0.1), 0.45, facecolor=GLASS, edgecolor=EDGE, lw=1.2, zorder=4))
+        ax.plot([d, W - d], [W/2 + 0.1]*2, color="0.6", lw=0.6, ls="-.", zorder=3)
+        for s_ in (1, -1):
+            ax.plot([W/2 + 0.45, W/2 + 1.0], [W/2 + 0.1 + s_*0.3, W/2 + 0.1 + s_*0.06], color=LASER, lw=0.9,
+                    zorder=3)
+        for y in (1.75, 2.3, 2.85):
+            arrow(ax, 1.4, y, 1.75, y, color=LASER, lw=1.0)
+        label(ax, W + 0.15, 2.6, "plane wave injected on the\nTFSF surface, travelling along +z;\n"
+              "outside the box only the\nscattered field remains", fontsize=8.5, ha="left")
+        label(ax, W + 0.15, 1.4, "sphere: compare with Mie", fontsize=8.5, ha="left", color=EDGE)
+        _finish(ax, (-0.2, W + 3.4), (-0.3, W + 0.3), title)
+    else:
+        raise ValueError("kind must be 'periodic' or 'scatterer'")

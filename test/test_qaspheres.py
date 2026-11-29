@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 #-*- coding:utf-8 -*-
 
-"""Tests of the Forbes Q aspheres (notebook 128, Forbes Q aspheres)."""
+"""Tests of the Forbes Q aspheres (notebook 420, Forbes Q aspheres)."""
 
 import numpy as np
 import pytest
@@ -172,3 +172,51 @@ def test_q2d_surface_traces_on_its_sag():
     assert v.name == "a2_0_0"
     with pytest.raises(ValueError):
         qa.Q2DCoefficient(0, 0, 1, "sin")
+
+
+@pytest.mark.skipif(not qa._qaspheres_numba.available, reason="needs numba")
+def test_compiled_intersections_match_numpy(monkeypatch):
+    rng = np.random.default_rng(3)
+    surfaces = [
+        qa.QbfsSurface(-80.0, q=(0.02, -0.01, 0.004), norm_radius=12.0),
+        qa.QconSurface(-80.0, q=(0.02, -0.01, 0.004), norm_radius=12.0, conic=-0.6),
+        qa.Q2DSurface(-80.0, cos={(0, 0): 0.01, (2, 1): 0.004, (3, 0): -0.003},
+                      sin={(1, 1): 0.002}, norm_radius=12.0),
+        qa.QconQ2DSurface(-80.0, q=(0.01, 0.003), norm_radius=12.0, conic=-0.4,
+                          cos={(2, 0): 0.003, (1, 2): 0.001}, sin={(3, 1): -0.002},
+                          freeform_radius=5.0, centre=(1.0, 4.0)),
+    ]
+    N = 500
+    P = np.stack([rng.uniform(-8, 8, N), rng.uniform(-8, 8, N), np.full(N, -20.0)], axis=-1)
+    d = np.stack([rng.normal(0, 0.05, N), rng.normal(0, 0.05, N), np.ones(N)], axis=-1)
+    d /= np.linalg.norm(d, axis=1)[:, None]
+    for s in surfaces:
+        t_compiled = s.intersect(P, d)
+        monkeypatch.setattr(qa, "use_numba", False)
+        t_numpy = s.intersect(P, d)
+        monkeypatch.setattr(qa, "use_numba", True)
+        assert np.all(np.isfinite(t_compiled))
+        assert np.allclose(t_compiled, t_numpy, rtol=0, atol=1e-11)
+        Q = P + t_compiled[:, None]*d
+        z = s.sag_xy(Q[:, 0], Q[:, 1]) if hasattr(s, "sag_xy") else s.sag(Q[:, 0]**2 + Q[:, 1]**2)
+        assert np.max(np.abs(Q[:, 2] - z)) < 1e-11
+
+
+def test_q2d_hessians_are_analytic():
+    rng = np.random.default_rng(0)
+    x, y = rng.uniform(-6, 6, 100), rng.uniform(-6, 6, 100)
+    h = 1e-5
+    q2d = qa.Q2DSurface(-80.0, cos={(0, 0): 0.01, (0, 2): 0.002, (2, 1): 0.004, (3, 0): -0.003},
+                        sin={(1, 1): 0.002, (2, 2): 0.001, (5, 0): 0.002}, norm_radius=8.0)
+    hybrid = qa.QconQ2DSurface(-80.0, q=(0.01, 0.003), norm_radius=12.0, conic=-0.4,
+                               cos={(2, 0): 0.003, (1, 2): 0.001, (0, 1): 0.002}, sin={(3, 1): -0.002},
+                               freeform_radius=5.0, centre=(1.0, 4.0))
+    for H, gradient in ((q2d.sag_hessian, q2d._gradient),
+                        (hybrid.departure_hessian, hybrid.departure_gradient)):
+        gx1, gy1 = gradient(x + h, y)
+        gx0, gy0 = gradient(x - h, y)
+        gx3, gy3 = gradient(x, y + h)
+        gx2, gy2 = gradient(x, y - h)
+        reference = ((gx1 - gx0)/(2*h), (gy1 - gy0)/(2*h), (gy3 - gy2)/(2*h))
+        for a, b in zip(H(x, y), reference):
+            assert np.allclose(a, b, rtol=0, atol=1e-9)
