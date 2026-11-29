@@ -277,6 +277,12 @@ been around; the tier says what to build on.
   `QuasiRigorousMask`, Kirchhoff plus a library of rigorous edge spectra
   (edge domain decomposition, our best guess at quasi-rigorous models such
   as HyperLith's QuasiRig; notebook 815, quasi-rigorous mask model);
+  `litho.mask_making`: mask making effects, the proximity blur of the
+  e-beam writer (double Gaussian, backscatter by pattern density, PEC) as a
+  made layout with shrunk small features and rounded corners
+  (`EBeamWriter`), geometric corner rounding, mask CD error maps over the
+  field (`MaskCDErrorMap`) and their way to the wafer through the MEEF
+  (notebook 816, mask making effects);
   `litho.multipatterning`: double exposure, LELE with overlay, SADP and
   SAQP spacer flows on 1D line patterns, with CDs, the space classes and
   the pitch walk (notebook 806, double patterning and pitch walk);

@@ -506,9 +506,9 @@ Vectorial and Hopkins imaging, process windows, resist, arbitrary layouts and do
 - {doc}`806 Double patterning and pitch walk <notebooks/806_litho_double_patterning>`
 - {doc}`807 3D resist profiles for contacts <notebooks/807_litho_resist_3d_contacts>`
 
-### Masks (810–815)
+### Masks (810–816)
 
-Rigorous mask diffraction with RCWA (1D and 2D) and FDTD, compared with thin mask models; masks with more than two levels (alternating PSM, tri-tone) and a quasi-rigorous edge library model.
+Rigorous mask diffraction with RCWA (1D and 2D) and FDTD, compared with thin mask models; masks with more than two levels (alternating PSM, tri-tone), a quasi-rigorous edge library model, and what mask making (e-beam blur, corner rounding, CD errors) does to the wafer.
 
 - {doc}`810 Rigorous mask <notebooks/810_litho_rigorous_mask>`
 - {doc}`811 Mask models compared <notebooks/811_litho_mask_models>`
@@ -516,6 +516,7 @@ Rigorous mask diffraction with RCWA (1D and 2D) and FDTD, compared with thin mas
 - {doc}`813 2D RCWA for contacts <notebooks/813_litho_rcwa_2d>`
 - {doc}`814 Multi-level masks <notebooks/814_litho_multilevel_masks>`
 - {doc}`815 Quasi-rigorous mask model <notebooks/815_litho_quasi_rigorous_mask>`
+- {doc}`816 Mask making effects <notebooks/816_litho_mask_making>`
 
 ### Projection lens and illuminator (820–825)
 
@@ -563,6 +564,7 @@ notebooks/812_litho_fdtd_mask
 notebooks/813_litho_rcwa_2d
 notebooks/814_litho_multilevel_masks
 notebooks/815_litho_quasi_rigorous_mask
+notebooks/816_litho_mask_making
 notebooks/820_litho_lens_aberrations
 notebooks/821_litho_jones_pupil
 notebooks/822_litho_telecentricity
