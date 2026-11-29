@@ -5,6 +5,13 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* PV bands and hotspot checks (`litho.pvband`: images of a corrected mask
+  over focus, dose and mask bias, PV bands and their width at the OPC
+  sites, pinch, bridge, open, short, missing and extra features by
+  distance transforms on a periodic raster, the hotspot-free process
+  window, and a loop of OPC, PV check and local retargeting;
+  `opc.model_opc(target_offsets=...)`; notebook 833 (PV bands and
+  hotspots))
 * Multiple exposure and double patterning (`litho.multipatterning`:
   `LinePattern` with CDs, spaces, pitches and pitch walk, `from_image()`,
   `double_exposure()`, LELE with overlay, SADP and SAQP spacer flows,
