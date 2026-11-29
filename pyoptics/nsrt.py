@@ -73,7 +73,9 @@ scattering models (`pyoptics.bsdf`) for the reflected (``brdf``) and
 transmitted (``btdf``) side, whose total integrated scatter adds to the
 loss of the specular parts (for Fresnel interfaces it is taken out of
 them). The rest is absorbed. Polarization is neglected: Fresnel and
-coating coefficients are averaged over s and p. Bulk absorption follows
+coating coefficients are averaged over s and p. Fresnel losses are thus on
+by default (`fresnel()`), unlike in the sequential `raytrace.System.trace()`,
+which only has them in `trace_polarization()`; `ideal()` turns them off. Bulk absorption follows
 from the absorption coefficient of a `Medium`. Presets: `fresnel()`,
 `ideal()`, `mirror()`, `absorber()`, `diffuse()`, `ground_glass()`,
 `black_anodized()`, `black_paint()`, `machined_metal()` (invented,
