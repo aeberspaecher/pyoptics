@@ -19,7 +19,7 @@ propagator, a Zernike basis or a ray traced lens can be reused in new
 contexts. The numerics are checked against analytic results throughout.
 <!-- docs:about-end -->
 
-![Fresnel diffraction behind a square aperture, a ray traced lithography lens, and the aerial image of contact holes](docs/images/readme_overview.png)
+![CAD model of a lithography lens with its traced rays, the wave field around its focus with the rays drawn on top, and the aerial image of contact holes](docs/images/readme_overview.png)
 
 **[Documentation](https://aeberspaecher.github.io/pyoptics/)** ·
 **[Example notebooks](notebooks/README.md)** ·
@@ -231,7 +231,7 @@ python -m pip install -e ".[docs]"
 sphinx-build -b html docs docs/_build/html
 ```
 
-The figure at the top of this README is made by
+The figure at the top of this README is made by (needs `build123d`)
 [`docs/images/make_readme_figure.py`](docs/images/make_readme_figure.py).
 
 ## License
