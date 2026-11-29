@@ -5,14 +5,12 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
-<<<<<<< HEAD
 * Mask making effects (`litho.mask_making`: `EBeamWriter`, the proximity
   blur of an e-beam writer with backscatter and PEC as a made layout with
   shrunk small features and rounded corners; `rounded_layout`;
   `MaskCDErrorMap` with signature, density loading and a random field;
   wafer CD errors through the MEEF, mask linearity and the MEEF of the
   made mask; notebook 816 (mask making effects))
-=======
 * PV bands and hotspot checks (`litho.pvband`: images of a corrected mask
   over focus, dose and mask bias, PV bands and their width at the OPC
   sites, pinch, bridge, open, short, missing and extra features by
@@ -20,7 +18,6 @@ here, with the module and the notebook (number and name) that shows it.
   window, and a loop of OPC, PV check and local retargeting;
   `opc.model_opc(target_offsets=...)`; notebook 833 (PV bands and
   hotspots))
->>>>>>> origin/master
 * Multiple exposure and double patterning (`litho.multipatterning`:
   `LinePattern` with CDs, spaces, pitches and pitch walk, `from_image()`,
   `double_exposure()`, LELE with overlay, SADP and SAQP spacer flows,
