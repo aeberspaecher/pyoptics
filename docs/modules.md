@@ -869,10 +869,11 @@ been around; the tier says what to build on.
   element and air thicknesses sampled from the axis to the rim of the
   real beam), real ray clear apertures, a refit of Q-bfs surfaces as even
   aspheres, `close_focus()` (the whole lens moved to focus on a near
-  object) and the five element f/1.8 design of
-  notebook 430 (phone camera lens with Forbes Q polynomials), for infinity
-  and 100 mm (`DESIGN`) and the earlier one for infinity only
-  (`DESIGN_INFINITY`)
+  object), the six element f/1.8 design of notebook 430 (phone camera
+  lens with Forbes Q polynomials) with a 0.11 mm IR filter and a 0.15 mm
+  gap to the sensor (`DESIGN`), and the earlier five element designs for
+  infinity and 100 mm (`DESIGN_5P`) and for infinity only
+  (`DESIGN_5P_INFINITY`)
 - `zoom`: new, tested: mechanically compensated zoom lenses; thin lens
   conjugates, the two-group zoom (spacing and back focus for a focal
   length), the four-group zoom with variator and compensator (afocal or

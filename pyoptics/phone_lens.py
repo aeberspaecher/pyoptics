@@ -1,4 +1,4 @@
-"""Smartphone camera lenses: plastics, operands and a five element design.
+"""Smartphone camera lenses: plastics, operands and six and five element designs.
 
 A phone main camera lens is a stack of four to seven injection moulded
 plastic elements in front of a sensor a few millimetres across. It has to
@@ -26,9 +26,11 @@ This module holds what notebook 430
   surfaces sampled from the axis to the rim, which catches the thin
   zones of strongly aspheric elements that the paraxial edge thickness
   misses); `clear_apertures()` gives the real ray semi apertures.
-- `phone_lens()`: the five element f/1.8 design of the notebook as Q-bfs
-  surfaces, optimized for infinity and 100 mm together (`DESIGN`), or
-  the earlier design for infinity only (`DESIGN_INFINITY`);
+- `phone_lens()`: the six element f/1.8 design of the notebook as Q-bfs
+  surfaces (`DESIGN`, optimized for infinity and checked at 100 mm), or
+  the earlier five element designs, optimized for infinity and 100 mm
+  together (`DESIGN_5P`) or for infinity only (`DESIGN_5P_INFINITY`);
+  `lens_surfaces()` lists the lens surfaces of a design,
   `close_focus()` focuses it on a near object by moving the whole lens,
   and `to_monomials()` refits it as even aspheres.
 
@@ -43,7 +45,8 @@ from . import raytrace as rt
 
 __all__ = ["PLASTICS", "IR_FILTER", "WAVELENGTHS", "distortion", "chief_ray_angle",
            "lateral_colour", "clear_apertures", "min_thickness", "phone_lens",
-           "lens_surfaces", "to_monomials", "close_focus", "DESIGN", "DESIGN_INFINITY",
+           "lens_surfaces", "to_monomials", "close_focus", "DESIGN", "DESIGN_5P",
+           "DESIGN_5P_INFINITY",
            "CLOSE_DISTANCE"]
 
 # Nominal (n_d, V_d) of the two families of optical plastics
@@ -204,9 +207,9 @@ def min_thickness(surfaces, rims, n=24):
 # f = 4 mm, f/1.8, image height 3 mm (36.9 degrees half field), stop on the
 # first surface. Per lens surface: radius of the best fit sphere, thickness
 # behind it, normalization radius and Q-bfs coefficients a_0... [mm]; the
-# material behind it. DESIGN_INFINITY was optimized for an object at
-# infinity only.
-DESIGN_INFINITY = (
+# material behind it. The five element designs come first:
+# DESIGN_5P_INFINITY was optimized for an object at infinity only.
+DESIGN_5P_INFINITY = (
     (1.736534522, 0.6942330612, 1.15, (-0.0349623726, 0.0110453317, -0.0076436966, 0.00789869534, -0.00833045177, 0.00547031863, -0.00368482575, 0.00178887284),
      PLASTICS["COP"]),
     (-49.23207608, 0.1006915118, 1.15, (-0.0290756888, 0.00576805075, -0.0259554759, 0.0227734083, -0.0160440975, 0.00808290163, -0.00300552421, 0.000535078087),
@@ -231,13 +234,13 @@ DESIGN_INFINITY = (
     (np.inf, 0.2607692031, None, (), None),
 )
 
-# DESIGN: the same lens polished for infinity and CLOSE_DISTANCE together
+# DESIGN_5P: the same lens polished for infinity and CLOSE_DISTANCE together
 # (the lens moves away from the sensor to focus), with 21 fields from the
 # axis to the corner, the rim of the pupil and the gap between L5 and the
 # IR filter across the aperture in the merit function, then scaled to
 # f = 4 mm. (With six fields the optimizer had hidden up to 1.7 waves
 # between them.)
-DESIGN = (
+DESIGN_5P = (
     (1.72324768, 0.7376464301, 1.14162, (-0.031326627, 0.00872610903, -0.00564880629, 0.00550699917, -0.00492730852, 0.0034655955, -0.00247089425, 0.00107149624),
      PLASTICS["COP"]),
     (-65.67508311, 0.08118598742, 1.14162, (-0.0297173444, 0.00433432297, -0.0253905693, 0.0215593289, -0.0131357384, 0.00739340995, -0.00310851938, 0.00135872982),
@@ -266,17 +269,67 @@ DESIGN = (
 
 EFL, F_NUMBER, IMAGE_HEIGHT = 4.0, 1.8, 3.0
 CLOSE_DISTANCE = 100.0
-LENS_SURFACES = tuple(range(10))
+
+# DESIGN: the six element lens. A zero power shell was inserted into the
+# L3-L4 gap of DESIGN_5P_INFINITY and the lens optimized for infinity with
+# 21 fields, a 0.11 mm IR filter and at least 0.15 mm from the filter to
+# the sensor, distortion within 15 %, chief ray angle at most 36 degrees
+# and the beam inside the normalization radius of every surface (beyond it
+# a Q-bfs surface is an extrapolation), then polished with the merit function
+# of notebook 430 (phone camera lens with Forbes Q polynomials), section 8.
+DESIGN = (
+    (1.726562365, 0.731784556, 1.30051, (-0.364916345, 0.263440316, -0.307463435, 0.331332771, -0.344948431, 0.326524738, -0.280953929, 0.212689679, -0.138603424, 0.0728914619, -0.0266652617, 0.00325164176, 0.00364647028, -0.00383869001, 0.001570074, 0.000599892039),
+     PLASTICS["COP"]),
+    (-37.57504434, 0.09944391486, 1.2939, (-0.29232325, 0.19871137, -0.243899426, 0.256537526, -0.283068592, 0.294851866, -0.27690215, 0.22068167, -0.145259234, 0.0749440828, -0.0269111525, 0.00363427771, 0.00321259808, -0.00219836679, 0.000379554584, 0.000110401398),
+     None),
+    (26.14150353, 0.2945541769, 1.28455, (-0.196451909, 0.233424069, -0.209864934, 0.150255341, -0.100136142, 0.0637511712, -0.0321920028, 0.00655844369, 0.00767514136, -0.0107072441, 0.00736877297, -0.00281853785, 0.000335544132, 0.000265753911),
+     PLASTICS["OKP"]),
+    (2.003688519, 0.2632132546, 1.29082, (0.0361702796, -0.0347896985, 0.0473426986, -0.018133777, 0.00650337554, -0.0132505475, 0.0366318409, -0.0554874761, 0.0571023225, -0.0447169316, 0.0278709092, -0.0140653766, 0.00619255151, -0.00258827616, 0.000569011629, 9.52390602e-05),
+     None),
+    (5.174809868, 0.4303904782, 1.36226, (0.20704752, -0.208438968, 0.183918758, -0.155642774, 0.155905864, -0.150485216, 0.128403118, -0.0977613866, 0.0654196669, -0.0383276462, 0.018743026, -0.00714468819, 0.00206545305, -0.000685249765, 0.000170017927, 7.08663563e-05),
+     PLASTICS["COP"]),
+    (12.9424647, 0.03201351377, 1.53611, (0.0499323353, -0.180630355, 0.124107366, -0.0546481638, 0.0321565698, -0.0381118969, 0.00558651672, 0.0276957425, -0.0373744663, 0.0279843259, -0.0131305693, 0.004917729, -0.00122750635, -0.000379015261, 0.000133987878, 0.000306188189),
+     None),
+    (8.390578897, 0.3638640434, 1.72393, (-0.0582305563, 0.0561702549, -0.0506177617, 0.0504031812, -0.0538641759, 0.0413446187, -0.0372585767, 0.0280449817, -0.0144527181, 0.00810381368, -0.00342501959, 0.00258400982, -0.000287996588, -0.000554776472, -0.000563096306, 0.000499050964),
+     PLASTICS["COP"]),
+    (8.742870482, 0.3303072003, 1.83022, (-0.0501660899, 0.0703551752, -0.0595187788, 0.0749347229, -0.0482538543, 0.0447496509, -0.0333236524, 0.0287080458, -0.0137352386, 0.00699854949, -0.0034357191, 0.00193038052, -0.000335754601, -0.000819489652, 0.000591747222, 0.000157425874),
+     None),
+    (-6.412688796, 1.468231798, 1.71957, (-0.233321742, 0.445699984, -0.311980301, 0.202530391, -0.13540176, 0.0989974797, -0.0444487547, -0.00212243713, 0.0222516154, -0.0180666114, 0.00465739101, 0.00426580991, -0.00544118752, 0.00347342254, -0.00128806647, 0.00010281464),
+     PLASTICS["COP"]),
+    (-2.059355657, 0.04383883941, 2.03892, (0.144277041, -0.285949185, 0.472235356, -0.336987273, 0.277307661, 0.0864621141, -0.00749523023, 0.000692720287, 0.0623260039, -0.0567533357, 0.047905376, -0.0180295369, 0.00572533804, 0.000306128625),
+     None),
+    (-2.340414334, 0.6529352331, 2.2, (-0.954796885, 0.232470857, 0.162816927, -0.014171247, 0.0512938982, 0.199630368, 0.0705317983, 0.0126884371, 0.00603843171, 0.0151641147),
+     PLASTICS["COP"]),
+    (-10.16272704, 0.319740817, 3.36134, (-0.922741844, 2.11204961, -0.50456994, -1.12088075, 2.10807927, -1.85000007, 1.321638, -0.586859814, 0.133569563, 0.141890385, -0.124206769, 0.0504389331),
+     None),
+    (np.inf, 0.11, None, (), IR_FILTER),
+    (np.inf, 0.15, None, (), None),
+)
+LENS_SURFACES = tuple(range(len(DESIGN) - 2))
 
 
-def lens_surfaces():
-    """Indices of the ten lens surfaces (the IR filter and image follow)."""
+def lens_surfaces(system=None):
+    """Indices of the lens surfaces (the Q-bfs surfaces; the IR filter and
+    the image follow).
 
-    return LENS_SURFACES
+    Parameters
+    ----------
+    system : raytrace.System, optional
+        Default: the lens surfaces of `DESIGN`.
+
+    Returns
+    -------
+    tuple of int
+    """
+
+    if system is None:
+        return LENS_SURFACES
+
+    return tuple(i for i, s in enumerate(system.surfaces) if isinstance(s, qa.QbfsSurface))
 
 
 def phone_lens(design=None, wavelength=WAVELENGTHS[1]):
-    """The five element f/1.8 phone camera lens of
+    """The six element f/1.8 phone camera lens of
     notebook 430 (phone camera lens with Forbes Q polynomials) as a `raytrace.System` of
     Q-bfs surfaces, an IR filter and the sensor.
 
@@ -284,7 +337,8 @@ def phone_lens(design=None, wavelength=WAVELENGTHS[1]):
     ----------
     design : sequence, optional
         Prescription rows (R_bfs, thickness, norm_radius, q, material); the
-        default is `DESIGN`.
+        default is `DESIGN`, the five element lenses are `DESIGN_5P` and
+        `DESIGN_5P_INFINITY`.
     wavelength : number, optional
 
     Returns
@@ -346,7 +400,7 @@ def close_focus(system, distance=CLOSE_DISTANCE, shifts=np.linspace(0.0, 0.3, 61
     return best[2], float(best[1])
 
 
-def to_monomials(system, orders=(4, 6, 8, 10, 12, 14, 16), surfaces=LENS_SURFACES, rims=None):
+def to_monomials(system, orders=(4, 6, 8, 10, 12, 14, 16), surfaces=None, rims=None):
     """Copy of a system with its Q-bfs surfaces refit as even aspheres
     (the vertex curvature on a paraboloid, K = -1, which has a sag at every
     radius, plus A_4 r**4 ...) by least squares over their clear
@@ -357,6 +411,7 @@ def to_monomials(system, orders=(4, 6, 8, 10, 12, 14, 16), surfaces=LENS_SURFACE
     system : raytrace.System
     orders : sequence of int, optional
     surfaces : sequence of int, optional
+        Default: all Q-bfs surfaces (`lens_surfaces(system)`).
     rims : sequence, optional
         Fit radius per surface (default: the normalization radii).
 
@@ -369,7 +424,7 @@ def to_monomials(system, orders=(4, 6, 8, 10, 12, 14, 16), surfaces=LENS_SURFACE
 
     other = system.copy()
     errors = []
-    for i in surfaces:
+    for i in (lens_surfaces(system) if surfaces is None else surfaces):
         Q = system.surfaces[i]
         rim = Q.norm_radius if rims is None else rims[i]
         r = rim*np.sqrt((1 + np.cos(np.linspace(0, np.pi, 400)))/2)

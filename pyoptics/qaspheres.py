@@ -165,6 +165,22 @@ def _qbfs_coefficients(n_terms):
     return np.array(rows)
 
 
+@cache
+def _qbfs_at_vertex(n_terms):
+    """Q_0^bfs(0) ... Q_{n-1}^bfs(0)."""
+
+    v = C.chebval(-1.0, _qbfs_coefficients(n_terms).T)
+    v.flags.writeable = False
+    return v
+
+
+def _vertex_sum(a):
+    """sum_m a_m Q_m^bfs(0), without building the Chebyshev series (the
+    vertex curvature is asked for in every paraxial trace)."""
+
+    return float(np.dot(a, _qbfs_at_vertex(len(a)))) if len(a) else 0.0
+
+
 def qbfs_series(a):
     """Chebyshev coefficients (in t = 2 x - 1) of sum_m a_m Q_m^bfs(x)."""
 
@@ -455,7 +471,7 @@ class QbfsSurface(_QSurface):
     def c(self):
         """Vertex curvature, c_bfs + 2 sum_m a_m Q_m(0)/r_norm**2."""
 
-        s0 = C.chebval(-1.0, qbfs_series(self.q)) if self.q else 0.0
+        s0 = _vertex_sum(self.q)
         return self.c_bfs + 2*s0/self.norm_radius**2
 
     def _base(self, r2):
@@ -889,7 +905,7 @@ class Q2DSurface(_SharedCoefficients, Surface):
         """Vertex curvature of the rotationally symmetric part."""
 
         q = self._axial()
-        s0 = C.chebval(-1.0, qbfs_series(q)) if q else 0.0
+        s0 = _vertex_sum(q)
         return self.c_bfs + 2*s0/self.norm_radius**2
 
     def fourth_order_departure(self):
