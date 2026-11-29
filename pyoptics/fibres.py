@@ -195,8 +195,8 @@ from scipy.special import jv, kv, kve
 from . import grin
 from .materials import germania_silica_index
 from .modes import lp_modes, numerical_aperture
+from .utils import trapezoid
 
-_trapz = getattr(np, "trapezoid", None) or np.trapz
 
 
 __all__ = ["C_UM_PER_PS", "Fibre", "step_index", "graded_index", "triangular", "w_profile",
@@ -704,7 +704,7 @@ def petermann_mfd(mode):
     else:
         r, u = (np.asarray(v, dtype=float) for v in mode)
     du = np.gradient(u, r)
-    return 2*np.sqrt(2*_trapz(u**2*r, r)/_trapz(du**2*r, r))
+    return 2*np.sqrt(2*trapezoid(u**2*r, r)/trapezoid(du**2*r, r))
 
 
 def bend_loss(fibre, wavelength, R, mode=None):

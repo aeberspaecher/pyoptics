@@ -80,8 +80,8 @@ from scipy.special import jn_zeros, jv
 
 from ..bases import fringe_zernike
 from .. import fft as _fft
+from ..utils import trapezoid
 
-_trapz = getattr(np, "trapezoid", None) or np.trapz
 
 
 Material = namedtuple("Material", ["conductivity", "density", "heat_capacity", "dsdt", "absorption"])
@@ -186,7 +186,7 @@ def _mean_thickness(system, first, last, radius):
     t = sum(system.surfaces[i].thickness for i in range(first, last))
     t = t + system.surfaces[last].sag(r**2) - system.surfaces[first].sag(r**2)
 
-    return float(np.maximum(_trapz(t*r, r)/_trapz(r, r), 1e-3*radius))
+    return float(np.maximum(trapezoid(t*r, r)/trapezoid(r, r), 1e-3*radius))
 
 
 class DiskModes:

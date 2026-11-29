@@ -133,6 +133,7 @@ from scipy.special import erfc
 
 from .radiometry import planck_radiance, SOLAR_CONSTANT, blackbody_radiance
 from .detectors import excess_noise
+from .geometry import refract
 
 
 __all__ = ["C", "Q_E", "K_B", "H", "lambertian_return", "extinction_coefficient",
@@ -1117,14 +1118,11 @@ def grating_emission_angle(wavelength, n_eff, period, order=-1, n_clad=1.0):
 
 def _refract(d, nrm, n1, n2):
     """Vector Snell's law; nrm points against the incoming ray's side."""
-    c = -np.dot(nrm, d)
-    if c < 0:
-        nrm, c = -nrm, -c
-    r = n1/n2
-    k = 1 - r**2*(1 - c**2)
-    if k < 0:
-        return None
-    return r*d + (r*c - np.sqrt(k))*nrm
+    if np.dot(nrm, d) > 0:
+        nrm = -nrm
+    t = refract(d, nrm, n1, n2)
+
+    return None if np.any(np.isnan(t)) else t
 
 
 def risley_direction(phi1, phi2, wedge, n):

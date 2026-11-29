@@ -403,6 +403,7 @@ G. S. Settles, "Schlieren and Shadowgraph Techniques", Springer (2001).
 """
 
 import numpy as np
+from .geometry import refract
 
 
 __all__ = ["lens", "stop", "plane", "prism", "mirror", "detector", "point_source",
@@ -3889,12 +3890,9 @@ def _refract2d(d, n_hat, n1, n2):
     """Refract the unit direction d at a surface with unit normal n_hat
     (pointing against d) from index n1 into n2 (None on total reflection)."""
 
-    cos_i = -np.dot(d, n_hat)
-    mu = n1/n2
-    k = 1 - mu**2*(1 - cos_i**2)
-    if k < 0:
-        return None
-    return mu*d + (mu*cos_i - np.sqrt(k))*n_hat
+    t = refract(d, n_hat, n1, n2)
+
+    return None if np.any(np.isnan(t)) else t
 
 
 def _ray_through_sphere(p0, d, c, R, n_rel):
@@ -8262,15 +8260,6 @@ def propagation_operators(ax, method="spw", title=None):
     _finish(ax, (-0.4, 4.4), (-2.2, 1.8), names[method] if title is None else title)
 
 
-def _refract(d, nrm, n1, n2):
-    """Refract the unit direction d at a surface with unit normal nrm
-    (pointing against d) from index n1 into n2."""
-    cos_i = -np.dot(nrm, d)
-    r = n1/n2
-    k = 1 - r**2*(1 - cos_i**2)
-    return r*d + (r*cos_i - np.sqrt(k))*nrm
-
-
 def ball_lens_handover(ax, n=1.5, gap=0.25, title=None):
     """Sketch of field tracing through a ball lens: rays through the glass
     (geometrical optics with Fresnel coefficients at both surfaces), a
@@ -8298,12 +8287,12 @@ def ball_lens_handover(ax, n=1.5, gap=0.25, title=None):
     for h in np.linspace(-0.62, 0.62, 11):
         z1 = -np.sqrt(a**2 - h**2)
         p1 = np.array([z1, h])
-        d1 = _refract(np.array([1.0, 0.0]), p1/a, 1.0, n)
+        d1 = refract(np.array([1.0, 0.0]), p1/a, 1.0, n)
         # second intersection with the sphere
         b = np.dot(p1, d1)
         s = -2*b
         p2 = p1 + s*d1
-        d2 = _refract(d1, -p2/a, n, 1.0)
+        d2 = refract(d1, -p2/a, n, 1.0)
         s3 = (z_hand - p2[0])/d2[0]
         p3 = p2 + s3*d2
         s4 = (z_end - p2[0])/d2[0]
@@ -8413,9 +8402,9 @@ def _plano_convex_ray(y0, R, t, n=1.5):
 
     zf = R - np.sqrt(R**2 - y0**2)
     p1 = np.array([zf, y0])
-    d1 = _refract(np.array([1.0, 0.0]), (p1 - [R, 0.0])/R, 1.0, n)
+    d1 = refract(np.array([1.0, 0.0]), (p1 - [R, 0.0])/R, 1.0, n)
     p2 = p1 + (t - zf)/d1[0]*d1
-    d2 = _refract(d1, np.array([-1.0, 0.0]), n, 1.0)
+    d2 = refract(d1, np.array([-1.0, 0.0]), n, 1.0)
     return np.array([p1, p2]), d2
 
 
@@ -9206,11 +9195,11 @@ def spectrometer_layout(ax, kind="czerny_turner", title=None):
         for n_glass, c in zip((1.72, 1.66, 1.60), cols):
             v = apex - base_l
             nrm = np.array([-v[1], v[0]])/np.hypot(*v)      # outward, against d0
-            d1 = _refract(d0, nrm, 1.0, n_glass)
+            d1 = refract(d0, nrm, 1.0, n_glass)
             h2 = _segment_hit(hit, d1, apex, base_r)
             v2 = base_r - apex
             nrm2 = np.array([-v2[1], v2[0]])/np.hypot(*v2)  # outward
-            d2 = _refract(d1, -nrm2, n_glass, 1.0)
+            d2 = refract(d1, -nrm2, n_glass, 1.0)
             ax.plot([hit[0], h2[0]], [hit[1], h2[1]], color=c, lw=1.0, zorder=5)
             ax.plot([h2[0], h2[0] + 2.0*d2[0]], [h2[1], h2[1] + 2.0*d2[1]], color=c, lw=1.6,
                     zorder=5)
@@ -12291,7 +12280,7 @@ def _surface_hits(h_fun, dh_fun, z0, y, d=np.array([1.0, 0.0]), n1=1.5, n2=1.0):
     nrm = np.array([-1.0, dh_fun(q[1])])
     nrm = nrm/np.linalg.norm(nrm)
     k = 1 - (n1/n2)**2*(1 - np.dot(nrm, d)**2)
-    d2 = _refract(d, nrm, n1, n2) if k > 0 else None
+    d2 = refract(d, nrm, n1, n2) if k > 0 else None
     return q, nrm, d2
 
 
@@ -12444,10 +12433,10 @@ def rod_lens_lpia_chain(ax, title=None):
     for h in np.linspace(-0.6, 0.6, 9):
         z1 = -np.sqrt(a**2 - h**2)
         p1 = np.array([z1, h])
-        d1 = _refract(np.array([1.0, 0.0]), p1/a, 1.0, n)
+        d1 = refract(np.array([1.0, 0.0]), p1/a, 1.0, n)
         s = -2*np.dot(p1, d1)
         p2 = p1 + s*d1
-        d2 = _refract(d1, -p2/a, n, 1.0)
+        d2 = refract(d1, -p2/a, n, 1.0)
         s3 = (z_obs - p2[0])/d2[0]
         ax.plot([-1.6, z1], [h, h], color=RAY_COLOR, lw=0.9, zorder=3)
         ax.plot([p1[0], p2[0]], [p1[1], p2[1]], color=RAY_COLOR, lw=0.9, zorder=3)
@@ -12526,7 +12515,7 @@ def plano_convex_orientation(ax, face="front", title=None):
                 nrm = (q - c)/R
                 if np.dot(nrm, d) > 0:
                     nrm = -nrm
-            d = _refract(d, nrm, n1, n2)
+            d = refract(d, nrm, n1, n2)
             p = q
             pts.append(p)
         s = (z_end - p[0])/d[0]

@@ -145,6 +145,7 @@ from . import raytrace as rt
 from . import bsdf as _bsdf
 from . import _nsrt_numba
 from .materials import Material, abbe_dispersion
+from .geometry import unit as _unit
 
 __all__ = ["Medium", "AIR", "FaceProperty", "fresnel", "ideal", "mirror", "absorber", "diffuse",
            "ground_glass", "black_anodized", "black_paint", "machined_metal", "Face",
@@ -159,15 +160,6 @@ use_numba = True
 #: reflection, scattered in transmission
 EVENTS = "TRSs"
 _T, _R, _SR, _ST = 0, 1, 2, 3
-
-
-def _rng(rng):
-    return rng if isinstance(rng, np.random.Generator) else np.random.default_rng(rng)
-
-
-def _unit(v):
-    v = np.asarray(v, float)
-    return v/np.linalg.norm(v, axis=-1, keepdims=True)
 
 
 def _frame_to(axis):
@@ -1229,7 +1221,7 @@ def point_source(position, n_rays, power=1.0, axis=(0.0, 0.0, 1.0), half_angle=n
     RaySet
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     u = rng.random((n_rays, 2))
     cos_t = 1 - u[:, 0]*(1 - np.cos(half_angle))
     sin_t = np.sqrt(np.clip(1 - cos_t**2, 0, None))
@@ -1257,7 +1249,7 @@ def collimated_beam(center, direction, radius, n_rays, power=1.0, shape="disk", 
     RaySet
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     if shape == "disk":
         r = radius*np.sqrt(rng.random(n_rays))
         phi = 2*np.pi*rng.random(n_rays)
@@ -1288,7 +1280,7 @@ def lambertian_source(center, normal, radius, n_rays, power=1.0, m=1.0, rng=None
     RaySet
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     u = rng.random((n_rays, 2))
     cos_t = (1 - u[:, 0])**(1/(m + 1.0))
     sin_t = np.sqrt(np.clip(1 - cos_t**2, 0, None))
@@ -1325,7 +1317,7 @@ def system_source(system, field=None, n_rays=1000, power=1.0, fill=1.0, rng=None
     RaySet
     """
 
-    rng = _rng(rng)
+    rng = np.random.default_rng(rng)
     r = fill*np.sqrt(rng.random(n_rays))
     phi = 2*np.pi*rng.random(n_rays)
     rays = system.rays(field, r*np.cos(phi), r*np.sin(phi), aim=aim)
@@ -2118,7 +2110,7 @@ class Scene(object):
         TraceResult
         """
 
-        rng = _rng(rng)
+        rng = np.random.default_rng(rng)
         if not isinstance(rays, RaySet):
             rays = _concat(list(rays))
         P = np.array(rays.points, float).reshape(-1, 3)
@@ -2352,7 +2344,7 @@ class Scene(object):
         tt = np.where(out, escape_length, t)
         k = np.arange(len(P))
         if len(k) > limit:
-            k = np.sort(_rng(0).choice(len(P), limit, replace=False))
+            k = np.sort(np.random.default_rng(0).choice(len(P), limit, replace=False))
         res.segments.append((P[k], P[k] + tt[k, None]*d[k], w[k], last[k]))
 
 
@@ -2479,7 +2471,7 @@ def plot_rays(result, ax=None, plane="yz", max_rays=3000, color=None, cmap="viri
     h, v, _ = _PLANES[plane]
     cm = plt.get_cmap(cmap)
     w_ref = max([s[2].max() for s in result.segments if len(s[2])] + [1e-300])
-    g = _rng(rng)
+    g = np.random.default_rng(rng)
     for gen, (A, B, w, last) in enumerate(result.segments):
         if not len(w):
             continue

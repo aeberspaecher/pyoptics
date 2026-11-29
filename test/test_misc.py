@@ -211,3 +211,18 @@ def test_set_threads():
         fft.workers = workers
         if numba:
             numba.set_num_threads(nb_threads)
+
+
+def test_geometry_refract_and_unit():
+    """Vector Snell's law: tangential components n*d_t are kept, the result
+    is a unit vector, and total internal reflection gives NaN."""
+
+    from pyoptics.geometry import refract, unit
+
+    d = unit(np.array([[0.3, 0.1, 1.0], [0.0, 0.5, 1.0]]))
+    N = np.array([0.0, 0.0, -1.0])
+    t = refract(d, N, 1.0, 1.5)
+    assert np.allclose(np.linalg.norm(t, axis=-1), 1.0)
+    assert np.allclose(1.0*d[:, :2], 1.5*t[:, :2])
+    assert np.all(np.isnan(refract(unit([0.9, 0.0, 0.3]), N, 1.5, 1.0)))
+    assert np.allclose(refract(np.array([0.0, 1.0]), np.array([0.0, -1.0]), 1.0, 1.3), [0.0, 1.0])

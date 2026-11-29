@@ -91,11 +91,7 @@ import numpy as np
 from .coatings import Coating
 from .materials import complex_index
 from . import fft as _fft
-
-
-def _unit(v):
-    v = np.asarray(v, dtype=float)
-    return v/np.linalg.norm(v, axis=-1, keepdims=True)
+from .geometry import unit as _unit
 
 
 class Face:

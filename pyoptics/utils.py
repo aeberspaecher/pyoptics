@@ -13,6 +13,10 @@ from numpy.lib.scimath import sqrt as complex_sqrt
 from .fft import FT_unitary, inv_FT_unitary
 
 
+# numpy.trapezoid (NumPy >= 2.0; numpy.trapz before)
+trapezoid = getattr(np, "trapezoid", None) or np.trapz
+
+
 # TODO: add convenience routines the create complete grids? like a routine
 # that returns the unit square from [-1, +1, -1, +1] input
 
