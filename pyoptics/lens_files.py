@@ -29,7 +29,8 @@ handle three formats:
   entrance pupil diameter, fields, units) are comment lines ``# key: value``.
 - Zemax OpticStudio sequential files (`read_zmx()`, `write_zmx()`, ``.zmx``,
   text; UTF-16 or UTF-8): surface types STANDARD, EVENASPH, TOROIDAL,
-  BICONIC, COORDBRK and PARAXIAL, glasses by catalogue name
+  BICONIC, COORDBRK, PARAXIAL and the Q-type asphere QED_TYPE (Q-bfs and
+  Q-con, read into `qaspheres.QbfsSurface` and `QconSurface`), glasses by catalogue name
   (``GLAS N-BK7 ...``) or as model glasses (``GLAS ___BLANK 1 0 n_d V_d``),
   mirrors (``GLAS MIRROR``), the entrance pupil diameter (ENPD), the image
   space F-number (FNUM) or "float by stop size" (FLOA), field angles,
@@ -88,13 +89,19 @@ programs themselves.
 
 Not covered: multiple configurations, solves and pickups (their current
 values are read), apertures other than circular semi-diameters, surface
-types other than those above (Zernike, gratings, diffractive and Q-type
-surfaces raise NotImplementedError), coatings, and units other than mm,
+types other than those above (Zernike, gratings, diffractive and Q2D
+freeform surfaces raise NotImplementedError), coatings, and units other than mm,
 cm and m.
 
 References
 ----------
-Zemax OpticStudio User Manual (surface types, coordinate breaks).
+Zemax OpticStudio User Manual (surface types, coordinate breaks). The
+Q-type asphere (QED_TYPE) has the extra data 1: type (0 Q-bfs, 1 Q-con),
+2: number of terms, 3: normalization radius, 4, 5, ...: the coefficients
+a_0, a_1, ... ; its Q-con is G. W. Forbes, Opt. Express 15, 5218 (2007),
+eqs. 2 and 3, its Q-bfs Forbes, Opt. Express 19, 9923 (2011), eqs. 2.1 to
+2.4 (a conic base of the curvature CURV and conic CONI, see
+`qaspheres.QbfsSurface`).
 
 CODE V Command Reference Manual, Synopsys (sequence file commands).
 
@@ -112,6 +119,7 @@ import numpy as np
 
 from . import glasses as _glasses
 from .materials import LAMBDA_C, LAMBDA_F, LAMBDA_d, Material
+from .qaspheres import QbfsSurface, QconSurface
 from .raytrace import (NM_PER_UNIT, BiconicSurface, CoordinateBreak, IdealLens, Surface, System,
                        ToroidalSurface, _field_xy)
 
@@ -1068,7 +1076,7 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
             continue
         key = t[0].upper()
         if key == "SURF":
-            cur = {"type": "STANDARD", "parm": {}, "curv": 0.0, "disz": 0.0, "glas": None,
+            cur = {"type": "STANDARD", "parm": {}, "xdat": {}, "curv": 0.0, "disz": 0.0, "glas": None,
                    "diam": None, "coni": 0.0, "stop": False, "label": None}
             surfs.append(cur)
             continue
@@ -1091,6 +1099,8 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
             cur["coni"] = float(t[1])
         elif key == "PARM":
             cur["parm"][int(t[1])] = float(t[2])
+        elif key == "XDAT":
+            cur["xdat"][int(t[1])] = float(t[2])
         elif key == "STOP":
             cur["stop"] = True
         elif key == "COMM" and len(t) > 1:
@@ -1203,6 +1213,8 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
                                    s["disz"], s["label"])
         elif typ == "PARAXIAL":
             surf = IdealLens(P.get(1, np.inf), **kw)
+        elif typ == "QED_TYPE":
+            surf = _zmx_qtype(s, R, kw, where)
         else:
             raise NotImplementedError("{}: surface type {} is not supported.".format(where, typ))
         if medium.kind == "mirror" and typ in ("COORDBRK", "PARAXIAL"):
@@ -1238,6 +1250,26 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
         p.fields = _fields_from_image_heights(p, fields, real=field_type == 3)
 
     return p
+
+
+def _zmx_qtype(s, R, kw, where):
+    """Q-type asphere (QED_TYPE) from the extra data of a surface."""
+
+    X = s["xdat"]
+    kind = int(X.get(1, 0.0))
+    if kind not in (0, 1):
+        raise NotImplementedError("{}: Q-type asphere of type {} (only 0, Q-bfs, and 1, Q-con)."
+                                  .format(where, kind))
+    n_terms = int(X.get(2, 0.0))
+    q = [X.get(4 + j, 0.0) for j in range(n_terms)]
+    while q and q[-1] == 0:
+        q.pop()
+    rn = X.get(3, 0.0)
+    if q and not rn > 0:
+        raise ValueError("{}: Q-type asphere without a normalization radius.".format(where))
+    cls = QbfsSurface if kind == 0 else QconSurface
+
+    return cls(R, q=q, norm_radius=rn or 1.0, conic=s["coni"], **kw)
 
 
 def _fields_from_image_heights(p, heights, real):
@@ -1345,6 +1377,7 @@ def write_zmx(lens, path=None, **kwargs):
     Surfaces and `IdealLens`es become STANDARD or EVENASPH (conic and
     aspheric terms) and PARAXIAL surfaces, `ToroidalSurface` TOROIDAL,
     `BiconicSurface` (without polynomial terms) BICONIC,
+    `qaspheres.QbfsSurface` and `QconSurface` QED_TYPE,
     `CoordinateBreak` COORDBRK. A decentred or tilted surface is
     framed by two coordinate breaks.
 
@@ -1366,14 +1399,15 @@ def write_zmx(lens, path=None, **kwargs):
     zunit = {"mm": "MM", "cm": "CM", "m": "METER"}.get(p.units)
     if zunit is None:
         raise NotImplementedError("Zemax files in {} are not supported.".format(p.units))
-    types = (Surface, IdealLens, ToroidalSurface, BiconicSurface, CoordinateBreak)
+    types = (Surface, IdealLens, ToroidalSurface, BiconicSurface, CoordinateBreak, QbfsSurface,
+             QconSurface)
     media = _media(p)
     gcat = []
     body = []  # lines per Zemax surface
     before = _medium_from_index(p.n_object)
 
     def surface(lines, typ, curv, disz, medium, stop=False, sd=None, conic=0.0, parms=(),
-                label=None):
+                label=None, xdat=()):
         out = []
         if label:
             out.append('  COMM {}'.format(label))
@@ -1389,6 +1423,7 @@ def write_zmx(lens, path=None, **kwargs):
             out.append("  DIAM {} 1 0 0 1 \"\"".format(_g(sd)))
         if conic:
             out.append("  CONI {}".format(_g(conic)))
+        out += ["  XDAT {} {} 0 0 1 0 0 \"\"".format(j, _g(v)) for j, v in xdat]
         lines.append(out)
 
     for i, (s, m) in enumerate(zip(p.surfaces, media)):
@@ -1423,6 +1458,15 @@ def write_zmx(lens, path=None, **kwargs):
                 raise NotImplementedError("Zemax BICONIC has no polynomial terms.")
             surface(body, "BICONIC", s.c, thickness, m, stop, s.semi_diameter, s.conic,
                     [(1, 0.0 if np.isinf(s.R_x) else s.R_x), (2, s.conic_x)], s.label)
+        elif type(s) in (QbfsSurface, QconSurface):
+            if len(s.q) > 100:
+                raise NotImplementedError("Zemax QED_TYPE: at most 100 terms.")
+            # CURV: the curvature of the base (c_bfs for Q-bfs)
+            c = s.c_bfs if type(s) is QbfsSurface else s.c
+            xdat = [(1, 0.0 if type(s) is QbfsSurface else 1.0), (2, float(len(s.q))),
+                    (3, s.norm_radius)] + [(j + 4, a) for j, a in enumerate(s.q)]
+            surface(body, "QED_TYPE", c, thickness, m, stop, s.semi_diameter, s.conic,
+                    label=s.label, xdat=xdat)
         elif any(s.aspheric):
             if len(s.aspheric) > 7:
                 raise NotImplementedError("Zemax EVENASPH: at most 7 aspheric terms (r**16).")

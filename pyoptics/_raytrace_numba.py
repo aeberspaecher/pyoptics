@@ -41,22 +41,25 @@ def _chebval(coef, n, t):
 
 
 def _q_sag_slope(kind, c, K, Qc, dQc, n_Q, rn2, r2):
-    """Sag and (dz/dr)/r of a Q-bfs (c: curvature of the best fit sphere)
-    or Q-con (c, K: base conic) asphere; Qc, dQc: Chebyshev series in
-    t = 2 x - 1 of the polynomial sum and of its derivative in t."""
+    """Sag and (dz/dr)/r of a Q-bfs (c, K: base conic, c the curvature of
+    the best fit sphere for K = 0) or Q-con (c, K: base conic) asphere; Qc,
+    dQc: Chebyshev series in t = 2 x - 1 of the polynomial sum and of its
+    derivative in t."""
 
     if kind == QBFS:
-        root = np.sqrt(1.0 - c*c*r2)
+        root = np.sqrt(1.0 - (1.0 + K)*c*c*r2)
         z = c*r2/(1.0 + root)
         s = c/root
         if n_Q > 0:
+            # departure over the cosine of the normal angle of the base: g = 1/cos
+            g = np.sqrt(1.0 - K*c*c*r2)/root
             x = r2/rn2
             t = 2.0*x - 1.0
             S = _chebval(Qc, n_Q, t)
             dS = 2.0*_chebval(dQc, n_Q - 1, t)
-            z += x*(1.0 - x)*S/root
-            dD = ((1.0 - 2.0*x)*S + x*(1.0 - x)*dS)/rn2/root \
-                + x*(1.0 - x)*S*c*c/(2.0*root**3)
+            z += x*(1.0 - x)*S*g
+            dD = ((1.0 - 2.0*x)*S + x*(1.0 - x)*dS)/rn2*g \
+                + x*(1.0 - x)*S*c*c/(2.0*g*root**4)
             s += 2.0*dD
         return z, s
     sq = np.sqrt(1.0 - (1.0 + K)*c*c*r2)
@@ -231,7 +234,7 @@ def _intersect_q(kind, c, K, A0, Qc, dQc, n_Q, rn2, x, y, z, ex, ey, ez):
     """Q-bfs or Q-con: from the base sphere or conic by Newton steps on the
     full sag (as qaspheres._QSurface.intersect)."""
 
-    t = _intersect_conic(c, K if kind == QCON else 0.0, A0, 0, x, y, z, ex, ey, ez)
+    t = _intersect_conic(c, K, A0, 0, x, y, z, ex, ey, ez)
     if not np.isfinite(t):
         t = -z/ez
     prev = np.inf

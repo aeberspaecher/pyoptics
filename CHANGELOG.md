@@ -5,6 +5,10 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Zemax Q-type aspheres (`lens_files`: QED_TYPE read into and written from
+  `qaspheres.QbfsSurface` and `QconSurface`; `QbfsSurface` takes a conic
+  base as in OpticStudio, Forbes 2011; the surfaces of notebook 420
+  (Forbes Q aspheres))
 * Notebooks renumbered with three digits in reading order: ten parts,
   chapters on multiples of ten with free numbers for new notebooks
   (`notebooks/toc.json`, `scripts/renumber_notebooks.py`,
