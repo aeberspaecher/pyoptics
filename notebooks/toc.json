@@ -131,7 +131,8 @@
       "311_confocal_microscopy",
       "312_fourier_ptychography",
       "313_super_resolution_microscopy",
-      "314_optical_tweezers"
+      "314_optical_tweezers",
+      "315_light_sheet_two_photon"
      ]
     }
    ]
@@ -196,7 +197,8 @@
      "intro": "Non-sequential ray tracing, ghosts and scatter.",
      "notebooks": [
       "440_non_sequential_ray_tracing",
-      "441_stray_light_caldwell_lens"
+      "441_stray_light_caldwell_lens",
+      "442_surface_scatter_bsdf"
      ]
     },
     {
@@ -238,7 +240,8 @@
       "504_coherence_scanning_interferometry",
       "505_optical_coherence_tomography",
       "506_fizeau_polishing_errors",
-      "507_photothermal_common_path_interferometry"
+      "507_photothermal_common_path_interferometry",
+      "508_displacement_interferometry_encoders"
      ]
     },
     {
@@ -252,10 +255,11 @@
     },
     {
      "title": "Polarimetric metrology",
-     "intro": "Ellipsometry and scatterometry of films and gratings.",
+     "intro": "Ellipsometry and scatterometry of films and gratings, and overlay from stacked gratings.",
      "notebooks": [
       "520_ellipsometry",
-      "521_scatterometry"
+      "521_scatterometry",
+      "522_diffraction_based_overlay"
      ]
     },
     {
@@ -437,7 +441,8 @@
       "903_twinkling_stars_adaptive_optics",
       "904_coronagraphs",
       "905_einstein_rings",
-      "906_rainbows_and_glories"
+      "906_rainbows_and_glories",
+      "907_ice_crystal_halos"
      ]
     },
     {

@@ -78,6 +78,7 @@ Imaging and ray tracing
    pyoptics.bases
    pyoptics.vectorial_imaging
    pyoptics.microscopy
+   pyoptics.lightsheet
    pyoptics.tweezers
    pyoptics.lensless
    pyoptics.superresolution
@@ -89,6 +90,7 @@ Imaging and ray tracing
    pyoptics.fifth_order
    pyoptics.nsrt
    pyoptics.bsdf
+   pyoptics.surface_scatter
    pyoptics.raywave
    pyoptics.billiard
    pyoptics.grin
@@ -99,6 +101,8 @@ Imaging and ray tracing
    pyoptics.speckle
    pyoptics.freeform
    pyoptics.polishing
+   pyoptics.displacement
+   pyoptics.overlay
    pyoptics.photography
    pyoptics.sensor
    pyoptics.restoration
@@ -177,6 +181,7 @@ Atmospheric optics, astronomy and colour
    :toctree: generated
 
    pyoptics.rainbow
+   pyoptics.halos
    pyoptics.colour
    pyoptics.turbulence
    pyoptics.coronagraph

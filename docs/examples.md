@@ -168,7 +168,7 @@ Abbe's diffraction orders and the pupil, PSF, MTF and Strehl ratio, Zernike and 
 - {doc}`305 Image processing <notebooks/305_image_processing>`
 - {doc}`306 Image restoration and PSF deconvolution <notebooks/306_image_restoration_deconvolution>`
 
-### Microscopy (310–314)
+### Microscopy (310–315)
 
 Contrast methods, confocal and super-resolution microscopy, Fourier ptychography and optical traps.
 
@@ -177,6 +177,7 @@ Contrast methods, confocal and super-resolution microscopy, Fourier ptychography
 - {doc}`312 Fourier ptychography <notebooks/312_fourier_ptychography>`
 - {doc}`313 Super-resolution microscopy <notebooks/313_super_resolution_microscopy>`
 - {doc}`314 Optical tweezers <notebooks/314_optical_tweezers>`
+- {doc}`315 Light-sheet and two-photon microscopy <notebooks/315_light_sheet_two_photon>`
 
 ```{toctree}
 :hidden:
@@ -194,6 +195,7 @@ notebooks/311_confocal_microscopy
 notebooks/312_fourier_ptychography
 notebooks/313_super_resolution_microscopy
 notebooks/314_optical_tweezers
+notebooks/315_light_sheet_two_photon
 ```
 
 ## 4xx Ray tracing and lens design
@@ -246,12 +248,13 @@ Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, sc
 - {doc}`437 Fisheye lenses <notebooks/437_fisheye_lenses>`
 - {doc}`438 SMS microscope objective <notebooks/438_sms_microscope_objective>`
 
-### Stray light (440–441)
+### Stray light (440–442)
 
 Non-sequential ray tracing, ghosts and scatter.
 
 - {doc}`440 Non-sequential ray tracing <notebooks/440_non_sequential_ray_tracing>`
 - {doc}`441 Stray light in Caldwell's lens <notebooks/441_stray_light_caldwell_lens>`
+- {doc}`442 Surface scatter and BSDF <notebooks/442_surface_scatter_bsdf>`
 
 ### Rays and waves (450–454)
 
@@ -304,6 +307,7 @@ notebooks/437_fisheye_lenses
 notebooks/438_sms_microscope_objective
 notebooks/440_non_sequential_ray_tracing
 notebooks/441_stray_light_caldwell_lens
+notebooks/442_surface_scatter_bsdf
 notebooks/450_rays_and_waves
 notebooks/451_lens_focus_waves
 notebooks/452_gaussian_beam_decomposition
@@ -319,7 +323,7 @@ notebooks/463_field_tracing_applications
 
 Measuring phase, surfaces and films: interferometers, wavefront sensors, ellipsometry and scatterometry, holography, phase retrieval and imaging without lenses.
 
-### Interferometry (500–507)
+### Interferometry (500–508)
 
 Phase from fringes, unwrapping, optical testing of spheres and aspheres, white light interferometry and OCT.
 
@@ -331,6 +335,7 @@ Phase from fringes, unwrapping, optical testing of spheres and aspheres, white l
 - {doc}`505 OCT <notebooks/505_optical_coherence_tomography>`
 - {doc}`506 Measuring polishing errors <notebooks/506_fizeau_polishing_errors>`
 - {doc}`507 Photothermal common-path interferometry <notebooks/507_photothermal_common_path_interferometry>`
+- {doc}`508 Displacement interferometry and encoders <notebooks/508_displacement_interferometry_encoders>`
 
 ### Wavefront and slope sensing (510–512)
 
@@ -340,12 +345,13 @@ Shack-Hartmann, phase diversity, Schlieren and deflectometry.
 - {doc}`511 Schlieren and knife-edge <notebooks/511_schlieren_knife_edge>`
 - {doc}`512 Deflectometry <notebooks/512_deflectometry>`
 
-### Polarimetric metrology (520–521)
+### Polarimetric metrology (520–522)
 
-Ellipsometry and scatterometry of films and gratings.
+Ellipsometry and scatterometry of films and gratings, and overlay from stacked gratings.
 
 - {doc}`520 Ellipsometry <notebooks/520_ellipsometry>`
 - {doc}`521 Scatterometry <notebooks/521_scatterometry>`
+- {doc}`522 Diffraction-based overlay <notebooks/522_diffraction_based_overlay>`
 
 ### Holography, phase retrieval and computational imaging (530–536)
 
@@ -371,11 +377,13 @@ notebooks/504_coherence_scanning_interferometry
 notebooks/505_optical_coherence_tomography
 notebooks/506_fizeau_polishing_errors
 notebooks/507_photothermal_common_path_interferometry
+notebooks/508_displacement_interferometry_encoders
 notebooks/510_shack_hartmann_vs_phase_diversity
 notebooks/511_schlieren_knife_edge
 notebooks/512_deflectometry
 notebooks/520_ellipsometry
 notebooks/521_scatterometry
+notebooks/522_diffraction_based_overlay
 notebooks/530_digital_holography
 notebooks/531_holographic_microscopy
 notebooks/532_phase_retrieval
@@ -598,7 +606,7 @@ notebooks/843_six_mirror_euv_projector
 
 Telescopes and the atmosphere, spectrometers, AR/VR and head-up displays, and 3D sensing.
 
-### Telescopes, atmosphere and astronomy (900–906)
+### Telescopes, atmosphere and astronomy (900–907)
 
 Telescope designs, segmented mirrors, the atmosphere and adaptive optics, coronagraphs, gravitational lenses and rainbows.
 
@@ -609,6 +617,7 @@ Telescope designs, segmented mirrors, the atmosphere and adaptive optics, corona
 - {doc}`904 Coronagraphs <notebooks/904_coronagraphs>`
 - {doc}`905 Einstein rings <notebooks/905_einstein_rings>`
 - {doc}`906 Rainbows and glories <notebooks/906_rainbows_and_glories>`
+- {doc}`907 Ice crystal halos <notebooks/907_ice_crystal_halos>`
 
 ### Spectroscopy (910–915)
 
@@ -650,6 +659,7 @@ notebooks/903_twinkling_stars_adaptive_optics
 notebooks/904_coronagraphs
 notebooks/905_einstein_rings
 notebooks/906_rainbows_and_glories
+notebooks/907_ice_crystal_halos
 notebooks/910_grating_prism_spectrometers
 notebooks/911_fourier_transform_spectroscopy
 notebooks/912_fabry_perot_filters

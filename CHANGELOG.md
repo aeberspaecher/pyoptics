@@ -5,6 +5,47 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `displacement` and notebook 508 (displacement interferometry
+  and encoders): fringe counting with interferometers and grating
+  encoders, homodyne quadrature errors and the Heydemann correction, the
+  periodic nonlinearity and speed limit of heterodyne interferometers, the
+  air index and its turbulence along the beam, Abbe and cosine errors, and
+  an error budget of a wafer stage; setup sketch `sketch.stage_metrology()`
+* New module `overlay` and notebook 522 (diffraction-based overlay):
+  the first orders of stacked gratings by RCWA, overlay from two biased
+  pads, the choice of the bias, the swing of the stack sensitivity with
+  wavelength and films, and the process-induced error of an asymmetric
+  bottom grating; target sketch `sketch.dbo_target()`
+* New module `surface_scatter` and notebook 442 (surface scatter and
+  BSDF): roughness as gratings, the Rayleigh-Rice BSDF from the PSD checked
+  against phase screens of random surfaces, the TIS and its band, the ABg
+  model of a K-correlation PSD for stray light codes, wavelength scaling
+  and the failure of first order theory for rough surfaces; sketch
+  `sketch.surface_scatter_geometry()`
+* New module `lightsheet` and notebook 315 (light-sheet and two-photon
+  microscopy): the thickness and field of view of Gaussian sheets, the
+  axial PSF of a light-sheet microscope, scanned Gaussian and Bessel
+  sheets, two-photon sectioning without a pinhole and the depth reach in
+  scattering tissue; sketch `sketch.light_sheet_layout()`
+* New module `halos` and notebook 907 (ice crystal halos): minimum
+  deviation of the 60 and 90 degree prisms of ice, Monte Carlo ray traces
+  through tumbling crystals, plates and columns, and colour renderings of
+  the 22 and 46 degree halos, sundogs, parhelic circle, circumzenithal arc
+  and tangent arcs; sketch `sketch.ice_crystal_paths()`
+* Notebook review: reference lists for the 19 notebooks that had none
+  (field tracing, non-sequential ray tracing, the later mask and the EUV
+  notebooks among them) and a test that every notebook has a summary and a
+  bulleted `## References` list (`test/test_notebook_structure.py`);
+  summaries for five more notebooks; acronyms spelled out on first use;
+  concept sketches in `sketch` (`image_placement()`,
+  `energetic_telecentricity()`, `edge_library_mask()`, `carpet_cloak_map()`,
+  `pancake_states()`, `twisted_beam()`, `tolerance_chain()`,
+  `unrolled_solver()`) in notebooks 403 (magnification, distortion and
+  telecentricity), 822 (telecentricity across the slit), 815
+  (quasi-rigorous mask model), 233 (carpet cloak), 922 (pancake lenses), 112
+  (beam quality), 824 (lens tolerances and wafer yield) and 306 (image
+  restoration and PSF deconvolution); the reference test also catches bare
+  lists of numbers in parentheses after "notebooks"
 * Photothermal common-path interferometry (`photothermal`): the modulated
   temperature of a chopped pump in the bulk and in a slab with absorbing
   coatings, the phase a crossing probe collects (depth integral analytic in

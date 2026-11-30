@@ -45,6 +45,9 @@ SEP = r"(?:\s*,\s*|\s+(?:and|or|to)\s+|\s*[–-]\s*|\s*,\s*(?:and|or)\s+)"
 # "notebook NN", "notebooks NN and MM", "nbNN", "notebooks NN to MM"
 REF = re.compile(r"(?<![\w\[/])(?:[Nn]otebooks?|[Nn][Bb]s?)\s*(?P<list>" + ITEM
                  + r"(?:" + SEP + ITEM + r")*)(?!\w)")
+# "notebooks (NN, MM, ...)": a bare list in parentheses after the word
+REF_PAREN = re.compile(r"(?<![\w\[/])(?:[Nn]otebooks|[Nn][Bb]s)\s*\((?P<list>" + NUM + r"(?:\s*,\s*" + NUM
+                       + r")+)\)")
 ITEM_NUM = re.compile(r"(?<![\w(])" + NUM + r"(?![\d.,]\d)")
 # a link or Sphinx role whose text is a bare number:
 # "[NN](NN_name.ipynb)", {doc}`NN <notebooks/NN_name>`
@@ -72,6 +75,7 @@ def bare_references(text):
     found = [m.group(0) for m in BARE_LINK.finditer(text) if m.group("n") in NAMES]
     found += [m.group(0) for m in BARE_DOC.finditer(text)]
     text = _strip_links(text)
+    found += [f"{m.group(0)!r} (a list of numbers without names)" for m in REF_PAREN.finditer(text)]
     for m in REF.finditer(text):
         refs = m.group("list")
         for item in ITEM_NUM.finditer(refs):
@@ -155,6 +159,9 @@ _N = "note" + "book"
     (f"({_N} 105, section 12)", 1),
     (f"this {_N} uses 64 rays", 0),
     (f"{_N} 08 (ABCD matrices)", 1),
+    (f"the aberration {_N}s (301, 302, 303) ask", 1),
+    (f"the aberration {_N}s (15, 17, 21, 33, 45) ask", 1),
+    (f"this {_N} (32 cores) runs", 0),
 ])
 def test_detector(text, n_bare):
     assert len(bare_references(text)) == n_bare

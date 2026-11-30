@@ -15,7 +15,7 @@ to one of four tiers:
 |---|---|---|
 | Core | API unlikely to change; broad tests against analytic results; used by most notebooks | `propagators`, `fft`, `utils`, `masks`, `geometry`, `analytical`, `bases`, `beams`, `abcd`, `interfaces`, `thin_films`, `polarization.jones`, `polarization.mueller`, `imaging`, `raytrace` |
 | Tested | Numerics checked against analytic or published results; the API may still change | all modules not listed in another tier |
-| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `photothermal`, `sketch` |
+| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `photothermal`, `displacement`, `overlay`, `surface_scatter`, `lightsheet`, `halos`, `sketch` |
 | Unfinished | Stubs or known gaps | the functions in `polarization._polarization` |
 
 The labels "new" and "mature" in the list below say how long a module has
@@ -1230,6 +1230,57 @@ been around; the tier says what to build on.
   (`profile_scan()`); checked against the obliquity factor, the phase on
   reflection of metals, thick films at the optical thickness and flat
   profiles (notebook 504, coherence scanning interferometry)
+- `displacement`: new, tested: displacement interferometers and grating
+  encoders. Phase and displacement for any number of passes and the air
+  index (`phase_from_displacement()`, `encoder_phase()` and inverses);
+  homodyne quadrature signals with offsets, gain and quadrature errors and
+  Heydemann's ellipse fit and correction (`quadrature_signals()`,
+  `heydemann_fit()`, `heydemann_correct()`); the periodic nonlinearity of
+  heterodyne interferometers from polarization leakage
+  (`heterodyne_phase()`, `periodic_error()`) and their speed limit
+  (`max_velocity()`); the sensitivity of the air index to temperature,
+  pressure and humidity from `adc.edlen_index()`
+  (`air_index_sensitivity()`) and simulated turbulence along the path
+  (`air_path_noise()`, checked against the analytic variance); Abbe and
+  cosine errors (notebook 508, displacement interferometry and encoders)
+- `overlay`: new, tested: diffraction-based overlay. RCWA stacks of a
+  resist grating over a processed grating with films between them and an
+  optional sidewall asymmetry of the bottom lines (`dbo_layers()`), the
+  efficiencies of the +1 and -1 orders (`first_orders()`) and their
+  asymmetry for a shift (`dbo_asymmetry()`); overlay and stack
+  sensitivity from two biased pads, linear or sinusoidal
+  (`overlay_from_asymmetries()`, `stack_sensitivity()`); checked for the
+  symmetry, oddness and periodicity of the asymmetry and against the
+  models it inverts (notebook 522, diffraction-based overlay)
+- `surface_scatter`: new, tested: scatter of polished surfaces from their
+  PSD. The K-correlation (ABC) PSD and its band rms
+  (`k_correlation_psd()`, `k_correlation_rms()`), the grating equation
+  (`scatter_frequency()`), the Rayleigh-Rice BSDF (`rayleigh_rice_bsdf()`)
+  and its TIS over the hemisphere or outside a cone (`tis_from_psd()`),
+  the matching `bsdf.ABg` model (`abg_from_k_correlation()`), and the
+  scatter of sampled height maps as thin phase screens
+  (`kirchhoff_scatter()`, `radial_average()`); checked against
+  Davies-Bennett, the orders of a sinusoidal grating and the specular
+  decay of random surfaces (notebook 442, surface scatter and BSDF)
+- `lightsheet`: new, tested: light-sheet and two-photon microscopy.
+  Waist, thickness and field of view of a Gaussian sheet and its intensity
+  (`gaussian_sheet_parameters()`, `gaussian_sheet()`), the profile of a
+  sheet scanned from a Gaussian focus or a Bessel beam
+  (`scanned_beam_profile()`) and the length of such foci
+  (`beam_length()`), the two-photon excitation PSF (`two_photon_psf()`)
+  and the ballistic fraction in scattering tissue
+  (`ballistic_fraction()`); checked against `microscopy.psf_3d()` and
+  `microscopy.plane_response()` (notebook 315, light-sheet and two-photon
+  microscopy)
+- `halos`: new, tested: ice crystal halos. The index of ice
+  (`ice_index()`), minimum deviation of prisms (`min_deviation()`), the
+  sundog azimuth and circumzenithal arc elevation of horizontal plates
+  (`parhelion_azimuth()`, `circumzenithal_elevation()`), and a Monte Carlo
+  ray trace with Fresnel reflection through hexagonal prisms in random,
+  plate or column orientation (`HexPrism`, `crystal_rotations()`,
+  `trace_crystals()`, `sky_coordinates()`); checked against the 22 and 46
+  degree halos, the sundog and the arc formulas (notebook 907, ice crystal
+  halos)
 - `photothermal`: new, tested: photothermal common-path interferometry
   (PCI) for weak absorption. The modulated temperature of a chopped
   Gaussian pump in the bulk (`bulk_temperature()`) and in a slab with

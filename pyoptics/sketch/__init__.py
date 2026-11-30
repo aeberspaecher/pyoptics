@@ -365,6 +365,34 @@ Setup sketches for the other example notebooks:
   with missing and merged ones, flare from a rough lens surface and the
   focus spread from the laser bandwidth and the stage
   (notebook 832, litho stochastics, flare and focus blur).
+- image_placement(): nominal and real image point, and the image shift of
+  a tilted cone through focus (notebook 403, magnification, distortion and
+  telecentricity); energetic_telecentricity(): a cone whose light is
+  brighter on one side, its chief ray and its centroid (notebook 822,
+  telecentricity across the slit).
+- edge_library_mask(): rigorous near field, Kirchhoff step and the stored
+  edge corrections (notebook 815, quasi-rigorous mask model).
+- carpet_cloak_map(): the virtual flat mirror and the physical bump with
+  their coordinate grids (notebook 233, carpet cloak).
+- pancake_states(): the polarization states on the three passes of a
+  pancake lens (notebook 922, pancake lenses).
+- twisted_beam(): simple astigmatic and twisted beams along z (notebook
+  112, beam quality).
+- tolerance_chain(): from lens tolerances to wafer yield (notebook 824,
+  lens tolerances and wafer yield).
+- unrolled_solver(): half-quadratic splitting unrolled into K trained
+  steps (notebook 306, image restoration and PSF deconvolution).
+- stage_metrology(): heterodyne interferometer and grating encoder
+  (notebook 508, displacement interferometry and encoders).
+- dbo_target(): two biased pads of stacked gratings and their first
+  orders (notebook 522, diffraction-based overlay).
+- surface_scatter_geometry(): rough surface, one grating component and
+  the shape of the BSDF (notebook 442, surface scatter and BSDF).
+- light_sheet_layout(): a light sheet with its detection objective, and
+  one- against two-photon excitation of a focus (notebook 315, light-sheet
+  and two-photon microscopy).
+- ice_crystal_paths(): the 60° and 90° prisms of a hexagonal ice crystal
+  with rays at minimum deviation (notebook 907, ice crystal halos).
 
 text_scale() is a context manager that enlarges the labels of a sketch,
 for wide layouts that are shown scaled down.
@@ -451,7 +479,7 @@ __all__ = ["lens", "stop", "plane", "prism", "mirror", "detector", "point_source
            "hybrid_lens_layout", "litho_stochastics_layout", "mask_making_layout", "mode_decomposition",
            "multimode_fibre", "led_behind_collimator", "young_broadband", "fox_li_unfolded",
            "aperture_selection", "thermal_lens_resonator", "unstable_resonator", "eyepiece_layout",
-           "binocular_layout", "text_scale"]
+           "binocular_layout", "text_scale", "image_placement", "energetic_telecentricity", "edge_library_mask", "carpet_cloak_map", "pancake_states", "twisted_beam", "tolerance_chain", "unrolled_solver", "stage_metrology", "dbo_target", "surface_scatter_geometry", "light_sheet_layout", "ice_crystal_paths"]
 
 from ._primitives import (
     GLASS,
@@ -818,6 +846,23 @@ from ._sources import (
     mask_models,
     _hatched_box,
     fdtd_cell,
+)
+
+
+from ._concepts import (
+    image_placement,
+    energetic_telecentricity,
+    edge_library_mask,
+    carpet_cloak_map,
+    pancake_states,
+    twisted_beam,
+    tolerance_chain,
+    unrolled_solver,
+    stage_metrology,
+    dbo_target,
+    surface_scatter_geometry,
+    light_sheet_layout,
+    ice_crystal_paths,
 )
 
 
