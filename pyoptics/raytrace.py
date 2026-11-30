@@ -51,6 +51,15 @@ Sign conventions
   For a finite object, it is the object height y.
   Fields can also be given as pairs (x, y): angles whose tangents are the
   direction slopes dx/dz and dy/dz, or object points (x, y).
+- Wide angle systems (``System(..., wide_angle=True)``, fisheye lenses with
+  field angles up to and beyond 90 degrees, notebook 437, fisheye lenses):
+  the field (x, y) is the direction (sin x cos y, cos x sin y, cos x cos y)
+  (the same as above below 90 degrees, and for a y field the polar angle
+  of the incoming rays up to 180 degrees), and rays are launched from a
+  plane normal to their direction and aimed at the real stop by
+  continuation in the field angle (see `System.rays()`), so that an
+  entrance pupil that moves and tilts with the field is followed.
+  `System.real_entrance_pupil()` gives its position and size.
 - Pupil coordinates (P_x, P_y) are normalized coordinates in the paraxial
   entrance pupil (unit disk). With ray aiming (default), a ray with pupil
   coordinates (P_x, P_y) hits the stop at (P_x, P_y) times its semi
@@ -248,6 +257,48 @@ def _field_xy(field):
         return 0.0, float(f[0])
 
     return float(f[0]), float(f[1])
+
+
+def field_direction(field):
+    """Unit direction of the incoming rays of a field angle, also beyond 90°.
+
+    Parameters
+    ----------
+    field : number or pair
+        Field angle in radians (a y field) or a pair (x, y).
+
+    Returns
+    -------
+    d : (3,) array
+        (sin x cos y, cos x sin y, cos x cos y), normalized: the direction
+        with the slopes (tan x, tan y) below 90 degrees, and for a y field
+        the polar angle y with the z axis, which goes on to 180 degrees
+        (light from behind the front vertex plane travels towards -z).
+    """
+
+    fx, fy = _field_xy(field)
+    d = np.array([np.sin(fx)*np.cos(fy), np.cos(fx)*np.sin(fy), np.cos(fx)*np.cos(fy)])
+    n = _norm(d)
+    if n == 0:
+        raise ValueError("No direction for the field {}.".format(field))
+
+    return d/n
+
+
+def _launch_basis(d):
+    """Unit vectors (e1, e2) normal to the direction d: the x and y axes
+    turned by the rotation (about z x d) that takes z to d."""
+
+    k = np.cross([0.0, 0.0, 1.0], d)
+    s, c = _norm(k), d[2]
+    if s < 1e-15:
+        return np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0 if c > 0 else -1.0, 0.0])
+    k = k/s
+
+    def turn(v):
+        return v*c + np.cross(k, v)*s + k*_dot(k, v)*(1 - c)
+
+    return turn(np.array([1.0, 0.0, 0.0])), turn(np.array([0.0, 1.0, 0.0]))
 
 
 # gridded maps on surfaces:
@@ -2613,6 +2664,25 @@ closeness : (S,) array, the ratio averaged over the fields (NaN where all
 Coordinate breaks report the footprint in their own frame.
 """
 
+RealPupil = namedtuple("RealPupil", ["field", "z", "area", "width", "height", "rim", "chief"])
+RealPupil.__doc__ = """The real entrance pupil of one field point, see
+`System.real_entrance_pupil()`.
+
+Attributes
+----------
+field : the field
+z : where the object space chief ray (extended) crosses the axis; the
+    paraxial entrance pupil position on the axis
+area : area of the bundle that fills the stop, in a plane normal to the
+    rays (the projected pupil that the field point sees)
+width, height : sagittal (e1) and meridional (e2) extent of the bundle in
+    that plane
+rim : (n_rim, 2) array, the rim of the bundle in that plane, coordinates
+    along e1 and e2 (the x and y axes turned with the rays, see
+    `field_direction()`) relative to the chief ray
+chief : Rays, the object space chief ray
+"""
+
 SpotDiagram = namedtuple("SpotDiagram", ["x", "y", "rms", "centroid"])
 SpotDiagram.__doc__ = """Image plane intersections x, y relative to the chief
 ray, RMS radius about the centroid and the centroid (x, y)."""
@@ -2701,6 +2771,15 @@ class System:
     image_decenter, image_tilt : optional
         Decentre (dx, dy) and tilt (a_x, a_y, a_z) of the image plane
         relative to the final axis frame.
+    wide_angle : bool, optional
+        Field angles near and beyond 90 degrees (fisheye lenses, object at
+        infinity): the field is the direction of `field_direction()`,
+        rays start on a plane normal to their direction, and the chief ray
+        is aimed at the centre of the stop by continuation from the axis in
+        steps of at most `wide_angle_step` (an attribute, default 2
+        degrees); the other rays start from the linear map of the stop
+        around it (see `rays()`). Default False: rays start on the
+        paraxial entrance pupil plane.
     background : number or callable, optional
         Index (or function n(wavelength_nm)) of a gas that fills the air
         spaces, e.g. the helium or nitrogen purge of lithography lenses.
@@ -2721,11 +2800,12 @@ class System:
     """
 
     aim_warm_start = False
+    wide_angle_step = np.radians(2.0)
 
     def __init__(self, surfaces, stop_index, wavelength, object_distance=np.inf, field_angle=0.0,
                  object_height=0.0, n_object=1.0, units="mm", entrance_pupil_radius=None,
                  ray_aiming=True, image_decenter=(0.0, 0.0), image_tilt=(0.0, 0.0, 0.0),
-                 background=None):
+                 background=None, wide_angle=False):
         self.surfaces = [copy.copy(s) for s in surfaces]
         self.stop_index = stop_index % len(self.surfaces)
         self.wavelength = wavelength
@@ -2737,6 +2817,7 @@ class System:
         self.image_decenter = tuple(image_decenter)
         self.image_tilt = tuple(image_tilt) + (0.0,)*(3 - len(image_tilt))
         self.background = background
+        self.wide_angle = bool(wide_angle)
         if entrance_pupil_radius is not None:
             A = self._ep_matrix()[0]
             self.surfaces[self.stop_index].semi_diameter = abs(entrance_pupil_radius*A)
@@ -3731,6 +3812,16 @@ class System:
     def rays(self, field=None, px=0.0, py=0.0, aim=None):
         """Rays from an object point through points of the entrance pupil.
 
+        With ``wide_angle``, the rays start on a plane normal to their
+        direction, at the points (a, b) along the axes (e1, e2) of
+        `field_direction()` from the point where the plane meets the axis
+        (the paraxial entrance pupil plane on the axis). The chief ray is
+        aimed at the centre of the stop by continuation in the field angle
+        from the axis, and the start of the other rays is the linear map of
+        their stop targets around it (its Jacobian), which follows an
+        entrance pupil that moves, tilts and grows with the field; without
+        ray aiming that linear estimate is used as it is.
+
         Parameters
         ----------
         field : number or pair, optional
@@ -3752,7 +3843,9 @@ class System:
                                      np.atleast_1d(np.asarray(py, float)))
         px, py = px.ravel(), py.ravel()
         fx, fy = _field_xy(field)
-        if self.infinite_object:
+        if self._wide:
+            a, b = self._wide_guess(field, px, py)
+        elif self.infinite_object:
             ep_r = self._pupils()[1]
             a, b = px*ep_r, py*ep_r
         else:
@@ -3763,14 +3856,43 @@ class System:
 
         return self._launch(field, a, b)
 
+    @property
+    def _wide(self):
+        return getattr(self, "wide_angle", False) and self.infinite_object
+
+    def _launch_distance(self, ep_z):
+        """Distance of the start plane of wide angle rays from the axis
+        point of the launch plane: beyond the first surface for any
+        direction."""
+
+        s = self.surfaces[0]
+        h = s.semi_diameter
+        if h is None:
+            h = max(np.sum(np.abs([t.thickness for t in self.surfaces])), 1.0)
+        sag = np.nan_to_num(s.sag(np.array([h*h]))[0], nan=abs(s.R) if np.isfinite(s.R) else h)
+
+        return 1.1*np.hypot(h, abs(ep_z) + abs(sag)) + 0.05*h
+
     def _launch(self, field, a, b):
         """Rays through the points (a, b) of the paraxial entrance pupil plane
         (object at infinity) or from the object point with the slopes
-        (a, b) = (dx/dz, dy/dz) (finite object)."""
+        (a, b) = (dx/dz, dy/dz) (finite object); wide angle: through the
+        points (a, b) of the plane normal to the rays at the axis point of
+        the paraxial entrance pupil."""
 
         n0 = self.n_object
         fx, fy = _field_xy(field)
-        if self.infinite_object:
+        if self._wide:
+            ep_z = self._constants[2] if self.__dict__.get("_constants") else self._pupils()[0]
+            d = field_direction(field)
+            e1, e2 = _launch_basis(d)
+            a, b = np.asarray(a, float), np.asarray(b, float)
+            E = np.array([0.0, 0.0, ep_z]) + a[:, None]*e1 + b[:, None]*e2
+            L = self._launch_distance(ep_z)
+            P = E - L*d
+            d = np.tile(d, (len(a), 1))
+            opl = np.full(len(a), -n0*L)
+        elif self.infinite_object:
             ep_z = self._constants[2] if self.__dict__.get("_constants") else self._pupils()[0]
             E = np.stack([a, b, np.full(len(a), ep_z)], axis=-1)
             d = np.array([np.tan(fx), np.tan(fy), 1.0])
@@ -3787,6 +3909,111 @@ class System:
             opl = np.zeros(len(a))
 
         return Rays(P, d, opl)
+
+    def _wide_chief(self, field):
+        """Launch parameters (a, b) of the wide angle chief ray through the
+        centre of the stop and the inverse Jacobian of its stop hit with
+        respect to (a, b), by continuation in the field angle from the axis
+        (cached for the state of the system; with aim_warm_start the cached
+        ray of a changed system is tried first)."""
+
+        cache = self.__dict__.get("_aim_cache")
+        if cache is None:
+            cache = self.__dict__["_aim_cache"] = _SharedCache()
+        fx, fy = _field_xy(field)
+        key = ("wide chief", fx, fy)
+        state = self._state_key()
+        entry = cache.get(key)
+        if entry is not None and entry[0] == state:
+            return entry[1]
+        a_s = self.surfaces[self.stop_index].semi_diameter
+        zero = np.zeros(1)
+        a = b = None
+        if entry is not None and self.aim_warm_start:
+            a, b, done = self._newton_aim(field, np.array([entry[1][0]]), np.array([entry[1][1]]),
+                                          zero, zero, iterations=8, polish=True)
+            if not done[0]:
+                a = b = None
+        if a is None:
+            n = max(1, int(np.ceil(np.hypot(fx, fy)/self.wide_angle_step - 1e-9)))
+            a, b = zero.copy(), zero.copy()
+            for k in range(1, n + 1):
+                a_k, b_k, done = self._newton_aim((fx*k/n, fy*k/n), a, b, zero, zero,
+                                                  iterations=12)
+                if not done[0]:
+                    raise ValueError("Wide angle aiming of the chief ray failed at the field "
+                                     "({:.4g}, {:.4g}) rad.".format(fx*k/n, fy*k/n))
+                a, b = a_k, b_k
+        # Jacobian of the stop hit by central differences:
+        h = 1e-6*max(a_s, 1e-12)
+        A = np.array([a[0] + h, a[0] - h, a[0], a[0]])
+        B = np.array([b[0], b[0], b[0] + h, b[0] - h])
+        hx, hy = self._stop_hits(field, A, B)
+        J = np.array([[hx[0] - hx[1], hx[2] - hx[3]], [hy[0] - hy[1], hy[2] - hy[3]]])/(2*h)
+        result = (float(a[0]), float(b[0]), np.linalg.inv(J))
+        if len(cache) >= 256:
+            cache.pop(next(iter(cache)))
+        cache.pop(key, None)
+        cache[key] = (state, result)
+
+        return result
+
+    def _wide_guess(self, field, px, py):
+        """Start (a, b) of wide angle rays: the linear map of the stop around
+        the chief ray."""
+
+        a_c, b_c, Jinv = self._wide_chief(field)
+        a_s = self.surfaces[self.stop_index].semi_diameter
+        sign = np.sign(self._ep_matrix()[0])
+        tx, ty = sign*px*a_s, sign*py*a_s
+
+        return a_c + Jinv[0, 0]*tx + Jinv[0, 1]*ty, b_c + Jinv[1, 0]*tx + Jinv[1, 1]*ty
+
+    def real_entrance_pupil(self, field=None, n_rim=64):
+        """The real entrance pupil of a field point (object at infinity).
+
+        The bundle of parallel rays that fills the stop, seen from the field
+        point: its position (where the chief ray crosses the axis) and its
+        area in a plane normal to the rays. In a wide angle lens both change
+        with the field: the pupil moves forwards and turns towards the
+        field, and its projected area can grow (notebook 437, fisheye
+        lenses). The rim rays are aimed at the rim of the stop.
+
+        Parameters
+        ----------
+        field : number or pair, optional
+            Default: the maximum field.
+        n_rim : int, optional
+            Rays on the rim.
+
+        Returns
+        -------
+        RealPupil
+        """
+
+        if not self.infinite_object:
+            raise NotImplementedError("The real entrance pupil needs an object at infinity.")
+        field = self.max_field if field is None else field
+        phi = 2*np.pi*np.arange(n_rim)/n_rim
+        chief = self.rays(field, 0.0, 0.0, aim=True)
+        rim = self.rays(field, np.sin(phi), np.cos(phi), aim=True)
+        d = chief.directions[0]
+        e1, e2 = _launch_basis(d)
+        Q = rim.points - chief.points[0]
+        uv = np.stack([_dot(Q, e1), _dot(Q, e2)], axis=-1)
+        u, v = uv.T
+        area = 0.5*abs(np.sum(u*np.roll(v, -1) - np.roll(u, -1)*v))
+        # crossing of the chief ray with the axis (closest approach):
+        P = chief.points[0]
+        r2 = d[0]**2 + d[1]**2
+        if r2 < 1e-24:
+            z = self._pupils()[0]
+        else:
+            t = -(P[0]*d[0] + P[1]*d[1])/r2
+            z = P[2] + t*d[2]
+
+        return RealPupil(field, float(z), float(area), float(np.ptp(u)), float(np.ptp(v)), uv,
+                         chief)
 
     def _stop_hits(self, field, a, b):
         """Ray hits on the stop in its local frame."""
@@ -3875,7 +4102,9 @@ class System:
         known_t = np.stack([tx[done], ty[done]], axis=-1)
         known_ab = np.stack([a[done], b[done]], axis=-1)
         if not np.any(done):
-            if self.infinite_object:
+            if self._wide:
+                a_c, b_c = (np.array([v]) for v in self._wide_chief(field)[:2])
+            elif self.infinite_object:
                 a_c, b_c = np.zeros(1), np.zeros(1)
             else:
                 u_c = self._object_slopes()[1]

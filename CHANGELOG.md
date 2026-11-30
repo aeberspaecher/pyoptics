@@ -18,6 +18,17 @@ here, with the module and the notebook (number and name) that shows it.
   resolution, a z-scan that separates coating from bulk absorption, and AR
   coated windows of the three substrates and of decreasing thickness in
   notebook 507 (photothermal common-path interferometry)
+* Fisheye lenses: `raytrace.System(..., wide_angle=True)` traces fields
+  beyond 90 degrees (rays launched on a plane normal to their direction,
+  `raytrace.field_direction()`, the chief ray aimed at the stop by
+  continuation in the field angle and the other rays from the linear map
+  of the stop around it), `System.real_entrance_pupil()` (position and
+  projected area of the pupil that each field sees); `fisheye` with the
+  five projections, projection errors, the relative illumination from
+  etendue and a 190 degree equisolid f/4 lens (f = 8 mm, six elements);
+  the operand `lens_optimization.projection()`; `cad.system_model()`
+  starts the rays of wide angle systems in front of their first hit;
+  notebook 437 (fisheye lenses)
 * Zemax multi-configurations, solves and pickups in `lens_files`:
   `read_zmx(config=...)` and `read_zmx_configs()` apply the rows of the
   multi-configuration editor (THIC, CRVT, CONN, GLSS, SDIA, PRAM, XDAT,
