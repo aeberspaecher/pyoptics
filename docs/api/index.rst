@@ -110,6 +110,7 @@ Imaging and ray tracing
    pyoptics.off_axis
    pyoptics.nodal
    pyoptics.scan_lenses
+   pyoptics.fisheye
    pyoptics.tolerancing
    pyoptics.glasses
    pyoptics.qaspheres

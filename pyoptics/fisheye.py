@@ -38,9 +38,9 @@ projected pupil area alone: a fisheye whose pupil grows as 1/cos(theta)
 would show no fall-off at all, instead of the cos**4 of a rectilinear
 lens.
 
-`fisheye_lens()` is the 190 degree equisolid lens (f = 8 mm, f/4, nine
-elements) designed in notebook 437 (fisheye lenses) with
-`lens_optimization.projection()`.
+`fisheye_lens()` is the 190 degree equisolid lens (f = 8 mm, f/4, six
+elements in five groups, a 23.6 mm image circle) designed in notebook 437
+(fisheye lenses) with `lens_optimization.projection()`.
 
 Lengths in the unit of the system (mm), angles in radians.
 
@@ -321,14 +321,32 @@ def relative_illumination(system, fields, n_rim=64, step=None):
 
 # DESIGN: the lens of notebook 437 (fisheye lenses): (R, thickness, glass,
 # semi diameter) per surface, glass None for air, "stop" for the stop.
-DESIGN = None
+# Optimized in field stages from 40 to 95 degrees (monochromatic, f/6),
+# then at f/4 with the F, d and C lines; the rear of the front meniscus is
+# used almost to its equator (20.1 of R = 20.2 mm).
+DESIGN = (
+    (74.25208833245235, 5.609252991205524, 'N-LAK9', 43.9),
+    (20.206695356771235, 16.27808479506223, None, 20.2),
+    (40.22996281267203, 3.769484045220684, 'N-LAK9', 17.9),
+    (11.760762659721596, 18.36515619545489, None, 11.3),
+    (31.208052767650972, 13.997821416355025, 'N-SF6', 8.0),
+    (-68.54355877089331, 2.3066296665768498, None, 4.5),
+    (np.inf, 5.2256329576951925, 'stop', 2.827944),
+    (28.795568754606798, 5.7186048945905466, 'N-PSK53A', 6.8),
+    (-9.712649794618574, 4.225451457805505, 'N-SF6', 7.2),
+    (-39.512185166814206, 0.6555633867138526, None, 9.1),
+    (22.020512812166828, 3.744305377043978, 'N-LAK9', 10.7),
+    (42.81873390549965, 15.104012816278763, None, 10.6),
+)
 
 
 def fisheye_lens(wavelength=587.56e-6, field_angle=np.radians(95.0)):
     """The 190 degree equisolid fisheye lens of notebook 437 (fisheye lenses).
 
-    f = 8 mm, f/4, nine elements of SCHOTT glasses, 24 mm image circle (a
-    full frame circular fisheye).
+    f = 8 mm, f/4, six elements of SCHOTT glasses (two negative N-LAK9
+    menisci, a thick N-SF6 lens, the stop, a cemented N-PSK53A/N-SF6
+    doublet and an N-LAK9 meniscus), 95 mm long, a 23.6 mm image circle
+    (a full frame circular fisheye).
 
     Parameters
     ----------

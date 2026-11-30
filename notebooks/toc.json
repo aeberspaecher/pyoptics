@@ -178,7 +178,7 @@
     },
     {
      "title": "Lens systems",
-     "intro": "Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses and off-axis mirror systems.",
+     "intro": "Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses, off-axis mirror systems and a fisheye lens.",
      "notebooks": [
       "430_phone_camera_lens_forbes_q",
       "431_zoom_lenses",
@@ -186,7 +186,8 @@
       "433_binoculars_erecting_prisms",
       "434_scan_lenses",
       "435_progressive_lenses",
-      "436_off_axis_mirrors_nodal_aberrations"
+      "436_off_axis_mirrors_nodal_aberrations",
+      "437_fisheye_lenses"
      ]
     },
     {
