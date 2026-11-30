@@ -5,6 +5,12 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `displacement` and notebook 508 (displacement interferometry
+  and encoders): fringe counting with interferometers and grating
+  encoders, homodyne quadrature errors and the Heydemann correction, the
+  periodic nonlinearity and speed limit of heterodyne interferometers, the
+  air index and its turbulence along the beam, Abbe and cosine errors, and
+  an error budget of a wafer stage; setup sketch `sketch.stage_metrology()`
 * Notebook review: reference lists for the 19 notebooks that had none
   (field tracing, non-sequential ray tracing, the later mask and the EUV
   notebooks among them) and a test that every notebook has a summary and a

@@ -52,6 +52,7 @@ def test_paraxial_ray_imaging():
     sketch.twisted_beam,
     sketch.tolerance_chain,
     sketch.unrolled_solver,
+    sketch.stage_metrology,
     sketch.abbe_4f,
     lambda ax: sketch.abbe_4f(ax, period_orders=3, blocked=(-1, 1)),
     sketch.phase_contrast_microscope,

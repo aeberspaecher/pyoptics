@@ -99,6 +99,7 @@ Imaging and ray tracing
    pyoptics.speckle
    pyoptics.freeform
    pyoptics.polishing
+   pyoptics.displacement
    pyoptics.photography
    pyoptics.sensor
    pyoptics.restoration

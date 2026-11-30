@@ -15,7 +15,7 @@ to one of four tiers:
 |---|---|---|
 | Core | API unlikely to change; broad tests against analytic results; used by most notebooks | `propagators`, `fft`, `utils`, `masks`, `geometry`, `analytical`, `bases`, `beams`, `abcd`, `interfaces`, `thin_films`, `polarization.jones`, `polarization.mueller`, `imaging`, `raytrace` |
 | Tested | Numerics checked against analytic or published results; the API may still change | all modules not listed in another tier |
-| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `sketch` |
+| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `displacement`, `sketch` |
 | Unfinished | Stubs or known gaps | the functions in `polarization._polarization` |
 
 The labels "new" and "mature" in the list below say how long a module has
@@ -1197,6 +1197,19 @@ been around; the tier says what to build on.
   (`profile_scan()`); checked against the obliquity factor, the phase on
   reflection of metals, thick films at the optical thickness and flat
   profiles (notebook 504, coherence scanning interferometry)
+- `displacement`: new, tested: displacement interferometers and grating
+  encoders. Phase and displacement for any number of passes and the air
+  index (`phase_from_displacement()`, `encoder_phase()` and inverses);
+  homodyne quadrature signals with offsets, gain and quadrature errors and
+  Heydemann's ellipse fit and correction (`quadrature_signals()`,
+  `heydemann_fit()`, `heydemann_correct()`); the periodic nonlinearity of
+  heterodyne interferometers from polarization leakage
+  (`heterodyne_phase()`, `periodic_error()`) and their speed limit
+  (`max_velocity()`); the sensitivity of the air index to temperature,
+  pressure and humidity from `adc.edlen_index()`
+  (`air_index_sensitivity()`) and simulated turbulence along the path
+  (`air_path_noise()`, checked against the analytic variance); Abbe and
+  cosine errors (notebook 508, displacement interferometry and encoders)
 - `cgh`: new, tested: computer-generated holograms for null tests of
   aspheres. Null phase from the normals of the test surface and the
   traced incoming wave, exact without optimization (`null_phase()`),

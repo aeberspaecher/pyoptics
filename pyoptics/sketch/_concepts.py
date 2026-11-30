@@ -6,7 +6,7 @@ a scanner lens and an unrolled deconvolution solver. See pyoptics.sketch."""
 import numpy as np
 
 from ._primitives import EDGE, GLASS, ILLUMINATION, IMAGING, METAL, STRAY, _finish, _patches, label
-from ._instruments import arrow, band
+from ._instruments import arrow, band, beam_splitter, laser
 from ._sources import _flow_box
 
 
@@ -382,3 +382,75 @@ def unrolled_solver(ax, steps=3, title=None):
     label(ax, (z + 1.2)/2, 1.3, "weights: (ρk, tk) for k = 1 … K, learned on training images", fontsize=8,
           color=STRAY)
     _finish(ax, (-0.8, z + 2.0), (-1.1, 1.55), title)
+
+
+def stage_metrology(ax, title=None):
+    """Sketch of the two ways a stage measures its position (notebook 508,
+    displacement interferometry and encoders), not to scale.
+
+    Left: a heterodyne linear interferometer. A two frequency laser sends
+    f1 and f2 in orthogonal polarizations to a polarizing beam splitter;
+    f2 goes to a fixed retroreflector, f1 to a retroreflector on the
+    stage. Recombined behind a polarizer they beat at f1 - f2 plus the
+    Doppler shift, and a phase meter compares that beat with the
+    reference beat taken at the laser. The Abbe offset is the distance
+    between the beam and the point of interest.
+
+    Right: a grating encoder. The read head illuminates a scale grating of
+    period p; the +1 and -1 diffraction orders pick up the phases
+    +-2 pi x/p and interfere, one signal period for every p/2 of motion.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mpatches = _patches()
+    w = 0.12
+    # left: heterodyne interferometer
+    laser(ax, 0.0, 0.0, length=1.4, height=0.5, text="f1, f2 laser", fontsize=8)
+    ax.plot([0.0, 1.5], [0, 0], color="#8e5ba8", lw=1.4)
+    beam_splitter(ax, 1.8, 0.0, 0.6, "/", cube=True, text="PBS", text_dy=-0.45, fontsize=8)
+    # f1 to the moving retroreflector, f2 up to the fixed one
+    for dy in (w, -w):
+        ax.plot([2.1, 5.0], [dy, dy], color=STRAY, lw=1.2)
+        ax.plot([1.8 + dy, 1.8 + dy], [0.3, 1.6], color=IMAGING, lw=1.2)
+    label(ax, 3.5, 0.3, "f1, measurement", fontsize=8, color=STRAY)
+    label(ax, 2.05, 1.0, "f2,\nreference", fontsize=8, color=IMAGING, ha="left")
+    for z, y, ang in ((5.15, 0.0, 0.0), (1.8, 1.75, 90.0)):
+        tri = np.array([[0.0, -0.35], [0.3, 0.0], [0.0, 0.35]])
+        if ang:
+            tri = tri[:, ::-1]
+        ax.add_patch(mpatches.Polygon(tri + [z, y] - ([0.05, 0] if not ang else [0, 0.05]),
+                                      closed=True, facecolor=GLASS, edgecolor=EDGE, zorder=3))
+    label(ax, 1.8, 2.3, "fixed retroreflector (f2)", fontsize=8)
+    ax.add_patch(mpatches.Rectangle((5.05, -0.9), 1.1, 1.8, facecolor="0.88", edgecolor="0.4",
+                                    zorder=1))
+    label(ax, 5.6, -1.15, "stage", fontsize=8)
+    arrow(ax, 5.4, 1.15, 6.1, 1.15, color="0.3", style="<|-|>")
+    label(ax, 5.75, 1.35, "x, v", fontsize=8)
+    ax.plot([5.75], [-0.55], "x", color="0.2", ms=7)
+    arrow(ax, 6.35, 0.0, 6.35, -0.55, color="0.4", style="<|-|>")
+    label(ax, 6.45, -0.28, "Abbe\noffset", fontsize=7, ha="left")
+    ax.plot([1.8, 1.8], [-0.3, -1.4], color="#8e5ba8", lw=1.4)
+    _flow_box(ax, 1.8, -1.75, 1.7, 0.55, "polarizer, detector:\nbeat f1 - f2 + 2v/λ", fontsize=7)
+    _flow_box(ax, 1.8, -2.7, 1.7, 0.55, "phase meter vs.\nreference beat f1 - f2", fontsize=7,
+              color="#fdf0dc")
+    arrow(ax, 1.8, -2.03, 1.8, -2.42, color="0.3")
+
+    # right: grating encoder
+    z0 = 9.5
+    ax.add_patch(mpatches.Rectangle((z0 - 1.6, -1.6), 3.2, 0.25, facecolor="0.85", edgecolor="0.4"))
+    for k in range(17):
+        ax.plot([z0 - 1.55 + 0.19*k]*2, [-1.35, -1.25], color="0.3", lw=1.0)
+    label(ax, z0, -1.85, "scale grating, period p", fontsize=8)
+    arrow(ax, z0 - 0.35, -2.25, z0 + 0.35, -2.25, color="0.3", style="<|-|>")
+    label(ax, z0 + 0.45, -2.25, "x", fontsize=8, ha="left")
+    _flow_box(ax, z0, 1.3, 2.6, 0.7, "read head:\nsource, mirrors, detectors", fontsize=8)
+    ax.plot([z0, z0], [0.95, -1.25], color=ILLUMINATION, lw=1.4)
+    for s, col, txt in ((1, STRAY, "+1: +2πx/p"), (-1, IMAGING, "−1: −2πx/p")):
+        ax.plot([z0, z0 + s*1.0], [-1.25, 0.95], color=col, lw=1.2)
+        label(ax, z0 + s*1.25, -0.2, txt, fontsize=8, ha="left" if s > 0 else "right", color=col)
+    label(ax, z0, 2.2, "interference of ±1: phase 4πx/p", fontsize=8)
+    _finish(ax, (-1.6, 12.2), (-3.2, 2.6), title)
