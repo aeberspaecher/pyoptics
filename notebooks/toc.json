@@ -250,10 +250,11 @@
     },
     {
      "title": "Polarimetric metrology",
-     "intro": "Ellipsometry and scatterometry of films and gratings.",
+     "intro": "Ellipsometry and scatterometry of films and gratings, and overlay from stacked gratings.",
      "notebooks": [
       "520_ellipsometry",
-      "521_scatterometry"
+      "521_scatterometry",
+      "522_diffraction_based_overlay"
      ]
     },
     {

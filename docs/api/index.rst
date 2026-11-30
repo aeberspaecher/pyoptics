@@ -100,6 +100,7 @@ Imaging and ray tracing
    pyoptics.freeform
    pyoptics.polishing
    pyoptics.displacement
+   pyoptics.overlay
    pyoptics.photography
    pyoptics.sensor
    pyoptics.restoration

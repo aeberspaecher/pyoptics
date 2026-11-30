@@ -15,7 +15,7 @@ to one of four tiers:
 |---|---|---|
 | Core | API unlikely to change; broad tests against analytic results; used by most notebooks | `propagators`, `fft`, `utils`, `masks`, `geometry`, `analytical`, `bases`, `beams`, `abcd`, `interfaces`, `thin_films`, `polarization.jones`, `polarization.mueller`, `imaging`, `raytrace` |
 | Tested | Numerics checked against analytic or published results; the API may still change | all modules not listed in another tier |
-| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `displacement`, `sketch` |
+| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `displacement`, `overlay`, `sketch` |
 | Unfinished | Stubs or known gaps | the functions in `polarization._polarization` |
 
 The labels "new" and "mature" in the list below say how long a module has
@@ -1210,6 +1210,15 @@ been around; the tier says what to build on.
   (`air_index_sensitivity()`) and simulated turbulence along the path
   (`air_path_noise()`, checked against the analytic variance); Abbe and
   cosine errors (notebook 508, displacement interferometry and encoders)
+- `overlay`: new, tested: diffraction-based overlay. RCWA stacks of a
+  resist grating over a processed grating with films between them and an
+  optional sidewall asymmetry of the bottom lines (`dbo_layers()`), the
+  efficiencies of the +1 and -1 orders (`first_orders()`) and their
+  asymmetry for a shift (`dbo_asymmetry()`); overlay and stack
+  sensitivity from two biased pads, linear or sinusoidal
+  (`overlay_from_asymmetries()`, `stack_sensitivity()`); checked for the
+  symmetry, oddness and periodicity of the asymmetry and against the
+  models it inverts (notebook 522, diffraction-based overlay)
 - `cgh`: new, tested: computer-generated holograms for null tests of
   aspheres. Null phase from the normals of the test surface and the
   traced incoming wave, exact without optimization (`null_phase()`),

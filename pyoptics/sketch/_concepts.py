@@ -454,3 +454,55 @@ def stage_metrology(ax, title=None):
         label(ax, z0 + s*1.25, -0.2, txt, fontsize=8, ha="left" if s > 0 else "right", color=col)
     label(ax, z0, 2.2, "interference of ±1: phase 4πx/p", fontsize=8)
     _finish(ax, (-1.6, 12.2), (-3.2, 2.6), title)
+
+
+def dbo_target(ax, title=None):
+    """Sketch of a diffraction-based overlay target (notebook 522,
+    diffraction-based overlay), cross sections not to scale.
+
+    Two pads, each a resist grating on top of a processed grating of the
+    same period, with the films between them. The top grating is shifted
+    by the overlay OV plus a programmed bias +d (left pad) or -d (right
+    pad). Light at normal incidence is diffracted into the +1 and -1
+    orders, whose intensities differ by the asymmetry A, proportional to
+    the total shift.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mpatches = _patches()
+    period, n_lines = 1.2, 4
+    for z0, sign, txt in ((0.0, 1, "pad 1: shift OV + d"), (6.6, -1, "pad 2: shift OV − d")):
+        width = period*n_lines
+        ax.add_patch(mpatches.Rectangle((z0, -1.6), width, 0.5, facecolor="0.55", edgecolor="none"))
+        ax.add_patch(mpatches.Rectangle((z0, -1.1), width, 0.45, facecolor="#e8eef3", edgecolor="none"))
+        ax.add_patch(mpatches.Rectangle((z0, -0.65), width, 0.65, facecolor=GLASS, edgecolor="none"))
+        shift = 0.12 + sign*0.22
+        for k in range(n_lines):
+            zb = z0 + 0.3 + k*period
+            ax.add_patch(mpatches.Polygon([(zb, -1.1), (zb + 0.6, -1.1), (zb + 0.55, -0.65),
+                                           (zb + 0.05, -0.65)], closed=True, facecolor=METAL,
+                                          edgecolor="none"))
+            ax.add_patch(mpatches.Rectangle((zb + shift, 0.0), 0.6, 0.4, facecolor="#e9a597",
+                                            edgecolor=STRAY, lw=0.8))
+        zc = z0 + 0.3 + period + 0.3
+        ax.plot([zc, zc], [-1.1, 0.55], color="0.2", lw=0.7, ls=":")
+        ax.plot([zc + shift]*2, [0.0, 0.55], color=STRAY, lw=0.7, ls=":")
+        arrow(ax, zc, 0.62, zc + shift, 0.62, color="0.2", lw=0.8)
+        label(ax, z0 + width/2, -1.95, txt, fontsize=8)
+        zm = z0 + width/2
+        arrow(ax, zm, 2.6, zm, 0.5, color=ILLUMINATION, lw=1.6)
+        big, small = (1.8, 1.0) if sign > 0 else (1.0, 1.8)
+        arrow(ax, zm + 0.1, 0.5, zm + 1.7, 2.4, color=IMAGING, lw=big)
+        arrow(ax, zm - 0.1, 0.5, zm - 1.7, 2.4, color=IMAGING, lw=small)
+        label(ax, zm + 1.8, 2.55, "+1", fontsize=9, color=IMAGING)
+        label(ax, zm - 1.8, 2.55, "−1", fontsize=9, color=IMAGING)
+    label(ax, 5.7, 0.2, "resist grating", fontsize=8, ha="center")
+    label(ax, 5.7, -0.33, "films", fontsize=8)
+    label(ax, 5.7, -0.88, "processed grating", fontsize=8)
+    label(ax, 5.7, -1.35, "substrate", fontsize=8)
+    label(ax, 5.7, 2.0, "A = I(+1) − I(−1) ∝ shift", fontsize=9)
+    _finish(ax, (-0.6, 12.0), (-2.2, 2.9), title)

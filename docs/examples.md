@@ -336,12 +336,13 @@ Shack-Hartmann, phase diversity, Schlieren and deflectometry.
 - {doc}`511 Schlieren and knife-edge <notebooks/511_schlieren_knife_edge>`
 - {doc}`512 Deflectometry <notebooks/512_deflectometry>`
 
-### Polarimetric metrology (520–521)
+### Polarimetric metrology (520–522)
 
-Ellipsometry and scatterometry of films and gratings.
+Ellipsometry and scatterometry of films and gratings, and overlay from stacked gratings.
 
 - {doc}`520 Ellipsometry <notebooks/520_ellipsometry>`
 - {doc}`521 Scatterometry <notebooks/521_scatterometry>`
+- {doc}`522 Diffraction-based overlay <notebooks/522_diffraction_based_overlay>`
 
 ### Holography, phase retrieval and computational imaging (530–536)
 
@@ -372,6 +373,7 @@ notebooks/511_schlieren_knife_edge
 notebooks/512_deflectometry
 notebooks/520_ellipsometry
 notebooks/521_scatterometry
+notebooks/522_diffraction_based_overlay
 notebooks/530_digital_holography
 notebooks/531_holographic_microscopy
 notebooks/532_phase_retrieval

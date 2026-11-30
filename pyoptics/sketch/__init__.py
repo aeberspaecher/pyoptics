@@ -381,6 +381,8 @@ Setup sketches for the other example notebooks:
   steps (notebook 306, image restoration and PSF deconvolution).
 - stage_metrology(): heterodyne interferometer and grating encoder
   (notebook 508, displacement interferometry and encoders).
+- dbo_target(): two biased pads of stacked gratings and their first
+  orders (notebook 522, diffraction-based overlay).
 
 text_scale() is a context manager that enlarges the labels of a sketch,
 for wide layouts that are shown scaled down.
@@ -467,7 +469,7 @@ __all__ = ["lens", "stop", "plane", "prism", "mirror", "detector", "point_source
            "hybrid_lens_layout", "litho_stochastics_layout", "mask_making_layout", "mode_decomposition",
            "multimode_fibre", "led_behind_collimator", "young_broadband", "fox_li_unfolded",
            "aperture_selection", "thermal_lens_resonator", "unstable_resonator", "eyepiece_layout",
-           "binocular_layout", "text_scale", "image_placement", "energetic_telecentricity", "edge_library_mask", "carpet_cloak_map", "pancake_states", "twisted_beam", "tolerance_chain", "unrolled_solver", "stage_metrology"]
+           "binocular_layout", "text_scale", "image_placement", "energetic_telecentricity", "edge_library_mask", "carpet_cloak_map", "pancake_states", "twisted_beam", "tolerance_chain", "unrolled_solver", "stage_metrology", "dbo_target"]
 
 from ._primitives import (
     GLASS,
@@ -844,6 +846,7 @@ from ._concepts import (
     tolerance_chain,
     unrolled_solver,
     stage_metrology,
+    dbo_target,
 )
 
 

@@ -11,6 +11,11 @@ here, with the module and the notebook (number and name) that shows it.
   periodic nonlinearity and speed limit of heterodyne interferometers, the
   air index and its turbulence along the beam, Abbe and cosine errors, and
   an error budget of a wafer stage; setup sketch `sketch.stage_metrology()`
+* New module `overlay` and notebook 522 (diffraction-based overlay):
+  the first orders of stacked gratings by RCWA, overlay from two biased
+  pads, the choice of the bias, the swing of the stack sensitivity with
+  wavelength and films, and the process-induced error of an asymmetric
+  bottom grating; target sketch `sketch.dbo_target()`
 * Notebook review: reference lists for the 19 notebooks that had none
   (field tracing, non-sequential ray tracing, the later mask and the EUV
   notebooks among them) and a test that every notebook has a summary and a
