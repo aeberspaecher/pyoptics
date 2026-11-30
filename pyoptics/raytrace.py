@@ -15,7 +15,8 @@ curvatures in x and y (`ToroidalSurface`, `BiconicSurface`: cylinder and
 toric lenses, anamorphic optics) and `CoordinateBreak` elements. Surfaces can be decentred and
 tilted. Rays are traced exactly (exact intersections, vector law of refraction and
 reflection); paraxial marginal and chief rays, the pupils, the powers of
-the system, its surfaces and elements, the Seidel sums of every surface, the
+the system, its surfaces and elements, the Seidel sums of every surface (and
+from real rays the fifth order sums, `System.fifth_order()`), the
 Petzval sum, the third order image surfaces and distortion, the primary
 colour and the closeness of the surfaces to a pupil or a field come from a
 paraxial y-nu trace, whose system matrix agrees with `pyoptics.abcd` (the
@@ -3328,6 +3329,27 @@ class System:
         W_tot = _seidel_waves(tot, self.wavelength)
 
         return Seidel(S, tot, *W_tot, W, S_asph)
+
+    def fifth_order(self, field=None, **kwargs):
+        """Fifth order (sixth order wavefront) aberration coefficients of the
+        surfaces and their sums, W060 ... W511, next to the fourth order
+        (Seidel) ones, from real rays; see `pyoptics.fifth_order`.
+
+        Parameters
+        ----------
+        field : number, optional
+            Default: the maximum field.
+        **kwargs
+            For `pyoptics.fifth_order.fifth_order()` (scale, samples).
+
+        Returns
+        -------
+        pyoptics.fifth_order.FifthOrder
+        """
+
+        from .fifth_order import fifth_order
+
+        return fifth_order(self, field, **kwargs)
 
     def _check_seidel_field(self, field):
         f = _field_xy(self.max_field if field is None else field)[1]
