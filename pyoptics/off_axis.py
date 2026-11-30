@@ -873,7 +873,7 @@ def _crossing_derivative(lin, j, surf, P, d, t, dP, dd):
 
 
 def _clearance_derivatives(lin, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.0), spokes=16,
-                           behind=1e4):
+                           behind=1e4, sag_margin=20.0):
     """`beam_clearance()` distances with their analytic derivatives.
 
     One differential trace (`ray_derivatives.Linearization`) gives the
@@ -919,6 +919,12 @@ def _clearance_derivatives(lin, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.
         idx = _hull_indices(q)
         hull, d_hull = q[idx], dq[:, idx]
         surf = system.surfaces[j] if j < n_s else None
+        # as in beam_clearance(): a crossing of the parent far in front of or
+        # behind the sags of the footprint is no hit
+        z_lo, z_hi = -np.inf, np.inf
+        if surf is not None:
+            zl = ((H[okh] - o) @ R)[:, 2]
+            z_lo, z_hi = zl.min() - sag_margin, zl.max() + sag_margin
         for b, k in enumerate(beams):
             if k in (j - 1, j) or (j == n_s and k == n_s - 1):
                 continue  # arrives at or leaves the obstacle
@@ -942,7 +948,10 @@ def _clearance_derivatives(lin, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.
             Pl, dl = (A0 - o) @ R, u @ R
             with np.errstate(invalid="ignore", divide="ignore"):
                 t = surf.intersect(Pl, dl) if surf is not None else -Pl[:, 2]/dl[:, 2]
-            cross = np.isfinite(t) & (t > 1e-9*L) & (t < L*(1 - 1e-9))
+            with np.errstate(invalid="ignore"):
+                cross = np.isfinite(t) & (t > 1e-9*L) & (t < L*(1 - 1e-9))
+                zc = Pl[:, 2] + t*dl[:, 2]
+                cross &= (zc > z_lo) & (zc < z_hi)
             if not np.any(cross):
                 continue
             Q = Pl[cross, :2] + t[cross, None]*dl[cross, :2]

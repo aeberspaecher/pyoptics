@@ -168,3 +168,21 @@ def test_pupil_proximity_paraxial_limit_and_ring_field():
     assert 0 < r.p[1] < 1 and np.isclose(r.p[1], r.px[1], rtol=0.05)
     with pytest.raises(ValueError):
         oa.pupil_proximity(s, [(0.0, 0.0)])
+
+
+def test_clearance_penalty_linearization_skips_far_crossings_of_the_parent():
+    # the mask->M1 beam of the six-mirror projector (notebook 843, six-mirror EUV
+    # projector) crosses the strongly aspheric parent of M2 far from its mirror:
+    # no hit for the operand, and none for its linearization
+    from pyoptics import lens_optimization as lo
+    from pyoptics.litho import euv
+    system = euv.six_mirror_projector()
+    fields = oa.ring_field(200.0, np.arcsin(13/50), width=6.0, n_arc=9, n_radial=3)
+    pen = oa.clearance_penalty(fields, minimum=21.0, tolerance=0.05, rings=(0.4, 0.7, 0.9, 1.0), spokes=48)
+    variables = lo.curvatures(system)[:1] + [lo.Thickness(1), lo.Thickness(2)]
+    dls = lo.DampedLeastSquares(system, variables, [pen], jac="analytic")
+    lin = dls.linearization()
+    r, J = pen.linearize(lin)
+    assert np.allclose(r, pen(system))
+    J_fd = lin.finite_difference(pen)
+    assert np.allclose(J, J_fd, rtol=1e-3, atol=1e-3*np.abs(J_fd).max())
