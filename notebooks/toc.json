@@ -413,7 +413,8 @@
      "notebooks": [
       "840_euv_multilayers_reflective_masks",
       "841_euv_projector_pupil",
-      "842_euv_stochastics_flare"
+      "842_euv_stochastics_flare",
+      "843_six_mirror_euv_projector"
      ]
     }
    ]
