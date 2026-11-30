@@ -49,6 +49,10 @@ touches. Finished work moves to [`CHANGELOG.md`](CHANGELOG.md).
 ## 5xx Metrology
 
 * **small**, `TIE`: more tests
+* **medium**, `photothermal`: thermoelastic surface bulge and stress-optic
+  terms, so that reflective PCI of mirror coatings and absolute (uncalibrated)
+  numbers work; heat loss into the air and a focused, absorbed pump
+  (notebook 507, photothermal common-path interferometry)
 
 ## 8xx Lithography
 

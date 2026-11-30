@@ -3176,3 +3176,88 @@ def pulse_front_tilt(ax, element="prism", title=None):
           ha="left")
     label(ax, P0[0] + 1.0, P0[1] + 0.95, "pulse front =\nphase front", fontsize=8)
     _finish(ax, (P0[0] - 0.3, O[0] + 3.2), (-1.5, 1.45), title)
+
+
+PUMP = "#b2182b"
+PROBE = "#d6a000"
+
+
+def photothermal_cpi(ax, title=None):
+    """Sketch of photothermal common-path interferometry (PCI) for weak
+    absorption (notebook 507, photothermal common-path interferometry).
+
+    A chopped pump laser (dark red) is focused into the sample and heats a
+    thin cylinder around its axis, most of all where a coating absorbs. A
+    wider probe beam (yellow) crosses the pump under a small angle; the
+    heated spot leaves a weak phase bump in its centre. A pinhole and a
+    photodiode a distance d behind the crossing, on the probe axis, see the
+    interference of the disturbed centre with the rest of the probe, and a
+    lock-in amplifier referenced to the chopper picks out the modulation.
+    The pump ends in a beam dump.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mpatches = _patches()
+    # sample
+    ax.add_patch(mpatches.Rectangle((-0.45, -0.9), 0.9, 1.8, facecolor=GLASS, edgecolor=EDGE,
+                                    lw=1, zorder=1))
+    ax.plot([-0.45, -0.45], [-0.9, 0.9], color=PUMP, lw=2.5, zorder=4)
+    label(ax, 0.0, -1.0, "sample", va="top")
+    label(ax, -0.5, 0.98, "coating", fontsize=8, ha="right", va="bottom", color=PUMP)
+    # pump: laser, chopper, focusing lens, waist in the sample, beam dump
+    z_l, h_l, w0 = -1.7, 0.2, 0.035
+    band(ax, [-3.4, z_l, 0.0, 2.9], [h_l, h_l, w0, 0.5*h_l + 0.2],
+         [-3.4, z_l, 0.0, 2.9], [-h_l, -h_l, -w0, -0.5*h_l - 0.2], color=PUMP, alpha=0.3)
+    laser(ax, -3.4, 0.0, length=1.1, height=0.42, text="pump\n1064 nm")
+    ax.add_patch(mpatches.Wedge((-2.45, 0.0), 0.32, 30, 150, facecolor=METAL, zorder=4))
+    ax.add_patch(mpatches.Wedge((-2.45, 0.0), 0.32, 210, 330, facecolor=METAL, zorder=4))
+    label(ax, -2.45, -0.42, "chopper", va="top", fontsize=8)
+    lens(ax, z_l, 1.3*h_l)
+    ax.add_patch(mpatches.Rectangle((2.9, -0.32), 0.18, 0.64, facecolor="0.2", zorder=4))
+    label(ax, 3.0, -0.42, "beam\ndump", va="top", fontsize=8)
+    # heated spot
+    ax.add_patch(mpatches.Ellipse((0.0, 0.0), 0.75, 0.09, facecolor=PUMP, alpha=0.55,
+                                  edgecolor="none", zorder=3))
+    label(ax, 0.62, -0.42, "heated\nspot", fontsize=8, color=PUMP, ha="left")
+    arrow(ax, 0.6, -0.33, 0.2, -0.05, color=PUMP)
+    # probe: at the angle a through the crossing point, slowly focused
+    a = np.radians(13.0)
+    e, nrm = np.array([np.cos(a), np.sin(a)]), np.array([-np.sin(a), np.cos(a)])
+    s_vals = np.array([-3.5, -2.0, 0.0, 3.3])
+    hw = np.array([0.15, 0.15, 0.12, 0.17])
+    top = np.outer(s_vals, e) + np.outer(hw, nrm)
+    bot = np.outer(s_vals, e) - np.outer(hw, nrm)
+    band(ax, top[:, 0], top[:, 1], bot[:, 0], bot[:, 1], color=PROBE, alpha=0.35)
+    p_l = -3.5*e
+    laser(ax, p_l[0], p_l[1], length=1.0, height=0.36, rotate=np.degrees(a), text="probe\n633 nm",
+          fontsize=8)
+    p_lens = -2.0*e
+    rotated_lens(ax, p_lens[0], p_lens[1], 0.22, rotate=np.degrees(a))
+    # pinhole and photodiode on the probe axis
+    p_ph, p_pd = 3.3*e, 3.55*e
+    for sgn in (1, -1):
+        q0 = p_ph + sgn*0.04*nrm
+        q1 = p_ph + sgn*0.3*nrm
+        ax.plot([q0[0], q1[0]], [q0[1], q1[1]], color=METAL, lw=3, zorder=5)
+    rotated_detector(ax, p_pd[0], p_pd[1], 0.18, rotate=np.degrees(a))
+    label(ax, p_pd[0] + 0.15, p_pd[1] + 0.35, "pinhole +\nphotodiode", fontsize=8, ha="left")
+    arrow(ax, *(0.25*nrm + 0.05*e), *(p_ph + 0.25*nrm), style="<->", color="0.3",
+          text="d", text_pos=tuple(1.65*e + 0.42*nrm))
+    # crossing angle
+    arc = np.linspace(0.0, a, 20)
+    ax.plot(-1.1*np.cos(arc), -1.1*np.sin(arc), color="0.3", lw=0.8, zorder=5)
+    label(ax, -1.3, -0.14, "θ", fontsize=9)
+    # lock-in amplifier, referenced to the chopper
+    box = (4.1, 1.75)
+    ax.add_patch(mpatches.FancyBboxPatch((box[0] - 0.5, box[1] - 0.22), 1.0, 0.44,
+                                         boxstyle="round,pad=0.03", facecolor="white",
+                                         edgecolor="0.3", zorder=4))
+    label(ax, box[0], box[1], "lock-in", fontsize=8, zorder=6)
+    ax.plot([p_pd[0] + 0.1, box[0]], [p_pd[1] + 0.15, box[1] - 0.22], color="0.3", lw=0.8)
+    ax.plot([-2.45, -2.45, box[0] - 0.5], [0.35, 1.75, 1.75], color="0.3", lw=0.8, ls="--")
+    label(ax, -0.3, 1.82, "reference (chopping frequency f)", fontsize=8, va="bottom")
+    _finish(ax, (-4.6, 4.8), (-1.4, 2.2), title)
