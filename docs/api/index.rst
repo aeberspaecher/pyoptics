@@ -89,6 +89,7 @@ Imaging and ray tracing
    pyoptics.fifth_order
    pyoptics.nsrt
    pyoptics.bsdf
+   pyoptics.surface_scatter
    pyoptics.raywave
    pyoptics.billiard
    pyoptics.grin

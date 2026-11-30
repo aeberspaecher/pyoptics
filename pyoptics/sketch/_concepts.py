@@ -506,3 +506,79 @@ def dbo_target(ax, title=None):
     label(ax, 5.7, -1.35, "substrate", fontsize=8)
     label(ax, 5.7, 2.0, "A = I(+1) − I(−1) ∝ shift", fontsize=9)
     _finish(ax, (-0.6, 12.0), (-2.2, 2.9), title)
+
+
+def surface_scatter_geometry(ax, title=None):
+    """Sketch of scatter from a rough surface (notebook 442, surface scatter
+    and BSDF), not to scale.
+
+    Left: a beam falls on a rough surface at theta_i and is reflected
+    into the specular direction and a lobe of scattered light. Middle:
+    one sinusoidal component of the roughness, of the spatial frequency
+    f, acts as a grating and scatters into sin(theta_s) = sin(theta_i) +
+    lambda f. Right: the BSDF against the distance |beta - beta_0| from
+    the specular direction on log-log axes, flat near the specular
+    direction and a power law of slope -g beyond the corner, the shape of
+    the PSD of the roughness.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    rng = np.random.default_rng(3)
+    # left: rough surface with specular beam and scatter lobe
+    x = np.linspace(-2.2, 2.2, 300)
+    h = np.convolve(rng.standard_normal(300), np.ones(9)/9, mode="same")*0.12
+    ax.fill_between(x, h - 0.6, h, color="0.82", lw=0)
+    ax.plot(x, h, color="0.3", lw=1.0)
+    ti = np.radians(35)
+    ax.annotate("", xy=(0, 0.05), xytext=(-2.0*np.sin(ti), 2.0*np.cos(ti)),
+                arrowprops=dict(arrowstyle="-|>", color=ILLUMINATION, lw=2.2))
+    ax.annotate("", xy=(2.0*np.sin(ti), 2.0*np.cos(ti)), xytext=(0, 0.05),
+                arrowprops=dict(arrowstyle="-|>", color=ILLUMINATION, lw=2.2))
+    for a in np.radians([-60, -30, -5, 15, 25, 45, 50, 65, 78]):
+        L = 0.6 + 1.0*np.exp(-((a - ti)/np.radians(18))**2)
+        ax.annotate("", xy=(L*np.sin(a), L*np.cos(a) + 0.05), xytext=(0, 0.05),
+                    arrowprops=dict(arrowstyle="-|>", color=IMAGING, lw=0.8))
+    ax.plot([0, 0], [0.05, 2.0], color="0.5", lw=0.7, ls=":")
+    label(ax, -1.25, 1.95, "θi", fontsize=9)
+    label(ax, 1.55, 2.0, "specular", fontsize=8)
+    label(ax, -1.6, 0.55, "scatter", fontsize=8, color=IMAGING)
+    label(ax, 0.0, -0.85, "rough surface: rms σ, PSD(f)", fontsize=8)
+
+    # middle: one grating component
+    z0 = 5.6
+    xg = np.linspace(z0 - 1.8, z0 + 1.8, 300)
+    ax.fill_between(xg, -0.6, 0.1*np.sin(2*np.pi*(xg - z0)/0.6),
+                    color=GLASS, lw=0)
+    ax.plot(xg, 0.1*np.sin(2*np.pi*(xg - z0)/0.6), color=EDGE, lw=1.0)
+    arrow(ax, z0 - 0.3, -0.25, z0 + 0.3, -0.25, color="0.3", style="<|-|>")
+    label(ax, z0, -0.42, "1/f", fontsize=8)
+    ax.annotate("", xy=(z0, 0.15), xytext=(z0 - 1.6*np.sin(ti), 1.6*np.cos(ti)),
+                arrowprops=dict(arrowstyle="-|>", color=ILLUMINATION, lw=1.8))
+    ax.annotate("", xy=(z0 + 1.6*np.sin(ti), 1.6*np.cos(ti)), xytext=(z0, 0.15),
+                arrowprops=dict(arrowstyle="-|>", color=ILLUMINATION, lw=1.8))
+    ts = np.radians(62)
+    ax.annotate("", xy=(z0 + 1.5*np.sin(ts), 1.5*np.cos(ts)), xytext=(z0, 0.15),
+                arrowprops=dict(arrowstyle="-|>", color=IMAGING, lw=1.4))
+    label(ax, z0 + 1.65, 0.5, "θs", fontsize=9, color=IMAGING)
+    label(ax, z0, 2.05, "sin θs = sin θi + λ f", fontsize=9)
+    label(ax, z0, -0.85, "one Fourier component: a grating", fontsize=8)
+
+    # right: BSDF shape on log-log axes
+    z1, w = 9.2, 3.0
+    ax.plot([z1, z1 + w], [-0.4, -0.4], color="0.3", lw=1.0)
+    ax.plot([z1, z1], [-0.4, 2.0], color="0.3", lw=1.0)
+    u = np.linspace(0, 1, 100)
+    rho = 10**(-4 + 4*u)
+    y = np.log10(1/(1e-3 + rho**2.5))
+    y = (y - y.min())/(y.max() - y.min())*2.0 - 0.3
+    ax.plot(z1 + u*w, y, color=STRAY, lw=1.6)
+    label(ax, z1 + w/2, -0.62, "log |β − β0|", fontsize=8)
+    label(ax, z1 - 0.25, 0.8, "log BSDF", fontsize=8, rotation=90)
+    label(ax, z1 + 0.55, 1.88, "flat top", fontsize=8, color=STRAY)
+    label(ax, z1 + 2.75, 1.0, "slope −g", fontsize=8, color=STRAY, ha="left")
+    label(ax, z1 + w/2, -0.85, "BSDF ∝ PSD(|β − β0|/λ)", fontsize=8)
+    _finish(ax, (-2.4, 13.0), (-1.05, 2.3), title)

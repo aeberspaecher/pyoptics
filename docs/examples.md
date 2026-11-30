@@ -244,12 +244,13 @@ Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, sc
 - {doc}`435 Progressive spectacle lenses <notebooks/435_progressive_lenses>`
 - {doc}`436 Off-axis mirrors and nodal aberrations <notebooks/436_off_axis_mirrors_nodal_aberrations>`
 
-### Stray light (440–441)
+### Stray light (440–442)
 
 Non-sequential ray tracing, ghosts and scatter.
 
 - {doc}`440 Non-sequential ray tracing <notebooks/440_non_sequential_ray_tracing>`
 - {doc}`441 Stray light in Caldwell's lens <notebooks/441_stray_light_caldwell_lens>`
+- {doc}`442 Surface scatter and BSDF <notebooks/442_surface_scatter_bsdf>`
 
 ### Rays and waves (450–454)
 
@@ -300,6 +301,7 @@ notebooks/435_progressive_lenses
 notebooks/436_off_axis_mirrors_nodal_aberrations
 notebooks/440_non_sequential_ray_tracing
 notebooks/441_stray_light_caldwell_lens
+notebooks/442_surface_scatter_bsdf
 notebooks/450_rays_and_waves
 notebooks/451_lens_focus_waves
 notebooks/452_gaussian_beam_decomposition

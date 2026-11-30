@@ -16,6 +16,12 @@ here, with the module and the notebook (number and name) that shows it.
   pads, the choice of the bias, the swing of the stack sensitivity with
   wavelength and films, and the process-induced error of an asymmetric
   bottom grating; target sketch `sketch.dbo_target()`
+* New module `surface_scatter` and notebook 442 (surface scatter and
+  BSDF): roughness as gratings, the Rayleigh-Rice BSDF from the PSD checked
+  against phase screens of random surfaces, the TIS and its band, the ABg
+  model of a K-correlation PSD for stray light codes, wavelength scaling
+  and the failure of first order theory for rough surfaces; sketch
+  `sketch.surface_scatter_geometry()`
 * Notebook review: reference lists for the 19 notebooks that had none
   (field tracing, non-sequential ray tracing, the later mask and the EUV
   notebooks among them) and a test that every notebook has a summary and a

@@ -73,6 +73,7 @@
   "436": "off-axis mirrors and nodal aberrations",
   "440": "non-sequential ray tracing",
   "441": "stray light in Caldwell's lens",
+  "442": "surface scatter and BSDF",
   "450": "rays and waves",
   "451": "lens focus from rays to waves",
   "452": "Gaussian beam decomposition",

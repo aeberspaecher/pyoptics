@@ -15,7 +15,7 @@ to one of four tiers:
 |---|---|---|
 | Core | API unlikely to change; broad tests against analytic results; used by most notebooks | `propagators`, `fft`, `utils`, `masks`, `geometry`, `analytical`, `bases`, `beams`, `abcd`, `interfaces`, `thin_films`, `polarization.jones`, `polarization.mueller`, `imaging`, `raytrace` |
 | Tested | Numerics checked against analytic or published results; the API may still change | all modules not listed in another tier |
-| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `displacement`, `overlay`, `sketch` |
+| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `displacement`, `overlay`, `surface_scatter`, `sketch` |
 | Unfinished | Stubs or known gaps | the functions in `polarization._polarization` |
 
 The labels "new" and "mature" in the list below say how long a module has
@@ -1219,6 +1219,16 @@ been around; the tier says what to build on.
   (`overlay_from_asymmetries()`, `stack_sensitivity()`); checked for the
   symmetry, oddness and periodicity of the asymmetry and against the
   models it inverts (notebook 522, diffraction-based overlay)
+- `surface_scatter`: new, tested: scatter of polished surfaces from their
+  PSD. The K-correlation (ABC) PSD and its band rms
+  (`k_correlation_psd()`, `k_correlation_rms()`), the grating equation
+  (`scatter_frequency()`), the Rayleigh-Rice BSDF (`rayleigh_rice_bsdf()`)
+  and its TIS over the hemisphere or outside a cone (`tis_from_psd()`),
+  the matching `bsdf.ABg` model (`abg_from_k_correlation()`), and the
+  scatter of sampled height maps as thin phase screens
+  (`kirchhoff_scatter()`, `radial_average()`); checked against
+  Davies-Bennett, the orders of a sinusoidal grating and the specular
+  decay of random surfaces (notebook 442, surface scatter and BSDF)
 - `cgh`: new, tested: computer-generated holograms for null tests of
   aspheres. Null phase from the normals of the test surface and the
   traced incoming wave, exact without optimization (`null_phase()`),

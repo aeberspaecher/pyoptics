@@ -194,7 +194,8 @@
      "intro": "Non-sequential ray tracing, ghosts and scatter.",
      "notebooks": [
       "440_non_sequential_ray_tracing",
-      "441_stray_light_caldwell_lens"
+      "441_stray_light_caldwell_lens",
+      "442_surface_scatter_bsdf"
      ]
     },
     {
