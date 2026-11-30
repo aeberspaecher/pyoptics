@@ -582,3 +582,65 @@ def surface_scatter_geometry(ax, title=None):
     label(ax, z1 + 2.75, 1.0, "slope −g", fontsize=8, color=STRAY, ha="left")
     label(ax, z1 + w/2, -0.85, "BSDF ∝ PSD(|β − β0|/λ)", fontsize=8)
     _finish(ax, (-2.4, 13.0), (-1.05, 2.3), title)
+
+
+def light_sheet_layout(ax, title=None):
+    """Sketch of light-sheet and two-photon excitation (notebook 315,
+    light-sheet and two-photon microscopy), not to scale.
+
+    Left: a cylindrical lens or illumination objective forms a thin sheet
+    of light in the sample, thinnest at its waist and wider at the ends of
+    the field of view; the detection objective at right angles images the
+    illuminated plane onto a camera. Right: a focused beam in a
+    fluorescent sample excites the whole double cone with one-photon
+    absorption, but only the focus with two-photon absorption.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    from ._primitives import EMISSION, EXCITATION, lens
+    mpatches = _patches()
+    # left: light sheet
+    ax.add_patch(mpatches.Rectangle((0.6, -1.6), 4.6, 2.6, facecolor="#f2f6f2", edgecolor="0.6"))
+    label(ax, 4.6, -1.45, "sample", fontsize=8)
+    lens(ax, 0.0, 0.7)
+    label(ax, 0.0, -0.95, "illumination\nlens", fontsize=8, va="top")
+    xs = np.linspace(0.6, 5.2, 100)
+    w = 0.08*np.sqrt(1 + ((xs - 2.9)/1.0)**2)
+    ax.fill_between(xs, -w, w, color=EXCITATION, alpha=0.45, lw=0)
+    ax.fill_between([-1.2, 0.0], [-0.55, -0.55], [0.55, 0.55], color=EXCITATION, alpha=0.2, lw=0)
+    ax.fill_between([0.0, 0.6], [-0.55, -0.24], [0.55, 0.24], color=EXCITATION, alpha=0.2, lw=0)
+    arrow(ax, 1.9, -0.55, 3.9, -0.55, color="0.3", style="<|-|>")
+    label(ax, 2.9, -0.75, "field of view ~ 2 z_R", fontsize=8)
+    arrow(ax, 2.9, 0.45, 2.9, 0.1, color="0.3")
+    arrow(ax, 2.9, -0.4, 2.9, -0.1, color="0.3")
+    label(ax, 3.05, 0.55, "thickness", fontsize=8, ha="left")
+    # detection objective and camera above
+    ax.add_patch(mpatches.Polygon([(2.3, 1.25), (3.5, 1.25), (3.2, 2.1), (2.6, 2.1)], closed=True,
+                                  facecolor="0.75", edgecolor="0.4"))
+    label(ax, 3.65, 1.65, "detection\nobjective", fontsize=8, ha="left")
+    ax.fill_between([2.6, 3.2], [0.1, 0.1], [1.25, 1.25], color=EMISSION, alpha=0.15, lw=0)
+    ax.add_patch(mpatches.Rectangle((2.45, 2.6), 0.9, 0.25, facecolor="0.3"))
+    ax.plot([2.9, 2.9], [2.1, 2.6], color=EMISSION, lw=1.2)
+    label(ax, 3.55, 2.72, "camera", fontsize=8, ha="left")
+
+    # right: one-photon vs two-photon
+    for z0, two, txt in ((7.2, False, "one-photon:\nthe whole cone fluoresces"),
+                         (10.2, True, "two-photon:\nonly the focus")):
+        ax.add_patch(mpatches.Rectangle((z0 - 1.2, -1.6), 2.4, 3.0, facecolor="#f2f6f2",
+                                        edgecolor="0.6"))
+        ax.add_patch(mpatches.Polygon([(z0 - 0.8, 1.4), (z0 + 0.8, 1.4), (z0, 0.0)], closed=True,
+                                      facecolor=EMISSION if not two else "#f6d5d5", alpha=0.5,
+                                      edgecolor="none"))
+        ax.add_patch(mpatches.Polygon([(z0 - 0.8, -1.4), (z0 + 0.8, -1.4), (z0, 0.0)], closed=True,
+                                      facecolor=EMISSION if not two else "#f6d5d5", alpha=0.5,
+                                      edgecolor="none"))
+        if two:
+            ax.add_patch(mpatches.Ellipse((z0, 0.0), 0.18, 0.45, facecolor=EMISSION, edgecolor="none"))
+        label(ax, z0, -1.95, txt, fontsize=8, va="top")
+        label(ax, z0, 1.65, "488 nm" if not two else "920 nm", fontsize=8,
+              color=EXCITATION if not two else STRAY)
+    _finish(ax, (-1.4, 11.6), (-2.6, 3.0), title)

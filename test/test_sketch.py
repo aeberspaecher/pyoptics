@@ -55,6 +55,7 @@ def test_paraxial_ray_imaging():
     sketch.stage_metrology,
     sketch.dbo_target,
     sketch.surface_scatter_geometry,
+    sketch.light_sheet_layout,
     sketch.abbe_4f,
     lambda ax: sketch.abbe_4f(ax, period_orders=3, blocked=(-1, 1)),
     sketch.phase_contrast_microscope,

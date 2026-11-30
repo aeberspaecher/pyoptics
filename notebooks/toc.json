@@ -131,7 +131,8 @@
       "311_confocal_microscopy",
       "312_fourier_ptychography",
       "313_super_resolution_microscopy",
-      "314_optical_tweezers"
+      "314_optical_tweezers",
+      "315_light_sheet_two_photon"
      ]
     }
    ]

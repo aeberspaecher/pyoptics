@@ -168,7 +168,7 @@ Abbe's diffraction orders and the pupil, PSF, MTF and Strehl ratio, Zernike and 
 - {doc}`305 Image processing <notebooks/305_image_processing>`
 - {doc}`306 Image restoration and PSF deconvolution <notebooks/306_image_restoration_deconvolution>`
 
-### Microscopy (310–314)
+### Microscopy (310–315)
 
 Contrast methods, confocal and super-resolution microscopy, Fourier ptychography and optical traps.
 
@@ -177,6 +177,7 @@ Contrast methods, confocal and super-resolution microscopy, Fourier ptychography
 - {doc}`312 Fourier ptychography <notebooks/312_fourier_ptychography>`
 - {doc}`313 Super-resolution microscopy <notebooks/313_super_resolution_microscopy>`
 - {doc}`314 Optical tweezers <notebooks/314_optical_tweezers>`
+- {doc}`315 Light-sheet and two-photon microscopy <notebooks/315_light_sheet_two_photon>`
 
 ```{toctree}
 :hidden:
@@ -194,6 +195,7 @@ notebooks/311_confocal_microscopy
 notebooks/312_fourier_ptychography
 notebooks/313_super_resolution_microscopy
 notebooks/314_optical_tweezers
+notebooks/315_light_sheet_two_photon
 ```
 
 ## 4xx Ray tracing and lens design

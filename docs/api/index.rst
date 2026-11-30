@@ -78,6 +78,7 @@ Imaging and ray tracing
    pyoptics.bases
    pyoptics.vectorial_imaging
    pyoptics.microscopy
+   pyoptics.lightsheet
    pyoptics.tweezers
    pyoptics.lensless
    pyoptics.superresolution

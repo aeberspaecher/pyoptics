@@ -22,6 +22,11 @@ here, with the module and the notebook (number and name) that shows it.
   model of a K-correlation PSD for stray light codes, wavelength scaling
   and the failure of first order theory for rough surfaces; sketch
   `sketch.surface_scatter_geometry()`
+* New module `lightsheet` and notebook 315 (light-sheet and two-photon
+  microscopy): the thickness and field of view of Gaussian sheets, the
+  axial PSF of a light-sheet microscope, scanned Gaussian and Bessel
+  sheets, two-photon sectioning without a pinhole and the depth reach in
+  scattering tissue; sketch `sketch.light_sheet_layout()`
 * Notebook review: reference lists for the 19 notebooks that had none
   (field tracing, non-sequential ray tracing, the later mask and the EUV
   notebooks among them) and a test that every notebook has a summary and a
