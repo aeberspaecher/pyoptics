@@ -5,6 +5,19 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Photothermal common-path interferometry (`photothermal`): the modulated
+  temperature of a chopped pump in the bulk and in a slab with absorbing
+  coatings, the phase a crossing probe collects (depth integral analytic in
+  the Fourier domain), the pinhole signal and complex lock-in amplitude by
+  exact on-axis propagation, the Gaussian bump formula for the optimum
+  detector distance and the shot noise floor; uniaxial conductivity
+  (`kappa_z`) and material data for fused silica, N-BK7 and z-cut
+  crystalline quartz; `sketch.photothermal_cpi()`.
+  Waves against rays (the transport of intensity), a multi-slice check of
+  the thin phase screen, the probe to pump size ratio against the depth
+  resolution, a z-scan that separates coating from bulk absorption, and AR
+  coated windows of the three substrates and of decreasing thickness in
+  notebook 507 (photothermal common-path interferometry)
 * Fisheye lenses: `raytrace.System(..., wide_angle=True)` traces fields
   beyond 90 degrees (rays launched on a plane normal to their direction,
   `raytrace.field_direction()`, the chief ray aimed at the stop by

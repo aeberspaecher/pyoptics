@@ -15,7 +15,7 @@ to one of four tiers:
 |---|---|---|
 | Core | API unlikely to change; broad tests against analytic results; used by most notebooks | `propagators`, `fft`, `utils`, `masks`, `geometry`, `analytical`, `bases`, `beams`, `abcd`, `interfaces`, `thin_films`, `polarization.jones`, `polarization.mueller`, `imaging`, `raytrace` |
 | Tested | Numerics checked against analytic or published results; the API may still change | all modules not listed in another tier |
-| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `sketch` |
+| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `photothermal`, `sketch` |
 | Unfinished | Stubs or known gaps | the functions in `polarization._polarization` |
 
 The labels "new" and "mature" in the list below say how long a module has
@@ -1230,6 +1230,23 @@ been around; the tier says what to build on.
   (`profile_scan()`); checked against the obliquity factor, the phase on
   reflection of metals, thick films at the optical thickness and flat
   profiles (notebook 504, coherence scanning interferometry)
+- `photothermal`: new, tested: photothermal common-path interferometry
+  (PCI) for weak absorption. The modulated temperature of a chopped
+  Gaussian pump in the bulk (`bulk_temperature()`) and in a slab with
+  insulated faces and absorbing surfaces (`slab_temperature()`, exact in
+  the transverse Fourier domain), the thin line source
+  (`line_source_temperature()`), the complex phase that a crossing probe
+  collects along its rays with the depth integral done analytically
+  (`probe_phase()`), the on-axis field of the pinhole by a direct Fresnel
+  sum or an angular spectrum sum (`on_axis_field()`) and the complex
+  lock-in signal (`pinhole_signal()`), the closed form signal of a
+  Gaussian bump (`gaussian_bump_signal()`, `optimal_distance()`) and the
+  shot noise floor; uniaxial conductivity (`kappa_z`) for z-cut crystals
+  and the materials `FUSED_SILICA`, `N_BK7`, `CRYSTAL_QUARTZ`; checked
+  against the line source, the heat flux of the
+  surfaces, brute force ray integration, the Gaussian bump formula and a
+  software lock-in on the exact intensity (notebook 507, photothermal
+  common-path interferometry)
 - `cgh`: new, tested: computer-generated holograms for null tests of
   aspheres. Null phase from the normals of the test surface and the
   traced incoming wave, exact without optimization (`null_phase()`),

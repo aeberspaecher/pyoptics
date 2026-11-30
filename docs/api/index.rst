@@ -221,6 +221,7 @@ Surface and thin-film metrology
    :toctree: generated
 
    pyoptics.csi
+   pyoptics.photothermal
    pyoptics.ellipsometry
    pyoptics.scatterometry
    pyoptics.deflectometry
