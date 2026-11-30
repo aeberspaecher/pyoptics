@@ -644,3 +644,80 @@ def light_sheet_layout(ax, title=None):
         label(ax, z0, 1.65, "488 nm" if not two else "920 nm", fontsize=8,
               color=EXCITATION if not two else STRAY)
     _finish(ax, (-1.4, 11.6), (-2.6, 3.0), title)
+
+
+def ice_crystal_paths(ax, n=1.31, title=None):
+    """Sketch of the two prisms of a hexagonal ice crystal (notebook 907, ice
+    crystal halos).
+
+    Left: a hexagonal plate seen along its c-axis; a ray enters a side face
+    and leaves through the next but one, which form a 60 degree prism,
+    deviated by at least 22 degrees. Right: a plate seen from the side; a
+    ray enters the upper basal face and leaves through a side face, a 90
+    degree prism (46 degree halo, circumzenithal arc). The rays are drawn
+    at minimum deviation.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    n : number, optional
+        Index of ice.
+    title : str, optional
+    """
+
+    mpatches = _patches()
+
+    def prism_path(apex):
+        # symmetric passage: internal ray at apex/2 to each face normal
+        r = np.radians(apex)/2
+        i = np.arcsin(n*np.sin(r))
+        return i, r
+
+    # left: hexagon, faces with normals at 150 deg (entry) and 30 deg (exit): a 60 deg prism
+    c0 = np.array([0.0, 0.0])
+    ang = np.radians(np.arange(6)*60)
+    hexagon = np.stack([np.cos(ang), np.sin(ang)], -1)
+    ax.add_patch(mpatches.Polygon(c0 + hexagon, closed=True, facecolor=GLASS, edgecolor=EDGE, lw=1.2))
+    i, r = prism_path(60.0)
+    n_in, n_out = np.radians(150.0), np.radians(30.0)
+    a = np.sqrt(3)/2
+    y0 = 0.45
+    # entry point on the face with normal 150 deg, at height y0
+    t_in = np.array([np.cos(n_in + np.pi/2), np.sin(n_in + np.pi/2)])
+    mid_in = a*np.array([np.cos(n_in), np.sin(n_in)])
+    p_in = mid_in + t_in*(y0 - mid_in[1])/t_in[1]
+    mid_out = a*np.array([np.cos(n_out), np.sin(n_out)])
+    t_out = np.array([np.cos(n_out + np.pi/2), np.sin(n_out + np.pi/2)])
+    p_out = mid_out + t_out*(p_in[1] - mid_out[1])/t_out[1]
+    # outside directions: bent away from the normals, towards the base of the prism
+    dev = i - r
+    d_before = np.array([np.cos(dev), np.sin(dev)])
+    d_after = np.array([np.cos(dev), np.sin(-dev)])
+    ax.plot(*np.stack([p_in - 1.4*d_before, p_in]).T, color=ILLUMINATION, lw=1.8)
+    ax.plot(*np.stack([p_in, p_out]).T, color=ILLUMINATION, lw=1.4)
+    ax.plot(*np.stack([p_out, p_out + 1.4*d_after]).T, color=ILLUMINATION, lw=1.8)
+    ax.plot(*np.stack([p_out, p_out + 1.3*d_before]).T, color="0.5", lw=0.8, ls=":")
+    label(ax, p_out[0] + 1.5, p_out[1] + 0.02, "22°", fontsize=9)
+    label(ax, 0.0, -1.35, "plate or column along its axis:\nside faces 1 and 3 form a 60° prism",
+          fontsize=8)
+
+    # right: side view of a plate, top face and a side face: a 90 deg prism
+    z0, w, hgt = 4.6, 2.0, 0.5
+    ax.add_patch(mpatches.Rectangle((z0 - w/2, -hgt/2), w, hgt, facecolor=GLASS, edgecolor=EDGE,
+                                    lw=1.2))
+    i9, r9 = prism_path(90.0)
+    # entry on the top face, normal +y; exit on the right face, normal +x; symmetric about 45 deg
+    p1 = np.array([z0 + w/2 - 0.35, hgt/2])
+    d_in_inside = np.array([np.cos(-np.pi/4), np.sin(-np.pi/4)])
+    p2 = p1 + d_in_inside*(z0 + w/2 - p1[0])/d_in_inside[0]
+    dev9 = i9 - r9
+    d_pre = np.array([np.cos(-np.pi/4 + dev9), np.sin(-np.pi/4 + dev9)])
+    d_post = np.array([np.cos(-np.pi/4 - dev9), np.sin(-np.pi/4 - dev9)])
+    ax.plot(*np.stack([p1 - 1.3*d_pre, p1]).T, color=IMAGING, lw=1.8)
+    ax.plot(*np.stack([p1, p2]).T, color=IMAGING, lw=1.4)
+    ax.plot(*np.stack([p2, p2 + 1.2*d_post]).T, color=IMAGING, lw=1.8)
+    ax.plot(*np.stack([p2, p2 + 1.1*d_pre]).T, color="0.5", lw=0.8, ls=":")
+    label(ax, p2[0] + 1.0, p2[1] - 0.35, "46°", fontsize=9)
+    label(ax, z0 - 0.3, -1.35, "plate from the side: basal face\nand side face form a 90° prism",
+          fontsize=8)
+    _finish(ax, (-2.0, 7.2), (-1.8, 1.8), title)

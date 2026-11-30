@@ -598,7 +598,7 @@ notebooks/842_euv_stochastics_flare
 
 Telescopes and the atmosphere, spectrometers, AR/VR and head-up displays, and 3D sensing.
 
-### Telescopes, atmosphere and astronomy (900–906)
+### Telescopes, atmosphere and astronomy (900–907)
 
 Telescope designs, segmented mirrors, the atmosphere and adaptive optics, coronagraphs, gravitational lenses and rainbows.
 
@@ -609,6 +609,7 @@ Telescope designs, segmented mirrors, the atmosphere and adaptive optics, corona
 - {doc}`904 Coronagraphs <notebooks/904_coronagraphs>`
 - {doc}`905 Einstein rings <notebooks/905_einstein_rings>`
 - {doc}`906 Rainbows and glories <notebooks/906_rainbows_and_glories>`
+- {doc}`907 Ice crystal halos <notebooks/907_ice_crystal_halos>`
 
 ### Spectroscopy (910–915)
 
@@ -650,6 +651,7 @@ notebooks/903_twinkling_stars_adaptive_optics
 notebooks/904_coronagraphs
 notebooks/905_einstein_rings
 notebooks/906_rainbows_and_glories
+notebooks/907_ice_crystal_halos
 notebooks/910_grating_prism_spectrometers
 notebooks/911_fourier_transform_spectroscopy
 notebooks/912_fabry_perot_filters

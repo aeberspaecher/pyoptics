@@ -15,7 +15,7 @@ to one of four tiers:
 |---|---|---|
 | Core | API unlikely to change; broad tests against analytic results; used by most notebooks | `propagators`, `fft`, `utils`, `masks`, `geometry`, `analytical`, `bases`, `beams`, `abcd`, `interfaces`, `thin_films`, `polarization.jones`, `polarization.mueller`, `imaging`, `raytrace` |
 | Tested | Numerics checked against analytic or published results; the API may still change | all modules not listed in another tier |
-| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `displacement`, `overlay`, `surface_scatter`, `lightsheet`, `sketch` |
+| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `displacement`, `overlay`, `surface_scatter`, `lightsheet`, `halos`, `sketch` |
 | Unfinished | Stubs or known gaps | the functions in `polarization._polarization` |
 
 The labels "new" and "mature" in the list below say how long a module has
@@ -1239,6 +1239,15 @@ been around; the tier says what to build on.
   (`ballistic_fraction()`); checked against `microscopy.psf_3d()` and
   `microscopy.plane_response()` (notebook 315, light-sheet and two-photon
   microscopy)
+- `halos`: new, tested: ice crystal halos. The index of ice
+  (`ice_index()`), minimum deviation of prisms (`min_deviation()`), the
+  sundog azimuth and circumzenithal arc elevation of horizontal plates
+  (`parhelion_azimuth()`, `circumzenithal_elevation()`), and a Monte Carlo
+  ray trace with Fresnel reflection through hexagonal prisms in random,
+  plate or column orientation (`HexPrism`, `crystal_rotations()`,
+  `trace_crystals()`, `sky_coordinates()`); checked against the 22 and 46
+  degree halos, the sundog and the arc formulas (notebook 907, ice crystal
+  halos)
 - `cgh`: new, tested: computer-generated holograms for null tests of
   aspheres. Null phase from the normals of the test surface and the
   traced incoming wave, exact without optimization (`null_phase()`),

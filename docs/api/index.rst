@@ -179,6 +179,7 @@ Atmospheric optics, astronomy and colour
    :toctree: generated
 
    pyoptics.rainbow
+   pyoptics.halos
    pyoptics.colour
    pyoptics.turbulence
    pyoptics.coronagraph

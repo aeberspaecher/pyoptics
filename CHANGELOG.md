@@ -27,6 +27,11 @@ here, with the module and the notebook (number and name) that shows it.
   axial PSF of a light-sheet microscope, scanned Gaussian and Bessel
   sheets, two-photon sectioning without a pinhole and the depth reach in
   scattering tissue; sketch `sketch.light_sheet_layout()`
+* New module `halos` and notebook 907 (ice crystal halos): minimum
+  deviation of the 60 and 90 degree prisms of ice, Monte Carlo ray traces
+  through tumbling crystals, plates and columns, and colour renderings of
+  the 22 and 46 degree halos, sundogs, parhelic circle, circumzenithal arc
+  and tangent arcs; sketch `sketch.ice_crystal_paths()`
 * Notebook review: reference lists for the 19 notebooks that had none
   (field tracing, non-sequential ray tracing, the later mask and the EUV
   notebooks among them) and a test that every notebook has a summary and a
