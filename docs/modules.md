@@ -925,6 +925,19 @@ been around; the tier says what to build on.
   ideal lens (f tan theta, telecentric and one-mirror scans exact) and
   `galvo_xy()`; an F-theta lens and a telecentric scan lens designed with
   `lens_optimization` (notebook 434, scan lenses)
+- `fisheye`: new, tested: fisheye lenses; the rectilinear, equidistant,
+  equisolid, stereographic and orthographic projections and their
+  inverses (`image_height()`, `field_angle()`), their radial and
+  sagittal scales (`local_scales()`), real chief ray heights against a
+  projection (`projection_error()`, `projection_distortion()`), the
+  relative illumination from the real entrance pupil area and the image
+  heights (`relative_illumination()`, checked against cos^4 of an ideal
+  lens) and the 190 degree equisolid f/4 lens of notebook 437 (fisheye
+  lenses) (`fisheye_lens()`); with `raytrace.System(wide_angle=True)`
+  (rays beyond 90 degrees launched normal to their direction and aimed by
+  continuation in the field angle, `raytrace.field_direction()`,
+  `System.real_entrance_pupil()`) and the operand
+  `lens_optimization.projection()`
 - `beam_quality`: beam widths, azimuth and M² after ISO 11146 (second
   moments, iterated integration window, caustic fit), tested; all ten
   second moments of a field (ISO 11146-2, general astigmatic beams), the

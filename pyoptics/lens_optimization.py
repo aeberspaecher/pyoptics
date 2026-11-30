@@ -38,6 +38,8 @@ usual operands:
   spherical aberration, coma, astigmatism, field curvature),
 - `distortion()`: chief ray image height against the nominal magnification,
 - `ftheta()`: chief ray image height against f*theta (scan lenses),
+- `projection()`: chief ray image height against a fisheye projection
+  (equisolid, stereographic, ...),
 - `image_telecentricity()`, `object_telecentricity()`: chief ray slopes in
   image and object space,
 - `paraxial_target()`: any attribute of `raytrace.Paraxial` (magnification,
@@ -398,6 +400,53 @@ def ftheta(efl=None, fields=(0.3, 0.5, 0.7, 0.85, 1.0), tolerance=1e-3, aim=Fals
         return clean((rd.I[:, 1] - f*th)/tolerance, J)
 
     operand.linearize = linearize
+
+    return operand
+
+
+def projection(kind="equisolid", efl=None, fields=(0.3, 0.5, 0.7, 0.85, 1.0), tolerance=1e-3):
+    """Fisheye projection law: chief ray image height minus the height of
+    a projection (object at infinity, fields are field angles, also beyond
+    90 degrees with a ``wide_angle`` system).
+
+    Parameters
+    ----------
+    kind : str, optional
+        One of `fisheye.PROJECTIONS`: "equisolid" 2f sin(theta/2)
+        (default), "equidistant" f theta (as `ftheta()`), "stereographic"
+        2f tan(theta/2), "orthographic" f sin(theta), "rectilinear"
+        f tan(theta).
+    efl : number, optional
+        Focal length f of the law. Default: the paraxial focal length of
+        the system in each evaluation (then only the shape of h(theta) is
+        corrected).
+    fields : sequence, optional
+        Fields as fractions of the maximum field angle.
+    tolerance : number, optional
+        Tolerance in the length unit (default 1 um for mm).
+
+    Returns
+    -------
+    operand : callable
+        The chief rays are those of the system (aimed at the centre of the
+        stop with ray aiming); no analytic linearization (wide angle
+        systems need finite difference Jacobians).
+
+    Notes
+    -----
+    Notebook 437 (fisheye lenses) designs a 190 degree equisolid lens with it.
+    """
+
+    from .fisheye import image_height, _check
+
+    _check(kind)
+
+    def operand(system):
+        th = np.array(_fields(system, fields))
+        f = system.paraxial(0.0).efl if efl is None else efl
+        h = np.array([_chief(system, t)[0][1] for t in th])
+
+        return np.nan_to_num((h - image_height(th, f, kind))/tolerance, nan=FAILED)
 
     return operand
 
