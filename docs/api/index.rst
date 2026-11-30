@@ -86,6 +86,7 @@ Imaging and ray tracing
    pyoptics.lens_catalog
    pyoptics.cad
    pyoptics.lens_files
+   pyoptics.fifth_order
    pyoptics.nsrt
    pyoptics.bsdf
    pyoptics.raywave
