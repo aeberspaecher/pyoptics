@@ -1208,7 +1208,9 @@ been around; the tier says what to build on.
   sum or an angular spectrum sum (`on_axis_field()`) and the complex
   lock-in signal (`pinhole_signal()`), the closed form signal of a
   Gaussian bump (`gaussian_bump_signal()`, `optimal_distance()`) and the
-  shot noise floor; checked against the line source, the heat flux of the
+  shot noise floor; uniaxial conductivity (`kappa_z`) for z-cut crystals
+  and the materials `FUSED_SILICA`, `N_BK7`, `CRYSTAL_QUARTZ`; checked
+  against the line source, the heat flux of the
   surfaces, brute force ray integration, the Gaussian bump formula and a
   software lock-in on the exact intensity (notebook 507, photothermal
   common-path interferometry)

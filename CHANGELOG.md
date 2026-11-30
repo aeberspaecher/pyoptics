@@ -10,10 +10,13 @@ here, with the module and the notebook (number and name) that shows it.
   coatings, the phase a crossing probe collects (depth integral analytic in
   the Fourier domain), the pinhole signal and complex lock-in amplitude by
   exact on-axis propagation, the Gaussian bump formula for the optimum
-  detector distance and the shot noise floor; `sketch.photothermal_cpi()`.
+  detector distance and the shot noise floor; uniaxial conductivity
+  (`kappa_z`) and material data for fused silica, N-BK7 and z-cut
+  crystalline quartz; `sketch.photothermal_cpi()`.
   Waves against rays (the transport of intensity), a multi-slice check of
   the thin phase screen, the probe to pump size ratio against the depth
-  resolution, and a z-scan that separates coating from bulk absorption in
+  resolution, a z-scan that separates coating from bulk absorption, and AR
+  coated windows of the three substrates and of decreasing thickness in
   notebook 507 (photothermal common-path interferometry)
 * Zemax multi-configurations, solves and pickups in `lens_files`:
   `read_zmx(config=...)` and `read_zmx_configs()` apply the rows of the

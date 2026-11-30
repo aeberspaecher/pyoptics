@@ -70,6 +70,17 @@ from .utils import grid2d
 # absolute calibration with a known absorber takes care of.
 FUSED_SILICA = dict(kappa=1.38, rho=2201.0, c=740.0, dn_dT=9.8e-6, n=1.457)
 
+# z-cut crystalline quartz, pump along the optic axis: kappa is the
+# conductivity across the axis, kappa_z along it. The probe, a few degrees
+# off the axis, is an ordinary wave: dn_o/dT at 633 nm is negative. Thermal
+# expansion (13e-6/K across the axis) makes the stress-optic terms
+# comparable to dn/dT here, so absolute numbers need a quartz reference.
+CRYSTAL_QUARTZ = dict(kappa=6.2, kappa_z=10.7, rho=2649.0, c=740.0, dn_dT=-5.5e-6, n=1.543)
+
+# Schott N-BK7: low conductivity, small absolute dn/dT at 633 nm, large
+# expansion (7.1e-6/K); the dn/dT-only model is a rough guide here too.
+N_BK7 = dict(kappa=1.114, rho=2510.0, c=858.0, dn_dT=2.4e-6, n=1.515)
+
 
 def diffusivity(kappa, rho, c):
     """Thermal diffusivity D = kappa/(rho c) in m**2/s.
@@ -218,7 +229,7 @@ def _surface_kernels(beta, z, L):
 
 
 def slab_temperature(x, y, z, L, w_pump, kappa, D, f, P_bulk=0.0, P_front=0.0,
-                     P_back=0.0):
+                     P_back=0.0, kappa_z=None):
     """Modulated temperature in a slab 0 <= z <= L with insulated faces.
 
     Bulk absorption (power per length P_bulk) and absorption on the front
@@ -244,6 +255,12 @@ def slab_temperature(x, y, z, L, w_pump, kappa, D, f, P_bulk=0.0, P_front=0.0,
         Absorbed power amplitude per length in the bulk (W/m).
     P_front, P_back : numbers, optional
         Power amplitudes absorbed on the surfaces (W).
+    kappa_z : number, optional
+        Conductivity along z (the pump axis) for a uniaxial crystal cut
+        with its axis along z, e.g. z-cut crystalline quartz; kappa is then
+        the transverse conductivity and D = kappa/(rho c). Defaults to
+        kappa (isotropic). The depth dependence of the surface terms then
+        has beta_z = sqrt(kappa/kappa_z) beta.
 
     Returns
     -------
@@ -256,12 +273,15 @@ def slab_temperature(x, y, z, L, w_pump, kappa, D, f, P_bulk=0.0, P_front=0.0,
     QX, QY = _q_grid(x, y)
     Q2 = QX**2 + QY**2
     beta = _beta(Q2, D, f)
+    rz = 1.0 if kappa_z is None else np.sqrt(kappa/kappa_z)
+    beta_z = rz*beta
     g = np.exp(-Q2*w_pump**2/8)/kappa
     zs = np.atleast_1d(np.asarray(z, dtype=float))
     out = np.empty((len(zs), len(y), len(x)), dtype=complex)
     for j, zj in enumerate(zs):
-        front, back = _surface_kernels(beta, zj, L)
-        F = g*(P_bulk/beta**2 + (P_front*front + P_back*back)/beta)
+        front, back = _surface_kernels(beta_z, zj, L)
+        # surface terms: P/(kappa_z beta_z) = rz P/(kappa beta)
+        F = g*(P_bulk/beta**2 + rz*(P_front*front + P_back*back)/beta)
         out[j] = _to_space(F, x, y)
     return out[0] if np.ndim(z) == 0 else out
 
@@ -277,7 +297,7 @@ def _int_exp(a, z1, z2):
 
 
 def probe_phase(u, y, z_c, theta, L, w_pump, wavelength, kappa, D, f, dn_dT,
-                P_bulk=0.0, P_front=0.0, P_back=0.0):
+                P_bulk=0.0, P_front=0.0, P_back=0.0, kappa_z=None):
     """Complex phase amplitude that the heated slab imprints on the probe.
 
     The pump runs along z through a slab 0 <= z <= L; the probe crosses the
@@ -310,6 +330,8 @@ def probe_phase(u, y, z_c, theta, L, w_pump, wavelength, kappa, D, f, dn_dT,
         Thermo-optic coefficient (1/K).
     P_bulk, P_front, P_back : numbers, optional
         Absorbed power amplitudes, see slab_temperature().
+    kappa_z : number, optional
+        Conductivity along the pump axis, see slab_temperature().
 
     Returns
     -------
@@ -330,6 +352,8 @@ def probe_phase(u, y, z_c, theta, L, w_pump, wavelength, kappa, D, f, dn_dT,
     shift = np.exp(-gam*z_c)
     F = P_bulk/beta**2*_int_exp(gam, 0.0, L)
     if P_front or P_back:
+        rz = 1.0 if kappa_z is None else np.sqrt(kappa/kappa_z)
+        beta = rz*beta                   # beta_z of the surface terms
         den = 1 - np.exp(-2*beta*L)
         ebL = np.exp(-beta*L)
         # front: (exp(-beta z) + exp(-beta (2 L - z)))/den
@@ -340,7 +364,8 @@ def probe_phase(u, y, z_c, theta, L, w_pump, wavelength, kappa, D, f, dn_dT,
         I_end = _int_exp(a, -L, 0.0)                         # int exp(a (z - L))
         I_plus = np.exp(gam*L - beta*L)*I_end                 # int exp(gam z - beta (2 L - z))
         I_back = np.exp(gam*L)*I_end + ebL*I_minus
-        F = F + (P_front*(I_minus + I_plus) + P_back*I_back)/(beta*den)
+        # P/(kappa_z beta_z) = rz**2 P/(kappa beta_z), and g holds 1/kappa
+        F = F + rz**2*(P_front*(I_minus + I_plus) + P_back*I_back)/(beta*den)
     F = F*g*shift
     T_int = _to_space(F, x, y)             # int T dz along the ray
     k = 2*np.pi/wavelength

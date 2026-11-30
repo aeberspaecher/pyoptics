@@ -41,20 +41,23 @@ def test_slab_bulk_equals_infinite_medium():
 
 
 @pytest.mark.parametrize("face", ["P_front", "P_back"])
-def test_surface_heat_flux(face):
+@pytest.mark.parametrize("kappa_z", [None, 1.7*KAPPA])
+def test_surface_heat_flux(face, kappa_z):
     # the heat flowing into the slab through the absorbing face is its power
     x, y, _, _ = pt.probe_grid(1e-3, 256)
     L, h = 3e-3, 1e-8
     z = [0.0, h] if face == "P_front" else [L - h, L]
-    T = pt.slab_temperature(x, y, z, L, 40e-6, KAPPA, D, F, **{face: 1.0})
-    flux = KAPPA*np.sum(T[1] - T[0])*(x[1] - x[0])**2/h
+    T = pt.slab_temperature(x, y, z, L, 40e-6, KAPPA, D, F, kappa_z=kappa_z, **{face: 1.0})
+    kz = KAPPA if kappa_z is None else kappa_z
+    flux = kz*np.sum(T[1] - T[0])*(x[1] - x[0])**2/h
     flux = -flux if face == "P_front" else flux
     assert flux == pytest.approx(1.0, rel=5e-3)
 
 
-def test_probe_phase_against_ray_integration():
+@pytest.mark.parametrize("kappa_z", [None, 1.9*KAPPA])
+def test_probe_phase_against_ray_integration(kappa_z):
     L, theta, w_p, z_c = 4e-3, np.radians(8.0), 40e-6, 0.2e-3
-    absorbers = dict(P_bulk=0.3, P_front=1e-3, P_back=5e-4)
+    absorbers = dict(P_bulk=0.3, P_front=1e-3, P_back=5e-4, kappa_z=kappa_z)
     u, y, _, _ = pt.probe_grid(0.8e-3, 128)
     phi = pt.probe_phase(u, y, z_c, theta, L, w_p, WL, KAPPA, D, F, MAT["dn_dT"], **absorbers)
     xg, yg, _, _ = pt.probe_grid(1.0e-3, 192)
@@ -135,3 +138,21 @@ def test_grid_must_contain_origin():
 
 def test_shot_noise_limit():
     assert pt.shot_noise_limit(1e-3, 0.5, 1.0) == pytest.approx(np.sqrt(2*1.602176634e-19/5e-4))
+
+
+def test_anisotropic_heat_equation():
+    # the anisotropic slab solution satisfies
+    # kappa (d2/dx2 + d2/dy2) T + kappa_z d2T/dz2 + i omega rho c T = 0
+    # away from the pump (no bulk source, surface source only)
+    x, y, X, Y = pt.probe_grid(1e-3, 256)
+    kz, h = 2.0*KAPPA, 2e-6
+    zs = 50e-6 + np.array([-h, 0.0, h])
+    T = pt.slab_temperature(x, y, zs, 2e-3, 40e-6, KAPPA, D, F, P_front=1.0, kappa_z=kz)
+    dx = x[1] - x[0]
+    lap_t = (np.roll(T[1], 1, 0) + np.roll(T[1], -1, 0) + np.roll(T[1], 1, 1) + np.roll(T[1], -1, 1)
+             - 4*T[1])/dx**2
+    d2z = (T[0] - 2*T[1] + T[2])/h**2
+    rho_c = KAPPA/D
+    res = KAPPA*lap_t + kz*d2z + 1j*2*np.pi*F*rho_c*T[1]
+    i0 = 128
+    assert abs(res[i0, i0]) < 1e-2*abs(kz*d2z[i0, i0])
