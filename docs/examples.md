@@ -234,7 +234,7 @@ Forbes Q polynomials, Fresnel lenses and diffractive surfaces.
 
 ### Lens systems (430–438)
 
-Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses, off-axis mirror systems and a microscope objective built point by point with the SMS method.
+Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses, off-axis mirror systems, a fisheye lens and a microscope objective built point by point with the SMS method.
 
 - {doc}`430 Phone camera lens with Forbes Q polynomials <notebooks/430_phone_camera_lens_forbes_q>`
 - {doc}`431 Zoom lenses <notebooks/431_zoom_lenses>`
@@ -243,6 +243,7 @@ Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, sc
 - {doc}`434 Scan lenses <notebooks/434_scan_lenses>`
 - {doc}`435 Progressive spectacle lenses <notebooks/435_progressive_lenses>`
 - {doc}`436 Off-axis mirrors and nodal aberrations <notebooks/436_off_axis_mirrors_nodal_aberrations>`
+- {doc}`437 Fisheye lenses <notebooks/437_fisheye_lenses>`
 - {doc}`438 SMS microscope objective <notebooks/438_sms_microscope_objective>`
 
 ### Stray light (440–441)
@@ -299,6 +300,7 @@ notebooks/433_binoculars_erecting_prisms
 notebooks/434_scan_lenses
 notebooks/435_progressive_lenses
 notebooks/436_off_axis_mirrors_nodal_aberrations
+notebooks/437_fisheye_lenses
 notebooks/438_sms_microscope_objective
 notebooks/440_non_sequential_ray_tracing
 notebooks/441_stray_light_caldwell_lens
@@ -544,13 +546,14 @@ Source optimization, OPC, PV bands and hotspots, inverse lithography with source
 - {doc}`833 PV bands and hotspots <notebooks/833_litho_pv_bands_hotspots>`
 - {doc}`834 Inverse lithography <notebooks/834_litho_inverse_lithography>`
 
-### EUV (840–842)
+### EUV (840–843)
 
 Multilayer mirrors, reflective masks, anamorphic pupils and EUV stochastics.
 
 - {doc}`840 EUV multilayers and reflective masks <notebooks/840_euv_multilayers_reflective_masks>`
 - {doc}`841 EUV projector and pupil <notebooks/841_euv_projector_pupil>`
 - {doc}`842 EUV stochastics and flare <notebooks/842_euv_stochastics_flare>`
+- {doc}`843 Six-mirror EUV projector <notebooks/843_six_mirror_euv_projector>`
 
 ```{toctree}
 :hidden:
@@ -586,6 +589,7 @@ notebooks/834_litho_inverse_lithography
 notebooks/840_euv_multilayers_reflective_masks
 notebooks/841_euv_projector_pupil
 notebooks/842_euv_stochastics_flare
+notebooks/843_six_mirror_euv_projector
 ```
 
 ## 9xx Instruments
