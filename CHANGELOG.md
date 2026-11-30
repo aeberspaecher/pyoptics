@@ -18,7 +18,7 @@ here, with the module and the notebook (number and name) that shows it.
   (quasi-rigorous mask model), 233 (carpet cloak), 922 (pancake lenses), 112
   (beam quality), 824 (lens tolerances and wafer yield) and 306 (image
   restoration and PSF deconvolution); the reference test also catches bare
-  lists such as "notebooks (15, 17)"
+  lists of numbers in parentheses after "notebooks"
 * Zemax multi-configurations, solves and pickups in `lens_files`:
   `read_zmx(config=...)` and `read_zmx_configs()` apply the rows of the
   multi-configuration editor (THIC, CRVT, CONN, GLSS, SDIA, PRAM, XDAT,
