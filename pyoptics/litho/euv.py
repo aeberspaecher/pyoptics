@@ -29,6 +29,9 @@ constructive interference of the weak reflections at many interfaces
 - `obscured_pupil()`: a pupil with a central obscuration as an
   apodization for `Projector`.
 - `z_factor()`: the resolution, LWR and sensitivity (RLS) trade-off.
+- `six_mirror_projector()`: an unobscured six-mirror ring field projector
+  (4x, a real NA of 0.33 with Q-con aspheres and Q2D freeforms) (notebook
+  843, six-mirror EUV projector).
 
 Geometry of the mask. The mask lies in the x-y plane, the light comes from
 above (z < 0) and is reflected back. The chief ray of the illumination has
@@ -876,6 +879,253 @@ def feature_center(x, I, threshold, center=0.0, bright=False):
     return (left + right)/2
 
 
+# The six-mirror projector of notebook 843 (six-mirror EUV projector), real NA
+# 0.33: label, vertex radius, thickness to the next surface, conic constant,
+# Q-con normalization radius, Q-con coefficients a_0 ... a_9, the y of the centre
+# and the normalization radius of the Q2D departure on the footprint, and its
+# terms (kind, m, n, coefficient) (mm).
+# BEGIN FREEFORM DATA
+_SIX_MIRROR_FREEFORM = (
+    ("M1", -1026.4973632982264, -615.0550523593379, 0.22258296949502185, 457.92420159061487,
+         (+1.7161038131017394e+00, +3.9471853873134420e-02, -2.9317066737336230e-02,
+          +1.5673930448842060e-02, -1.4098793742956190e-02, +4.7872642949280588e-03,
+          -1.9763157846908260e-03, +1.6117074021208091e-03, -7.8911645954659151e-05,
+          +2.4637678191254760e-04),
+         296.3030170484199, 166.0543338913517,
+         (("cos", 0, 0, +5.8587347058703713e-02),
+          ("cos", 0, 1, -2.7786962691951529e-03),
+          ("cos", 0, 2, -1.0368123942728092e-04),
+          ("cos", 0, 3, +1.1777182229357232e-06),
+          ("cos", 2, 0, +4.8210983935817298e-02),
+          ("cos", 2, 1, -2.5713257148725917e-02),
+          ("cos", 2, 2, -2.0729765739421809e-03),
+          ("cos", 2, 3, +1.6913570432412409e-04),
+          ("cos", 4, 0, -1.3656615458201030e-02),
+          ("cos", 4, 1, -1.3694786059841053e-03),
+          ("cos", 4, 2, -1.5314562356107312e-04),
+          ("cos", 6, 0, -1.1251548416204280e-03),
+          ("cos", 6, 1, +1.8756205406916763e-04),
+          ("cos", 8, 0, +1.9562432421855807e-04),
+          ("sin", 1, 1, -3.2569983219074457e-03),
+          ("sin", 1, 2, +2.0698997560843646e-02),
+          ("sin", 1, 3, -4.7666378694940337e-04),
+          ("sin", 1, 4, -3.3169871586532030e-06),
+          ("sin", 3, 0, -1.8066904903902423e-02),
+          ("sin", 3, 1, -1.2983286387690730e-02),
+          ("sin", 3, 2, -8.3799924250754180e-05),
+          ("sin", 5, 0, -1.2766281742460093e-03),
+          ("sin", 5, 1, +2.1273238533178415e-04),
+          ("sin", 7, 0, +2.6108517676493574e-04))),
+    ("M2", -1871.5904384028827, 732.6860986719954, -8411.778742833863, 47.92777944901428,
+         (-3.3639429897413631e-01, +5.3015996439404731e-02, +1.5251629792089574e-02,
+          +7.6344350046507591e-03, +9.5254493107399334e-04, +1.7628323626670979e-03,
+          +9.2033575872400419e-04, +5.0505657901108185e-04, +1.5010720234811105e-04,
+          +3.5104595758346811e-05),
+         5.684341886080802e-14, 41.936807017887695,
+         (("cos", 0, 0, -5.2931243955604390e-02),
+          ("cos", 0, 1, -2.2820202837343085e-02),
+          ("cos", 0, 2, +2.2336254062334252e-02),
+          ("cos", 0, 3, -3.7199242082567533e-03),
+          ("cos", 2, 0, +1.6533088304445626e-02),
+          ("cos", 2, 1, -2.7308031726274377e-02),
+          ("cos", 2, 2, -8.6108788538378023e-05),
+          ("cos", 2, 3, +1.2026528475826835e-05),
+          ("cos", 4, 0, -2.1219785596624618e-03),
+          ("cos", 4, 1, +1.7136977126572527e-04),
+          ("cos", 4, 2, +1.8594950539352682e-05),
+          ("cos", 6, 0, +3.1623104361756717e-04),
+          ("cos", 6, 1, -2.2973113707876985e-05),
+          ("cos", 8, 0, -7.9417763516720218e-06),
+          ("sin", 1, 1, -2.7216690272777166e-01),
+          ("sin", 1, 2, +5.5038689668260449e-03),
+          ("sin", 1, 3, -1.8742468056433357e-04),
+          ("sin", 1, 4, +2.3257978020701573e-09),
+          ("sin", 3, 0, +1.6622637703450609e-02),
+          ("sin", 3, 1, -3.2912441691267218e-03),
+          ("sin", 3, 2, -1.1879515729057571e-04),
+          ("sin", 5, 0, +5.6470082484446309e-05),
+          ("sin", 5, 1, -8.1502358152844764e-05),
+          ("sin", 7, 0, -3.3853536139193008e-05))),
+    ("M3", -1547.336857023841, -242.15357265183326, -0.28430765041511463, 429.1088645465422,
+         (+4.2116117187732149e-01, +5.0572183713115881e-01, -8.4909461781206050e-02,
+          +7.6151476848412211e-02, -1.3995698694404131e-02, -4.8873980592315361e-02,
+          +3.0105598539338169e-02, -2.9093447559973101e-02, +8.4717117850686696e-03,
+          -3.7578576217669685e-03),
+         -334.53338092105446, 126.90211880059584,
+         (("cos", 0, 0, +1.3539290148018229e-01),
+          ("cos", 0, 1, +1.1294618574038821e-02),
+          ("cos", 0, 2, -4.2394892674541837e-03),
+          ("cos", 0, 3, -5.6590219072919692e-06),
+          ("cos", 2, 0, +5.5452508889826863e-02),
+          ("cos", 2, 1, -8.7203202932805965e-02),
+          ("cos", 2, 2, +2.2201748574031104e-02),
+          ("cos", 2, 3, +5.8353948634123874e-03),
+          ("cos", 4, 0, +1.9797075102417783e-03),
+          ("cos", 4, 1, -3.4712136455451299e-02),
+          ("cos", 4, 2, -5.7366857583850718e-03),
+          ("cos", 6, 0, -2.8089464277316008e-02),
+          ("cos", 6, 1, +6.3868956569131229e-03),
+          ("cos", 8, 0, +4.8514579974369212e-03),
+          ("sin", 1, 1, +9.5825177230556544e-02),
+          ("sin", 1, 2, -7.6376474736336256e-02),
+          ("sin", 1, 3, +1.0588717662188222e-03),
+          ("sin", 1, 4, -2.0559169653470953e-05),
+          ("sin", 3, 0, -8.0107370319362131e-02),
+          ("sin", 3, 1, +3.5320037373115530e-02),
+          ("sin", 3, 2, -9.1730353621228286e-04),
+          ("sin", 5, 0, -5.3245080434836606e-03),
+          ("sin", 5, 1, +2.4410645097444209e-03),
+          ("sin", 7, 0, +2.4604352586654289e-03))),
+    ("M4", 1332.0986665231376, 631.2393444665153, -0.1902470819917731, 422.1164759717697,
+         (-4.4435006793241982e-01, -5.2397339769668025e-02, +1.5572248491862289e-01,
+          -3.8677994266908225e-02, +5.6945597080080949e-04, +1.2641431569753520e-02,
+          -1.2195413846323900e-02, +6.5254522793200690e-03, -3.1612579316855670e-03,
+          +8.3243422971059566e-04),
+         -335.99052370271295, 122.52114915769961,
+         (("cos", 0, 0, +1.4641571795780337e-01),
+          ("cos", 0, 1, -2.6917181677441272e-02),
+          ("cos", 0, 2, +1.1970555900835773e-03),
+          ("cos", 0, 3, -3.2711743653155611e-06),
+          ("cos", 2, 0, -3.3336823373592049e-04),
+          ("cos", 2, 1, -1.3870029699105174e-01),
+          ("cos", 2, 2, -3.3947465581686979e-02),
+          ("cos", 2, 3, -1.4310679842823183e-03),
+          ("cos", 4, 0, -8.4672074646987588e-02),
+          ("cos", 4, 1, +3.2036815522122383e-02),
+          ("cos", 4, 2, +1.1904786928159101e-03),
+          ("cos", 6, 0, +2.1478424705607221e-02),
+          ("cos", 6, 1, -1.6818855462227894e-03),
+          ("cos", 8, 0, -1.7263222062846571e-03),
+          ("sin", 1, 1, -2.4713879460440397e-01),
+          ("sin", 1, 2, +1.2485982771202562e-02),
+          ("sin", 1, 3, -3.8069668876935608e-03),
+          ("sin", 1, 4, -3.0056758459606584e-05),
+          ("sin", 3, 0, +1.1401694681709273e-01),
+          ("sin", 3, 1, -2.7259563032841164e-02),
+          ("sin", 3, 2, -5.5659201709459764e-03),
+          ("sin", 5, 0, -3.0865637453277188e-02),
+          ("sin", 5, 1, +9.3465081726450943e-03),
+          ("sin", 7, 0, +8.6438526318514709e-03))),
+    ("M5", 241.1076154483141, -371.2695526464167, 0.49603144838750046, 77.59876992561693,
+         (+1.5416407129057039e-01, -1.5437353121791303e-01, +7.1216129867278197e-02,
+          -3.7453629668282185e-03, -1.0652081170671244e-03, -7.6088916885871959e-04,
+          -4.0065203523453180e-04, -1.5710535631888845e-04, -4.2638597325950923e-05,
+          -6.4134708316596517e-06),
+         -11.877804918422555, 40.2874092994917,
+         (("cos", 0, 0, -4.6098206190721247e-02),
+          ("cos", 0, 1, +1.0551395033068138e-02),
+          ("cos", 0, 2, +1.0885909226781851e-03),
+          ("cos", 0, 3, +1.3860665569158832e-05),
+          ("cos", 2, 0, -8.7602871424717149e-02),
+          ("cos", 2, 1, -1.8830545323906048e-02),
+          ("cos", 2, 2, -4.8673852909194328e-03),
+          ("cos", 2, 3, -3.4169513445859767e-06),
+          ("cos", 4, 0, -1.1870006178780633e-02),
+          ("cos", 4, 1, +1.5313232120974032e-03),
+          ("cos", 4, 2, +4.9958400659646836e-05),
+          ("cos", 6, 0, +6.0078510695411229e-04),
+          ("cos", 6, 1, -1.5264292949787436e-05),
+          ("cos", 8, 0, -4.2998294008879487e-06),
+          ("sin", 1, 1, +1.0487599455085109e-01),
+          ("sin", 1, 2, +2.4217165948048444e-02),
+          ("sin", 1, 3, +3.3044761132256508e-03),
+          ("sin", 1, 4, +5.9717382386552480e-05),
+          ("sin", 3, 0, -1.9590539762300824e-02),
+          ("sin", 3, 1, +4.9986286811986745e-03),
+          ("sin", 3, 2, -1.8899797741327393e-05),
+          ("sin", 5, 0, -1.1103508603330424e-03),
+          ("sin", 5, 1, -2.7843908300706743e-05),
+          ("sin", 7, 0, +4.9329708598998036e-05))),
+    ("M6", 447.66653716475014, 429.663361859226, -0.02086545403914553, 245.4689050780876,
+         (-1.0376853564486860e-01, +3.3705252553043269e-02, +3.6414300307403120e-04,
+          -2.7043461924633259e-03, -1.8244102980177718e-03, -1.1403231998589542e-03,
+          -5.7671458262308550e-04, -2.2475526612114133e-04, -6.0868680632024077e-05,
+          -9.0231947888373696e-06),
+         128.96481498416975, 200.04165594175603,
+         (("cos", 0, 0, -3.6877271407045574e-02),
+          ("cos", 0, 1, +2.4906094553340712e-03),
+          ("cos", 0, 2, -4.2312970192744164e-03),
+          ("cos", 0, 3, +1.5840550792640791e-04),
+          ("cos", 2, 0, +2.8066052820608811e-02),
+          ("cos", 2, 1, -5.1214995960968915e-02),
+          ("cos", 2, 2, +1.1692954262585655e-02),
+          ("cos", 2, 3, +3.3925838477888706e-03),
+          ("cos", 4, 0, +1.7720841699732292e-03),
+          ("cos", 4, 1, -5.3018921705647749e-03),
+          ("cos", 4, 2, -1.4567033882074336e-05),
+          ("cos", 6, 0, -3.0510163916307475e-03),
+          ("cos", 6, 1, +1.5117741776980666e-04),
+          ("cos", 8, 0, +4.7125806599901915e-05),
+          ("sin", 1, 1, +6.4254400905891407e-02),
+          ("sin", 1, 2, +3.8380410769681662e-02),
+          ("sin", 1, 3, +1.1138075153925868e-02),
+          ("sin", 1, 4, -1.3622793886341911e-03),
+          ("sin", 3, 0, -9.8889980194081569e-03),
+          ("sin", 3, 1, +9.3985971379055393e-03),
+          ("sin", 3, 2, +4.8057780901008314e-03),
+          ("sin", 5, 0, +7.3780116107296963e-03),
+          ("sin", 5, 1, -6.9351045401000791e-04),
+          ("sin", 7, 0, -6.7912417572797679e-04))),
+)
+_SIX_MIRROR_FREEFORM_OBJECT_DISTANCE = 930.8024558166063
+_SIX_MIRROR_FREEFORM_STOP = 37.23964368415142
+
+# END FREEFORM DATA
+
+
+def six_mirror_projector(wavelength=EUV_WAVELENGTH*1e-6):
+    """The six-mirror EUV projector of notebook 843 (six-mirror EUV
+    projector): a real NA of 0.33 at the wafer, 4x reduction (magnification
+    +1/4, two intermediate images), a ring field of 50 mm radius on the
+    wafer (200 mm on the mask) with an arc 26 mm long and 1.5 mm wide, a
+    chief ray angle of 6 degrees at the mask and a telecentric wafer side,
+    1500 mm from mask to wafer; the stop is on M2.
+
+    The first order layout comes from a Delano (y, ybar) diagram searched
+    for the largest paraxial clearance between beams and mirrors at NA
+    0.36. The mirrors are Forbes Q-con aspheres (a conic and ten terms) on
+    a common axis, used off axis, each with a Q2D freeform departure of 24
+    terms symmetric about the meridional plane, centred on its footprint
+    (`qaspheres.QconQ2DSurface`), optimized with analytic ray derivatives
+    while the NA was opened in stages of 0.01 to 0.02.
+
+    Over the slit the RMS wavefront error stays below 0.06 waves at
+    13.5 nm (0.03 waves on average), the distortion below 3 um, the
+    telecentricity below 4 mrad. No ray of any beam meets another mirror:
+    every beam passes every other mirror's used area at least 20 mm away.
+    The nearest mirror vertex is 316 mm from the mask and 58 mm from the
+    wafer. The paraxial NA is 0.346: the real marginal rays leave the
+    last mirror at a smaller angle (the pupil aberration of the mirrors in
+    front of the stop).
+
+    Parameters
+    ----------
+    wavelength : number, optional
+        In mm.
+
+    Returns
+    -------
+    raytrace.System
+        Mirrors M1 ... M6 (the stop is M2, index 1); the object height is
+        the centre of the ring field on the mask (200 mm).
+    """
+
+    from .. import raytrace as rt
+    from ..qaspheres import QconQ2DSurface
+
+    S = []
+    for label, R, t, K, r_n, q, y0, r_f, terms in _SIX_MIRROR_FREEFORM:
+        cos = {(m, n): v for kind, m, n, v in terms if kind == "cos"}
+        sin = {(m, n): v for kind, m, n, v in terms if kind == "sin"}
+        S.append(QconQ2DSurface(R, t, q, r_n, conic=K, cos=cos, sin=sin, freeform_radius=r_f,
+                                centre=(0.0, y0), mirror=True, label=label,
+                                semi_diameter=_SIX_MIRROR_FREEFORM_STOP if label == "M2" else None))
+
+    return rt.System(S, 1, wavelength, object_distance=_SIX_MIRROR_FREEFORM_OBJECT_DISTANCE,
+                     object_height=200.0)
+
+
 __all__ = ["EUV_WAVELENGTH", "INDEX_13_5", "index", "fwhm", "Multilayer", "ReflectiveMask",
            "shadow_width", "min_cra", "mask_cones", "obscured_pupil", "schwarzschild_objective",
-           "obscuration", "angles_of_incidence", "graded_profile", "z_factor", "feature_center"]
+           "obscuration", "angles_of_incidence", "graded_profile", "z_factor", "feature_center",
+           "six_mirror_projector"]

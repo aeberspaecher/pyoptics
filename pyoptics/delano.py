@@ -56,7 +56,8 @@ of the diagram:
 `DelanoDiagram.from_system()` makes the diagram of a `raytrace.System` (one
 point per surface vertex), `DelanoDiagram.to_system()` the thin lens system
 (`raytrace.IdealLens`) of a diagram and `thicken()` a system of real thick
-lenses with the same first order properties. `refine()` polishes a hand drawn
+lenses with the same first order properties (`thicken_achromats()`: cemented
+achromats, `achromat()`). `refine()` polishes a hand drawn
 diagram (Petzval sum, room for the lenses, signs of the powers) and
 `DelanoDiagram.plot()` draws it.
 
@@ -227,6 +228,134 @@ class DelanoDiagram:
         """
 
         return np.sum(self.power/np.asarray(n_lens, dtype=float))
+
+    def surface_petzval_sum(self):
+        """Petzval sum sum(phi_k/(n_k n'_k)) when the inner points are single
+        surfaces (refracting surfaces or mirrors) between the media of the
+        diagram.
+
+        With the signed indices of the spaces (n' = -n behind a mirror), a
+        mirror of power phi = -2 n c adds -phi/n**2 = 2 c/n: in air the
+        Petzval sum of a mirror system is 2 (c_1 - c_2 + c_3 - ...), the
+        alternating sum of the curvatures, which concave and convex mirrors
+        can cancel without any glass.
+
+        Returns
+        -------
+        P : number
+            Petzval sum (1/radius of the Petzval surface is -n' P in the
+            last space; the Seidel sum S_IV of `raytrace.System.seidel()`
+            is H**2 P).
+        """
+
+        return np.sum(self.power/(self.n[:-1]*self.n[1:]))
+
+    @property
+    def vertex_z(self):
+        """z positions of the points along the folded axis: the signed
+        distances n*tau added up (z = 0 at the first point). Behind a
+        mirror (n < 0) the light runs towards -z, so mirror systems fold
+        back on themselves; see `clearance()`."""
+
+        return np.concatenate([[0.0], np.cumsum(self.thickness)])
+
+    def clearance(self, rim=0.0, depth=0.0):
+        """Meridional clearance between the mirrors (inner points) and the
+        beams that pass them in a folded system.
+
+        At the plane of point k the full beam of the field point ybar[0]
+        covers the meridional interval ybar_k +- ``|y_k|`` (the chief ray
+        height plus or minus the marginal ray height: the footprint of
+        the mirror, plus `rim`). Every other space j that crosses this plane
+        (heights linear along the edge from point j to j + 1) carries a
+        beam ybar +- ``|y|`` there; their gap is the clearance. With the
+        field on one side of the axis (``|ybar| > |y|``, a field-biased or
+        ring field system) the beams can pass each other; near a pupil
+        (``|ybar| < |y|``) the footprint covers the axis.
+
+        Parameters
+        ----------
+        rim : number, optional
+            Mechanical rim added to every footprint.
+        depth : number, optional
+            Thickness of the mirror bodies: the beams are also checked at
+            the planes z_k +- depth.
+
+        Returns
+        -------
+        gap : (K - 2, K - 1) array
+            Smallest gap between the footprint of inner point k (row k - 1)
+            and the beam of space j (column); negative: the beam hits the
+            mirror; NaN where the space does not cross the plane (or is
+            adjacent to the point).
+        """
+
+        z, yb, y = self.vertex_z, self.ybar, self.y
+        K = len(self)
+        gap = np.full((K - 2, K - 1), np.nan)
+        offsets = (0.0,) if depth == 0 else (-depth, 0.0, depth)
+        for k in range(1, K - 1):
+            lo, hi = yb[k] - abs(y[k]) - rim, yb[k] + abs(y[k]) + rim
+            for j in range(K - 1):
+                if j in (k - 1, k):
+                    continue
+                for dz in offsets:
+                    zk = z[k] + dz
+                    if (zk - z[j])*(zk - z[j + 1]) > 0 or z[j] == z[j + 1]:
+                        continue
+                    s = (zk - z[j])/(z[j + 1] - z[j])
+                    c = yb[j] + s*(yb[j + 1] - yb[j])
+                    h = abs(y[j] + s*(y[j + 1] - y[j]))
+                    g = max(lo - (c + h), (c - h) - hi)
+                    gap[k - 1, j] = g if np.isnan(gap[k - 1, j]) else min(gap[k - 1, j], g)
+
+        return gap
+
+    def draw_folded(self, ax=None, color="C0", beam_color="C1", alpha=0.18, annotate=True):
+        """Meridional section of a (folded) system straight from the diagram:
+        every inner point as a mirror (or lens) over its footprint ybar +-
+        ``|y|`` at its folded z, the beams between them as the bands between
+        the upper and lower marginal rays ybar +- y.
+
+        Parameters
+        ----------
+        ax : matplotlib axis, optional
+        color, beam_color : colors, optional
+        alpha : number, optional
+            Opacity of the beams.
+        annotate : bool, optional
+            Write the labels.
+
+        Returns
+        -------
+        ax : matplotlib axis
+        """
+
+        import matplotlib.pyplot as plt
+
+        if ax is None:
+            ax = plt.gca()
+        z, yb, y = self.vertex_z, self.ybar, self.y
+        for j in range(len(self) - 1):
+            ax.fill([z[j], z[j + 1], z[j + 1], z[j]],
+                    [yb[j] + y[j], yb[j + 1] + y[j + 1], yb[j + 1] - y[j + 1], yb[j] - y[j]],
+                    color=beam_color, alpha=alpha, lw=0)
+            ax.plot(z[j:j + 2], yb[j:j + 2], color=beam_color, lw=0.6, alpha=0.8)
+        for k in range(1, len(self) - 1):
+            ax.plot([z[k], z[k]], [yb[k] - abs(y[k]), yb[k] + abs(y[k])], color=color, lw=3,
+                    solid_capstyle="butt")
+        for k in (0, len(self) - 1):
+            ax.plot([z[k], z[k]], [yb[k] - 0.15*abs(yb[0]), yb[k] + 0.15*abs(yb[0])], color="0.3",
+                    lw=1.5)
+        if annotate:
+            for k in range(len(self)):
+                ax.annotate(self.labels[k], (z[k], yb[k] + abs(y[k])), textcoords="offset points",
+                            xytext=(3, 4), fontsize=8, color=color)
+        ax.axhline(0, color="0.6", lw=0.6, ls="-.")
+        ax.set_xlabel("z (folded) [mm]")
+        ax.set_ylabel("y [mm]")
+
+        return ax
 
     @property
     def magnification(self):
@@ -790,3 +919,166 @@ def _set_apertures(system, u, margin):
     for i, s in enumerate(system.surfaces):
         if i != system.stop_index:
             s.semi_diameter = margin*(abs(p.marginal[i, 0]) + abs(p.chief[i, 0]))
+
+
+def _abbe(material, wavelength_nm, blue_nm, red_nm):
+    """Index at the wavelength and Abbe number (n - 1)/(n_blue - n_red)."""
+
+    n = float(material(wavelength_nm))
+    return n, (n - 1)/(float(material(blue_nm)) - float(material(red_nm)))
+
+
+def achromat(power, crown, flint, wavelength, thickness=(2.0, 1.0), shape=0.0, units="mm",
+             blue="F", red="C", label=""):
+    """Cemented doublet in air, crown first, achromatized for thin lenses.
+
+    The powers of the two elements are split as for a thin achromat,
+    phi_crown = phi V_crown/(V_crown - V_flint) and phi_flint = -phi
+    V_flint/(V_crown - V_flint), with the Abbe numbers between the blue and
+    the red line at the design wavelength. The crown element has the shape
+    factor `shape` (see thick_lens_curvatures()), the flint shares its
+    cemented surface. All curvatures are then scaled together until the
+    thick doublet has exactly the power `power` at the wavelength.
+
+    Parameters
+    ----------
+    power : number
+        Power 1/f of the doublet at the wavelength.
+    crown, flint : callable
+        n(wavelength_nm) of the two glasses (e.g. `glasses.get()`).
+    wavelength : number
+        Design wavelength in the length unit.
+    thickness : (number, number), optional
+        Centre thicknesses of the crown and the flint element.
+    shape : number, optional
+        Shape factor X = (c1 + c2)/(c1 - c2) of the crown element.
+    units : str, optional
+        Length unit.
+    blue, red : str or number, optional
+        Lines (keys of `glasses.LINES`) or wavelengths in nm for the Abbe
+        numbers.
+    label : str, optional
+        Prefix of the surface labels (a, b, c).
+
+    Returns
+    -------
+    list of raytrace.Surface
+        The three surfaces; the last has thickness 0.
+    """
+
+    from .glasses import LINES
+
+    if power == 0:
+        raise ValueError("An achromat needs a nonzero power.")
+    wl_nm = wavelength*raytrace.NM_PER_UNIT[units]
+    blue_nm, red_nm = (LINES[w] if isinstance(w, str) else float(w) for w in (blue, red))
+    n_c, V_c = _abbe(crown, wl_nm, blue_nm, red_nm)
+    n_f, V_f = _abbe(flint, wl_nm, blue_nm, red_nm)
+    if V_c == V_f:
+        raise ValueError("Crown and flint need different Abbe numbers.")
+    phi_c, phi_f = power*V_c/(V_c - V_f), -power*V_f/(V_c - V_f)
+    t_c, t_f = thickness
+
+    def surfaces(k):
+        d = k*phi_c/(n_c - 1)
+        c1 = d*(shape + 1)/2
+        c2 = c1 - d
+        c3 = c2 - k*phi_f/(n_f - 1)
+        R = [1/c if c != 0 else np.inf for c in (c1, c2, c3)]
+        return [raytrace.Surface(R[0], t_c, material=crown, label=label + "a"),
+                raytrace.Surface(R[1], t_f, material=flint, label=label + "b"),
+                raytrace.Surface(R[2], 0.0, n_after=1.0, label=label + "c")]
+
+    k = 1.0
+    for _ in range(60):
+        phi = _group_cardinal(surfaces(k), wavelength, units)[0]
+        if abs(phi/power - 1) < 1e-14:
+            break
+        k *= power/phi
+
+    return surfaces(k)
+
+
+def _group_cardinal(surfaces, wavelength, units):
+    """Power of a group in air and the distances of its principal planes
+    from its first and from its last vertex."""
+
+    group = [raytrace.Surface(s.R, s.thickness, n_after=s.n_after, material=s.material)
+             for s in surfaces]
+    group[-1].thickness = 0.0
+    system = raytrace.System(group, 0, wavelength, units=units, entrance_pupil_radius=1e-3)
+    cp = system.paraxial().cardinal_points
+    return 1/cp.f_prime, cp.H, cp.H_prime - system.vertex_z[-1]
+
+
+def thicken_achromats(diagram, wavelength, crown, flint, thickness, shape, units="mm",
+                      margin=None, stop=None, length=None, blue="F", red="C", check=True):
+    """System of cemented achromats with the first order properties of a
+    thin lens diagram in air.
+
+    As thicken(), with every inner point of the diagram an `achromat()` of
+    its power whose principal planes lie where the thin lens was.
+
+    Parameters
+    ----------
+    diagram : DelanoDiagram
+        Thin lens diagram with the object first and the image last, in air.
+    wavelength : number
+        Design wavelength in the length unit.
+    crown, flint : callable or list of callables
+        Glasses, one for all doublets or one per doublet.
+    thickness : (number, number) or list of pairs
+        Centre thicknesses of crown and flint, one pair for all or per doublet.
+    shape : number or sequence
+        Shape factor of each crown element.
+    units, margin, stop, length, check
+        As for thicken().
+    blue, red : optional
+        Lines of the achromatism (see achromat()).
+
+    Returns
+    -------
+    raytrace.System
+    """
+
+    K = len(diagram)
+    n_lens = K - 2
+    crowns = crown if isinstance(crown, list) else [crown]*n_lens
+    flints = flint if isinstance(flint, list) else [flint]*n_lens
+    pairs = np.broadcast_to(np.asarray(thickness, dtype=float), (n_lens, 2))
+    shape = np.broadcast_to(np.asarray(shape, dtype=float), (n_lens,))
+    if len(crowns) != n_lens or len(flints) != n_lens:
+        raise ValueError("One glass per doublet or one for all.")
+
+    def groups(d):
+        out, offsets, hiatus = {}, {}, 0.0
+        for j in range(n_lens):
+            g = achromat(d.power[j], crowns[j], flints[j], wavelength, pairs[j], shape[j], units,
+                         blue, red, label=d.labels[j + 1])
+            _, delta, delta_prime = _group_cardinal(g, wavelength, units)
+            out[j + 1] = g
+            offsets[j + 1] = (delta, -delta_prime)
+            hiatus += pairs[j].sum() + delta_prime - delta
+        return out, offsets, hiatus
+
+    if length is not None:
+        for _ in range(50):
+            new = diagram.with_length(length - groups(diagram)[2])
+            if abs(new.length - diagram.length) < 1e-12*length:
+                break
+            diagram = new
+        diagram = new
+    lenses, offsets, _ = groups(diagram)
+
+    def make_lens(k, t_after):
+        g = lenses[k]
+        g[-1].thickness = t_after
+        return g
+
+    surfaces, stop_index = diagram._surfaces(make_lens, stop, offsets, check)
+    system = raytrace.System(surfaces, stop_index, wavelength,
+                             object_distance=diagram.thickness[0] - offsets[1][0],
+                             object_height=diagram.ybar[0], units=units)
+    _set_apertures(system, diagram.slopes[0, 1]/diagram.n[0], margin)
+
+    return system

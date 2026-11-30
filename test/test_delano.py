@@ -203,3 +203,79 @@ def test_delano_krf_lens_design_is_checked():
         rt.delano_krf_lens(start="sketch")
     with pytest.raises(ValueError):
         rt.delano_krf_lens(aspheres=7)
+
+
+def two_mirrors():
+    """Concave primary and convex secondary (a Cassegrain-like relay to a
+    finite image) from a finite object, stop on the primary."""
+
+    s = [rt.Surface(R=-400.0, thickness=-150.0, mirror=True, semi_diameter=20.0, label="M1"),
+         rt.Surface(R=-250.0, thickness=300.0, mirror=True, label="M2")]
+    system = rt.System(s, 0, 13.5e-6, object_distance=900.0, object_height=50.0)
+
+    return system.at_paraxial_focus()
+
+
+def test_surface_petzval_sum_of_mirrors():
+    system = two_mirrors()
+    d = DelanoDiagram.from_system(system)
+    c = [1/s.R for s in system.surfaces]
+    # in air: 2 (c1 - c2)
+    assert np.isclose(d.surface_petzval_sum(), 2*(c[0] - c[1]))
+    # and the Seidel field curvature sum S_IV = H**2 P
+    assert np.isclose(system.seidel().total[3], d.H**2*d.surface_petzval_sum(), rtol=1e-6)
+    # for lenses, the thin lens sum with n = 1 agrees in sign with the surfaces
+    lens = rt.caldwell_krf_lens()
+    dl = DelanoDiagram.from_system(lens)
+    assert np.isclose(lens.seidel().total[3], dl.H**2*dl.surface_petzval_sum(), rtol=1e-6)
+
+
+def test_vertex_z_and_clearance_of_a_folded_system():
+    system = two_mirrors()
+    d = DelanoDiagram.from_system(system)
+    z = d.vertex_z
+    assert np.allclose(np.diff(z)[1:-1], [s.thickness for s in system.surfaces[:-1]])
+    assert np.isclose(z[-1], system.object_distance + system.image_z)
+    gap = d.clearance()
+    assert gap.shape == (2, 3)
+    # the object beam passes the secondary (it crosses its plane), and the
+    # field is too small to clear it: the secondary blocks it
+    assert np.isfinite(gap[1, 0]) and gap[1, 0] < 0
+    # adjacent spaces are never checked
+    assert np.isnan(gap[0, 0]) and np.isnan(gap[0, 1]) and np.isnan(gap[1, 2])
+    # a larger rim never increases the gap
+    assert np.all(np.nan_to_num(d.clearance(rim=5.0) - gap, nan=0.0) <= 1e-12)
+
+
+def test_achromat_power_and_colour():
+    from pyoptics import glasses
+    from pyoptics.delano import achromat
+
+    crown, flint = glasses.get("N-BK7"), glasses.get("N-F2")
+    wl = glasses.LINES["d"]*1e-6
+    g = achromat(1/50.0, crown, flint, wl, (4.0, 2.0), 0.0)
+    system = rt.System(g, 0, wl, entrance_pupil_radius=5.0)
+    assert np.isclose(system.paraxial().efl, 50.0, rtol=1e-12)
+    # thin lens achromatism: the C and F foci nearly coincide (much closer
+    # than for a BK7 singlet of the same power, about f/V = 0.78 mm apart)
+    focus = {w: system.with_wavelength(glasses.LINES[w]*1e-6).paraxial().image_distance
+             for w in "FC"}
+    assert abs(focus["F"] - focus["C"]) < 0.1
+
+
+def test_thicken_achromats_keeps_first_order():
+    from pyoptics import glasses
+    from pyoptics.delano import thicken_achromats
+
+    h = 0.45
+    layout = DelanoDiagram([h, h, -0.15, -9.0], [0, 1.5, 3.0, 0], -0.4*h).with_length(195.0)
+    system = thicken_achromats(layout, 546.07e-6, glasses.get("N-LAK9"), glasses.get("N-SF6"),
+                               [(2.8, 1.0), (2.5, 1.2)], [-0.5, 0.5], length=195.0, margin=1.3)
+    p = system.paraxial()
+    assert len(system.surfaces) == 7  # two doublets and the stop
+    assert np.isclose(p.magnification, -20.0, rtol=1e-9)
+    assert np.isclose(p.na, 0.02, rtol=1e-9)
+    assert np.isclose(system.object_distance + system.image_z, 195.0, rtol=1e-9)
+    # the stop stays in the rear focal plane of the first doublet: object
+    # side telecentric
+    assert abs(p.ep_z) > 1e6

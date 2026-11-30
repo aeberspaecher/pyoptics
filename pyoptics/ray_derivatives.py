@@ -525,6 +525,9 @@ class Linearization:
         if not self.traceable:
             raise NotImplementedError("Surface types without analytic derivatives.")
         S = self.system
+        if getattr(S, "wide_angle", False) and S.infinite_object:
+            raise NotImplementedError("Wide angle systems (launch normal to the rays): use "
+                                      "finite difference Jacobians.")
         aim = S.ray_aiming if aim is None else aim
         px_, py_ = np.broadcast_arrays(np.atleast_1d(np.asarray(px, float)),
                                        np.atleast_1d(np.asarray(py, float)))

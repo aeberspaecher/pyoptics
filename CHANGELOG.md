@@ -46,6 +46,41 @@ here, with the module and the notebook (number and name) that shows it.
   (beam quality), 824 (lens tolerances and wafer yield) and 306 (image
   restoration and PSF deconvolution); the reference test also catches bare
   lists of numbers in parentheses after "notebooks"
+* Photothermal common-path interferometry (`photothermal`): the modulated
+  temperature of a chopped pump in the bulk and in a slab with absorbing
+  coatings, the phase a crossing probe collects (depth integral analytic in
+  the Fourier domain), the pinhole signal and complex lock-in amplitude by
+  exact on-axis propagation, the Gaussian bump formula for the optimum
+  detector distance and the shot noise floor; uniaxial conductivity
+  (`kappa_z`) and material data for fused silica, N-BK7 and z-cut
+  crystalline quartz; `sketch.photothermal_cpi()`.
+  Waves against rays (the transport of intensity), a multi-slice check of
+  the thin phase screen, the probe to pump size ratio against the depth
+  resolution, a z-scan that separates coating from bulk absorption, and AR
+  coated windows of the three substrates and of decreasing thickness in
+  notebook 507 (photothermal common-path interferometry)
+* Fisheye lenses: `raytrace.System(..., wide_angle=True)` traces fields
+  beyond 90 degrees (rays launched on a plane normal to their direction,
+  `raytrace.field_direction()`, the chief ray aimed at the stop by
+  continuation in the field angle and the other rays from the linear map
+  of the stop around it), `System.real_entrance_pupil()` (position and
+  projected area of the pupil that each field sees); `fisheye` with the
+  five projections, projection errors, the relative illumination from
+  etendue and a 190 degree equisolid f/4 lens (f = 8 mm, six elements);
+  the operand `lens_optimization.projection()`; `cad.system_model()`
+  starts the rays of wide angle systems in front of their first hit;
+  notebook 437 (fisheye lenses)
+* SMS design (`sms`: the simultaneous multiple surface method of Miñano
+  and Benítez in two dimensions; `SMSDesign.from_system()` builds two
+  surfaces of a start system point by point so that two object points are
+  imaged exactly by meridional rays, keeping its first order layout;
+  `ProfileSurface` traces the constructed profile, `SMSDesign.surface()`
+  fits it with Q-bfs polynomials) and cemented achromats from a Delano
+  diagram (`delano.achromat()`, `delano.thicken_achromats()`); a 20x/0.4
+  microscope objective laid out in the Delano diagram, first as two
+  singlets (from 8 waves RMS to 0.1 without optimization), then as two
+  cemented achromats (Lister form) with SMS outer surfaces and a
+  polychromatic polish; notebook 438 (SMS microscope objective)
 * Zemax multi-configurations, solves and pickups in `lens_files`:
   `read_zmx(config=...)` and `read_zmx_configs()` apply the rows of the
   multi-configuration editor (THIC, CRVT, CONN, GLSS, SDIA, PRAM, XDAT,

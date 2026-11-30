@@ -15,7 +15,7 @@ to one of four tiers:
 |---|---|---|
 | Core | API unlikely to change; broad tests against analytic results; used by most notebooks | `propagators`, `fft`, `utils`, `masks`, `geometry`, `analytical`, `bases`, `beams`, `abcd`, `interfaces`, `thin_films`, `polarization.jones`, `polarization.mueller`, `imaging`, `raytrace` |
 | Tested | Numerics checked against analytic or published results; the API may still change | all modules not listed in another tier |
-| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `displacement`, `overlay`, `surface_scatter`, `lightsheet`, `halos`, `sketch` |
+| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `photothermal`, `displacement`, `overlay`, `surface_scatter`, `lightsheet`, `halos`, `sketch` |
 | Unfinished | Stubs or known gaps | the functions in `polarization._polarization` |
 
 The labels "new" and "mature" in the list below say how long a module has
@@ -250,7 +250,7 @@ been around; the tier says what to build on.
   (TIS of lens surfaces and mirrors), the flare level from the pattern
   density and a die map; `litho.focus_blur` averages images over laser
   bandwidth times axial colour (`litho.lens.axial_colour()`) and stage MSD
-  (notebook 832, litho stochastics, flare and focus blur), with a secondary electron blur for EUV resists (`electron_blur`); `litho.euv` holds 13.5 nm optical constants, Mo/Si multilayer mirrors (reflectance, bandwidth, effective depth, graded coatings and Jones pupils), reflective masks at a chief ray angle through the reflected orders of `litho.rcwa` (shadowing, mask 3D phase, pattern shift), anamorphic and obscured pupils and a Schwarzschild mirror objective (notebooks 840, EUV multilayers and reflective masks, to 842, EUV stochastics and flare); `litho.hopkins` computes transmission cross
+  (notebook 832, litho stochastics, flare and focus blur), with a secondary electron blur for EUV resists (`electron_blur`); `litho.euv` holds 13.5 nm optical constants, Mo/Si multilayer mirrors (reflectance, bandwidth, effective depth, graded coatings and Jones pupils), reflective masks at a chief ray angle through the reflected orders of `litho.rcwa` (shadowing, mask 3D phase, pattern shift), anamorphic and obscured pupils, a Schwarzschild mirror objective (notebooks 840, EUV multilayers and reflective masks, to 842, EUV stochastics and flare) and a six-mirror NA 0.33 ring field projector designed from the y-ybar diagram (`six_mirror_projector()`, notebook 843, six-mirror EUV projector); `litho.hopkins` computes transmission cross
   coefficients (TCC) and their SOCS decomposition, equal to Abbe's method
   for thin masks and fast for many masks with the same optics; swing
   curves and BARC optimization (`litho.wafer`, absorbed energy exact
@@ -768,7 +768,24 @@ been around; the tier says what to build on.
   cardinal points agree with the paraxial trace and `abcd`), thin lens
   systems from a drawn polygon, thick singlets with the same first order
   properties (principal planes, `thicken()`), `refine()` for hand drawn
-  layouts (Petzval sum, spaces, beam heights, power signs)
+  layouts (Petzval sum, spaces, beam heights, power signs); mirror systems
+  with signed indices: the Petzval sum of surfaces (`surface_petzval_sum()`),
+  the folded vertex positions, the clearance between beams and mirrors and
+  the folded meridional section drawn from the polygon (`vertex_z`,
+  `clearance()`, `draw_folded()`; notebook 843, six-mirror EUV projector); cemented
+  achromats with the power split of a thin achromat (`achromat()`) and
+  systems of them from a diagram (`thicken_achromats()`; notebook 438,
+  SMS microscope objective)
+- `sms`: new, tested: the simultaneous multiple surface (SMS) method in
+  two dimensions: two rotationally symmetric surfaces built point by point
+  (chain, seed, skinning) so that two symmetric object points (or plane
+  waves) are imaged exactly by meridional rays, with fixed surfaces between
+  them; `SMSDesign.from_system()` takes the media, the fixed surfaces and
+  the image points from a start system (e.g. from `delano.thicken()`) and
+  keeps its first order properties; the profile traced directly
+  (`ProfileSurface`) or fitted with Q-bfs polynomials; checked against the
+  ray trace (meridional fans of the design points at 1e-8 waves; notebook
+  438, SMS microscope objective)
 - `lens_optimization`: damped least squares lens optimization, tested
   (singlet bending for minimum spherical aberration, aspheres, solves):
   curvatures, thicknesses, object distance and even aspheric terms as
@@ -822,7 +839,10 @@ been around; the tier says what to build on.
   Seidel conditions (`solve_conics()`), a Cook three-mirror anastigmat
   offset in aperture and field (`cook_tma()`), footprints and the
   clearance of every beam around every mirror and the detector
-  (`footprints()`, `beam_clearance()`), mirrors with Zernike freeform
+  (`footprints()`, `beam_clearance()`), the pupil proximity of every
+  surface from the footprints of the single field points, along and
+  across an off-axis field (`pupil_proximity()`; notebook 843, six-mirror
+  EUV projector), mirrors with Zernike freeform
   departures centred on their footprints (`freeform_mirrors()`),
   Zernikes and RMS over a field grid, full-field displays and layouts
   with the mirrors drawn over their footprints; operands over a
@@ -918,6 +938,19 @@ been around; the tier says what to build on.
   ideal lens (f tan theta, telecentric and one-mirror scans exact) and
   `galvo_xy()`; an F-theta lens and a telecentric scan lens designed with
   `lens_optimization` (notebook 434, scan lenses)
+- `fisheye`: new, tested: fisheye lenses; the rectilinear, equidistant,
+  equisolid, stereographic and orthographic projections and their
+  inverses (`image_height()`, `field_angle()`), their radial and
+  sagittal scales (`local_scales()`), real chief ray heights against a
+  projection (`projection_error()`, `projection_distortion()`), the
+  relative illumination from the real entrance pupil area and the image
+  heights (`relative_illumination()`, checked against cos^4 of an ideal
+  lens) and the 190 degree equisolid f/4 lens of notebook 437 (fisheye
+  lenses) (`fisheye_lens()`); with `raytrace.System(wide_angle=True)`
+  (rays beyond 90 degrees launched normal to their direction and aimed by
+  continuation in the field angle, `raytrace.field_direction()`,
+  `System.real_entrance_pupil()`) and the operand
+  `lens_optimization.projection()`
 - `beam_quality`: beam widths, azimuth and M² after ISO 11146 (second
   moments, iterated integration window, caustic fit), tested; all ten
   second moments of a field (ISO 11146-2, general astigmatic beams), the
@@ -1248,6 +1281,23 @@ been around; the tier says what to build on.
   `trace_crystals()`, `sky_coordinates()`); checked against the 22 and 46
   degree halos, the sundog and the arc formulas (notebook 907, ice crystal
   halos)
+- `photothermal`: new, tested: photothermal common-path interferometry
+  (PCI) for weak absorption. The modulated temperature of a chopped
+  Gaussian pump in the bulk (`bulk_temperature()`) and in a slab with
+  insulated faces and absorbing surfaces (`slab_temperature()`, exact in
+  the transverse Fourier domain), the thin line source
+  (`line_source_temperature()`), the complex phase that a crossing probe
+  collects along its rays with the depth integral done analytically
+  (`probe_phase()`), the on-axis field of the pinhole by a direct Fresnel
+  sum or an angular spectrum sum (`on_axis_field()`) and the complex
+  lock-in signal (`pinhole_signal()`), the closed form signal of a
+  Gaussian bump (`gaussian_bump_signal()`, `optimal_distance()`) and the
+  shot noise floor; uniaxial conductivity (`kappa_z`) for z-cut crystals
+  and the materials `FUSED_SILICA`, `N_BK7`, `CRYSTAL_QUARTZ`; checked
+  against the line source, the heat flux of the
+  surfaces, brute force ray integration, the Gaussian bump formula and a
+  software lock-in on the exact intensity (notebook 507, photothermal
+  common-path interferometry)
 - `cgh`: new, tested: computer-generated holograms for null tests of
   aspheres. Null phase from the normals of the test surface and the
   traced incoming wave, exact without optimization (`null_phase()`),

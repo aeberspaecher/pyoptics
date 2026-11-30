@@ -55,14 +55,17 @@ Functions:
   on their footprints, ready for optimization.
 - footprints(), beam_clearance(): footprints of the mirrors and the
   clearance of the other beams around them.
+- pupil_proximity(): how close each surface is to a pupil, from the
+  footprints of the single field points (the off-axis form of the
+  paraxial ``|y|/(|y| + |ybar|)``).
 - field_zernikes(), field_rms(): Fringe Zernikes and RMS wavefront errors
   over a field grid; plot_full_field(): full-field displays of
   astigmatism, coma or RMS; draw_layout(): the meridional section with
   the mirrors drawn over their footprints only.
 - field_wavefront(), zernike_wavefront(), focal_length(),
-  clearance_penalty(): operands for `lens_optimization.DampedLeastSquares`
-  over a two-dimensional field (the two wavefront operands with analytic
-  Jacobians, see `ray_derivatives`).
+  chief_ray_errors(), clearance_penalty(): operands for `lens_optimization.DampedLeastSquares`
+  over a two-dimensional field (the wavefront and chief ray operands with
+  analytic Jacobians, see `ray_derivatives`).
 
 References
 ----------
@@ -97,9 +100,10 @@ from .bases import fringe_zernike
 
 __all__ = ["rectangular_field", "ring_field", "OffAxisConic", "off_axis_conic", "segment_sag",
            "segment_zernikes", "off_axis_parabola", "solve_conics", "cook_tma",
-           "freeform_mirrors", "Footprint", "footprints", "Clearance", "beam_clearance",
+           "freeform_mirrors", "Footprint", "footprints", "PupilProximity", "pupil_proximity",
+           "Clearance", "beam_clearance",
            "field_zernikes", "field_rms", "plot_full_field", "draw_layout", "field_wavefront",
-           "focal_length", "clearance_penalty", "pupil_rings"]
+           "focal_length", "chief_ray_errors", "clearance_penalty", "pupil_rings"]
 
 
 # --- fields -----------------------------------------------------------------
@@ -625,6 +629,87 @@ def footprints(system, fields, rings=(0.5, 0.8, 1.0), spokes=16):
     return out
 
 
+PupilProximity = namedtuple("PupilProximity", ["p", "px", "py", "radius", "half_width", "shift"])
+PupilProximity.__doc__ = """Pupil proximity of every surface from the footprints of the
+single field points (`pupil_proximity()`).
+
+Attributes
+----------
+p : (S,) array, a/(a + d) with a the mean radius of the single-field
+    footprints and d half of the largest distance between their centres:
+    1 at a pupil (every field point fills the same patch), 0 at an image
+    (the footprints are points apart)
+px, py : (S,) arrays, the same along the local x and y axes, from the
+    half widths and the shifts of the footprints along each axis
+radius : (S,) array, a
+half_width : (S, 2) array, mean half widths of the single-field footprints
+shift : (S, 2) array, half of the largest centre distance along x and y
+"""
+
+
+def pupil_proximity(system, fields, rings=(0.5, 0.8, 1.0), spokes=16):
+    """How close each surface is to a pupil, from real-ray footprints.
+
+    In a rotationally symmetric system the paraxial marginal and chief ray
+    heights y and ybar give the pupil proximity ``|y|/(|y| + |ybar|)`` (the
+    footprint of one field point has the radius ``|y|``, the edge fields +-h
+    shift it by +-ybar): 1 at a pupil, 0 at an image, and a measure of
+    how much a surface acts on the field dependent aberrations (a surface
+    at the pupil sees every field through the same patch). Off axis there
+    is no axis to measure ybar from; here every field point is traced on
+    its own, its footprint on each surface gives a centre and a radius, and
+    the proximity is a/(a + d) with a the mean footprint radius and d half
+    of the largest distance between two footprint centres. For fields
+    +-h on a symmetric system this is the paraxial value (for small
+    apertures). The field of an off-axis system is often long in one
+    direction and narrow in the other (the arc of a ring field), so `px`
+    and `py` give the proximity along each local axis.
+
+    Parameters
+    ----------
+    system : raytrace.System
+    fields : (N, 2) array
+        Field points (N >= 2), e.g. the corners and edges of the field.
+    rings, spokes : optional
+        Pupil sampling (`pupil_rings()`, without the centre).
+
+    Returns
+    -------
+    PupilProximity
+    """
+
+    fields = np.atleast_2d(np.asarray(fields, float))
+    if len(fields) < 2:
+        raise ValueError("At least two field points.")
+    px, py = pupil_rings(rings, spokes, centre=False)
+    P = _trace_fields(system, fields, px, py)[0]
+    S = len(system.surfaces)
+    p, radius, half, shift = np.ones(S), np.zeros(S), np.zeros((S, 2)), np.zeros((S, 2))
+    for i in range(S):
+        q = _local(system, i, P[i + 1].reshape(-1, 3))[:, :2].reshape(len(fields), len(px), 2)
+        c, r, w = [], [], []
+        for qf in q:
+            qf = qf[np.all(np.isfinite(qf), axis=1)]
+            if len(qf) == 0:
+                continue
+            lo, hi = qf.min(axis=0), qf.max(axis=0)
+            c.append((lo + hi)/2)
+            w.append((hi - lo)/2)
+            r.append(np.max(np.hypot(*(qf - c[-1]).T)))
+        c = np.array(c)
+        radius[i] = np.mean(r)
+        half[i] = np.mean(w, axis=0)
+        dc = c[:, None, :] - c[None, :, :]
+        shift[i] = np.max(np.abs(dc), axis=(0, 1))/2
+        d = np.max(np.hypot(dc[..., 0], dc[..., 1]))/2
+        if radius[i] + d > 0:
+            p[i] = radius[i]/(radius[i] + d)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        pxy = np.where(half + shift > 0, half/(half + shift), 1.0)
+
+    return PupilProximity(p, pxy[:, 0], pxy[:, 1], radius, half, shift)
+
+
 Clearance = namedtuple("Clearance", ["obstacles", "beams", "distance", "blocked", "names"])
 Clearance.__doc__ = """Clearance of the beams around the mirrors (and the image).
 
@@ -645,7 +730,7 @@ names : labels of the obstacles
 
 
 def beam_clearance(system, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.0), spokes=16,
-                   behind=1e4):
+                   behind=1e4, sag_margin=20.0):
     """Does the light clear the mirrors? Distances of each beam from each
     mirror it passes.
 
@@ -653,8 +738,11 @@ def beam_clearance(system, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.0), s
     incoming beam is extended to `behind` in front of its start). A beam
     is blocked by an obstacle if it crosses the obstacle's surface (its
     parent, in the local frame) inside the footprint of that obstacle grown
-    by `rim` (a mechanical rim or margin). The beams that arrive at or
-    leave an obstacle are not checked against it.
+    by `rim` (a mechanical rim or margin), within `sag_margin` of the sags
+    of the footprint (a strongly curved parent, e.g. a sphere, also has a
+    far side, where a beam may cross it without coming near the mirror).
+    The beams that arrive at or leave an obstacle are not checked against
+    it.
 
     Parameters
     ----------
@@ -670,6 +758,9 @@ def beam_clearance(system, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.0), s
         Pupil sampling.
     behind : number, optional
         Length by which the incoming beam is extended backwards.
+    sag_margin : number, optional
+        Thickness (length units) added in front of and behind the sags of
+        the footprint: crossings of the parent outside count as misses.
 
     Returns
     -------
@@ -690,10 +781,16 @@ def beam_clearance(system, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.0), s
     B = np.zeros_like(D)
     img_frame = system.frames()[1]
     for a, j in enumerate(obstacles):
+        z_lo, z_hi = -np.inf, np.inf
         if j < n_s:
             o, R = system.frames()[0][j]
             surf = system.surfaces[j]
             hull = fp[j].hull
+            # the mirror occupies only the sags of its footprint: a crossing of
+            # the far side of the parent (a sphere closes on itself) is no hit
+            zl = ((P[j + 1].reshape(-1, 3) - o) @ R)[:, 2]
+            zl = zl[np.isfinite(zl)]
+            z_lo, z_hi = zl.min() - sag_margin, zl.max() + sag_margin
         else:
             o, R = img_frame
             surf = rt.Surface()
@@ -718,7 +815,10 @@ def beam_clearance(system, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.0), s
                     t = surf.intersect(Pl, dl)
                 else:
                     t = -Pl[:, 2]/dl[:, 2]
-            cross = np.isfinite(t) & (t > 1e-9*L) & (t < L*(1 - 1e-9))
+            with np.errstate(invalid="ignore"):
+                cross = np.isfinite(t) & (t > 1e-9*L) & (t < L*(1 - 1e-9))
+                zc = Pl[:, 2] + t*dl[:, 2]
+                cross &= (zc > z_lo) & (zc < z_hi)
             if not np.any(cross):
                 continue
             Q = Pl[cross, :2] + t[cross, None]*dl[cross, :2]
@@ -773,7 +873,7 @@ def _crossing_derivative(lin, j, surf, P, d, t, dP, dd):
 
 
 def _clearance_derivatives(lin, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.0), spokes=16,
-                           behind=1e4):
+                           behind=1e4, sag_margin=20.0):
     """`beam_clearance()` distances with their analytic derivatives.
 
     One differential trace (`ray_derivatives.Linearization`) gives the
@@ -819,6 +919,12 @@ def _clearance_derivatives(lin, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.
         idx = _hull_indices(q)
         hull, d_hull = q[idx], dq[:, idx]
         surf = system.surfaces[j] if j < n_s else None
+        # as in beam_clearance(): a crossing of the parent far in front of or
+        # behind the sags of the footprint is no hit
+        z_lo, z_hi = -np.inf, np.inf
+        if surf is not None:
+            zl = ((H[okh] - o) @ R)[:, 2]
+            z_lo, z_hi = zl.min() - sag_margin, zl.max() + sag_margin
         for b, k in enumerate(beams):
             if k in (j - 1, j) or (j == n_s and k == n_s - 1):
                 continue  # arrives at or leaves the obstacle
@@ -842,7 +948,10 @@ def _clearance_derivatives(lin, fields, rim=0.0, image=True, rings=(0.5, 0.8, 1.
             Pl, dl = (A0 - o) @ R, u @ R
             with np.errstate(invalid="ignore", divide="ignore"):
                 t = surf.intersect(Pl, dl) if surf is not None else -Pl[:, 2]/dl[:, 2]
-            cross = np.isfinite(t) & (t > 1e-9*L) & (t < L*(1 - 1e-9))
+            with np.errstate(invalid="ignore"):
+                cross = np.isfinite(t) & (t > 1e-9*L) & (t < L*(1 - 1e-9))
+                zc = Pl[:, 2] + t*dl[:, 2]
+                cross &= (zc > z_lo) & (zc < z_hi)
             if not np.any(cross):
                 continue
             Q = Pl[cross, :2] + t[cross, None]*dl[cross, :2]
@@ -1300,6 +1409,83 @@ def focal_length(efl, centre=(0.0, 0.0), delta=1e-3, tolerance=0.1, axes=(0, 1))
             d, dd = rd.I[1, k] - rd.I[0, k], rd.dI[:, 1, k] - rd.dI[:, 0, k]
             r.append((abs(d)/t - efl)/tolerance)
             J.append(np.sign(d)*dd/t/tolerance)
+
+        return clean(np.array(r), np.array(J))
+
+    operand.linearize = linearize
+
+    return operand
+
+
+def chief_ray_errors(fields, magnification, cra=0.0, tol_distortion=1e-3,
+                     tol_telecentricity=1e-3, tol_cra=1e-3):
+    """Operand: distortion and telecentricity at the image and the chief
+    ray angle at the object, for two-dimensional fields of a finite
+    conjugate system (a projector).
+
+    For every field point the real chief ray (aimed at the centre of the
+    stop) gives five residuals: the two components of its image point
+    minus magnification times the object point (distortion), the two
+    slopes D_x/D_z, D_y/D_z at the image (telecentricity), and its radial
+    slope at the object minus tan(cra) times r/r_mean (an object side
+    chief ray angle that grows with the field radius r like that of a
+    pupil at a finite distance; for a narrow ring field it is cra at
+    every point). With cra = 0 the object side is telecentric.
+
+    Parameters
+    ----------
+    fields : (F, 2) array
+        Object points (absolute).
+    magnification : number
+    cra : number, optional
+        Chief ray angle at the mean field radius (radians).
+    tol_distortion, tol_telecentricity, tol_cra : numbers, optional
+        Tolerances (length units, slopes).
+
+    Returns
+    -------
+    operand : callable
+        operand(system) returns the 5 F residuals; operand.linearize(lin)
+        also their analytic Jacobian (`ray_derivatives`).
+    """
+
+    fields = np.asarray(fields, float)
+    r0 = np.mean(np.hypot(*fields.T))
+    t_cra = np.tan(cra)
+
+    def rows(f, I, D, d0):
+        r = np.hypot(*f)
+        radial = (d0[:2] @ f)/r/d0[2] if r > 0 else 0.0
+        return [(I[0] - magnification*f[0])/tol_distortion, (I[1] - magnification*f[1])/tol_distortion,
+                D[0]/D[2]/tol_telecentricity, D[1]/D[2]/tol_telecentricity,
+                (radial - t_cra*r/r0)/tol_cra]
+
+    def operand(system):
+        out = []
+        for f in fields:
+            rays = system.rays(tuple(f), 0.0, 0.0)
+            d0 = np.reshape(rays.directions, (-1, 3))[0]
+            I, D = (v[0] for v in system._image_hits(system.trace(rays, clip=False)))
+            out += rows(f, I, D, d0)
+
+        return _clean(out)
+
+    def linearize(lin):
+        from .ray_derivatives import clean
+
+        rd = lin.trace_fields([tuple(f) for f in fields], 0.0, 0.0)
+        r, J = [], []
+        for j, f in enumerate(fields):
+            I, D, d0 = rd.I[j], rd.D[j], rd.d0[j]
+            dI, dD, dd0 = rd.dI[:, j], rd.dD[:, j], rd.dd0[:, j]
+            rr = np.hypot(*f)
+            r += rows(f, I, D, d0)
+            d_radial = (((dd0[:, :2] @ f)/d0[2] - (d0[:2] @ f)*dd0[:, 2]/d0[2]**2)/rr if rr > 0
+                        else np.zeros(len(dI)))
+            J += [dI[:, 0]/tol_distortion, dI[:, 1]/tol_distortion,
+                  (dD[:, 0]/D[2] - D[0]*dD[:, 2]/D[2]**2)/tol_telecentricity,
+                  (dD[:, 1]/D[2] - D[1]*dD[:, 2]/D[2]**2)/tol_telecentricity,
+                  d_radial/tol_cra]
 
         return clean(np.array(r), np.array(J))
 

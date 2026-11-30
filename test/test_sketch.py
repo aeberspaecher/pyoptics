@@ -67,6 +67,7 @@ def test_paraxial_ray_imaging():
     sketch.fizeau_interferometer,
     sketch.fizeau_flat_test,
     lambda ax: sketch.fizeau_flat_test(ax, focus="reference"),
+    sketch.photothermal_cpi,
     sketch.cgh_null_test,
     lambda ax: sketch.cgh_null_test(ax, show="zones"),
     sketch.shack_hartmann_sensor,

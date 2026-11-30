@@ -179,7 +179,7 @@
     },
     {
      "title": "Lens systems",
-     "intro": "Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses and off-axis mirror systems.",
+     "intro": "Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses, off-axis mirror systems, a fisheye lens and a microscope objective built point by point with the SMS method.",
      "notebooks": [
       "430_phone_camera_lens_forbes_q",
       "431_zoom_lenses",
@@ -187,7 +187,9 @@
       "433_binoculars_erecting_prisms",
       "434_scan_lenses",
       "435_progressive_lenses",
-      "436_off_axis_mirrors_nodal_aberrations"
+      "436_off_axis_mirrors_nodal_aberrations",
+      "437_fisheye_lenses",
+      "438_sms_microscope_objective"
      ]
     },
     {
@@ -238,6 +240,7 @@
       "504_coherence_scanning_interferometry",
       "505_optical_coherence_tomography",
       "506_fizeau_polishing_errors",
+      "507_photothermal_common_path_interferometry",
       "508_displacement_interferometry_encoders"
      ]
     },
@@ -417,7 +420,8 @@
      "notebooks": [
       "840_euv_multilayers_reflective_masks",
       "841_euv_projector_pupil",
-      "842_euv_stochastics_flare"
+      "842_euv_stochastics_flare",
+      "843_six_mirror_euv_projector"
      ]
     }
    ]

@@ -650,7 +650,9 @@ def system_model(system, fields=None, n_rays=7, pupil="y", mechanics=None, rays=
         Tube radius in mm.
     ray_start : number, optional
         For an object at infinity: the rays start this far (system units)
-        in front of the first vertex (default: 20 % of the track length).
+        in front of the first vertex (default: 20 % of the track length);
+        for a ``wide_angle`` system this far along each ray in front of its
+        hit on the first surface.
     image_plane : bool, optional
         Add the image plane as a square face.
     mount : Mount, optional
@@ -1260,7 +1262,14 @@ def _trace(system, fields, n_rays, pupil, ray_start):
     out = []
     for f in fields:
         b = system.trace_pupil(f, px, py)
-        if system.infinite_object:
+        if system.infinite_object and getattr(system, "wide_angle", False):
+            # fields near and beyond 90 degrees: the rays start a fixed
+            # distance in front of their hit on the first surface
+            pts = b.points.copy()
+            L = ray_start if ray_start is not None else 0.2*max(abs(system.image_z), 1.0)
+            pts[0] = pts[1] - L*b.directions[0]
+            b = b._replace(points=pts)
+        elif system.infinite_object:
             pts = b.points.copy()
             z0 = -(ray_start if ray_start is not None else
                    0.2*max(abs(system.image_z), 1.0))
