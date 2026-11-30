@@ -756,6 +756,16 @@ been around; the tier says what to build on.
   systems from a drawn polygon, thick singlets with the same first order
   properties (principal planes, `thicken()`), `refine()` for hand drawn
   layouts (Petzval sum, spaces, beam heights, power signs)
+- `sms`: new, tested: the simultaneous multiple surface (SMS) method in
+  two dimensions: two rotationally symmetric surfaces built point by point
+  (chain, seed, skinning) so that two symmetric object points (or plane
+  waves) are imaged exactly by meridional rays, with fixed surfaces between
+  them; `SMSDesign.from_system()` takes the media, the fixed surfaces and
+  the image points from a start system (e.g. from `delano.thicken()`) and
+  keeps its first order properties; the profile traced directly
+  (`ProfileSurface`) or fitted with Q-bfs polynomials; checked against the
+  ray trace (meridional fans of the design points at 1e-8 waves; notebook
+  437, SMS microscope objective)
 - `lens_optimization`: damped least squares lens optimization, tested
   (singlet bending for minimum spherical aberration, aspheres, solves):
   curvatures, thicknesses, object distance and even aspheric terms as

@@ -5,6 +5,15 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* SMS design (`sms`: the simultaneous multiple surface method of Miñano
+  and Benítez in two dimensions; `SMSDesign.from_system()` builds two
+  surfaces of a start system point by point so that two object points are
+  imaged exactly by meridional rays, keeping its first order layout;
+  `ProfileSurface` traces the constructed profile, `SMSDesign.surface()`
+  fits it with Q-bfs polynomials); a 20x/0.4 microscope objective of two
+  singlets laid out in the Delano diagram, from 8 waves RMS to 0.1 without
+  optimization, and as a start for damped least squares; notebook 437 (SMS
+  microscope objective)
 * `wpm` is pure Python now: the direct WPM sum is a multithreaded numba
   kernel (`_wpm_numba`, the `fast` extra) with a NumPy fallback, replacing
   the OpenMP Cython extension, so installing pyoptics no longer needs Cython
