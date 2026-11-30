@@ -768,7 +768,10 @@ been around; the tier says what to build on.
   cardinal points agree with the paraxial trace and `abcd`), thin lens
   systems from a drawn polygon, thick singlets with the same first order
   properties (principal planes, `thicken()`), `refine()` for hand drawn
-  layouts (Petzval sum, spaces, beam heights, power signs)
+  layouts (Petzval sum, spaces, beam heights, power signs); cemented
+  achromats with the power split of a thin achromat (`achromat()`) and
+  systems of them from a diagram (`thicken_achromats()`; notebook 438,
+  SMS microscope objective)
 - `sms`: new, tested: the simultaneous multiple surface (SMS) method in
   two dimensions: two rotationally symmetric surfaces built point by point
   (chain, seed, skinning) so that two symmetric object points (or plane

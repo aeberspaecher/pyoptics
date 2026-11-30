@@ -10,10 +10,12 @@ here, with the module and the notebook (number and name) that shows it.
   surfaces of a start system point by point so that two object points are
   imaged exactly by meridional rays, keeping its first order layout;
   `ProfileSurface` traces the constructed profile, `SMSDesign.surface()`
-  fits it with Q-bfs polynomials); a 20x/0.4 microscope objective of two
-  singlets laid out in the Delano diagram, from 8 waves RMS to 0.1 without
-  optimization, and as a start for damped least squares; notebook 438 (SMS
-  microscope objective)
+  fits it with Q-bfs polynomials) and cemented achromats from a Delano
+  diagram (`delano.achromat()`, `delano.thicken_achromats()`); a 20x/0.4
+  microscope objective laid out in the Delano diagram, first as two
+  singlets (from 8 waves RMS to 0.1 without optimization), then as two
+  cemented achromats (Lister form) with SMS outer surfaces and a
+  polychromatic polish; notebook 438 (SMS microscope objective)
 * Zemax multi-configurations, solves and pickups in `lens_files`:
   `read_zmx(config=...)` and `read_zmx_configs()` apply the rows of the
   multi-configuration editor (THIC, CRVT, CONN, GLSS, SDIA, PRAM, XDAT,
