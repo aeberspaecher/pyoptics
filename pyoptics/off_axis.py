@@ -57,7 +57,7 @@ Functions:
   clearance of the other beams around them.
 - pupil_proximity(): how close each surface is to a pupil, from the
   footprints of the single field points (the off-axis form of the
-  paraxial |y|/(|y| + |ybar|)).
+  paraxial ``|y|/(|y| + |ybar|)``).
 - field_zernikes(), field_rms(): Fringe Zernikes and RMS wavefront errors
   over a field grid; plot_full_field(): full-field displays of
   astigmatism, coma or RMS; draw_layout(): the meridional section with
@@ -651,8 +651,8 @@ def pupil_proximity(system, fields, rings=(0.5, 0.8, 1.0), spokes=16):
     """How close each surface is to a pupil, from real-ray footprints.
 
     In a rotationally symmetric system the paraxial marginal and chief ray
-    heights y and ybar give the pupil proximity |y|/(|y| + |ybar|) (the
-    footprint of one field point has the radius |y|, the edge fields +-h
+    heights y and ybar give the pupil proximity ``|y|/(|y| + |ybar|)`` (the
+    footprint of one field point has the radius ``|y|``, the edge fields +-h
     shift it by +-ybar): 1 at a pupil, 0 at an image, and a measure of
     how much a surface acts on the field dependent aberrations (a surface
     at the pupil sees every field through the same patch). Off axis there
