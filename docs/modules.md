@@ -815,8 +815,8 @@ been around; the tier says what to build on.
   clearance of every beam around every mirror and the detector
   (`footprints()`, `beam_clearance()`), the pupil proximity of every
   surface from the footprints of the single field points, along and
-  across an off-axis field (`pupil_proximity()`, notebook 843,
-  six-mirror EUV projector), mirrors with Zernike freeform
+  across an off-axis field (`pupil_proximity()`; notebook 843, six-mirror
+  EUV projector), mirrors with Zernike freeform
   departures centred on their footprints (`freeform_mirrors()`),
   Zernikes and RMS over a field grid, full-field displays and layouts
   with the mirrors drawn over their footprints; operands over a

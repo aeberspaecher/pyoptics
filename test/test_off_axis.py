@@ -171,9 +171,9 @@ def test_pupil_proximity_paraxial_limit_and_ring_field():
 
 
 def test_clearance_penalty_linearization_skips_far_crossings_of_the_parent():
-    # the mask->M1 beam of the six-mirror projector (notebook 843, six-mirror EUV
-    # projector) crosses the strongly aspheric parent of M2 far from its mirror:
-    # no hit for the operand, and none for its linearization
+    # the mask->M1 beam of the projector of notebook 843 (six-mirror EUV projector)
+    # crosses the strongly aspheric parent of M2 far from its mirror: no hit for
+    # the operand, and none for its linearization
     from pyoptics import lens_optimization as lo
     from pyoptics.litho import euv
     system = euv.six_mirror_projector()
