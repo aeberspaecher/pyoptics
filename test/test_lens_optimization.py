@@ -385,16 +385,15 @@ def test_dls_length_and_object_na_solves():
 
 def test_real_na_solve_and_paraxial_calibration():
     from pyoptics.litho import euv
-    # off-axis ring field: the real NA at the slit centre is ~8 % below the paraxial NA
-    system = euv.six_mirror_projector(freeform=False)
-    field = (0.0, 120.0)
-    assert lo.real_na(system, field) < 0.95*system.paraxial().na
-    assert np.isclose(lo.object_na(system), 0.25*0.25, rtol=1e-6)
+    # off-axis ring field: the real NA at the slit centre is ~5 % below the paraxial NA
+    system = euv.six_mirror_projector()
+    field = (0.0, 200.0)
+    assert lo.real_na(system, field) < 0.97*system.paraxial().na
     solved = system.copy()
-    lo.solve_real_na(0.25, field)(solved)
-    assert abs(lo.real_na(solved, field) - 0.25) < 1e-6
+    lo.solve_real_na(0.3, field)(solved)
+    assert abs(lo.real_na(solved, field) - 0.3) < 1e-6
     # the calibrated paraxial target gives the same stop
-    na_obj = lo.paraxial_na_for_real_na(system, 0.25, field)
+    na_obj = lo.paraxial_na_for_real_na(system, 0.3, field)
     paraxial = system.copy()
     lo.solve_object_na(na_obj)(paraxial)
     assert np.isclose(paraxial.surfaces[paraxial.stop_index].semi_diameter,

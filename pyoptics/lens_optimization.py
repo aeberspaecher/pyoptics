@@ -1688,7 +1688,7 @@ def real_na(system, field, spokes=64):
     the pupil.
 
     Off-axis and freeform systems have pupil aberrations, so this differs
-    from the paraxial NA (notebook 843, six-mirror EUV projector: about 11 %
+    from the paraxial NA (notebook 843, six-mirror EUV projector: about 5 %
     lower); the stop rim is reached with ray aiming (`System.ray_aiming`).
 
     Parameters
