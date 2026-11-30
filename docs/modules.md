@@ -772,7 +772,20 @@ been around; the tier says what to build on.
   with signed indices: the Petzval sum of surfaces (`surface_petzval_sum()`),
   the folded vertex positions, the clearance between beams and mirrors and
   the folded meridional section drawn from the polygon (`vertex_z`,
-  `clearance()`, `draw_folded()`; notebook 843, six-mirror EUV projector)
+  `clearance()`, `draw_folded()`; notebook 843, six-mirror EUV projector); cemented
+  achromats with the power split of a thin achromat (`achromat()`) and
+  systems of them from a diagram (`thicken_achromats()`; notebook 438,
+  SMS microscope objective)
+- `sms`: new, tested: the simultaneous multiple surface (SMS) method in
+  two dimensions: two rotationally symmetric surfaces built point by point
+  (chain, seed, skinning) so that two symmetric object points (or plane
+  waves) are imaged exactly by meridional rays, with fixed surfaces between
+  them; `SMSDesign.from_system()` takes the media, the fixed surfaces and
+  the image points from a start system (e.g. from `delano.thicken()`) and
+  keeps its first order properties; the profile traced directly
+  (`ProfileSurface`) or fitted with Q-bfs polynomials; checked against the
+  ray trace (meridional fans of the design points at 1e-8 waves; notebook
+  438, SMS microscope objective)
 - `lens_optimization`: damped least squares lens optimization, tested
   (singlet bending for minimum spherical aberration, aspheres, solves):
   curvatures, thicknesses, object distance and even aspheric terms as

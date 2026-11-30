@@ -232,9 +232,9 @@ Forbes Q polynomials, Fresnel lenses and diffractive surfaces.
 - {doc}`421 Fresnel lenses <notebooks/421_fresnel_lenses>`
 - {doc}`422 Hybrid diffractive lenses <notebooks/422_hybrid_diffractive_lenses>`
 
-### Lens systems (430–437)
+### Lens systems (430–438)
 
-Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses, off-axis mirror systems and a fisheye lens.
+Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses, off-axis mirror systems, a fisheye lens and a microscope objective built point by point with the SMS method.
 
 - {doc}`430 Phone camera lens with Forbes Q polynomials <notebooks/430_phone_camera_lens_forbes_q>`
 - {doc}`431 Zoom lenses <notebooks/431_zoom_lenses>`
@@ -244,6 +244,7 @@ Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, sc
 - {doc}`435 Progressive spectacle lenses <notebooks/435_progressive_lenses>`
 - {doc}`436 Off-axis mirrors and nodal aberrations <notebooks/436_off_axis_mirrors_nodal_aberrations>`
 - {doc}`437 Fisheye lenses <notebooks/437_fisheye_lenses>`
+- {doc}`438 SMS microscope objective <notebooks/438_sms_microscope_objective>`
 
 ### Stray light (440–441)
 
@@ -300,6 +301,7 @@ notebooks/434_scan_lenses
 notebooks/435_progressive_lenses
 notebooks/436_off_axis_mirrors_nodal_aberrations
 notebooks/437_fisheye_lenses
+notebooks/438_sms_microscope_objective
 notebooks/440_non_sequential_ray_tracing
 notebooks/441_stray_light_caldwell_lens
 notebooks/450_rays_and_waves

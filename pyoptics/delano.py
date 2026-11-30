@@ -56,7 +56,8 @@ of the diagram:
 `DelanoDiagram.from_system()` makes the diagram of a `raytrace.System` (one
 point per surface vertex), `DelanoDiagram.to_system()` the thin lens system
 (`raytrace.IdealLens`) of a diagram and `thicken()` a system of real thick
-lenses with the same first order properties. `refine()` polishes a hand drawn
+lenses with the same first order properties (`thicken_achromats()`: cemented
+achromats, `achromat()`). `refine()` polishes a hand drawn
 diagram (Petzval sum, room for the lenses, signs of the powers) and
 `DelanoDiagram.plot()` draws it.
 
@@ -918,3 +919,166 @@ def _set_apertures(system, u, margin):
     for i, s in enumerate(system.surfaces):
         if i != system.stop_index:
             s.semi_diameter = margin*(abs(p.marginal[i, 0]) + abs(p.chief[i, 0]))
+
+
+def _abbe(material, wavelength_nm, blue_nm, red_nm):
+    """Index at the wavelength and Abbe number (n - 1)/(n_blue - n_red)."""
+
+    n = float(material(wavelength_nm))
+    return n, (n - 1)/(float(material(blue_nm)) - float(material(red_nm)))
+
+
+def achromat(power, crown, flint, wavelength, thickness=(2.0, 1.0), shape=0.0, units="mm",
+             blue="F", red="C", label=""):
+    """Cemented doublet in air, crown first, achromatized for thin lenses.
+
+    The powers of the two elements are split as for a thin achromat,
+    phi_crown = phi V_crown/(V_crown - V_flint) and phi_flint = -phi
+    V_flint/(V_crown - V_flint), with the Abbe numbers between the blue and
+    the red line at the design wavelength. The crown element has the shape
+    factor `shape` (see thick_lens_curvatures()), the flint shares its
+    cemented surface. All curvatures are then scaled together until the
+    thick doublet has exactly the power `power` at the wavelength.
+
+    Parameters
+    ----------
+    power : number
+        Power 1/f of the doublet at the wavelength.
+    crown, flint : callable
+        n(wavelength_nm) of the two glasses (e.g. `glasses.get()`).
+    wavelength : number
+        Design wavelength in the length unit.
+    thickness : (number, number), optional
+        Centre thicknesses of the crown and the flint element.
+    shape : number, optional
+        Shape factor X = (c1 + c2)/(c1 - c2) of the crown element.
+    units : str, optional
+        Length unit.
+    blue, red : str or number, optional
+        Lines (keys of `glasses.LINES`) or wavelengths in nm for the Abbe
+        numbers.
+    label : str, optional
+        Prefix of the surface labels (a, b, c).
+
+    Returns
+    -------
+    list of raytrace.Surface
+        The three surfaces; the last has thickness 0.
+    """
+
+    from .glasses import LINES
+
+    if power == 0:
+        raise ValueError("An achromat needs a nonzero power.")
+    wl_nm = wavelength*raytrace.NM_PER_UNIT[units]
+    blue_nm, red_nm = (LINES[w] if isinstance(w, str) else float(w) for w in (blue, red))
+    n_c, V_c = _abbe(crown, wl_nm, blue_nm, red_nm)
+    n_f, V_f = _abbe(flint, wl_nm, blue_nm, red_nm)
+    if V_c == V_f:
+        raise ValueError("Crown and flint need different Abbe numbers.")
+    phi_c, phi_f = power*V_c/(V_c - V_f), -power*V_f/(V_c - V_f)
+    t_c, t_f = thickness
+
+    def surfaces(k):
+        d = k*phi_c/(n_c - 1)
+        c1 = d*(shape + 1)/2
+        c2 = c1 - d
+        c3 = c2 - k*phi_f/(n_f - 1)
+        R = [1/c if c != 0 else np.inf for c in (c1, c2, c3)]
+        return [raytrace.Surface(R[0], t_c, material=crown, label=label + "a"),
+                raytrace.Surface(R[1], t_f, material=flint, label=label + "b"),
+                raytrace.Surface(R[2], 0.0, n_after=1.0, label=label + "c")]
+
+    k = 1.0
+    for _ in range(60):
+        phi = _group_cardinal(surfaces(k), wavelength, units)[0]
+        if abs(phi/power - 1) < 1e-14:
+            break
+        k *= power/phi
+
+    return surfaces(k)
+
+
+def _group_cardinal(surfaces, wavelength, units):
+    """Power of a group in air and the distances of its principal planes
+    from its first and from its last vertex."""
+
+    group = [raytrace.Surface(s.R, s.thickness, n_after=s.n_after, material=s.material)
+             for s in surfaces]
+    group[-1].thickness = 0.0
+    system = raytrace.System(group, 0, wavelength, units=units, entrance_pupil_radius=1e-3)
+    cp = system.paraxial().cardinal_points
+    return 1/cp.f_prime, cp.H, cp.H_prime - system.vertex_z[-1]
+
+
+def thicken_achromats(diagram, wavelength, crown, flint, thickness, shape, units="mm",
+                      margin=None, stop=None, length=None, blue="F", red="C", check=True):
+    """System of cemented achromats with the first order properties of a
+    thin lens diagram in air.
+
+    As thicken(), with every inner point of the diagram an `achromat()` of
+    its power whose principal planes lie where the thin lens was.
+
+    Parameters
+    ----------
+    diagram : DelanoDiagram
+        Thin lens diagram with the object first and the image last, in air.
+    wavelength : number
+        Design wavelength in the length unit.
+    crown, flint : callable or list of callables
+        Glasses, one for all doublets or one per doublet.
+    thickness : (number, number) or list of pairs
+        Centre thicknesses of crown and flint, one pair for all or per doublet.
+    shape : number or sequence
+        Shape factor of each crown element.
+    units, margin, stop, length, check
+        As for thicken().
+    blue, red : optional
+        Lines of the achromatism (see achromat()).
+
+    Returns
+    -------
+    raytrace.System
+    """
+
+    K = len(diagram)
+    n_lens = K - 2
+    crowns = crown if isinstance(crown, list) else [crown]*n_lens
+    flints = flint if isinstance(flint, list) else [flint]*n_lens
+    pairs = np.broadcast_to(np.asarray(thickness, dtype=float), (n_lens, 2))
+    shape = np.broadcast_to(np.asarray(shape, dtype=float), (n_lens,))
+    if len(crowns) != n_lens or len(flints) != n_lens:
+        raise ValueError("One glass per doublet or one for all.")
+
+    def groups(d):
+        out, offsets, hiatus = {}, {}, 0.0
+        for j in range(n_lens):
+            g = achromat(d.power[j], crowns[j], flints[j], wavelength, pairs[j], shape[j], units,
+                         blue, red, label=d.labels[j + 1])
+            _, delta, delta_prime = _group_cardinal(g, wavelength, units)
+            out[j + 1] = g
+            offsets[j + 1] = (delta, -delta_prime)
+            hiatus += pairs[j].sum() + delta_prime - delta
+        return out, offsets, hiatus
+
+    if length is not None:
+        for _ in range(50):
+            new = diagram.with_length(length - groups(diagram)[2])
+            if abs(new.length - diagram.length) < 1e-12*length:
+                break
+            diagram = new
+        diagram = new
+    lenses, offsets, _ = groups(diagram)
+
+    def make_lens(k, t_after):
+        g = lenses[k]
+        g[-1].thickness = t_after
+        return g
+
+    surfaces, stop_index = diagram._surfaces(make_lens, stop, offsets, check)
+    system = raytrace.System(surfaces, stop_index, wavelength,
+                             object_distance=diagram.thickness[0] - offsets[1][0],
+                             object_height=diagram.ybar[0], units=units)
+    _set_apertures(system, diagram.slopes[0, 1]/diagram.n[0], margin)
+
+    return system

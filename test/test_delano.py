@@ -245,3 +245,37 @@ def test_vertex_z_and_clearance_of_a_folded_system():
     assert np.isnan(gap[0, 0]) and np.isnan(gap[0, 1]) and np.isnan(gap[1, 2])
     # a larger rim never increases the gap
     assert np.all(np.nan_to_num(d.clearance(rim=5.0) - gap, nan=0.0) <= 1e-12)
+
+
+def test_achromat_power_and_colour():
+    from pyoptics import glasses
+    from pyoptics.delano import achromat
+
+    crown, flint = glasses.get("N-BK7"), glasses.get("N-F2")
+    wl = glasses.LINES["d"]*1e-6
+    g = achromat(1/50.0, crown, flint, wl, (4.0, 2.0), 0.0)
+    system = rt.System(g, 0, wl, entrance_pupil_radius=5.0)
+    assert np.isclose(system.paraxial().efl, 50.0, rtol=1e-12)
+    # thin lens achromatism: the C and F foci nearly coincide (much closer
+    # than for a BK7 singlet of the same power, about f/V = 0.78 mm apart)
+    focus = {w: system.with_wavelength(glasses.LINES[w]*1e-6).paraxial().image_distance
+             for w in "FC"}
+    assert abs(focus["F"] - focus["C"]) < 0.1
+
+
+def test_thicken_achromats_keeps_first_order():
+    from pyoptics import glasses
+    from pyoptics.delano import thicken_achromats
+
+    h = 0.45
+    layout = DelanoDiagram([h, h, -0.15, -9.0], [0, 1.5, 3.0, 0], -0.4*h).with_length(195.0)
+    system = thicken_achromats(layout, 546.07e-6, glasses.get("N-LAK9"), glasses.get("N-SF6"),
+                               [(2.8, 1.0), (2.5, 1.2)], [-0.5, 0.5], length=195.0, margin=1.3)
+    p = system.paraxial()
+    assert len(system.surfaces) == 7  # two doublets and the stop
+    assert np.isclose(p.magnification, -20.0, rtol=1e-9)
+    assert np.isclose(p.na, 0.02, rtol=1e-9)
+    assert np.isclose(system.object_distance + system.image_z, 195.0, rtol=1e-9)
+    # the stop stays in the rear focal plane of the first doublet: object
+    # side telecentric
+    assert abs(p.ep_z) > 1e6
