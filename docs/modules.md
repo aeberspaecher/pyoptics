@@ -778,7 +778,7 @@ been around; the tier says what to build on.
   keeps its first order properties; the profile traced directly
   (`ProfileSurface`) or fitted with Q-bfs polynomials; checked against the
   ray trace (meridional fans of the design points at 1e-8 waves; notebook
-  437, SMS microscope objective)
+  438, SMS microscope objective)
 - `lens_optimization`: damped least squares lens optimization, tested
   (singlet bending for minimum spherical aberration, aspheres, solves):
   curvatures, thicknesses, object distance and even aspheric terms as

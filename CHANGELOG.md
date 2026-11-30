@@ -12,7 +12,7 @@ here, with the module and the notebook (number and name) that shows it.
   `ProfileSurface` traces the constructed profile, `SMSDesign.surface()`
   fits it with Q-bfs polynomials); a 20x/0.4 microscope objective of two
   singlets laid out in the Delano diagram, from 8 waves RMS to 0.1 without
-  optimization, and as a start for damped least squares; notebook 437 (SMS
+  optimization, and as a start for damped least squares; notebook 438 (SMS
   microscope objective)
 * Zemax multi-configurations, solves and pickups in `lens_files`:
   `read_zmx(config=...)` and `read_zmx_configs()` apply the rows of the
