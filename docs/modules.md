@@ -528,7 +528,20 @@ been around; the tier says what to build on.
   sequence files (.seq: spheres, conics, aspheres, Y toroids, mirrors,
   decentres); glasses by catalogue name from `glasses` with a fallback to
   the Abbe model of n_d and V_d; checked by write/read round trips that
-  trace the same rays (notebook 415, CAD export of lens systems, section 9)
+  trace the same rays (notebook 415, CAD export of lens systems, section 9).
+  Zemax multi-configuration files: one or all configurations read
+  (THIC, CRVT, CONN, GLSS, SDIA, PRAM, XDAT, APER, field and wavelength
+  operands), thickness and glass pickups and marginal ray height solves
+  evaluated again in every configuration, and a list of systems written
+  as one multi-configuration file (notebook 431, zoom lenses, section 8)
+- `fifth_order`: new, tested: the nine fifth order (sixth order wavefront)
+  aberration coefficients W060 ... W511 of every surface and their sums,
+  next to the fourth order ones, from real rays (Hopkins' surface
+  contributions with the intermediate Gaussian images, fitted with
+  invariant polynomials up to tenth order); the fourth order parts
+  reproduce the Seidel sums, the on-axis sums the real ray wavefront
+  (`raytrace.System.fifth_order()`; notebook 401, Seidel aberrations,
+  section 4)
 - `nsrt`: new, tested: non-sequential ray tracing; oriented faces with a
   medium on each side (conics and `raytrace` sag surfaces, rectangles,
   cylinders, cones, spheres, boxes) and triangle meshes with a bounding
