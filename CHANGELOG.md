@@ -5,6 +5,20 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Notebook review: reference lists for the 19 notebooks that had none
+  (field tracing, non-sequential ray tracing, the later mask and the EUV
+  notebooks among them) and a test that every notebook has a summary and a
+  bulleted `## References` list (`test/test_notebook_structure.py`);
+  summaries for five more notebooks; acronyms spelled out on first use;
+  concept sketches in `sketch` (`image_placement()`,
+  `energetic_telecentricity()`, `edge_library_mask()`, `carpet_cloak_map()`,
+  `pancake_states()`, `twisted_beam()`, `tolerance_chain()`,
+  `unrolled_solver()`) in notebooks 403 (magnification, distortion and
+  telecentricity), 822 (telecentricity across the slit), 815
+  (quasi-rigorous mask model), 233 (carpet cloak), 922 (pancake lenses), 112
+  (beam quality), 824 (lens tolerances and wafer yield) and 306 (image
+  restoration and PSF deconvolution); the reference test also catches bare
+  lists such as "notebooks (15, 17)"
 * Zemax multi-configurations, solves and pickups in `lens_files`:
   `read_zmx(config=...)` and `read_zmx_configs()` apply the rows of the
   multi-configuration editor (THIC, CRVT, CONN, GLSS, SDIA, PRAM, XDAT,
