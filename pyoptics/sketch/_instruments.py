@@ -3178,8 +3178,8 @@ def pulse_front_tilt(ax, element="prism", title=None):
     _finish(ax, (P0[0] - 0.3, O[0] + 3.2), (-1.5, 1.45), title)
 
 
-PUMP = "#b2182b"
-PROBE = "#d6a000"
+PCI_PUMP = "#b2182b"
+PCI_PROBE = "#d6a000"
 
 
 def photothermal_cpi(ax, title=None):
@@ -3205,13 +3205,13 @@ def photothermal_cpi(ax, title=None):
     # sample
     ax.add_patch(mpatches.Rectangle((-0.45, -0.9), 0.9, 1.8, facecolor=GLASS, edgecolor=EDGE,
                                     lw=1, zorder=1))
-    ax.plot([-0.45, -0.45], [-0.9, 0.9], color=PUMP, lw=2.5, zorder=4)
+    ax.plot([-0.45, -0.45], [-0.9, 0.9], color=PCI_PUMP, lw=2.5, zorder=4)
     label(ax, 0.0, -1.0, "sample", va="top")
-    label(ax, -0.5, 0.98, "coating", fontsize=8, ha="right", va="bottom", color=PUMP)
+    label(ax, -0.5, 0.98, "coating", fontsize=8, ha="right", va="bottom", color=PCI_PUMP)
     # pump: laser, chopper, focusing lens, waist in the sample, beam dump
     z_l, h_l, w0 = -1.7, 0.2, 0.035
     band(ax, [-3.4, z_l, 0.0, 2.9], [h_l, h_l, w0, 0.5*h_l + 0.2],
-         [-3.4, z_l, 0.0, 2.9], [-h_l, -h_l, -w0, -0.5*h_l - 0.2], color=PUMP, alpha=0.3)
+         [-3.4, z_l, 0.0, 2.9], [-h_l, -h_l, -w0, -0.5*h_l - 0.2], color=PCI_PUMP, alpha=0.3)
     laser(ax, -3.4, 0.0, length=1.1, height=0.42, text="pump\n1064 nm")
     ax.add_patch(mpatches.Wedge((-2.45, 0.0), 0.32, 30, 150, facecolor=METAL, zorder=4))
     ax.add_patch(mpatches.Wedge((-2.45, 0.0), 0.32, 210, 330, facecolor=METAL, zorder=4))
@@ -3220,10 +3220,10 @@ def photothermal_cpi(ax, title=None):
     ax.add_patch(mpatches.Rectangle((2.9, -0.32), 0.18, 0.64, facecolor="0.2", zorder=4))
     label(ax, 3.0, -0.42, "beam\ndump", va="top", fontsize=8)
     # heated spot
-    ax.add_patch(mpatches.Ellipse((0.0, 0.0), 0.75, 0.09, facecolor=PUMP, alpha=0.55,
+    ax.add_patch(mpatches.Ellipse((0.0, 0.0), 0.75, 0.09, facecolor=PCI_PUMP, alpha=0.55,
                                   edgecolor="none", zorder=3))
-    label(ax, 0.62, -0.42, "heated\nspot", fontsize=8, color=PUMP, ha="left")
-    arrow(ax, 0.6, -0.33, 0.2, -0.05, color=PUMP)
+    label(ax, 0.62, -0.42, "heated\nspot", fontsize=8, color=PCI_PUMP, ha="left")
+    arrow(ax, 0.6, -0.33, 0.2, -0.05, color=PCI_PUMP)
     # probe: at the angle a through the crossing point, slowly focused
     a = np.radians(13.0)
     e, nrm = np.array([np.cos(a), np.sin(a)]), np.array([-np.sin(a), np.cos(a)])
@@ -3231,7 +3231,7 @@ def photothermal_cpi(ax, title=None):
     hw = np.array([0.15, 0.15, 0.12, 0.17])
     top = np.outer(s_vals, e) + np.outer(hw, nrm)
     bot = np.outer(s_vals, e) - np.outer(hw, nrm)
-    band(ax, top[:, 0], top[:, 1], bot[:, 0], bot[:, 1], color=PROBE, alpha=0.35)
+    band(ax, top[:, 0], top[:, 1], bot[:, 0], bot[:, 1], color=PCI_PROBE, alpha=0.35)
     p_l = -3.5*e
     laser(ax, p_l[0], p_l[1], length=1.0, height=0.36, rotate=np.degrees(a), text="probe\n633 nm",
           fontsize=8)
