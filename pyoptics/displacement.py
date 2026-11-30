@@ -264,7 +264,7 @@ def heterodyne_phase(phi, leak_measurement=0.0, leak_reference=0.0):
           = phi + arg[1 + (eps_r + eps_m^*) exp(-i phi) + eps_r eps_m^* exp(-2 i phi)],
 
     which deviates from phi by a first order error, of amplitude about
-    |eps_r + eps_m^*| and one period per fringe, and a much smaller second
+    abs(eps_r + eps_m^*) and one period per fringe, and a much smaller second
     order error with two periods per fringe. Leakages of opposite phase
     cancel the first order term and leave the second.
 
@@ -365,7 +365,7 @@ def air_path_noise(length, sigma_T, correlation_length, dn_dT=-0.93e-6, n_sample
     `correlation_length`. The optical path error dn_dT times the integral
     of the temperature along the path has, for paths much longer than the
     correlation length, the standard deviation
-    |dn_dT| sigma_T sqrt(2 length correlation_length): it grows with the
+    abs(dn_dT) sigma_T sqrt(2 length correlation_length): it grows with the
     square root of the path.
 
     Parameters

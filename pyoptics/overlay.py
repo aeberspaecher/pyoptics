@@ -8,15 +8,15 @@ one in a processed layer below, separated by the films in between. If the
 top grating is shifted by x against the bottom one, the +1 and -1 orders
 reflected by the stack are no longer equally bright: the asymmetry
 
-    A = R_+1 - R_-1 ~ K sin(2 pi x/p) ~ K 2 pi x/p
+    A = R(+1) - R(-1) ~ K sin(2 pi x/p) ~ K 2 pi x/p
 
 is odd in x and vanishes for a symmetric stack at x = 0. The stack
 sensitivity K depends on the wavelength, the polarization and the films
 between the gratings, so it is calibrated on the wafer with two pads
 programmed with the shifts x = OV + d and OV - d (`overlay_from_asymmetries()`):
 
-    OV = d (A_+ + A_-)/(A_+ - A_-)    (linear model), or
-    tan(2 pi OV/p) = tan(2 pi d/p) (A_+ + A_-)/(A_+ - A_-)    (sinusoidal).
+    OV = d (A(+d) + A(-d))/(A(+d) - A(-d))    (linear model), or
+    tan(2 pi OV/p) = tan(2 pi d/p) (A(+d) + A(-d))/(A(+d) - A(-d))    (sinusoidal).
 
 Anything else that makes the stack asymmetric, a tilted sidewall or floor
 of the etched bottom grating, adds an asymmetry that the formula reads as
@@ -136,7 +136,7 @@ def first_orders(period, layers, wavelength, substrate, polarization="TE", angle
 
 
 def dbo_asymmetry(period, wavelength, shift, substrate, polarization="TE", n_orders=10, **stack):
-    """Asymmetry R_+1 - R_-1 of a target with the top grating shifted by
+    """Asymmetry R(+1) - R(-1) of a target with the top grating shifted by
     `shift`; `stack` is passed to `dbo_layers()`."""
 
     layers = dbo_layers(wavelength, period, shift=shift, **stack)

@@ -19,8 +19,8 @@ plane in focus:
   into a wide skirt (`scanned_beam_profile()`, `beam_length()`).
 - **Two-photon excitation** needs two photons at once, so the excitation
   rate goes as the square of the intensity. A focused beam excites only
-  near the focus: the plane integral of |h|^4 falls off as 1/z^2 where
-  that of |h|^2 is the same for every plane (`two_photon_psf()`). The
+  near the focus: the plane integral of abs(h)^4 falls off as 1/z^2 where
+  that of abs(h)^2 is the same for every plane (`two_photon_psf()`). The
   infrared light (twice the wavelength) scatters less in tissue, and the
   ballistic fraction exp(-z/l_s) of the excitation reaches deeper
   (`ballistic_fraction()`).
@@ -176,7 +176,7 @@ def beam_length(wavelength, NA_outer, NA_inner=0.0, n=1.33):
 
 
 def two_photon_psf(h):
-    """Two-photon excitation PSF |h|^4 of an amplitude PSF, normalized to 1
+    """Two-photon excitation PSF abs(h)^4 of an amplitude PSF, normalized to 1
     at its maximum."""
 
     I2 = np.abs(h)**4

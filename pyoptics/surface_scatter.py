@@ -26,7 +26,7 @@ Polished surfaces are often described by the K-correlation or ABC model
 of the PSD (`k_correlation_psd()`), A/(1 + (B f)^2)^((C+1)/2): flat
 below the corner frequency 1/B, a power law f^-(C+1) above it. Its
 Rayleigh-Rice BSDF has the shape of Harvey's ABg model,
-A'/(B' + |beta - beta_0|^g) with g = C + 1, which stray light codes use
+A'/(B' + abs(beta - beta_0)^g) with g = C + 1, which stray light codes use
 (`abg_from_k_correlation()` returns a `bsdf.ABg`).
 
 `kirchhoff_scatter()` computes the scatter of a sampled height map
@@ -145,7 +145,7 @@ def rayleigh_rice_bsdf(psd, wavelength, theta_i, theta_s, phi_s=0.0, reflectance
 
 def tis_from_psd(psd, wavelength, theta_i=0.0, reflectance=1.0, beta_min=0.0, n_r=400, n_phi=180):
     """Total integrated scatter of the Rayleigh-Rice BSDF over the
-    hemisphere (or outside the cone |beta - beta_0| > beta_min).
+    hemisphere (or outside the cone abs(beta - beta_0) > beta_min).
 
     Parameters
     ----------
@@ -158,7 +158,7 @@ def tis_from_psd(psd, wavelength, theta_i=0.0, reflectance=1.0, beta_min=0.0, n_
         Leave out the scatter within this distance of the specular
         direction (the acceptance of the specular detector).
     n_r, n_phi : int, optional
-        Quadrature points in |beta - beta_0| and its azimuth.
+        Quadrature points in abs(beta - beta_0) and its azimuth.
 
     Returns
     -------

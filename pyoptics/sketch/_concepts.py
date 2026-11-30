@@ -171,7 +171,7 @@ def carpet_cloak_map(ax, title=None):
     Left: the virtual plane, a flat mirror with a straight coordinate grid
     and a ray reflected as by a mirror. Right: the physical plane, where the
     mirror has a bump; the map w(x, y) bends the grid lines over the bump,
-    and a graded index n^2 = |dw/dz|^2 in the cloak region makes the ray
+    and a graded index n^2 = abs(dw/dz)^2 in the cloak region makes the ray
     leave as if the mirror were flat.
 
     Parameters
@@ -516,7 +516,7 @@ def surface_scatter_geometry(ax, title=None):
     into the specular direction and a lobe of scattered light. Middle:
     one sinusoidal component of the roughness, of the spatial frequency
     f, acts as a grating and scatters into sin(theta_s) = sin(theta_i) +
-    lambda f. Right: the BSDF against the distance |beta - beta_0| from
+    lambda f. Right: the BSDF against the distance abs(beta - beta_0) from
     the specular direction on log-log axes, flat near the specular
     direction and a power law of slope -g beyond the corner, the shape of
     the PSD of the roughness.
