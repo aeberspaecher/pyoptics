@@ -5,6 +5,30 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Zemax multi-configurations, solves and pickups in `lens_files`:
+  `read_zmx(config=...)` and `read_zmx_configs()` apply the rows of the
+  multi-configuration editor (THIC, CRVT, CONN, GLSS, SDIA, PRAM, XDAT,
+  APER, XFIE, YFIE, WAVE, LTTL titles), evaluate thickness and glass
+  pickups and paraxial marginal ray height solves again in every
+  configuration (checked against the file in the current one), and
+  `write_zmx()` writes a list of systems as one multi-configuration file;
+  the Olympus zoom as a three-configuration file with its image distance
+  as a solve in notebook 431 (zoom lenses), section 8
+* Fifth order aberration sums (`fifth_order`, `raytrace.System.fifth_order()`):
+  W060, W151, W242, W240, W333, W331, W422, W420 and W511 of every surface
+  and their sums, from real rays, next to the fourth order terms (which
+  reproduce the Seidel sums); the fifth order tension of Caldwell's lens
+  and how far third plus fifth order get to the real wavefront in
+  notebook 401 (Seidel aberrations), section 4
+* `wpm` is pure Python now: the direct WPM sum is a multithreaded numba
+  kernel (`_wpm_numba`, the `fast` extra) with a NumPy fallback, replacing
+  the OpenMP Cython extension, so installing pyoptics no longer needs Cython
+  or a C compiler. Lossless media take real square roots and sin/cos, which
+  makes the direct sum about 1.8 times faster than the Cython version
+  (absorbing media about as fast); the direct sum now agrees with the FFT
+  based "levels" method to 1e-14 instead of 1e-9. After pulling, delete a
+  stale `pyoptics/wpm.*.so` (or `.pyd`) from an earlier editable install,
+  since it would shadow `wpm.py`
 * Instrument transfer function of laser interferometers
   (`interferometry.instrument_transfer_function()`: stop cutoff, the
   cos(pi wavelength z f**2) of a defocused camera and the pixel sinc;

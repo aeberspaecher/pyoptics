@@ -102,8 +102,10 @@ Mounts
 `Mount` adds a barrel, retaining rings, spacers and a stop plate to a
 coaxial system of lenses, cut to the lens solids so that they sit on the
 lands and bevels, with a bore that runs conically from the clear aperture
-of one lens to the next and so stays outside the beam. `plot_section()`
-draws a section of the model with matplotlib.
+of one lens to the next and so stays outside the beam; with
+``Mount(groups=...)`` every group gets a cell of its own, e.g. the moving
+groups of a zoom lens. `plot_section()` draws a section of the model with
+matplotlib, `plot_shaded()` a shaded view of cut-open parts.
 Notebook 415 (CAD export of lens systems) shows all of it.
 """
 
@@ -194,6 +196,14 @@ class Mount:
         semi-diameter of the elements they touch.
     stop_thickness : number, optional
         Thickness of the aperture plate at a stop in air (0: none).
+    groups : sequence of (first, last), optional
+        Element index ranges (into `System.elements()`, inclusive) that get
+        a cell of their own: barrel, rings and spacers per group, labelled
+        "G1/barrel", "G1/spacer_1", ..., e.g. for the moving groups of a
+        zoom lens. Elements outside every group get no mount. A stop that
+        lies in no group's cell is a separate plate ("stop") that reaches
+        out to the cell walls of the groups next to it. None: one barrel
+        for all elements.
     """
 
     radial_clearance: float = 0.05
@@ -201,6 +211,7 @@ class Mount:
     ring_length: float = 2.0
     spacer_clearance: float = 0.3
     stop_thickness: float = 0.3
+    groups: Optional[list] = None
 
 
 @dataclass
@@ -688,6 +699,7 @@ def system_model(system, fields=None, n_rays=7, pupil="y", mechanics=None, rays=
 
     envelope = traced + (_trace(system, fields, 24, "ring", ray_start) if mount is not None else [])
     parts = []  # (solids, rim and clear semi-diameters) per element, for the mount
+    part_element = []  # element index of every entry of parts
     for k, (first, last) in enumerate(system.elements()):
         mech = mechanics.get(k, default)
         if mech.outline is not None:
@@ -698,6 +710,7 @@ def system_model(system, fields=None, n_rays=7, pupil="y", mechanics=None, rays=
             solid.label, solid.color = "M{}".format(k + 1), bd.Color(0.75, 0.75, 0.8)
             model.lenses.append(solid)
             parts.append(None)
+            part_element.append(k)
             continue
         idx = range(first, last + 1)
         r_clear = max(clear(i) for i in idx)
@@ -712,6 +725,7 @@ def system_model(system, fields=None, n_rays=7, pupil="y", mechanics=None, rays=
             solid.label, solid.color = "M{}".format(k + 1), bd.Color(0.75, 0.75, 0.8)
             model.lenses.append(solid)
             parts.append(None)
+            part_element.append(k)
             continue
         if first == last:  # ideal lens: no geometry
             continue
@@ -721,6 +735,7 @@ def system_model(system, fields=None, n_rays=7, pupil="y", mechanics=None, rays=
         # aperture before it reaches the vertex plane
         parts.append(([], rm, r_clear, _beam_radius(envelope, first, system.vertex_z[first], True),
                       _beam_radius(envelope, last, system.vertex_z[last], False)))
+        part_element.append(k)
         slabs = [i for i in range(first, last) if not system._is_gap(n[i + 1])]
         for j, i in enumerate(slabs):
             s1, s2 = surfaces[i], surfaces[i + 1]
@@ -752,7 +767,10 @@ def system_model(system, fields=None, n_rays=7, pupil="y", mechanics=None, rays=
         stop_z = system.vertex_z[system.stop_index]
         in_air = system._is_gap(n[system.stop_index]) and system._is_gap(n[system.stop_index + 1])
         stop_plate = (stop_z, clear(system.stop_index)) if in_air and stop.semi_diameter else None
-        model.mount = _mount(parts, mount, stop_plate, scale)
+        if mount.groups is None:
+            model.mount = _mount(parts, mount, stop_plate, scale)
+        else:
+            model.mount = _group_mounts(parts, part_element, mount, stop_plate, scale)
 
     if rays:
         palette = [(0.1, 0.3, 0.9), (0.1, 0.65, 0.2), (0.85, 0.15, 0.1), (0.8, 0.5, 0.0),
@@ -1159,6 +1177,45 @@ def _mount(parts, mount, stop_plate, scale):
     return out
 
 
+def _group_mounts(parts, part_element, mount, stop_plate, scale):
+    """One cell (`_mount`) per group of `mount.groups`; the stop goes into
+    the cell whose axial range holds it, or becomes a plate of its own."""
+
+    import build123d as bd
+
+    cells, spans = [], []
+    for g, (a, b) in enumerate(mount.groups):
+        sub = [p for p, k in zip(parts, part_element) if a <= k <= b]
+        if not sub:
+            raise ValueError("Group {} ({}, {}) holds no lens.".format(g + 1, a, b))
+        box = bd.Compound(children=[x for p in sub for x in p[0]]).bounding_box()
+        z0, z1 = box.min.Z - mount.ring_length*scale, box.max.Z + mount.ring_length*scale
+        cells.append(sub)
+        spans.append((z0, z1, (max(p[1] for p in sub) + mount.radial_clearance)*scale))
+    in_cell = None
+    if stop_plate is not None:
+        z = stop_plate[0]*scale
+        in_cell = next((g for g, (z0, z1, _) in enumerate(spans) if z0 <= z <= z1), None)
+    out = []
+    for g, sub in enumerate(cells):
+        for x in _mount(sub, mount, stop_plate if g == in_cell else None, scale):
+            x.label = "G{}/{}".format(g + 1, x.label)
+            out.append(x)
+    if stop_plate is not None and in_cell is None and mount.stop_thickness > 0:
+        z, r = stop_plate[0]*scale, stop_plate[1]*scale
+        before = [s for s in spans if s[1] <= z]
+        after = [s for s in spans if s[0] >= z]
+        near = [max(before, key=lambda s: s[1])] if before else []
+        near += [min(after, key=lambda s: s[0])] if after else []
+        R = max(s[2] for s in near or spans) + mount.wall*scale
+        T = mount.stop_thickness*scale
+        plate = bd.Solid.make_cylinder(R, T, bd.Plane(origin=(0, 0, z))) - \
+            bd.Solid.make_cylinder(r, T, bd.Plane(origin=(0, 0, z)))
+        plate.label, plate.color = "stop", bd.Color(0.1, 0.1, 0.1)
+        out.append(plate)
+    return out
+
+
 # --- rays --------------------------------------------------------------------
 
 def _beam_radius(bundles, i, z, before):
@@ -1417,6 +1474,119 @@ def plot_3d(model, ax=None, elev=20.0, azim=-60.0, rays=True, alpha=0.3, toleran
         ax.set_zlabel("y [mm]")
     else:
         ax.set_axis_off()
+
+    return ax
+
+
+def view_matrix(elev, azim):
+    """Rotation from the model frame (optical axis z, y up) to the screen
+    frame of `plot_shaded()` (u right, v up, w towards the viewer).
+
+    Parameters
+    ----------
+    elev, azim : numbers
+        Elevation and azimuth of the view in degrees (0, 0: looking along
+        -x onto the y-z plane, z to the right).
+
+    Returns
+    -------
+    R : (3, 3) array
+    """
+
+    a, e = np.radians(azim), np.radians(elev)
+    Ry = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
+    Rx = np.array([[1, 0, 0], [0, np.cos(e), -np.sin(e)], [0, np.sin(e), np.cos(e)]])
+    M = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]])
+
+    return Rx @ Ry @ M
+
+
+def plot_shaded(ax, parts, rays=(), elev=22.0, azim=-30.0, edges=(), tolerance=0.1,
+                light=(-0.4, 0.6, 0.7), lw=0.6):
+    """Draw shapes as shaded, depth sorted triangles in a 2D matplotlib
+    axis (orthographic view, no OpenGL): opaque metal and translucent
+    glass look right as long as the parts do not interpenetrate, unlike
+    in `plot_3d()`, whose 3D axes sort whole collections.
+
+    Parameters
+    ----------
+    ax : matplotlib axis
+    parts : sequence of (shape, rgb, alpha)
+        build123d shapes (None and empty shapes are skipped), e.g. the
+        parts of a `Model` cut open with a box.
+    rays : sequence of build123d shapes, optional
+        Wires drawn on top in their own colour (`Model.rays`).
+    elev, azim : numbers, optional
+        View angles in degrees, see `view_matrix()`.
+    edges : sequence of (shape, color, alpha), optional
+        Shapes whose edges are drawn as thin lines over the faces.
+    tolerance : number, optional
+        Tessellation tolerance in mm.
+    light : 3 numbers, optional
+        Direction to the light in the screen frame.
+    lw : number, optional
+        Line width of the rays.
+
+    Returns
+    -------
+    ax : matplotlib axis
+    """
+
+    from matplotlib.collections import LineCollection, PolyCollection
+
+    R = view_matrix(elev, azim)
+    L = np.asarray(light, dtype=float)/np.linalg.norm(light)
+    H = (L + [0, 0, 1])/np.linalg.norm(L + [0, 0, 1])
+    polys, colors, depth = [], [], []
+    for shape, rgb, alpha in parts:
+        if shape is None:
+            continue
+        tri = []
+        for face in shape.faces():
+            try:
+                V, T = face.tessellate(tolerance, 0.2)
+            except AttributeError:  # a face OpenCascade cannot mesh
+                continue
+            if T:
+                tri.append((np.array([tuple(p) for p in V]) @ R.T)[np.array(T)])
+        if not tri:
+            continue
+        tri = np.concatenate(tri)
+        n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+        n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+        n *= np.sign(n[:, 2:3] + 1e-12)  # two-sided lighting
+        diffuse = 0.4 + 0.6*np.clip(n @ L, 0, 1)
+        specular = 0.4*np.clip(n @ H, 0, 1)**30
+        c = np.clip(np.array(rgb, dtype=float)[None, :3]*diffuse[:, None] + specular[:, None],
+                    0, 1)
+        polys.append(tri[:, :, :2])
+        colors.append(np.c_[c, np.full(len(c), alpha)])
+        depth.append(tri[:, :, 2].mean(axis=1))
+    points = []
+    if polys:
+        polys, colors = np.concatenate(polys), np.concatenate(colors)
+        o = np.argsort(np.concatenate(depth))
+        ax.add_collection(PolyCollection(polys[o], facecolors=colors[o], edgecolors=colors[o],
+                                         linewidths=0.05, zorder=1))
+        points.append(polys.reshape(-1, 2))
+    for shape, color, alpha in edges:
+        for e in shape.edges() if shape is not None else []:
+            p = np.array([tuple(e.position_at(t)) for t in np.linspace(0, 1, 40)]) @ R.T
+            ax.plot(*p[:, :2].T, color=color, lw=0.3, alpha=alpha, zorder=2)
+    segs, cs = [], []
+    for ray in rays:
+        for e in ray.edges():
+            segs.append((np.array([tuple(e.start_point()), tuple(e.end_point())]) @ R.T)[:, :2])
+            cs.append(tuple(ray.color)[:3] if ray.color is not None else (0.1, 0.3, 0.9))
+    if segs:
+        ax.add_collection(LineCollection(segs, colors=cs, linewidths=lw, alpha=0.9, zorder=3))
+        points.append(np.concatenate(segs))
+    if points:
+        P = np.concatenate(points)
+        ax.set_xlim(P[:, 0].min(), P[:, 0].max())
+        ax.set_ylim(P[:, 1].min(), P[:, 1].max())
+    ax.set_aspect("equal")
+    ax.set_axis_off()
 
     return ax
 

@@ -84,11 +84,39 @@ about x, y and z in this order (``a_x > 0`` turns +z towards -y, see
 `raytrace`) in both programs; the signs are not checked against the
 programs themselves.
 
-Not covered: multiple configurations, solves and pickups (their current
-values are read), apertures other than circular semi-diameters, surface
-types other than those above (Zernike, gratings, diffractive and Q2D
-freeform surfaces raise NotImplementedError), coatings, and units other than mm,
-cm and m.
+Zemax multi-configurations, solves and pickups
+----------------------------------------------
+A Zemax file holds the lens data of one configuration (the one active when
+it was saved) and, after ``MNUM n current``, the rows of the
+multi-configuration editor, one per operand and configuration:
+``OP int1 config value status int2 ...`` (e.g. ``THIC 5 2 18.5 0 0 ...``:
+the thickness of surface 5 in configuration 2). `read_zmx()` reads one
+configuration (``config=``, default the current one), `read_zmx_configs()`
+all of them; the operands THIC, CRVT, CONN, GLSS, SDIA, PRAM, XDAT (EDVA),
+APER, XFIE, YFIE, WAVE and the titles LTTL are applied, others are
+ignored with a warning. `write_zmx()` of a list of systems writes a
+multi-configuration file with these operands.
+
+Solves and pickups store their result in the lens data, so in the current
+configuration their values are simply read. In the other configurations
+these values belong to another configuration, so the reader evaluates
+again: thickness pickups (``PZUP surface scale offset``), glass pickups
+(``GLAS name 2 surface ...``) and paraxial marginal ray height solves
+(``MAZH height 0``, e.g. the image distance of a zoom lens at the
+paraxial focus). The other thickness solves and the curvature solves keep
+the value of the current configuration, with a warning. In the current
+configuration the evaluated pickups and solves are compared with the file
+and the file's values win, with a warning if they differ. Zemax does not
+document the file format; the layout of the operand rows follows files
+written by converters, that of the solve lines is inferred (not checked
+against files with such solves written by OpticStudio itself), and the
+comparison in the current configuration is what catches a layout that
+differs.
+
+Not covered: apertures other than circular semi-diameters, surface types
+other than those above (Zernike, gratings, diffractive and Q2D freeform
+surfaces raise NotImplementedError), coatings, multi-configuration pickups
+and solves (their values are read), and units other than mm, cm and m.
 
 References
 ----------
@@ -122,7 +150,7 @@ from .raytrace import (NM_PER_UNIT, BiconicSurface, CoordinateBreak, IdealLens, 
 
 
 __all__ = ["Prescription", "read", "write", "read_patent", "write_patent", "read_zmx",
-           "write_zmx", "read_seq", "write_seq", "find_glass"]
+           "read_zmx_configs", "write_zmx", "read_seq", "write_seq", "find_glass"]
 
 
 # media -----------------------------------------------------------------------------------------
@@ -1051,7 +1079,243 @@ def _zmx_glas(tokens):
     return name, nd, vd
 
 
-def read_zmx(source, use_catalog=True, aperture_margin=1.0):
+# solve lines of the thickness in a surface block (their values are read
+# where noted, the others only flagged)
+_ZMX_THICKNESS_SOLVES = {"MAZH": "marginal ray height", "PZUP": "pickup",
+                         "CBSO": "chief ray height", "EDGE": "edge thickness",
+                         "OPTH": "optical path difference", "TOLE": "position",
+                         "COMP": "compensator", "CCOS": "centre of curvature",
+                         "PPOS": "pupil position"}
+# multi-configuration operands that the reader applies
+_MCE_SURFACE_OPS = {"THIC": "disz", "CRVT": "curv", "CONN": "coni", "SDIA": "diam"}
+_MCE_IGNORED = {"MOFF", "LTTL", "MCOM"}
+
+
+def _zmx_tokens(line):
+    """Tokens of a line, quoted strings as one token (quotes removed)."""
+
+    try:
+        return shlex.split(line, posix=True)
+    except ValueError:
+        return line.split()
+
+
+def _float(tok, default=0.0):
+    try:
+        return float(tok)
+    except (TypeError, ValueError):
+        return default
+
+
+def _parse_zmx(text):
+    """Header lines, raw surface blocks and multi-configuration rows of a
+    .zmx file."""
+
+    header, surfs, cur = {}, [], None
+    mce = {"n": 1, "current": 1, "rows": []}
+    in_mce = False
+    for line in text.splitlines():
+        t = line.split()
+        if not t:
+            continue
+        key = t[0].upper()
+        if key == "SURF":
+            cur = {"type": "STANDARD", "parm": {}, "xdat": {}, "curv": 0.0, "disz": 0.0,
+                   "glas": None, "diam": None, "coni": 0.0, "stop": False, "label": None,
+                   "curv_solve": 0, "glas_pickup": None, "solves": {}}
+            surfs.append(cur)
+            in_mce = False
+            continue
+        if not line[:1].isspace():
+            cur = None
+        if cur is None:
+            if key == "MNUM":
+                mce["n"] = max(1, int(_float(t[1], 1))) if len(t) > 1 else 1
+                mce["current"] = int(_float(t[2], 1)) if len(t) > 2 else 1
+                in_mce = True
+                continue
+            if in_mce:
+                tok = _zmx_tokens(line)
+                if (re.fullmatch(r"[A-Z0-9]{4}", key) and len(tok) >= 4
+                        and re.fullmatch(r"-?\d+", tok[1]) and re.fullmatch(r"\d+", tok[2])):
+                    # OP int1 config value status int2 ...
+                    mce["rows"].append({"op": key, "i1": int(tok[1]), "config": int(tok[2]),
+                                        "value": tok[3],
+                                        "status": int(_float(tok[4])) if len(tok) > 4 else 0,
+                                        "i2": int(_float(tok[5])) if len(tok) > 5 else 0})
+                    continue
+                in_mce = False
+            header.setdefault(key, []).append(t[1:])
+            continue
+        if key == "TYPE":
+            cur["type"] = t[1].upper()
+        elif key == "CURV":
+            cur["curv"] = float(t[1])
+            cur["curv_solve"] = int(_float(t[2])) if len(t) > 2 else 0
+        elif key == "DISZ":
+            cur["disz"] = np.inf if t[1].upper().startswith("INF") else float(t[1])
+        elif key == "GLAS":
+            cur["glas"] = t
+            # GLAS name code pickup-surface n_d V_d ...; code 2: picked up
+            if len(t) > 3 and int(_float(t[2])) == 2:
+                cur["glas_pickup"] = int(_float(t[3]))
+        elif key == "DIAM":
+            cur["diam"] = float(t[1])
+        elif key == "CONI":
+            cur["coni"] = float(t[1])
+        elif key == "PARM":
+            cur["parm"][int(t[1])] = float(t[2])
+        elif key == "XDAT":
+            cur["xdat"][int(t[1])] = float(t[2])
+        elif key == "STOP":
+            cur["stop"] = True
+        elif key == "COMM" and len(t) > 1:
+            cur["label"] = line.split(None, 1)[1].strip().strip('"') or None
+        elif key in _ZMX_THICKNESS_SOLVES:
+            cur["solves"][key] = [_float(x) for x in t[1:]]
+    if len(surfs) < 3:
+        raise ValueError("A .zmx file needs an object, a surface and an image.")
+
+    return header, surfs, mce
+
+
+def _mce_titles(mce):
+    titles = {r["config"]: r["value"] for r in mce["rows"] if r["op"] == "LTTL"}
+    return [titles.get(c, "") for c in range(1, mce["n"] + 1)]
+
+
+def _apply_config(header, surfs, mce, config):
+    """Copies of the header and the surfaces with the values of the
+    multi-configuration editor for configuration `config` (1-based)."""
+
+    import copy
+
+    header, surfs = copy.deepcopy(header), copy.deepcopy(surfs)
+    ignored = set()
+
+    def set_list(key, index, value):
+        row = header.setdefault(key, [[]])[0]
+        row += ["0"]*(index + 1 - len(row))
+        row[index] = repr(value)
+
+    for r in mce["rows"]:
+        if r["config"] != config:
+            continue
+        op, i1, i2, tok = r["op"], r["i1"], r["i2"], r["value"]
+        if op in _MCE_IGNORED:
+            continue
+        if op in _MCE_SURFACE_OPS or op in ("GLSS", "PRAM", "XDAT", "EDVA"):
+            if not 0 <= i1 < len(surfs):
+                raise ValueError("Multi-configuration operand {} {}: no surface {}."
+                                 .format(op, i1, i1))
+            s = surfs[i1]
+            if op == "GLSS":
+                s["glas"] = ["GLAS", tok] if tok.strip() else None
+                s["glas_pickup"] = None
+            elif op == "PRAM":
+                s["parm"][i2] = _float(tok)
+            elif op in ("XDAT", "EDVA"):
+                s["xdat"][i2] = _float(tok)
+            else:
+                v = _float(tok)
+                if op == "THIC" and abs(v) >= 1e10:
+                    v = np.inf
+                s[_MCE_SURFACE_OPS[op]] = v
+                if op == "THIC":
+                    s["solves"] = {}        # the editor sets the thickness
+        elif op == "APER":
+            for key in ("ENPD", "FNUM", "OBNA"):
+                if key in header:
+                    header[key][0][0] = tok
+                    break
+        elif op in ("YFIE", "XFIE"):
+            set_list("YFLN" if op == "YFIE" else "XFLN", i1 - 1, _float(tok))
+        elif op == "WAVE":
+            for row in header.get("WAVM", []):
+                if int(_float(row[0])) == i1:
+                    row[1] = tok
+            if "WAVM" not in header:
+                set_list("WAVN" if "WAVN" in header else "WAVL", i1 - 1, _float(tok))
+        else:
+            ignored.add(op)
+    if ignored:
+        warnings.warn("Configuration {}: multi-configuration operands {} are not supported and "
+                      "ignored.".format(config, ", ".join(sorted(ignored))), stacklevel=3)
+
+    return header, surfs
+
+
+def _zmx_pickups(surfs, check):
+    """Glass and thickness pickups. With check, the picked up values must
+    reproduce those of the file (the configuration whose values the file
+    holds); a mismatch keeps the file's value, with a warning."""
+
+    for i, s in enumerate(surfs):
+        src = s["glas_pickup"]
+        if src is not None and 0 <= src < len(surfs) and src != i:
+            g = surfs[src]["glas"]
+            if check and g and s["glas"] and g[1].upper() != s["glas"][1].upper():
+                warnings.warn("Surface {}: the glass pickup from surface {} gives {}, the file "
+                              "{}; the file's glass is kept.".format(i, src, g[1], s["glas"][1]),
+                              stacklevel=3)
+            else:
+                s["glas"] = list(g) if g else None
+        pz = s["solves"].get("PZUP")
+        if pz:
+            src = int(pz[0])
+            scale = pz[1] if len(pz) > 1 else 1.0
+            offset = pz[2] if len(pz) > 2 else 0.0
+            if 0 <= src < len(surfs) and src != i:
+                v = scale*surfs[src]["disz"] + offset
+                if check and not math.isclose(v, s["disz"], rel_tol=1e-9, abs_tol=1e-9):
+                    warnings.warn("Surface {}: the thickness pickup from surface {} gives {}, "
+                                  "the file {}; the file's value is kept.".format(i, src, v,
+                                                                                  s["disz"]),
+                                  stacklevel=3)
+                else:
+                    s["disz"] = v
+
+
+def _zmx_marginal_height_solves(p, surfs, index_of, check):
+    """Marginal ray height solves (MAZH, pupil zone 0): the thickness that
+    puts the paraxial marginal ray at the given height on the next surface."""
+
+    for i, s in enumerate(surfs):
+        mz = s["solves"].get("MAZH")
+        if not mz:
+            continue
+        height = mz[0] if mz else 0.0
+        zone = mz[1] if len(mz) > 1 else 0.0
+        where = "Surface {}".format(i)
+        if zone:
+            warnings.warn("{}: a marginal ray height solve at the pupil zone {} (real rays) is "
+                          "read as its current value.".format(where, zone), stacklevel=3)
+            continue
+        if i == 0:
+            continue
+        k = index_of.get(i)
+        if k is None:
+            warnings.warn("{}: marginal ray height solve on a merged surface, read as its "
+                          "current value.".format(where), stacklevel=3)
+            continue
+        if p.surfaces[p.stop_index].semi_diameter is None:
+            p.surfaces[p.stop_index].semi_diameter = 1.0
+        y, u = p.system().paraxial().marginal[k]
+        if u == 0:
+            continue
+        # the solve height is for the full aperture; the paraxial ray of the
+        # system has the height of the entrance pupil already
+        t = (height - y)/u
+        if check and not math.isclose(t, p.surfaces[k].thickness, rel_tol=1e-6, abs_tol=1e-6):
+            warnings.warn("{}: the marginal ray height solve gives the thickness {:.6g}, the "
+                          "file {:.6g}; the file's value is kept.".format(where, t,
+                                                                         p.surfaces[k].thickness),
+                          stacklevel=3)
+            continue
+        p.surfaces[k].thickness = t
+
+
+def read_zmx(source, use_catalog=True, aperture_margin=1.0, config=None):
     """Read a Zemax OpticStudio sequential lens file (.zmx).
 
     Parameters
@@ -1069,51 +1333,78 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
         not vignette (only explicit surface apertures do); None keeps only
         the semi-diameter of the stop, so that no other surface clips rays
         (e.g. off-axis mirrors whose DIAM is not centred on the beam).
+    config : int, optional
+        Configuration of a multi-configuration file (1, 2, ..., as numbered
+        in Zemax; default: the configuration that was active when the file
+        was saved). See `read_zmx_configs()`.
 
     Returns
     -------
     Prescription
+        With the attributes ``config`` (the configuration read),
+        ``n_configs`` and ``config_title`` (the LTTL title, or "").
+    """
+
+    header, surfs, mce = _parse_zmx(_source_text(source))
+    current = mce["current"]
+    config = current if config is None else int(config)
+    if not 1 <= config <= mce["n"]:
+        raise ValueError("Configuration {} of {}.".format(config, mce["n"]))
+    if config != current or mce["n"] > 1:
+        header, surfs = _apply_config(header, surfs, mce, config)
+    check = config == current
+    if not check:
+        for i, s in enumerate(surfs):
+            if s["curv_solve"] not in (0, 1):
+                warnings.warn("Surface {}: the curvature solve (type {}) is read as its value in "
+                              "configuration {}.".format(i, s["curv_solve"], current),
+                              stacklevel=2)
+            for key in s["solves"]:
+                if key not in ("MAZH", "PZUP"):
+                    warnings.warn("Surface {}: the {} solve of the thickness is read as its "
+                                  "value in configuration {}.".format(i, _ZMX_THICKNESS_SOLVES[key],
+                                                                      current), stacklevel=2)
+    _zmx_pickups(surfs, check)
+    p, index_of = _build_zmx(header, surfs, use_catalog, aperture_margin)
+    _zmx_marginal_height_solves(p, surfs, index_of, check)
+    p.config, p.n_configs = config, mce["n"]
+    p.config_title = _mce_titles(mce)[config - 1]
+
+    return p
+
+
+def read_zmx_configs(source, **kwargs):
+    """All configurations of a multi-configuration Zemax file.
+
+    The multi-configuration editor (MNUM and the operand rows that follow
+    it) sets the values of a configuration; the reader applies THIC, CRVT,
+    CONN, GLSS, SDIA, PRAM, XDAT (also EDVA), APER, XFIE, YFIE and WAVE, and
+    the titles LTTL (other operands are ignored, with a warning). The lens
+    data of the file are those of the configuration that was active when
+    it was saved; solves and pickups are evaluated again in the others
+    (see `read_zmx()` and the module docstring).
+
+    Parameters
+    ----------
+    source : str or path
+    **kwargs
+        For `read_zmx()` (use_catalog, aperture_margin).
+
+    Returns
+    -------
+    list of Prescription
+        One per configuration, in the order of the file.
     """
 
     text = _source_text(source)
-    header, surfs, cur = {}, [], None
-    for line in text.splitlines():
-        t = line.split()
-        if not t:
-            continue
-        key = t[0].upper()
-        if key == "SURF":
-            cur = {"type": "STANDARD", "parm": {}, "xdat": {}, "curv": 0.0, "disz": 0.0, "glas": None,
-                   "diam": None, "coni": 0.0, "stop": False, "label": None}
-            surfs.append(cur)
-            continue
-        if not line[:1].isspace():
-            cur = None
-        if cur is None:
-            header.setdefault(key, []).append(t[1:])
-            continue
-        if key == "TYPE":
-            cur["type"] = t[1].upper()
-        elif key == "CURV":
-            cur["curv"] = float(t[1])
-        elif key == "DISZ":
-            cur["disz"] = np.inf if t[1].upper().startswith("INF") else float(t[1])
-        elif key == "GLAS":
-            cur["glas"] = t
-        elif key == "DIAM":
-            cur["diam"] = float(t[1])
-        elif key == "CONI":
-            cur["coni"] = float(t[1])
-        elif key == "PARM":
-            cur["parm"][int(t[1])] = float(t[2])
-        elif key == "XDAT":
-            cur["xdat"][int(t[1])] = float(t[2])
-        elif key == "STOP":
-            cur["stop"] = True
-        elif key == "COMM" and len(t) > 1:
-            cur["label"] = line.split(None, 1)[1].strip().strip('"') or None
-    if len(surfs) < 3:
-        raise ValueError("A .zmx file needs an object, a surface and an image.")
+    n = _parse_zmx(text)[2]["n"]
+
+    return [read_zmx(text, config=c, **kwargs) for c in range(1, n + 1)]
+
+
+def _build_zmx(header, surfs, use_catalog, aperture_margin):
+    """The Prescription of the parsed file and the index of the pyoptics
+    surface of every Zemax surface (where it is one)."""
 
     def h(key, i=0, default=None):
         v = header.get(key)
@@ -1177,7 +1468,7 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
         m = _resolve_medium(*_zmx_glas(obj["glas"]), use_catalog, vendors, "object")
         n_object = m.nd_vd[0] if m.kind in ("const", "model", "glass") else 1.0
     if image["curv"]:
-        warnings.warn("The curved image surface is read as a plane.", stacklevel=2)
+        warnings.warn("The curved image surface is read as a plane.", stacklevel=3)
 
     items = []  # (surface, medium, is_stop, cb_order)
     for i, s in enumerate(body):
@@ -1227,6 +1518,7 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
         if medium.kind == "mirror" and typ in ("COORDBRK", "PARAXIAL"):
             raise ValueError("{}: a {} cannot be a mirror.".format(where, typ))
         items.append([surf, medium, s["stop"], order])
+    zemax_surface = {id(it[0]): i + 1 for i, it in enumerate(items)}
 
     items = _collapse_breaks(items)
     surfaces, media, stop_index = [], [], None
@@ -1243,6 +1535,8 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
     if stop_index is None:
         raise ValueError("No stop surface (STOP).")
     _set_media(surfaces, media, n_object)
+    index_of = {zemax_surface[id(s)]: k for k, s in enumerate(surfaces)
+                if id(s) in zemax_surface}
     name = " ".join(header["NAME"][0]) if header.get("NAME") and header["NAME"][0] else ""
 
     p = Prescription(surfaces, stop_index, [w*1e3/NM_PER_UNIT[units] for w in wl_um], primary,
@@ -1262,7 +1556,8 @@ def read_zmx(source, use_catalog=True, aperture_margin=1.0):
         L = p.object_distance + p.system().paraxial().ep_z
         p.fields = [(-L*math.tan(a), -L*math.tan(b)) for a, b in fields]
 
-    return p
+    return p, index_of
+
 
 
 def _zmx_qtype(s, R, kw, where):
@@ -1384,7 +1679,68 @@ def _zmx_glas_line(m, gcat):
     return "GLAS ___BLANK 1 0 {} {} 0 0 0 0 0 0".format(_g(nd), _g(vd))
 
 
-def write_zmx(lens, path=None, **kwargs):
+def _mce_value(v):
+    return "1e10" if np.isinf(v) else _g(v)
+
+
+def _mce_text(parsed, titles=None):
+    """MNUM and the operand rows for the configurations of the parsed
+    files `parsed` (one per configuration, the same surfaces)."""
+
+    n = len(parsed)
+    (h0, s0, _), rest = parsed[0], parsed[1:]
+    for h, s, _ in rest:
+        if len(s) != len(s0) or any(a["type"] != b["type"] for a, b in zip(s, s0)):
+            raise ValueError("The configurations need the same surfaces (Zemax surface types).")
+        if h.get("FTYP") != h0.get("FTYP"):
+            raise ValueError("The configurations need the same numbers of fields and "
+                             "wavelengths and the same field type.")
+    cfgs = [p[:2] for p in parsed]
+    rows = []
+
+    def add(op, i1, values, i2=0):
+        if len(set(values)) > 1:
+            for c, v in enumerate(values):
+                rows.append('{} {} {} {} 0 {} 0 1 1 1.0 0.0 0 "" 0'.format(op, i1, c + 1, v, i2))
+
+    if titles is not None:
+        if len(titles) != n:
+            raise ValueError("One title per configuration.")
+        for c, t in enumerate(titles):
+            rows.append('LTTL 0 {} "{}" 0 0 0 1 1 0 0.0 "" 0'.format(c + 1, str(t).replace('"', "'")))
+    # system data
+    if "ENPD" in h0:
+        add("APER", 0, [h["ENPD"][0][0] for h, _ in cfgs])
+    for op, key in (("XFIE", "XFLN"), ("YFIE", "YFLN")):
+        vals = [h.get(key, [[]])[0] for h, _ in cfgs]
+        for j in range(len(vals[0])):
+            add(op, j + 1, [v[j] for v in vals])
+    for j, row in enumerate(h0.get("WAVM", [])):
+        add("WAVE", j + 1, [h["WAVM"][j][1] for h, _ in cfgs])
+    # surfaces
+    for i in range(len(s0)):
+        ss = [s[i] for _, s in cfgs]
+        add("THIC", i, [_mce_value(s["disz"]) for s in ss])
+        add("CRVT", i, [_g(s["curv"]) for s in ss])
+        add("CONN", i, [_g(s["coni"]) for s in ss])
+        add("SDIA", i, [_g(s["diam"] or 0.0) for s in ss])
+        names = [s["glas"][1] if s["glas"] else "" for s in ss]
+        if len(set(names)) > 1 or ("___BLANK" in names and len({str(s["glas"]) for s in ss}) > 1):
+            if "___BLANK" in names or "MIRROR" in names:
+                raise NotImplementedError("Surface {}: only catalogue glasses (and air) can "
+                                          "change between configurations.".format(i))
+            add("GLSS", i, ['"{}"'.format(m) for m in names])
+        for key, op in (("parm", "PRAM"), ("xdat", "XDAT")):
+            for j in sorted(set().union(*(s[key] for s in ss))):
+                add(op, i, [_g(s[key].get(j, 0.0)) for s in ss], j)
+    if any(h.get(k) != h0.get(k) for h, _ in cfgs for k in ("FLOA", "FNUM", "UNIT", "PWAV")):
+        raise ValueError("The configurations differ in data that the multi-configuration "
+                         "editor does not hold here (aperture type, units, primary wavelength).")
+
+    return "MNUM {} 1\n".format(n) + "".join(r + "\n" for r in rows)
+
+
+def write_zmx(lens, path=None, titles=None, **kwargs):
     """Write a Zemax OpticStudio sequential lens file (.zmx, text).
 
     Surfaces and `IdealLens`es become STANDARD or EVENASPH (conic and
@@ -1394,11 +1750,19 @@ def write_zmx(lens, path=None, **kwargs):
     `CoordinateBreak` COORDBRK. A decentred or tilted surface is
     framed by two coordinate breaks.
 
+    A list of systems or prescriptions with the same surfaces (a zoom lens
+    at several positions, a lens at several conjugates) is written as one
+    multi-configuration file: the lens data of the first, and rows of the
+    multi-configuration editor (THIC, CRVT, CONN, SDIA, GLSS, PRAM, XDAT,
+    APER, XFIE, YFIE, WAVE) for everything that differs between them.
+
     Parameters
     ----------
-    lens : raytrace.System or Prescription
+    lens : raytrace.System or Prescription, or a list of them
     path : str, optional
         File to write (UTF-8).
+    titles : sequence of str, optional
+        Titles of the configurations (LTTL), for a list.
     **kwargs
         For `Prescription.from_system()` (wavelengths, fields, name).
 
@@ -1408,6 +1772,15 @@ def write_zmx(lens, path=None, **kwargs):
         The text.
     """
 
+    if isinstance(lens, (list, tuple)):
+        if not lens:
+            raise ValueError("No configurations.")
+        texts = [write_zmx(x, None, **kwargs) for x in lens]
+        if len(texts) == 1 and titles is None:
+            return _output(texts[0], path)
+        return _output(texts[0] + _mce_text([_parse_zmx(t) for t in texts], titles), path)
+    if titles is not None:
+        raise TypeError("titles: only for a list of configurations.")
     p = _as_prescription(lens, **kwargs)
     zunit = {"mm": "MM", "cm": "CM", "m": "METER"}.get(p.units)
     if zunit is None:

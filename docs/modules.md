@@ -528,7 +528,20 @@ been around; the tier says what to build on.
   sequence files (.seq: spheres, conics, aspheres, Y toroids, mirrors,
   decentres); glasses by catalogue name from `glasses` with a fallback to
   the Abbe model of n_d and V_d; checked by write/read round trips that
-  trace the same rays (notebook 415, CAD export of lens systems, section 9)
+  trace the same rays (notebook 415, CAD export of lens systems, section 9).
+  Zemax multi-configuration files: one or all configurations read
+  (THIC, CRVT, CONN, GLSS, SDIA, PRAM, XDAT, APER, field and wavelength
+  operands), thickness and glass pickups and marginal ray height solves
+  evaluated again in every configuration, and a list of systems written
+  as one multi-configuration file (notebook 431, zoom lenses, section 8)
+- `fifth_order`: new, tested: the nine fifth order (sixth order wavefront)
+  aberration coefficients W060 ... W511 of every surface and their sums,
+  next to the fourth order ones, from real rays (Hopkins' surface
+  contributions with the intermediate Gaussian images, fitted with
+  invariant polynomials up to tenth order); the fourth order parts
+  reproduce the Seidel sums, the on-axis sums the real ray wavefront
+  (`raytrace.System.fifth_order()`; notebook 401, Seidel aberrations,
+  section 4)
 - `nsrt`: new, tested: non-sequential ray tracing; oriented faces with a
   medium on each side (conics and `raytrace` sag surfaces, rectangles,
   cylinders, cones, spheres, boxes) and triangle meshes with a bounding
@@ -876,10 +889,11 @@ been around; the tier says what to build on.
   element and air thicknesses sampled from the axis to the rim of the
   real beam), real ray clear apertures, a refit of Q-bfs surfaces as even
   aspheres, `close_focus()` (the whole lens moved to focus on a near
-  object) and the five element f/1.8 design of
-  notebook 430 (phone camera lens with Forbes Q polynomials), for infinity
-  and 100 mm (`DESIGN`) and the earlier one for infinity only
-  (`DESIGN_INFINITY`)
+  object), the six element f/1.8 design of notebook 430 (phone camera
+  lens with Forbes Q polynomials) with a 0.11 mm IR filter and a 0.15 mm
+  gap to the sensor (`DESIGN`), and the earlier five element designs for
+  infinity and 100 mm (`DESIGN_5P`) and for infinity only
+  (`DESIGN_5P_INFINITY`)
 - `zoom`: new, tested: mechanically compensated zoom lenses; thin lens
   conjugates, the two-group zoom (spacing and back focus for a focal
   length), the four-group zoom with variator and compensator (afocal or
@@ -1342,9 +1356,9 @@ been around; the tier says what to build on.
   counts in windows; number states on a beam splitter, HBT cross
   correlation and the Hong–Ou–Mandel dip; checked against the closed
   forms by Monte Carlo (notebook 730, detectors and photon statistics)
-- `wpm`: wave propagation method (Cython extension) for inhomogeneous, also
+- `wpm`: wave propagation method for inhomogeneous, also
   absorbing media, 2D and y-invariant 1D fields, multi-step driver; direct
-  O(N^2) sum (OpenMP) or the fast "levels" variant (one FFT pair per distinct
+  O(N^2) sum (multithreaded numba kernel, NumPy without numba) or the fast "levels" variant (one FFT pair per distinct
   index), chosen automatically; optional Fresnel transmission at index
   steps (`fresnel="s"`, `"p"` or a Jones vector, one more FFT per index
   pair); tested against Rayleigh-Sommerfeld, plane waves (tilted,

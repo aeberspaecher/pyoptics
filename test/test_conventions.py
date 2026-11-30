@@ -242,7 +242,7 @@ def test_tie_converging_wave_gains_intensity():
 def test_wpm_tilted_plane_wave():
     """WPM in a homogeneous medium: exp(i k_x x) -> exp(i (k_x x + k_z dz))."""
 
-    wpm = pytest.importorskip("pyoptics.wpm")
+    from pyoptics import wpm
 
     L, N, dz = 16.0, 32, 2.0
     x, y, X, Y = _grid(L, N)
