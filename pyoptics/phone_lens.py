@@ -25,7 +25,9 @@ This module holds what notebook 430
   `lateral_colour()` and `min_thickness()` (thickness between two
   surfaces sampled from the axis to the rim, which catches the thin
   zones of strongly aspheric elements that the paraxial edge thickness
-  misses); `clear_apertures()` gives the real ray semi apertures.
+  misses); `clear_apertures()` gives the real ray semi apertures. They
+  are the general quantities of `merit` with the defaults of a phone
+  lens.
 - `phone_lens()`: the six element f/1.8 design of the notebook as Q-bfs
   surfaces (`DESIGN`, optimized for infinity and checked at 100 mm), or
   the earlier five element designs, optimized for infinity and 100 mm
@@ -39,7 +41,7 @@ Lengths in mm, angles in radians unless the name says degrees.
 
 import numpy as np
 
-from . import lens_optimization as lo
+from . import merit as mf
 from . import qaspheres as qa
 from . import raytrace as rt
 
@@ -63,13 +65,10 @@ IR_FILTER = (1.5168, 64.2)
 WAVELENGTHS = (486.1e-6, 587.6e-6, 656.3e-6)
 
 
-def _chief(system, fraction):
-    return lo._chief(system, fraction*system.max_field)
-
-
 def distortion(fields=(0.3, 0.5, 0.7, 0.85, 1.0)):
     """Function system -> relative distortion y/(f tan theta) - 1 of the
-    real chief ray at fractions of the maximum field (for a Constraint).
+    real chief ray at fractions of the maximum field (for a Constraint;
+    `merit.distortion()`).
 
     Parameters
     ----------
@@ -78,21 +77,16 @@ def distortion(fields=(0.3, 0.5, 0.7, 0.85, 1.0)):
 
     Returns
     -------
-    callable
+    merit.Quantity
     """
 
-    def f(system):
-        efl = system.paraxial().efl
-        return np.array([_chief(system, fr)[0][1]/(efl*np.tan(fr*system.max_field)) - 1
-                         for fr in fields])
-    f.__name__ = "distortion"
-
-    return f
+    return mf.distortion(fields)
 
 
 def chief_ray_angle(fields=(0.5, 0.7, 0.85, 1.0)):
     """Function system -> angle of the real chief ray with the axis at the
-    image (degrees), at fractions of the maximum field.
+    image (degrees), at fractions of the maximum field
+    (`merit.chief_ray_angle()`).
 
     Parameters
     ----------
@@ -100,24 +94,17 @@ def chief_ray_angle(fields=(0.5, 0.7, 0.85, 1.0)):
 
     Returns
     -------
-    callable
+    merit.Quantity
     """
 
-    def f(system):
-        out = []
-        for fr in fields:
-            D = _chief(system, fr)[1]
-            out.append(np.degrees(np.arctan2(np.hypot(D[0], D[1]), D[2])))
-        return np.array(out)
-    f.__name__ = "cra"
-
-    return f
+    return mf.chief_ray_angle(fields).named("cra")
 
 
 def lateral_colour(fields=(0.5, 0.7, 1.0), wavelengths=(WAVELENGTHS[0], WAVELENGTHS[2]),
                    tolerance=1e-3):
     """Operand: difference of the chief ray heights at two wavelengths
-    (lateral colour), divided by the tolerance.
+    (lateral colour), divided by the tolerance
+    (`merit.lateral_colour()`).
 
     Parameters
     ----------
@@ -131,17 +118,11 @@ def lateral_colour(fields=(0.5, 0.7, 1.0), wavelengths=(WAVELENGTHS[0], WAVELENG
     callable
     """
 
-    def op(system):
-        a = lo._at_wavelength(system, wavelengths[0])
-        b = lo._at_wavelength(system, wavelengths[1])
-        return np.array([(_chief(a, fr)[0][1] - _chief(b, fr)[0][1])/tolerance for fr in fields])
-
-    return op
+    return mf.lateral_colour(fields, wavelengths).target(0.0, tolerance)
 
 
 def clear_apertures(system, fields=(0.0, 0.5, 0.7, 0.85, 1.0), n=33, margin=1.0):
-    """Real ray semi apertures of all surfaces: the largest ray height of
-    the rim rays of the pupil at the fields, times margin.
+    """Real ray semi apertures of all surfaces (`merit.clear_apertures()`).
 
     Parameters
     ----------
@@ -158,22 +139,14 @@ def clear_apertures(system, fields=(0.0, 0.5, 0.7, 0.85, 1.0), n=33, margin=1.0)
         One radius per surface (0 where no ray arrives).
     """
 
-    m = len(system.surfaces)
-    r = np.zeros(m)
-    a = np.linspace(0, 2*np.pi, n)
-    for fr in fields:
-        b = system.trace_pupil(fr*system.max_field, np.sin(a), np.cos(a), clip=False)
-        h = np.hypot(b.points[1:m + 1, :, 0], b.points[1:m + 1, :, 1])
-        r = np.maximum(r, np.max(np.where(np.isfinite(h), h, -1.0), axis=1))
-
-    return np.maximum(r, 0.0)*margin
+    return mf.clear_apertures(system, fields, n, margin)
 
 
 def min_thickness(surfaces, rims, n=24):
     """Function system -> smallest axial distance between surface i and
     i + 1 for each i in surfaces, sampled from the axis to the larger of
     their rims, each surface continued as a flat flange beyond its own rim
-    (for a Constraint).
+    (for a Constraint; `merit.min_thickness()`).
 
     Parameters
     ----------
@@ -185,22 +158,10 @@ def min_thickness(surfaces, rims, n=24):
 
     Returns
     -------
-    callable
+    merit.Quantity
     """
 
-    def f(system):
-        S = system.surfaces
-        out = []
-        for i in surfaces:
-            r = np.linspace(0, max(rims[i], rims[i + 1]), n)
-            # beyond its own rim a surface continues as a flat flange
-            ra, rb = np.minimum(r, rims[i]), np.minimum(r, rims[i + 1])
-            t = S[i].thickness + S[i + 1].sag(rb**2) - S[i].sag(ra**2)
-            out.append(np.min(t) if np.all(np.isfinite(t)) else -1.0)
-        return np.array(out)
-    f.__name__ = "thickness"
-
-    return f
+    return mf.min_thickness(surfaces, rims, n).named("thickness")
 
 
 # The designs of notebook 430 (phone camera lens with Forbes Q polynomials):

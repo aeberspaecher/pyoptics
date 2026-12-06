@@ -115,6 +115,7 @@ Imaging and ray tracing
    pyoptics.delano
    pyoptics.sms
    pyoptics.lens_optimization
+   pyoptics.merit
    pyoptics.ray_derivatives
    pyoptics.lens_landscape
    pyoptics.off_axis

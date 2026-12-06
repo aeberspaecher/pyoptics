@@ -5,6 +5,19 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `merit`: composable merit function operands. A `Quantity`
+  (focal shift, lateral colour, chief ray angle, telecentric slope,
+  distortion, centre, edge and sampled thicknesses, stop air space, real
+  NA, angles of incidence, longitudinal aberration, OSC, ...) becomes an
+  operand (`target()`) or a constraint (`equal()`, `at_least()`, ...)
+  and composes with arithmetic, its Jacobian along; the operands of
+  `phone_lens` delegate to it, and notebooks 117 (ultrashort pulses), 404
+  (glass catalogues), 405 (Delano diagrams), 413 (Monte Carlo
+  tolerancing), 422 (hybrid diffractive lenses), 430 (phone camera lens
+  with Forbes Q polynomials), 437 (fisheye lenses), 438 (SMS microscope
+  objective), 601 (radiometry of images) and 843 (six-mirror EUV
+  projector) use it instead of inline code; notebook 410 (lens
+  optimization) gets a section "Merit function operands"
 * Fix `litho.rcwa`: eigenvalues of lossless layers with a rounding-level
   negative imaginary part reversed the direction of propagating modes,
   which broke energy conservation by a few per cent in stacks of many

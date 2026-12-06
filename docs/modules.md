@@ -862,6 +862,21 @@ been around; the tier says what to build on.
   `zoom.ZoomLens`; analytic Jacobians with `jac="analytic"`, each
   configuration linearized on its own; `LensOptimizer(configurations=...)`
   with shared variables (notebook 411, multi-configuration optimization)
+- `merit`: new, tested: composable merit function operands, `Quantity`
+  objects (functions system -> values in physical units) that become
+  operands (`target()`) or `lens_optimization.Constraint` objects
+  (`equal()`, `at_least()`, `at_most()`, `between()`) and compose with
+  arithmetic, selection and reductions, their Jacobians along (analytic
+  for real chief rays, central differences for paraxial data): first
+  order data, real NA, lengths, vertex positions, centre, edge and
+  sampled minimum thicknesses, the air space around the stop, chief ray
+  heights, slopes and angles (CRA, telecentricity), relative distortion
+  against projection laws, chromatic focal shift, real ray lateral colour,
+  paraxial ray data, angles of incidence, longitudinal aberration and
+  spherochromatism, the offence against the sine condition, Seidel and
+  third order sums, asphere coefficient norms; Jacobians checked against
+  differences of complete traces (notebook 410, lens optimization,
+  section 6)
 - `lens_landscape`: the merit function landscape beyond one local
   minimum, tested on an analytic double well and on real lenses: random
   starts that trace, damped least squares from each and clustering into
