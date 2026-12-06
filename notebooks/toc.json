@@ -7,10 +7,11 @@
    "chapters": [
     {
      "title": "Orientation",
-     "intro": "From Maxwell's equations down to rays with the modules for each level of approximation and checks of all sign conventions, and a first course in geometrical optics.",
+     "intro": "From Maxwell's equations down to rays with the modules for each level of approximation and checks of all sign conventions, a first course in geometrical optics, and where the optical constants of matter come from.",
      "notebooks": [
       "000_foundations_conventions",
-      "001_geometrical_optics_intro"
+      "001_geometrical_optics_intro",
+      "002_optical_constants_kramers_kronig"
      ]
     }
    ]
@@ -22,14 +23,15 @@
    "chapters": [
     {
      "title": "Free-space propagation",
-     "intro": "Scalar and vectorial propagation of fields between planes, onto tilted planes and through inhomogeneous media.",
+     "intro": "Scalar and vectorial propagation of fields between planes, onto tilted planes and through inhomogeneous media, and the diffraction integrals compared against a rigorous solution.",
      "notebooks": [
       "100_propagation",
       "101_chirp_z_transform",
       "102_tilted_planes",
       "103_analytic_phase_propagation",
       "104_vectorial_diffraction",
-      "105_wave_propagation_method"
+      "105_wave_propagation_method",
+      "106_diffraction_integrals_compared"
      ]
     },
     {

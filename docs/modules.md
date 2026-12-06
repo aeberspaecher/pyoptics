@@ -31,6 +31,16 @@ been around; the tier says what to build on.
   propagation onto free output windows: shifted angular spectrum method with
   Matsushima's band limit, scaled Fresnel and Fraunhofer integrals, far field
   in chosen directions)
+- `diffraction_integrals`: new, tested: Kirchhoff, Rayleigh-Sommerfeld I
+  and II, Fresnel and Fraunhofer compared. Closed forms on the axis of a
+  circular hole (`circular_aperture_on_axis()`, checked against the
+  angular spectrum method), the 2D integrals over a slit for any aperture
+  field (`slit_integral()`, `slit_field()`), the paraxial slit fields in
+  closed form (`slit_fresnel()`, `slit_fraunhofer()`), the sufficient
+  distance of the Fresnel approximation (`fresnel_validity_distance()`),
+  and a slit in a nearly perfectly conducting screen solved with the FDFD
+  for both polarizations (`slit_rigorous()`, reproduced by RS I from its
+  aperture field) (notebook 106, diffraction integrals compared)
 - `tilted`: propagation onto tilted planes, tested: scalar and vectorial
   fields from z = 0 onto a plane with any rotated normal and back (tilted
   source to parallel target), sampled in the plane's own coordinates; exact
@@ -165,6 +175,16 @@ been around; the tier says what to build on.
 - `interfaces`, `thin_films`: mature and tested (Fresnel coefficients,
   coherent multilayer stacks; `stack_transfer_functions()` gives r and t on
   the angular spectrum grid of a field)
+- `optical_constants`: new, tested: Lorentz and Drude oscillators
+  (`lorentz_oscillator()`, `drude()`), the Lorentz-Drude fits of Rakić et
+  al. for Ag, Au, Cu and Al (`metal_permittivity()`), plasma energy and
+  electron density, the Sellmeier formula read as oscillators
+  (`sellmeier_resonances()`), the Wemple-DiDomenico single oscillator and
+  a linear Drude fit, the causal response of an oscillator
+  (`lorentz_response()`), the Kramers-Kronig relations in both directions
+  (`kramers_kronig_real()`, `kramers_kronig_imag()`) and the partial f-sum
+  rule (`effective_electrons()`) (notebook 002, optical constants and
+  Kramers-Kronig)
 - `materials`: Abbe (n_d, V_d) dispersion model via a two-term Cauchy
   formula, the index of water (Daimon and Masumura, 20 deg C) and of
   standard air (Ciddor), and of GeO₂-doped silica (Fleming's Sellmeier

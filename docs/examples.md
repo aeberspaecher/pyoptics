@@ -14,12 +14,13 @@ routes across the parts by background and interest, see {doc}`learning_paths`.
 
 Where everything fits, and a first course in rays for readers new to optics.
 
-### Orientation (000–001)
+### Orientation (000–002)
 
-From Maxwell's equations down to rays with the modules for each level of approximation and checks of all sign conventions, and a first course in geometrical optics.
+From Maxwell's equations down to rays with the modules for each level of approximation and checks of all sign conventions, a first course in geometrical optics, and where the optical constants of matter come from.
 
 - {doc}`000 Foundations and conventions <notebooks/000_foundations_conventions>`
 - {doc}`001 Introduction to geometrical optics <notebooks/001_geometrical_optics_intro>`
+- {doc}`002 Optical constants and Kramers-Kronig <notebooks/002_optical_constants_kramers_kronig>`
 
 ```{toctree}
 :hidden:
@@ -27,15 +28,16 @@ From Maxwell's equations down to rays with the modules for each level of approxi
 
 notebooks/000_foundations_conventions
 notebooks/001_geometrical_optics_intro
+notebooks/002_optical_constants_kramers_kronig
 ```
 
 ## 1xx Waves: propagation, beams and coherence
 
 Fields between planes, from the angular spectrum to tilted planes and inhomogeneous media; Gaussian and structured beams; coherence.
 
-### Free-space propagation (100–105)
+### Free-space propagation (100–106)
 
-Scalar and vectorial propagation of fields between planes, onto tilted planes and through inhomogeneous media.
+Scalar and vectorial propagation of fields between planes, onto tilted planes and through inhomogeneous media, and the diffraction integrals compared against a rigorous solution.
 
 - {doc}`100 Free-space propagation <notebooks/100_propagation>`
 - {doc}`101 Chirp-z transform <notebooks/101_chirp_z_transform>`
@@ -43,6 +45,7 @@ Scalar and vectorial propagation of fields between planes, onto tilted planes an
 - {doc}`103 Analytic phase propagation <notebooks/103_analytic_phase_propagation>`
 - {doc}`104 Vectorial diffraction <notebooks/104_vectorial_diffraction>`
 - {doc}`105 Wave propagation method <notebooks/105_wave_propagation_method>`
+- {doc}`106 Diffraction integrals compared <notebooks/106_diffraction_integrals_compared>`
 
 ### Beams and modes (110–117)
 
@@ -73,6 +76,7 @@ notebooks/102_tilted_planes
 notebooks/103_analytic_phase_propagation
 notebooks/104_vectorial_diffraction
 notebooks/105_wave_propagation_method
+notebooks/106_diffraction_integrals_compared
 notebooks/110_gaussian_beams
 notebooks/111_abcd_matrices
 notebooks/112_beam_quality

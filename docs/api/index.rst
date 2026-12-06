@@ -13,6 +13,7 @@ Propagation
    :toctree: generated
 
    pyoptics.propagators
+   pyoptics.diffraction_integrals
    pyoptics.tilted
    pyoptics.analytic_phase
    pyoptics.fieldtrace
@@ -170,6 +171,7 @@ Interfaces, thin films and polarization
    pyoptics.thin_films
    pyoptics.coatings
    pyoptics.materials
+   pyoptics.optical_constants
    pyoptics.polarization
    pyoptics.polarization.jones
    pyoptics.polarization.mueller

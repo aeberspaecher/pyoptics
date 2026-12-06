@@ -5,6 +5,19 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `optical_constants` and notebook 002 (optical constants and
+  Kramers-Kronig): the Lorentz oscillator and its four spectral regions,
+  the Sellmeier formula of N-BK7 as oscillators and the single effective
+  oscillator, the Drude model and the Lorentz-Drude fits of real metals
+  with their colours, causality of the response, the Kramers-Kronig
+  relations with truncated spectra and the f-sum rule; sketch
+  `sketch.oscillator_models()`
+* New module `diffraction_integrals` and notebook 106 (diffraction
+  integrals compared): Kirchhoff and the two Rayleigh-Sommerfeld integrals
+  on the axis of a hole, the validity of Fresnel and Fraunhofer, and a slit
+  in a metal screen solved with the FDFD for both polarizations against
+  the scalar theories; sketch `sketch.aperture_diffraction()` (and sketches
+  for the next textbook basics notebooks in `pyoptics.sketch._basics`)
 * New module `displacement` and notebook 508 (displacement interferometry
   and encoders): fringe counting with interferometers and grating
   encoders, homodyne quadrature errors and the Heydemann correction, the
