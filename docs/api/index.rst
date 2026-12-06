@@ -58,6 +58,7 @@ Beams, modes and paraxial optics
    pyoptics.vortices
    pyoptics.ince
    pyoptics.ultrafast
+   pyoptics.pulse_measurement
    pyoptics.abcd
 
 Fibre optics and optical communication
@@ -83,6 +84,7 @@ Imaging and ray tracing
    pyoptics.vectorial_imaging
    pyoptics.microscopy
    pyoptics.microscope_optics
+   pyoptics.fluorescence
    pyoptics.lightsheet
    pyoptics.tweezers
    pyoptics.lensless
@@ -101,6 +103,7 @@ Imaging and ray tracing
    pyoptics.billiard
    pyoptics.grin
    pyoptics.cloak
+   pyoptics.metalens
    pyoptics.fresnel
    pyoptics.illumination
    pyoptics.radiometry
@@ -261,6 +264,7 @@ Lasers
 
    pyoptics.lasers
    pyoptics.resonators
+   pyoptics.frequency_combs
 
 Nonlinear optics
 ----------------

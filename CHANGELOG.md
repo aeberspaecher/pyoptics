@@ -5,6 +5,31 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `pulse_measurement` and notebook 118 (measuring ultrashort
+  pulses): time-bandwidth product and chirp, the intensity
+  autocorrelation and its ambiguities, the interferometric
+  autocorrelation, SHG FROG traces and PCGPA retrieval from a noisy trace,
+  and SPIDER with its calibration; sketch `sketch.pulse_measurement_setups()`
+* New module `metalens` and notebook 235 (metasurface lenses): the lens
+  phase and its sampling, a TiO2 pillar library by 2D RCWA, a 0.45 NA
+  metalens focused to the diffraction limit, pillars against 2 to 16
+  phase levels, the chromatic focal shift and the field of view; sketch
+  `sketch.metalens_pillars()`
+* New module `fluorescence` and notebook 316 (fluorescence microscopy):
+  dye spectra and the filter cube, the blocking budget, saturation and
+  photobleaching, collection efficiency and camera noise, widefield
+  images with out-of-focus light and photon noise; sketch
+  `sketch.fluorescence_basics()`
+* Colorimetry in `colour` and notebook 609 (colour and colorimetry):
+  the chromaticity diagram, sRGB gamut and Planckian locus, CCT and Duv,
+  metamerism, colour rendering of white light sources and white balance
+  by chromatic adaptation
+* New module `frequency_combs` and notebook 704 (frequency combs): the
+  comb from a pulse train, the carrier-envelope offset from dispersion,
+  f-2f self-referencing, absolute frequency measurement with mode number
+  and sign, the fixed point and stability transfer by multiplication and
+  division; sketch `sketch.frequency_comb_f2f()`
+
 * New quantum optics chapter after notebook 730 (detectors and photon
   statistics):
   - module `quantum_states` and notebook 740 (antibunching and squeezed
