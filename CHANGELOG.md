@@ -5,6 +5,24 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* `raytrace.System.draw` draws a flat dummy aperture stop as the two
+  blades of a diaphragm outside its aperture, and no longer closes a lens
+  rim through it (the iris of the eye in notebook 455, the eye and visual
+  optics).
+* New module `visual_optics` and notebook 455 (the eye and visual
+  optics): the Navarro schematic eye with accommodation and ocular
+  dispersion as a ray-traced system, retinal image quality against the
+  pupil with the Stiles-Crawford effect, chromatic aberration against the
+  chromatic eye of Thibos, cone sampling and aliasing, Barten's contrast
+  sensitivity and acuity, and simulated retinal images of a tumbling-E
+  chart with refractive errors
+* New module `optical_comms` and notebook 728 (optical communication
+  systems): OSNR of amplified spans, modulation formats from BPSK to
+  64QAM with their BER, the coherent receiver with its 90 degree hybrid,
+  digital dispersion compensation, laser phase noise and carrier
+  recovery, the GN model of nonlinear interference with the optimum
+  launch power and reach, and the Shannon capacity
+
 ## 1.0.0 (2026-12-06)
 
 The first release: the API of the modules, the notebooks and their
