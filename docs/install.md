@@ -32,7 +32,10 @@ running `python3 --version` (on Windows: `py --version`).
     git clone https://github.com/aeberspaecher/pyoptics.git
     cd pyoptics
 
-All following commands are run inside this `pyoptics` folder.
+All following commands are run inside this `pyoptics` folder. This gives
+the latest state of the master branch; for the release 1.0.0 run
+`git checkout v1.0.0` (releases are git tags `vX.Y.Z`, listed with
+`git tag`).
 
 **3. Create the virtual environment**
 

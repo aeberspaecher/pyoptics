@@ -5,6 +5,13 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+## 1.0.0 (2026-12-06)
+
+The first release: the API of the modules, the notebooks and their
+numbering are stable from here on (changes that break them are noted
+below a new version). Tagged `v1.0.0`. The entries below cover all work
+up to the release, newest first.
+
 * Notebooks in reading order (for 1.0.0): two-beam interference before
   coherence (120, 121); in imaging the 4f systems before Zernikes, PSF
   and the aberration gallery (301 to 307); in microscopy fluorescence,
