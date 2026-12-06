@@ -362,8 +362,10 @@ def _pv_integral(E, g):
 
 
 def kramers_kronig_real(E, eps2, eps_inf=1.0):
-    """Real part of the permittivity from its imaginary part,
-    eps_1(E) = eps_inf + (2/pi) P int E' eps_2(E')/(E'**2 - E**2) dE'.
+    """Real part of the permittivity from its imaginary part by the
+    Kramers-Kronig relation ::
+
+        eps_1(E) = eps_inf + (2/pi) P int E' eps_2(E')/(E'**2 - E**2) dE'
 
     The integral runs over the sampled range only; absorption outside it
     shows up as a missing slowly varying background (put it into eps_inf).
@@ -389,7 +391,9 @@ def kramers_kronig_real(E, eps2, eps_inf=1.0):
 
 def kramers_kronig_imag(E, eps1, eps_inf=1.0):
     """Imaginary part of the permittivity of an insulator from its real
-    part, eps_2(E) = -(2E/pi) P int (eps_1(E') - eps_inf)/(E'**2 - E**2) dE'.
+    part by the Kramers-Kronig relation ::
+
+        eps_2(E) = -(2E/pi) P int (eps_1(E') - eps_inf)/(E'**2 - E**2) dE'
 
     Parameters
     ----------

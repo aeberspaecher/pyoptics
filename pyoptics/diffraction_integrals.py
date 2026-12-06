@@ -115,8 +115,10 @@ def slit_integral(x, z, x_ap, u_ap, wavelength, kind="rs1", dudz_ap=None):
     x, z : arrays (broadcast)
         Observation points, z > 0.
     x_ap : 1D array
-        Samples across the aperture, finely spaced (a tenth of a
-        wavelength or less near the observation points).
+        Samples across the aperture, increasing and finely spaced (a tenth
+        of a wavelength or less near the observation points); several
+        openings may be concatenated, a step of more than three times the
+        median spacing counts as opaque.
     u_ap : 1D complex array
         Field at x_ap.
     wavelength : number
@@ -137,8 +139,11 @@ def slit_integral(x, z, x_ap, u_ap, wavelength, kind="rs1", dudz_ap=None):
     x_ap = np.asarray(x_ap, dtype=float)
     u_ap = np.asarray(u_ap, dtype=complex)
     dudz = 1j*k*u_ap if dudz_ap is None else np.asarray(dudz_ap, dtype=complex)
-    w = np.gradient(x_ap)
-    w[0], w[-1] = w[0]/2, w[-1]/2
+    # trapezoidal weights; a step much larger than the typical one is a gap
+    # between separate openings (e.g. two slits) and gets no weight
+    dx = np.diff(x_ap)
+    dx = np.where(dx > 3*np.median(dx), 0.0, dx)
+    w = np.r_[dx, 0.0]/2 + np.r_[0.0, dx]/2
     out = np.empty(x.shape, dtype=complex)
     xf, zf, of = x.ravel(), z.ravel(), out.reshape(-1)
     chunk = max(1, int(2e6//len(x_ap)))
