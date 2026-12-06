@@ -1144,10 +1144,10 @@ def wigner(u, x, upsample=2):
     dx = x[1] - x[0]
     # Fourier interpolation onto the spacing dx/upsample
     M = N*upsample
-    U = np.fft.fftshift(np.fft.fft(u))
+    U = np.fft.fftshift(_fft.fft(u))
     Up = np.zeros(M, dtype=complex)
     Up[(M - N)//2:(M - N)//2 + N] = U
-    v = np.fft.ifft(np.fft.ifftshift(Up))*upsample
+    v = _fft.ifft(np.fft.ifftshift(Up))*upsample
     h = dx/upsample
     # lags s = 2*m*h, m = -L .. L - 1 around every original sample
     L = M//2
@@ -1158,7 +1158,7 @@ def wigner(u, x, upsample=2):
     valid = (ip >= 0) & (ip < M) & (im >= 0) & (im < M)
     r = np.where(valid, v[np.clip(ip, 0, M - 1)]*np.conj(v[np.clip(im, 0, M - 1)]), 0)
     # W(k) = sum_m r(m) exp(-i k 2 m h) 2h; FFT over m
-    R = np.fft.fft(np.fft.ifftshift(r, axes=1), axis=1)*2*h
+    R = _fft.fft(np.fft.ifftshift(r, axes=1), axis=1)*2*h
     k = 2*np.pi*np.fft.fftfreq(2*L, 2*h)
     order = np.argsort(k)
     return k[order], np.real(R[:, order]).T
@@ -1204,7 +1204,7 @@ def husimi(u, x, sigma, pad=2):
     N = len(u)
     dx = x[1] - x[0]
     g = (np.pi*sigma**2)**-0.25*np.exp(-(x[None, :] - x[:, None])**2/(2*sigma**2))
-    S = np.fft.fft(u[None, :]*g, N*pad, axis=1)*dx
+    S = _fft.fft(u[None, :]*g, N*pad, axis=1)*dx
     k = 2*np.pi*np.fft.fftfreq(N*pad, dx)
     order = np.argsort(k)
     return k[order], (np.abs(S[:, order])**2).T

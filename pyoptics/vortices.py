@@ -367,7 +367,7 @@ def oam_spectrum(field, x, y, l_max, x0=0.0, y0=0.0, r_max=None, n_r=None, n_phi
     phi = 2*np.pi*np.arange(n_phi)/n_phi
     R, PHI = np.meshgrid(r, phi, indexing="ij")
     u = _interpolate(field, x, y, x0 + R*np.cos(PHI), y0 + R*np.sin(PHI))
-    a = np.fft.fft(u, axis=1)/n_phi                   # a_l(r) in FFT order
+    a = _fft.fft(u, axis=1)/n_phi                   # a_l(r) in FFT order
     w = np.sum(np.abs(a)**2*r[:, None], axis=0)
     w /= np.sum(w)
     ls = np.arange(-l_max, l_max + 1)

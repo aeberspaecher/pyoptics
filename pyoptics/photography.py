@@ -157,6 +157,7 @@ import numpy as np
 from . import raytrace as rt
 from .polygons import polygon_ft
 from . import fft as _fft
+from .utils import trapezoid as _trapezoid
 
 
 __all__ = ["double_gauss", "focus", "blur_diameter", "blur_diameter_pupils", "point_footprint", "splat",
@@ -549,7 +550,7 @@ def point_footprint(system, field, n_rays=20000, rng=None, apodization=None, mar
     Footprint
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     p = system.paraxial()
     R = margin*p.ep_radius
     # coarse search for the region of the pupil plane that transmits
@@ -824,7 +825,7 @@ def defocus_profile(r, W020, W040=0.0, apodization=None):
     r = np.atleast_1d(np.asarray(r, float))
     T = (lambda rho: np.ones_like(rho)) if apodization is None else apodization
     rho_q = np.linspace(0, 1, 2001)
-    norm = np.trapezoid(T(rho_q)*2*rho_q, rho_q)
+    norm = _trapezoid(T(rho_q)*2*rho_q, rho_q)
     E = np.zeros(len(r))
     for i, ri in enumerate(r):
         if ri <= 0:
@@ -1983,7 +1984,7 @@ def ghost_footprint(system, field, path=None, coatings=None, n_rays=20000, rng=N
     GhostFootprint
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     sys_, stops = _path_system(system, path, coatings, sensor_index, iris_shape)
     dense, weight = _flare_sample(system, sys_, stops, field, n_rays, rng, source_radius, iris_shape,
                                   n_coarse)
@@ -2120,7 +2121,7 @@ def ghost_spectra(system, field, path, coating_sets, wavelengths_nm, n_rays=2000
         Power of each ray at each wavelength, one array per coating set.
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     sys0, stops = _path_system(system, path, coating_sets[0], sensor_index, iris_shape)
     dense, weight = _flare_sample(system, sys0, stops, field, n_rays, rng, source_radius, iris_shape,
                                   n_coarse)
@@ -2355,7 +2356,7 @@ def trace_point(system, point, n_rays=4000, rng=None, search_radius=30.0, plane_
         Hits on the image plane (its local frame).
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     O = np.asarray(point, float)
 
     def launch(X, Y):

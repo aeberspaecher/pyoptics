@@ -83,3 +83,17 @@ def test_real_transforms(shape):
     assert np.allclose(inv_rFT_unitary(rFT_unitary(f), shape), f)
     if Nx % 2 == 0:
         assert np.allclose(inv_rFT(rFT(f)), f)
+
+
+def test_scipy_backed_wrappers_match_numpy():
+    import scipy.fft
+    from pyoptics import fft as pfft
+    rng = np.random.default_rng(1)
+    x = rng.standard_normal((6, 10))
+    assert np.allclose(pfft.rfft(x, axis=0), np.fft.rfft(x, axis=0))
+    assert np.allclose(pfft.irfft(pfft.rfft(x), n=10), x)
+    assert np.allclose(pfft.rfftn(x), np.fft.rfftn(x))
+    assert np.allclose(pfft.irfftn(pfft.rfftn(x), s=x.shape), x)
+    assert np.allclose(pfft.dct(x, norm="ortho"), scipy.fft.dct(x, norm="ortho"))
+    assert np.allclose(pfft.idct(pfft.dct(x, type=2, axis=0), type=2, axis=0), x)
+    assert np.allclose(pfft.idctn(pfft.dctn(x, norm="ortho"), norm="ortho"), x)

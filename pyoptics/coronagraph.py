@@ -821,7 +821,7 @@ def aberration_screen(x, y, K, exponent=3.0, f0=1.0, rng=None):
         Screen of shape (len(y), len(x)).
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     nx, ny = len(x), len(y)
     dx, dy = x[1] - x[0], y[1] - y[0]
     fx, fy = np.fft.fftfreq(nx, dx), np.fft.fftfreq(ny, dy)

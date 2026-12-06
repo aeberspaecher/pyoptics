@@ -145,18 +145,18 @@ def spectrum(t, A, shift=True):
     t = np.asarray(t, dtype=float)
     dt = t[1] - t[0]
     Om = angular_frequency(t)
-    S = np.fft.ifft(A, axis=-1)*len(t)*dt
+    S = _fft.ifft(A, axis=-1)*len(t)*dt
     if shift:
         return np.fft.fftshift(Om), np.fft.fftshift(S, axes=-1)
     return Om, S
 
 
 def _to_freq(A):
-    return np.fft.ifft(A, axis=-1)
+    return _fft.ifft(A, axis=-1)
 
 
 def _to_time(S):
-    return np.fft.fft(S, axis=-1)
+    return _fft.fft(S, axis=-1)
 
 
 def dispersion_operator(Omega, betas=(), alpha=0.0, beta=None):

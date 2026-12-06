@@ -285,7 +285,7 @@ def incoherent_source_realization(intensity, rng=None, gaussian=False):
         Complex field of the shape of intensity.
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     I = np.asarray(intensity, dtype=float)
     if gaussian:
         noise = (rng.standard_normal(I.shape) + 1j*rng.standard_normal(I.shape))/np.sqrt(2)
@@ -507,12 +507,12 @@ def chaotic_light(n, dt, delta_nu, shape="gaussian", rng=None, size=None):
         Complex field of shape (n,) or (size, n) with <abs(u)**2> = 1.
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     shape_out = (n,) if size is None else (size, n)
     noise = rng.standard_normal(shape_out) + 1j*rng.standard_normal(shape_out)
     f = np.fft.fftfreq(n, dt)
     filt = np.sqrt(line_spectrum(f, delta_nu, shape))
-    u = np.fft.ifft(np.fft.fft(noise, axis=-1)*filt, axis=-1)
+    u = fft.ifft(fft.fft(noise, axis=-1)*filt, axis=-1)
 
     return u/np.sqrt(np.mean(np.abs(u)**2, axis=-1, keepdims=True))
 
@@ -546,7 +546,7 @@ def correlated_chaotic_pair(n, dt, delta_nu, mu, shape="gaussian", rng=None):
         Complex fields of length n.
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     u1, w = chaotic_light(n, dt, delta_nu, shape, rng, size=2)
 
     return u1, np.conj(mu)*u1 + np.sqrt(1 - abs(mu)**2)*w
@@ -555,7 +555,7 @@ def correlated_chaotic_pair(n, dt, delta_nu, mu, shape="gaussian", rng=None):
 def _circular_correlation(a, b, max_lag):
     """<conj(a(t))*b(t + lag)> for lag = 0..max_lag (circular)."""
     n = a.shape[-1]
-    c = np.fft.ifft(np.conj(np.fft.fft(a, axis=-1))*np.fft.fft(b, axis=-1), axis=-1)/n
+    c = fft.ifft(np.conj(fft.fft(a, axis=-1))*fft.fft(b, axis=-1), axis=-1)/n
 
     return c[..., :max_lag + 1]
 

@@ -68,6 +68,7 @@ import scipy.sparse.linalg as spla
 from scipy.interpolate import RectBivariateSpline
 
 from .grin import IndexField
+from . import fft as _fft
 
 
 __all__ = ["cos2_bump", "gaussian_bump", "CarpetCloak", "beam_sources", "angular_spectrum"]
@@ -294,7 +295,7 @@ class CarpetCloak(IndexField):
 
         L = 8*self.a if period is None else period
         xs = (np.arange(n) - n//2)*L/n
-        hk = np.fft.fft(np.fft.ifftshift(self.bump(xs)))/n
+        hk = _fft.fft(np.fft.ifftshift(self.bump(xs)))/n
         k = 2*np.pi*np.fft.fftfreq(n, L/n)
         x, y = np.broadcast_arrays(np.asarray(x, dtype=float), np.asarray(y, dtype=float))
         kk, ck = np.abs(k[1:]), hk[1:]
@@ -410,7 +411,7 @@ def angular_spectrum(u, x, wavelength, n_pad=8, n_bg=1.0):
     u = np.asarray(u)
     hx = x[1] - x[0]
     N = n_pad*len(u)
-    U = np.fft.fftshift(np.fft.fft(u, N))*hx
+    U = np.fft.fftshift(_fft.fft(u, N))*hx
     kx = np.fft.fftshift(2*np.pi*np.fft.fftfreq(N, hx))
     U = U*np.exp(-1j*kx*x[0])
     k = 2*np.pi*n_bg/wavelength

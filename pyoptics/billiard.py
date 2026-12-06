@@ -93,6 +93,7 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 
 from .interfaces import R_s, R_p
+from . import fft as _fft
 
 
 __all__ = ["Billiard", "steady_distribution", "escape_directions", "fresnel_reflectance", "circle_wgm_p",
@@ -144,11 +145,11 @@ class Billiard:
         phi = 2*np.pi*np.arange(n_table)/n_table
         speed = np.hypot(self._r(phi), self._dr(phi))
         # spectral antiderivative of the periodic speed |dX/dphi|
-        F = np.fft.fft(speed)
+        F = _fft.fft(speed)
         kk = np.fft.fftfreq(n_table, 1.0/n_table)
         G = np.zeros_like(F)
         G[kk != 0] = F[kk != 0]/(1j*kk[kk != 0])
-        periodic = np.real(np.fft.ifft(G))
+        periodic = np.real(_fft.ifft(G))
         self.length = float(F[0].real/n_table*2*np.pi)
         periodic = periodic - periodic[0]
         phi_c = np.append(phi, 2*np.pi)

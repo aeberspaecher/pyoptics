@@ -119,6 +119,7 @@ from scipy.special import gamma, j1, kv
 
 from .fft import ifft2
 from .propagators import rayleigh_sommerfeld_I_TF
+from .utils import trapezoid as _trapezoid
 
 
 # 2*(24/5*Gamma(6/5))**(5/6): D(r) = 6.88*(r/r0)**(5/3)
@@ -560,9 +561,9 @@ def layers_from_profile(profile, edges, samples=2000):
     for a, b in zip(edges[:-1], edges[1:]):
         h = np.linspace(a, b, samples)
         c = profile(h)
-        w = np.trapezoid(c, h)
+        w = _trapezoid(c, h)
         cn2_dh.append(w)
-        heights.append(np.trapezoid(c*h, h)/w)
+        heights.append(_trapezoid(c*h, h)/w)
 
     return np.array(heights), np.array(cn2_dh)
 
@@ -683,7 +684,7 @@ def scintillation_index(heights, cn2_dh, wavelength, D=0.0, f_max=None):
         if D > 0:
             a = pi*D*f
             integrand *= (2*j1(a)/a)**2
-        sigma2 += 4*np.trapezoid(integrand, f)
+        sigma2 += 4*_trapezoid(integrand, f)
 
     return sigma2
 

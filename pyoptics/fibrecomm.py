@@ -93,6 +93,7 @@ import numpy as np
 from .fibres import beta2_from_D
 from . import detectors as _det
 from .detectors import Q_E, K_B, q_factor, ber, q_from_ber
+from . import fft as _fft
 
 
 __all__ = ["Q_E", "K_B", "prbs", "nrz", "gaussian_pulse", "gaussian_width", "beta2_from_D",
@@ -139,7 +140,7 @@ def _gaussian_filter_periodic(x, sigma_samples):
     if sigma_samples <= 0:
         return x
     f = np.fft.fftfreq(len(x))
-    return np.real(np.fft.ifft(np.fft.fft(x)*np.exp(-2*(np.pi*f*sigma_samples)**2)))
+    return np.real(_fft.ifft(_fft.fft(x)*np.exp(-2*(np.pi*f*sigma_samples)**2)))
 
 
 def nrz(bits, bit_rate, samples_per_bit=32, p1=1.0, extinction=np.inf, rise_time=None,
@@ -231,7 +232,7 @@ def propagate(t, A, length_km, beta2=0.0, beta3=0.0, alpha_db=0.0):
     H = np.exp(1j*beta2*W**2*length_km/2 + 1j*beta3*W**3*length_km/6)
     gain = 10**(-alpha_db*length_km/20)
     # numpy's ifft has exp(+i W t): the spectrum of exp(i W t) envelopes, see the module docstring
-    return gain*np.fft.fft(np.fft.ifft(A)*H)
+    return gain*_fft.fft(_fft.ifft(A)*H)
 
 
 def photocurrent(P, responsivity=1.0, gain=1.0):
@@ -304,7 +305,7 @@ def detect(t, A, bandwidth_ghz, responsivity=1.0, gain=1.0, k_A=0.7, load_ohm=50
     # Gaussian filter: |H(f)|**2 = exp(-f**2/(2 s_f**2)), 3 dB at f_3dB = s_f sqrt(2 ln 2)
     s_f = bandwidth_ghz*1E-3/np.sqrt(2*np.log(2))   # 1/ps
     I = photocurrent(P, responsivity, gain)
-    Iw = np.real(np.fft.ifft(np.fft.fft(I)*np.exp(-0.25*(np.fft.fftfreq(len(t), dt)/s_f)**2)))
+    Iw = np.real(_fft.ifft(_fft.fft(I)*np.exp(-0.25*(np.fft.fftfreq(len(t), dt)/s_f)**2)))
     if not noise:
         return Iw
     rng = np.random.default_rng(rng)

@@ -77,6 +77,7 @@ interferometry", J. Opt. Soc. Am. 72, 156 (1982).
 """
 
 import numpy as np
+from . import fft as _fft
 
 __all__ = ["TIME_BANDWIDTH", "DECONVOLUTION", "time_grid", "frequencies", "spectrum", "from_spectrum",
            "gaussian_pulse", "sech2_pulse", "add_spectral_phase", "intensity_fwhm", "spectral_fwhm",
@@ -108,13 +109,13 @@ def spectrum(E):
     """Spectral envelope E(w) on `frequencies()`, for the convention
     E(t) = int E(w) exp(-i w t) dw/(2 pi) (up to a constant)."""
 
-    return np.fft.fftshift(np.fft.ifft(np.fft.ifftshift(E)))*len(E)
+    return np.fft.fftshift(_fft.ifft(np.fft.ifftshift(E)))*len(E)
 
 
 def from_spectrum(Ew):
     """Inverse of `spectrum()`."""
 
-    return np.fft.fftshift(np.fft.fft(np.fft.ifftshift(Ew)))/len(Ew)
+    return np.fft.fftshift(_fft.fft(np.fft.ifftshift(Ew)))/len(Ew)
 
 
 def add_spectral_phase(E, t, gdd=0.0, tod=0.0, fod=0.0):
@@ -172,7 +173,7 @@ def intensity_autocorrelation(E, t):
     on the delays tau = t, normalized to 1 at its peak."""
 
     I = np.abs(E)**2
-    A = np.real(np.fft.fftshift(np.fft.ifft(np.abs(np.fft.fft(np.fft.ifftshift(I)))**2)))
+    A = np.real(np.fft.fftshift(_fft.ifft(np.abs(_fft.fft(np.fft.ifftshift(I)))**2)))
     A = np.clip(A, 0, None)
     return A/A.max()
 
@@ -230,7 +231,7 @@ def _frog_field(E, G):
     valid = (idx >= 0) & (idx < n)
     gate = np.where(valid, G[np.clip(idx, 0, n - 1)], 0)
     sig = E[:, None]*gate                         # E(t_i) G(t_i - tau_k), shape (t, tau)
-    return np.fft.fftshift(np.fft.ifft(np.fft.ifftshift(sig, axes=0), axis=0), axes=0)*n
+    return np.fft.fftshift(_fft.ifft(np.fft.ifftshift(sig, axes=0), axis=0), axes=0)*n
 
 
 def _outer_from_signal(sig_t):
@@ -304,7 +305,7 @@ def pcgpa(trace, t, iterations=300, initial=None, rng=None, tol=1e-8):
         if it >= 20 and abs(errors[-21] - err) < 20*tol:
             break
         sig_w = amp*np.exp(1j*np.angle(sig_w))
-        sig_t = np.fft.fftshift(np.fft.fft(np.fft.ifftshift(sig_w, axes=0), axis=0), axes=0)/n
+        sig_t = np.fft.fftshift(_fft.fft(np.fft.ifftshift(sig_w, axes=0), axis=0), axes=0)/n
         O = _outer_from_signal(sig_t)
         # power method for the dominant singular vectors; SHG: gate = pulse
         E1 = O @ (O.conj().T @ E)
@@ -397,11 +398,11 @@ def spider_reconstruct(S, w, delay, shear, calibration=None):
     n = len(w)
     dw = w[1] - w[0]
     tt = np.fft.fftfreq(n, dw/(2*np.pi))         # conjugate time axis
-    F = np.fft.fft(S)
+    F = _fft.fft(S)
     # the cross term E(w) conj(E(w - Omega)) exp(-i w tau) sits at the time
     # -tau in numpy's FFT convention
     window = np.abs(tt + delay) < delay/2
-    side = np.fft.ifft(np.where(window, F, 0))
+    side = _fft.ifft(np.where(window, F, 0))
     dphi = np.unwrap(np.angle(side)) + (w*delay if calibration is None else calibration)
     # concatenate: phi(w) - phi(w - Omega) ~ Omega dphi/dw at w - Omega/2
     phi = np.concatenate(([0.0], np.cumsum(dphi[1:] + dphi[:-1])/2))*dw/shear     # trapezoid rule

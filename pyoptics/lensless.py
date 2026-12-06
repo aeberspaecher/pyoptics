@@ -518,7 +518,7 @@ def scale_psf(psf, factor, order=1):
 def _otf(psf):
     """OTF of a centred PSF, in FFT order."""
 
-    return np.fft.rfft2(np.fft.ifftshift(psf))
+    return _fft.rfft2(np.fft.ifftshift(psf))
 
 
 def _crop_slices(full_shape, crop_shape):
@@ -545,7 +545,7 @@ def convolve_crop(scene, psf, sensor_shape=None):
     picture : array
     """
 
-    picture = np.fft.irfft2(np.fft.rfft2(scene)*_otf(psf), s=np.shape(scene))
+    picture = _fft.irfft2(_fft.rfft2(scene)*_otf(psf), s=np.shape(scene))
     if sensor_shape is not None:
         picture = picture[_crop_slices(np.shape(scene), sensor_shape)]
     return picture
@@ -571,7 +571,7 @@ def wiener_deconvolve(picture, psf, regularization):
 
     psf = np.asarray(psf, dtype=float)
     H = _otf(psf/psf.sum())
-    return np.fft.irfft2(np.fft.rfft2(picture)*np.conj(H)/(np.abs(H)**2 + regularization),
+    return _fft.irfft2(_fft.rfft2(picture)*np.conj(H)/(np.abs(H)**2 + regularization),
                          s=np.shape(psf))
 
 
@@ -663,7 +663,7 @@ def admm_tv_deconvolve(picture, psf, tau, n_iter=300, mu1=None, mu2=None, mu3=No
     if not nonnegative:
         denom = denom + 1e-12
 
-    conv = lambda a, F: np.fft.irfft2(np.fft.rfft2(a)*F, s=shape)
+    conv = lambda a, F: _fft.irfft2(_fft.rfft2(a)*F, s=shape)
     x = np.zeros(shape) if x0 is None else np.array(x0, dtype=float)
     Hx = conv(x, H)
     gx = _grad(x)
@@ -683,7 +683,7 @@ def admm_tv_deconvolve(picture, psf, tau, n_iter=300, mu1=None, mu2=None, mu3=No
         else:
             r = np.zeros(shape)
         r = r + _grad_adj(mu2*u - eta) + conv(mu1*v - xi, np.conj(H))
-        x = np.fft.irfft2(np.fft.rfft2(r)/denom, s=shape)
+        x = _fft.irfft2(_fft.rfft2(r)/denom, s=shape)
         Hx = conv(x, H)
         gx = _grad(x)
         xi += mu1*(Hx - v)

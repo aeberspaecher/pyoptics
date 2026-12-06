@@ -31,7 +31,11 @@ use it to evaluate FT() and inv_FT() on any equidistant grid of output
 frequencies or positions, e.g. a fine grid over a small part of a spectrum.
 
 The FFTs are scipy.fft's (same sign convention and normalization as
-numpy.fft), run with the number of threads in the module variable workers
+numpy.fft): fft(), ifft(), fft2(), ifft2(), fftn(), ifftn(), the real
+transforms rfft(), irfft(), rfft2(), irfft2(), rfftn(), irfftn() and the
+cosine transforms dct(), idct(), dctn(), idctn(). The modules of pyoptics
+use these wrappers rather than numpy.fft or scipy.fft directly. They run
+with the number of threads in the module variable workers
 (default -1: all CPU cores). On multi-core machines they are 2 to 4 times
 faster than numpy.fft for grids of 512**2 and more. Set
 pyoptics.fft.workers = 1 for single threaded transforms, e.g. when running
@@ -84,6 +88,38 @@ def rfft2(x, s=None, axes=(-2, -1), norm=None):
 
 def irfft2(x, s=None, axes=(-2, -1), norm=None):
     return _scipy_fft.irfft2(x, s, axes, norm, workers=workers)
+
+
+def rfft(x, n=None, axis=-1, norm=None):
+    return _scipy_fft.rfft(x, n, axis, norm, workers=workers)
+
+
+def irfft(x, n=None, axis=-1, norm=None):
+    return _scipy_fft.irfft(x, n, axis, norm, workers=workers)
+
+
+def rfftn(x, s=None, axes=None, norm=None):
+    return _scipy_fft.rfftn(x, s, axes, norm, workers=workers)
+
+
+def irfftn(x, s=None, axes=None, norm=None):
+    return _scipy_fft.irfftn(x, s, axes, norm, workers=workers)
+
+
+def dct(x, type=2, n=None, axis=-1, norm=None):
+    return _scipy_fft.dct(x, type, n, axis, norm, workers=workers)
+
+
+def idct(x, type=2, n=None, axis=-1, norm=None):
+    return _scipy_fft.idct(x, type, n, axis, norm, workers=workers)
+
+
+def dctn(x, type=2, s=None, axes=None, norm=None):
+    return _scipy_fft.dctn(x, type, s, axes, norm, workers=workers)
+
+
+def idctn(x, type=2, s=None, axes=None, norm=None):
+    return _scipy_fft.idctn(x, type, s, axes, norm, workers=workers)
 
 
 FT = lambda x: fftshift(fft2(ifftshift(x)))

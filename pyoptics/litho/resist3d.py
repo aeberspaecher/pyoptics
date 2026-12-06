@@ -57,7 +57,7 @@ H.-K. Zhao, "A fast sweeping method for Eikonal equations", Math. Comp. 74,
 """
 
 import numpy as np
-from scipy.fft import dct, fft, idct, ifft, irfft, rfft
+from ..fft import dct, fft, idct, ifft, irfft, rfft
 from scipy.ndimage import label
 from scipy.optimize import brentq
 

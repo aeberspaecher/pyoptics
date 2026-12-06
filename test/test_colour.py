@@ -41,3 +41,9 @@ def test_lab_delta_e_and_adaptation():
     for method in ("bradford", "von_kries"):
         np.testing.assert_allclose(col.adapt(white_A, white_A, white, method=method), white, atol=1e-12)
         np.testing.assert_allclose(col.adapt(0.3*white_A, white_A, white, method=method), 0.3*white, atol=1e-12)
+
+
+def test_adapt_rejects_unknown_method():
+    from pyoptics import colour as col
+    with pytest.raises(ValueError):
+        col.adapt([0.5, 0.5, 0.5], [0.95, 1.0, 1.09], [1.1, 1.0, 0.36], method="cat02")

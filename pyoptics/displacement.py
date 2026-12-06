@@ -190,7 +190,7 @@ def quadrature_signals(phi, offsets=(0.0, 0.0), gain=1.0, quadrature_error=0.0, 
     """
 
     phi = np.asarray(phi, float)
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     I = offsets[0] + np.cos(phi)
     Q = offsets[1] + gain*np.sin(phi + quadrature_error)
     if noise:
@@ -390,7 +390,7 @@ def air_path_noise(length, sigma_T, correlation_length, dn_dT=-0.93e-6, n_sample
         The analytic standard deviation for comparison.
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     dz = correlation_length/20
     N = max(int(np.ceil(length/dz)), 2)
     dz = length/N

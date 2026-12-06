@@ -74,7 +74,7 @@ shape from shading algorithms", IEEE Trans. Pattern Anal. Mach. Intell.
 """
 
 import numpy as np
-from scipy.fft import dctn, idctn
+from .fft import dctn, idctn
 from scipy.interpolate import CubicSpline, RectBivariateSpline
 from scipy.special import logsumexp
 

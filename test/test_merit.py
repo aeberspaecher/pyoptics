@@ -161,6 +161,7 @@ def test_colour_quantities():
     sd = s.seidel()
     assert np.isclose(mf.seidel("W040")(s)[0], sd.W040)
     assert np.isclose(mf.seidel("SI", surfaces=[0])(s)[0], sd.S[0, 0])
+    assert np.isclose(mf.seidel("SI", surfaces=0)(s)[0], sd.S[0, 0])     # one index, as elsewhere
 
 
 def test_coefficient_norm():

@@ -68,7 +68,7 @@ Algorithms, and Software", Wiley (1998).
 """
 
 import numpy as np
-from scipy.fft import dctn, idctn
+from .fft import dctn, idctn
 
 
 TWO_PI = 2*np.pi

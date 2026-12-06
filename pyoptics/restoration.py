@@ -538,7 +538,7 @@ def _otf(psf, shape):
     big[:p, :p] = psf
     big = np.roll(big, (-(p//2), -(p//2)), axis=(0, 1))
 
-    return np.fft.rfft2(big)
+    return _fft.rfft2(big)
 
 
 def wiener(image, psf, nsr, pad=None):
@@ -570,8 +570,8 @@ def wiener(image, psf, nsr, pad=None):
         fy = np.fft.fftfreq(big.shape[0])[:, None]
         fx = np.fft.rfftfreq(big.shape[1])[None, :]
         nsr = nsr(np.hypot(fx, fy))
-    X = np.conj(H)*np.fft.rfft2(big)/(np.abs(H)**2 + nsr)
-    out = np.fft.irfft2(X, s=big.shape)
+    X = np.conj(H)*_fft.rfft2(big)/(np.abs(H)**2 + nsr)
+    out = _fft.irfft2(X, s=big.shape)
 
     return out[pad:pad + image.shape[0], pad:pad + image.shape[1]]
 
@@ -881,12 +881,12 @@ def unrolled_hqs(image, psf, params, levels=3, pad=None):
     px = pad + (-(image.shape[1] + 2*pad)) % q
     big = np.pad(image, ((pad, py), (pad, px)), mode="symmetric")
     H = _otf(psf, big.shape)
-    HY = np.conj(H)*np.fft.rfft2(big)
+    HY = np.conj(H)*_fft.rfft2(big)
     H2 = np.abs(H)**2
     z = big.copy()
     for lr, lt in np.asarray(params):
         rho = 10.0**lr
-        x = np.fft.irfft2((HY + rho*np.fft.rfft2(z))/(H2 + rho), s=big.shape)
+        x = _fft.irfft2((HY + rho*_fft.rfft2(z))/(H2 + rho), s=big.shape)
         z = _haar_denoise(x, 10.0**lt, levels)
 
     return z[pad:pad + image.shape[0], pad:pad + image.shape[1]]

@@ -306,6 +306,8 @@ def adapt(XYZ, white_from, white_to, method="bradford"):
     array (..., 3)
     """
 
+    if method not in ("bradford", "von_kries"):
+        raise ValueError("method is 'bradford' or 'von_kries'.")
     M = BRADFORD if method == "bradford" else VON_KRIES
     gain = (M @ np.asarray(white_to, dtype=float))/(M @ np.asarray(white_from, dtype=float))
     A = np.linalg.inv(M) @ np.diag(gain) @ M

@@ -97,6 +97,8 @@ from scipy.special import wofz
 
 from .fft import czt
 from .radiometry import H, C, K_B
+from . import fft as _fft
+from .utils import trapezoid as _trapezoid
 
 AMU = 1.66053906660e-27  # kg
 
@@ -260,7 +262,7 @@ def absorbance(T):
 def equivalent_width(nu, T):
     """Equivalent width int (1 - T) dnu of an absorption line or band."""
 
-    return np.trapezoid(1 - np.asarray(T, dtype=float), np.asarray(nu, dtype=float))
+    return _trapezoid(1 - np.asarray(T, dtype=float), np.asarray(nu, dtype=float))
 
 
 def linear_molecule_band(nu0, B_lower, B_upper, T, J_max=80, even_only=False,
@@ -425,7 +427,7 @@ def instrument_line_shape(nu, L, kind="boxcar", n=4001):
     x = np.linspace(0, L, n)
     A = apodization(x, L, kind)
     nu = np.asarray(nu, dtype=float)
-    ils = 2*np.trapezoid(A[None, :]*np.cos(2*pi*np.outer(nu.ravel(), x)), x, axis=1)
+    ils = 2*_trapezoid(A[None, :]*np.cos(2*pi*np.outer(nu.ravel(), x)), x, axis=1)
 
     # unit area, as A(0) = 1 for all windows
     return ils.reshape(nu.shape)
@@ -539,7 +541,7 @@ def fts_spectrum(x, I, kind="boxcar", n_fft=None):
     # put x = 0 first (wrap the negative path differences to the end):
     buf[:m - i0] = y[i0:]
     buf[n_fft - i0:] = y[:i0]
-    S = np.fft.rfft(buf).real*h
+    S = _fft.rfft(buf).real*h
     nu = np.fft.rfftfreq(n_fft, h)
 
     return nu, 2*S
@@ -587,10 +589,10 @@ def mertz_spectrum(x, I, L_phase, kind="norton_beer_medium", n_fft=None):
         return buf
 
     short = np.abs(x) <= L_phase
-    S_short = np.fft.rfft(wrap(np.where(short, I*apodization(x, L_phase, "triangle"), 0.0)))
+    S_short = _fft.rfft(wrap(np.where(short, I*apodization(x, L_phase, "triangle"), 0.0)))
     phase = np.unwrap(np.angle(S_short))
     ramp = np.clip((x + L_phase)/(2*L_phase), 0.0, 1.0)
-    S_full = np.fft.rfft(wrap(I*ramp*apodization(x, L, kind)))
+    S_full = _fft.rfft(wrap(I*ramp*apodization(x, L, kind)))
     S = (S_full*np.exp(-1j*phase)).real*h
     nu = np.fft.rfftfreq(n_fft, h)
 

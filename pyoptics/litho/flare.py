@@ -63,6 +63,7 @@ on CD control as a result of mask density changes", Proc. SPIE 4688,
 
 import numpy as np
 from scipy.integrate import quad
+from .. import fft as _fft
 
 
 def tis(sigma, wavelength, n=None, cos_theta=1.0):
@@ -264,7 +265,7 @@ class Flare:
         D = np.zeros(shape)
         D[:N_y, :N_x] = density
         K = self.kernel(dx, shape)
-        out = np.fft.irfft2(np.fft.rfft2(D)*np.fft.rfft2(K), s=shape)
+        out = _fft.irfft2(_fft.rfft2(D)*_fft.rfft2(K), s=shape)
 
         return out[:N_y, :N_x]
 

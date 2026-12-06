@@ -141,6 +141,7 @@ from scipy.optimize import brentq
 from scipy.special import lambertw, wrightomega
 
 from . import abcd
+from . import fft as _fft
 
 
 __all__ = ["H", "C0", "Q_E", "GAIN_MEDIA", "photon_energy", "lorentzian", "gaussian_line",
@@ -762,7 +763,7 @@ def master_equation(t, A0, round_trips, g0, E_sat, dnu_g, loss, modulation=None,
     for k in range(round_trips):
         E = np.sum(np.abs(A)**2)*dt
         g = g0/(1 + E/E_sat)
-        A = np.fft.ifft(np.fft.fft(A)*np.exp(g*filt - loss)*disp)
+        A = _fft.ifft(_fft.fft(A)*np.exp(g*filt - loss)*disp)
         P = np.abs(A)**2
         expo = -tmod + 1j*spm*P
         if q_of is not None:
