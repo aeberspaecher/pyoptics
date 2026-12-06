@@ -361,3 +361,182 @@ def stops_and_pupils(ax, title=None):
           fontsize=8, va="top")
     ax.axhline(0, color="0.6", lw=0.6, ls="-.")
     _finish(ax, (z_obj - 0.4, zi + 0.6), (-2.3, 2.3), title)
+
+
+def rib_waveguide(ax, title=None):
+    """Sketch of a rib waveguide and the effective index method (notebook
+    727, slab waveguides), not to scale.
+
+    Left: the cross section, a film of index n_f on a substrate n_s under a
+    cover n_c, thickness H under the rib of width W and T beside it. Middle:
+    first step, the vertical slabs under the rib and beside it, solved as
+    three-layer slabs, give the effective indices N_I and N_II. Right:
+    second step, a horizontal slab of width W and index N_I between
+    claddings N_II gives the effective index of the rib.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    film, sub, cov = "#9ec3e6", "#e8e2d0", "#fbfbfb"
+    W, H, T = 1.2, 0.7, 0.3
+
+    def box(x0, y0, w, h, fc, **kw):
+        ax.add_patch(mp.Rectangle((x0, y0), w, h, facecolor=fc, edgecolor=EDGE, lw=0.8, **kw))
+
+    # cross section
+    box(-2.0, -1.0, 4.0, 1.0, sub)
+    box(-2.0, 0.0, 4.0, T, film)
+    box(-W/2, T, W, H - T, film)
+    label(ax, 0.0, -0.5, "substrate n_s", fontsize=8)
+    label(ax, 1.3, 0.15, "n_f", fontsize=8)
+    label(ax, 1.35, 1.05, "cover n_c", fontsize=8)
+    arrow(ax, -W/2, H + 0.15, W/2, H + 0.15, color="0.3", style="<|-|>")
+    label(ax, 0.0, H + 0.32, "W", fontsize=8)
+    arrow(ax, -0.85, 0.0, -0.85, H, color="0.3", style="<|-|>")
+    label(ax, -1.0, H/2, "H", fontsize=8, ha="right")
+    arrow(ax, 1.75, 0.0, 1.75, T, color="0.3", style="<|-|>")
+    label(ax, 1.9, T/2, "T", fontsize=8, ha="left")
+    for xx in (-W/2, W/2):
+        ax.plot([xx, xx], [-1.0, 1.4], color=STRAY, lw=0.8, ls=":")
+    label(ax, -1.4, 0.9, "II", fontsize=9, color=STRAY)
+    label(ax, 0.0, 0.5, "I", fontsize=9, color=STRAY)
+    label(ax, 1.4, 0.9, "II", fontsize=9, color=STRAY)
+    # step 1: vertical slabs
+    x1 = 3.2
+    for dx, h, name in ((0.0, H, "N_I"), (1.2, T, "N_II")):
+        box(x1 + dx, -1.0, 0.6, 1.0, sub)
+        box(x1 + dx, 0.0, 0.6, h, film)
+        box(x1 + dx, h, 0.6, 1.3 - h, cov)
+        label(ax, x1 + dx + 0.3, -1.25, name, fontsize=9, color=IMAGING)
+    label(ax, x1 + 0.9, 1.6, "1. vertical slabs", fontsize=9)
+    arrow(ax, 2.25, 0.2, 2.95, 0.2, color="0.4")
+    arrow(ax, 5.1, 0.0, 5.7, 0.0, color="0.4")
+    # step 2: horizontal slab
+    x2 = 5.9
+    box(x2, -0.3, 0.9, 0.6, "#cfe2f3")
+    box(x2 + 0.9, -0.3, W, 0.6, film)
+    box(x2 + 0.9 + W, -0.3, 0.9, 0.6, "#cfe2f3")
+    label(ax, x2 + 0.45, 0.0, "N_II", fontsize=8)
+    label(ax, x2 + 0.9 + W/2, 0.0, "N_I", fontsize=8)
+    label(ax, x2 + 1.35 + W, 0.0, "N_II", fontsize=8)
+    label(ax, x2 + 0.9 + W/2, 1.6, "2. horizontal slab of width W", fontsize=9)
+    label(ax, x2 + 0.9 + W/2, -0.65, "→ effective index of the rib", fontsize=8, va="top", color=IMAGING)
+    _finish(ax, (-2.2, x2 + 3.2), (-1.5, 1.9), title)
+
+
+def mie_geometry(ax, title=None):
+    """Sketch of scattering by a sphere (notebook 234, Mie scattering), not
+    to scale.
+
+    A plane wave travels to the right onto a sphere of radius a; the
+    scattered wave leaves in the direction theta from the forward
+    direction, in the scattering plane (the plane of incident and scattered
+    directions). S1 is the amplitude for light polarized perpendicular to
+    that plane, S2 for light polarized in it.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    for y in np.linspace(-0.9, 0.9, 7):
+        arrow(ax, -3.0, y, -1.6, y, color=ILLUMINATION)
+    for xw in (-2.6, -2.2, -1.8):
+        ax.plot([xw, xw], [-1.05, 1.05], color=ILLUMINATION, lw=0.6, alpha=0.5)
+    label(ax, -2.3, 1.3, "plane wave, λ", fontsize=9, color=ILLUMINATION)
+    ax.add_patch(mp.Circle((0, 0), 0.6, facecolor=GLASS, edgecolor=EDGE, lw=1.2))
+    ax.plot([0, 0.6*np.cos(np.radians(-35))], [0, 0.6*np.sin(np.radians(-35))], color="0.3", lw=0.8)
+    label(ax, 0.32, -0.12, "a", fontsize=9)
+    label(ax, 0.0, -0.85, "n_sphere in n_medium", fontsize=8)
+    ax.plot([0, 2.6], [0, 0], color="0.6", lw=0.8, ls="--")
+    th = np.radians(40)
+    arrow(ax, 0.65*np.cos(th), 0.65*np.sin(th), 2.4*np.cos(th), 2.4*np.sin(th), color=IMAGING)
+    t = np.linspace(0, th, 50)
+    ax.plot(1.2*np.cos(t), 1.2*np.sin(t), color=IMAGING, lw=0.8)
+    label(ax, 1.38, 0.42, "θ", fontsize=10, color=IMAGING)
+    # polarizations at the end of the scattered ray
+    xe, ye = 2.6*np.cos(th), 2.6*np.sin(th)
+    d = np.array([-np.sin(th), np.cos(th)])*0.35
+    arrow(ax, xe - d[0], ye - d[1], xe + d[0], ye + d[1], color=STRAY, style="<|-|>")
+    label(ax, xe + 0.55, ye + 0.25, "S2: in the\nscattering plane", fontsize=8, color=STRAY, ha="left")
+    ax.add_patch(mp.Circle((xe, ye), 0.07, facecolor="white", edgecolor="#5aa469", lw=1.2))
+    ax.plot([xe], [ye], ".", color="#5aa469", ms=3)
+    label(ax, xe + 0.55, ye - 0.35, "S1: perpendicular\n(out of the page)", fontsize=8, color="#5aa469", ha="left")
+    # backscattering and forward
+    arrow(ax, -0.65, 0.0, -1.3, -0.45, color=IMAGING, style="-|>")
+    label(ax, -1.25, -0.75, "θ = 180°: back", fontsize=8, color=IMAGING)
+    label(ax, 2.75, -0.15, "θ = 0: forward", fontsize=8, color="0.4", ha="left")
+    _finish(ax, (-3.2, 4.6), (-1.4, 2.4), title)
+
+
+def _spherical_element(ax, z0, t, c1, c2, h, color=GLASS, edgecolor=EDGE, zorder=3):
+    """Element between two spherical surfaces of curvatures c1 and c2, front
+    vertex at z0, centre thickness t, semi-diameter h."""
+
+    mp = _patches()
+    y = np.linspace(-h, h, 61)
+
+    def sag(c):
+        return c*y**2/(1 + np.sqrt(1 - (c*y)**2))
+
+    pts = np.r_[np.c_[z0 + sag(c1), y], np.c_[z0 + t + sag(c2)[::-1], y[::-1]]]
+    ax.add_patch(mp.Polygon(pts, closed=True, facecolor=color, edgecolor=edgecolor, lw=1.1, zorder=zorder))
+
+
+def achromat_doublet(ax, title=None):
+    """Sketch of a singlet and a cemented achromat (notebook 439, designing
+    an achromat by hand), not to scale.
+
+    Left: a positive singlet bends blue light more than red, so the blue
+    focus lies closer to the lens (longitudinal colour, f/V). Right: a
+    cemented doublet of a positive crown (high Abbe number) and a weaker
+    negative flint (low Abbe number); the flint cancels the colour of the
+    crown, F (blue) and C (red) share one focus, and only a small secondary
+    spectrum remains (the g line, violet, focuses a little behind it).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    blue, red, violet = "#2a7ab9", "#d6604d", "#8e5ba8"
+    # singlet
+    lens(ax, 0.0, 1.1, thickness=0.35)
+    for color, zf in ((blue, 3.0), (red, 3.6)):
+        for y in (0.85, -0.85):
+            ax.plot([-1.6, 0.0, zf + 0.5], [y, y, y - (zf + 0.5)*y/zf], color=color, lw=1.2)
+    ax.plot([3.0, 3.6], [-0.6, -0.6], color="0.3", lw=0.8)
+    for z in (3.0, 3.6):
+        ax.plot([z, z], [-0.68, -0.52], color="0.3", lw=0.8)
+    label(ax, 3.3, -0.85, "f/V", fontsize=9)
+    label(ax, 3.0, 0.25, "F", fontsize=9, color=blue)
+    label(ax, 3.6, 0.25, "C", fontsize=9, color=red)
+    label(ax, 0.0, -1.45, "singlet: blue focuses short", fontsize=9)
+    # doublet: crown (equiconvex) and flint (plano-concave-ish) cemented
+    z0 = 6.5
+    c = 0.35
+    _spherical_element(ax, z0, 0.75, c, -c, 1.1)
+    _spherical_element(ax, z0 + 0.75, 0.2, -c, -0.03, 1.1, color="#e6d3ec", edgecolor="#6b4a80")
+    label(ax, z0 + 0.2, 1.35, "crown\nhigh V, φ₁ > 0", fontsize=8, va="bottom")
+    label(ax, z0 + 1.6, 1.35, "flint\nlow V, φ₂ < 0", fontsize=8, va="bottom", color="#6b4a80")
+    zf = 3.4
+    zb = z0 + 0.95
+    zg = zf + 0.5
+    for y in (0.85, -0.85):
+        ax.plot([z0 - 1.6, z0 + 0.4, zb + zf + 0.5], [y, y, y - (zf + 0.5)*y/zf], color=blue, lw=1.6)
+        ax.plot([z0 - 1.6, z0 + 0.4, zb + zf + 0.5], [y, y, y - (zf + 0.5)*y/zf], color=red, lw=1.0, ls=(0, (4, 3)))
+        ax.plot([z0 - 1.6, z0 + 0.4, zb + zg + 0.4], [y + 0.04*np.sign(y), y + 0.04*np.sign(y),
+                y - (zg + 0.4)*y/zg], color=violet, lw=0.9)
+    label(ax, zb + zf - 0.1, -0.35, "F = C", fontsize=9)
+    label(ax, zb + zg, 0.3, "g", fontsize=9, color=violet)
+    label(ax, z0 + 0.3, -1.45, "cemented achromat: F and C meet,\nsecondary spectrum remains", fontsize=9,
+          va="top")
+    ax.axhline(0, color="0.6", lw=0.6, ls="-.")
+    _finish(ax, (-1.8, z0 + 5.2), (-2.0, 2.0), title)
