@@ -118,6 +118,7 @@ Imaging and ray tracing
    pyoptics.achromats
    pyoptics.sms
    pyoptics.lens_optimization
+   pyoptics.merit
    pyoptics.ray_derivatives
    pyoptics.lens_landscape
    pyoptics.off_axis

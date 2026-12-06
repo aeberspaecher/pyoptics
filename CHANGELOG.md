@@ -42,6 +42,21 @@ here, with the module and the notebook (number and name) that shows it.
   waveguide, the directional coupler from supermodes and coupled modes,
   and the effective index method for a silicon rib against a 2D mode
   solver; sketch `sketch.rib_waveguide()`
+* New module `merit`: composable merit function operands. A `Quantity`
+  (focal shift, lateral colour, chief ray angle, telecentric slope,
+  distortion, centre, edge and sampled thicknesses, stop air space, real
+  NA, angles of incidence, longitudinal aberration, OSC, real ray data on
+  any surface, asphere departure and slope, diameter to thickness,
+  tolerance sensitivity and as-built performance, ...) becomes an
+  operand (`target()`) or a constraint (`equal()`, `at_least()`, ...)
+  and composes with arithmetic, its Jacobian along; the operands of
+  `phone_lens` delegate to it, and notebooks 117 (ultrashort pulses), 404
+  (glass catalogues), 405 (Delano diagrams), 413 (Monte Carlo
+  tolerancing), 422 (hybrid diffractive lenses), 430 (phone camera lens
+  with Forbes Q polynomials), 437 (fisheye lenses), 438 (SMS microscope
+  objective), 601 (radiometry of images) and 843 (six-mirror EUV
+  projector) use it instead of inline code; notebook 410 (lens
+  optimization) gets a section "Merit function operands"
 * `lens_optimization`: solves by rule as in Zemax and CODE V, `solve_for()`
   of any quantity with any variable, `solve_marginal_height()`,
   `solve_chief_height()`, `solve_marginal_angle()`, `solve_chief_angle()`,
