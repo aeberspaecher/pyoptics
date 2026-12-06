@@ -393,6 +393,20 @@ Setup sketches for the other example notebooks:
   and two-photon microscopy).
 - ice_crystal_paths(): the 60° and 90° prisms of a hexagonal ice crystal
   with rays at minimum deviation (notebook 907, ice crystal halos).
+- oscillator_models(): a bound electron on a spring, free electrons
+  between collisions and a causal response (notebook 002, optical
+  constants and Kramers-Kronig).
+- aperture_diffraction(): a screen with an aperture, the quantities of the
+  diffraction integrals and the regimes along the axis (notebook 106,
+  diffraction integrals compared).
+- grating_orders(): grating orders and a blazed grating (notebook 107,
+  diffraction gratings).
+- two_beam_setups(): Young's double slit and a Michelson interferometer
+  (notebook 121, two-beam interference).
+- four_f_system(): the 4f system with a Fourier filter (notebook 307, 4f
+  systems and spatial filtering).
+- stops_and_pupils(): a two-lens system with its stop, pupils and field
+  stop (notebook 408, stops, pupils and vignetting).
 
 text_scale() is a context manager that enlarges the labels of a sketch,
 for wide layouts that are shown scaled down.
@@ -479,7 +493,7 @@ __all__ = ["lens", "stop", "plane", "prism", "mirror", "detector", "point_source
            "hybrid_lens_layout", "litho_stochastics_layout", "mask_making_layout", "mode_decomposition",
            "multimode_fibre", "led_behind_collimator", "young_broadband", "fox_li_unfolded",
            "aperture_selection", "thermal_lens_resonator", "unstable_resonator", "eyepiece_layout",
-           "binocular_layout", "text_scale", "image_placement", "energetic_telecentricity", "edge_library_mask", "carpet_cloak_map", "pancake_states", "twisted_beam", "tolerance_chain", "unrolled_solver", "stage_metrology", "dbo_target", "surface_scatter_geometry", "light_sheet_layout", "ice_crystal_paths"]
+           "binocular_layout", "text_scale", "image_placement", "energetic_telecentricity", "edge_library_mask", "carpet_cloak_map", "pancake_states", "twisted_beam", "tolerance_chain", "unrolled_solver", "stage_metrology", "dbo_target", "surface_scatter_geometry", "light_sheet_layout", "ice_crystal_paths", "oscillator_models", "aperture_diffraction", "grating_orders", "two_beam_setups", "four_f_system", "stops_and_pupils"]
 
 from ._primitives import (
     GLASS,
@@ -863,6 +877,15 @@ from ._concepts import (
     surface_scatter_geometry,
     light_sheet_layout,
     ice_crystal_paths,
+)
+
+from ._basics import (
+    oscillator_models,
+    aperture_diffraction,
+    grating_orders,
+    two_beam_setups,
+    four_f_system,
+    stops_and_pupils,
 )
 
 
