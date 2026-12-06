@@ -533,9 +533,8 @@ class Linearization:
                                        np.atleast_1d(np.asarray(py, float)))
         px_, py_ = px_.ravel(), py_.ravel()
         P, d, opl, fxy, pp = [], [], [], [], []
-        for fl in fields:
-            fl = tuple(fl) if np.ndim(fl) else fl
-            r = S.rays(fl, px_, py_, aim=aim)
+        fields = [tuple(fl) if np.ndim(fl) else fl for fl in fields]
+        for fl, r in zip(fields, S._rays_fields(fields, px_, py_, aim=aim)):
             P.append(np.reshape(r.points, (-1, 3)))
             d.append(np.reshape(r.directions, (-1, 3)))
             opl.append(np.reshape(r.opl, -1))

@@ -1345,7 +1345,7 @@ def diameter_to_thickness(surfaces, rims=None, margin=1.0):
 
 # --- tolerance sensitivity ------------------------------------------------------------
 
-def _linear_model(system, tolerances, performance, compensators, step):
+def _linear_model(system, tolerances, performance, compensators, step, jac="2-point"):
     """`tolerancing.LinearModel` of the system (compensated), the sigmas of
     the tolerances and the number of blocks (fields) of the performance."""
 
@@ -1356,12 +1356,12 @@ def _linear_model(system, tolerances, performance, compensators, step):
     # one linear model (2 (tolerances + compensators) + 1 traces)
     cache = system.__dict__.setdefault("_operand_cache", {})
     key = ("linear model", id(tolerances), id(performance), tuple(id(c) for c in compensators),
-           float(step))
+           float(step), jac)
     state = system._state_key()
     hit = cache.get(key)
     if hit is not None and hit[0] == state:
         return hit[1]
-    ta = ToleranceAnalysis(system, tolerances, performance, compensators)
+    ta = ToleranceAnalysis(system, tolerances, performance, compensators, jac=jac)
     lm = ta.linear_model(step)
     sigma = np.array([t.sigma for t in ta.tolerances])
     cache[key] = (state, (lm, sigma, len(ta.blocks)))
@@ -1370,7 +1370,7 @@ def _linear_model(system, tolerances, performance, compensators, step):
 
 
 def tolerance_sensitivity(tolerances, performance, compensators=(), per_tolerance=False,
-                          step=0.5):
+                          step=0.5, jac="2-point"):
     """Expected degradation of the built lens by its tolerances, to
     desensitize a design while it is optimized (as-built optimization, in
     the spirit of CODE V's SAB and Zemax's TOLR operands).
@@ -1398,15 +1398,24 @@ def tolerance_sensitivity(tolerances, performance, compensators=(), per_toleranc
     per_tolerance : bool, optional
     step : number, optional
         Difference step as a fraction of the limits.
+    jac : {"2-point", "analytic"}, optional
+        How the performance is linearized in the tolerances and the
+        compensators (`tolerancing.ToleranceAnalysis`): "analytic" is one
+        differential ray trace instead of 2 (tolerances + compensators)
+        traces, 10 to 20 times faster with many tolerances (the phone lens
+        with 42 tolerances: 2.2 s to 0.1 s), and the tangent at the
+        nominal lens instead of a secant over +-step*limit (it stays
+        finite where a step of the differences loses rays).
 
     Returns
     -------
     Quantity
         In the unit of the performance (length or waves). Each evaluation
         traces the performance 2 (tolerances + compensators) + 1 times
-        (shared with `as_built()` and the per_tolerance form of the same
-        tolerances, performance and compensators on the same system); no
-        analytic Jacobian.
+        (with jac="analytic" once plus one differential trace), shared
+        with `as_built()` and the per_tolerance form of the same
+        tolerances, performance and compensators on the same system. The
+        quantity itself has no analytic Jacobian in an optimization.
 
     Notes
     -----
@@ -1417,14 +1426,14 @@ def tolerance_sensitivity(tolerances, performance, compensators=(), per_toleranc
     """
 
     def f(system):
-        lm, sigma, F = _linear_model(system, tolerances, performance, compensators, step)
+        lm, sigma, F = _linear_model(system, tolerances, performance, compensators, step, jac)
         c = sigma*np.linalg.norm(lm.B, axis=0)/np.sqrt(F)
         return c if per_tolerance else np.sqrt(np.sum(c**2))
 
     return Quantity(f, name="tolerance sensitivity")
 
 
-def as_built(tolerances, performance, compensators=(), step=0.5):
+def as_built(tolerances, performance, compensators=(), step=0.5, jac="2-point"):
     """Expected RMS over the fields of the performance of the built lens,
     ``sqrt(LinearModel.mean_square())``: the compensated nominal and the
     tolerance part (see `tolerance_sensitivity()`) in one number, e.g. the
@@ -1436,6 +1445,8 @@ def as_built(tolerances, performance, compensators=(), step=0.5):
     performance : tolerancing.SpotErrors or tolerancing.WavefrontErrors
     compensators : sequence of lens_optimization.Variable, optional
     step : number, optional
+    jac : {"2-point", "analytic"}, optional
+        See `tolerance_sensitivity()`.
 
     Returns
     -------
@@ -1443,7 +1454,7 @@ def as_built(tolerances, performance, compensators=(), step=0.5):
     """
 
     def f(system):
-        lm = _linear_model(system, tolerances, performance, compensators, step)[0]
+        lm = _linear_model(system, tolerances, performance, compensators, step, jac)[0]
         return np.sqrt(lm.mean_square())
 
     return Quantity(f, name="as built")
