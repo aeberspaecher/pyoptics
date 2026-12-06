@@ -99,12 +99,13 @@
     },
     {
      "title": "FDFD and nanophotonics",
-     "intro": "Maxwell's equations one frequency at a time (`fdfd`): resonances, microcavities and a carpet cloak.",
+     "intro": "Maxwell's equations one frequency at a time (`fdfd`): resonances, microcavities and a carpet cloak; scattering by spheres (Mie theory).",
      "notebooks": [
       "230_fdfd_basics",
       "231_fdfd_limacon_microcavity",
       "232_phase_space_husimi_chaos",
-      "233_carpet_cloak"
+      "233_carpet_cloak",
+      "234_mie_scattering"
      ]
     }
    ]
@@ -149,7 +150,7 @@
    "chapters": [
     {
      "title": "Ray tracing basics",
-     "intro": "Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Herschel conditions, telecentricity, glasses, Delano diagrams, polarization ray tracing, GRIN media, and stops, pupils and vignetting.",
+     "intro": "Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Herschel conditions, telecentricity, glasses, Delano diagrams, polarization ray tracing, GRIN media, stops, pupils and vignetting, and the microscope to first order.",
      "notebooks": [
       "400_ray_tracing_opd",
       "401_seidel_caldwell_lens",
@@ -159,7 +160,8 @@
       "405_litho_delano_lens_design",
       "406_polarization_raytrace",
       "407_grin_optics",
-      "408_stops_pupils_vignetting"
+      "408_stops_pupils_vignetting",
+      "409_microscope_first_order"
      ]
     },
     {
@@ -185,7 +187,7 @@
     },
     {
      "title": "Lens systems",
-     "intro": "Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses, off-axis mirror systems, a fisheye lens and a microscope objective built point by point with the SMS method.",
+     "intro": "Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses, off-axis mirror systems, a fisheye lens and a microscope objective built point by point with the SMS method, and a cemented achromat designed by hand.",
      "notebooks": [
       "430_phone_camera_lens_forbes_q",
       "431_zoom_lenses",
@@ -195,7 +197,8 @@
       "435_progressive_lenses",
       "436_off_axis_mirrors_nodal_aberrations",
       "437_fisheye_lenses",
-      "438_sms_microscope_objective"
+      "438_sms_microscope_objective",
+      "439_achromat_by_hand"
      ]
     },
     {
@@ -344,7 +347,7 @@
     },
     {
      "title": "Fibre optics",
-     "intro": "Light guided in glass fibres and the basics of sending bits through them.",
+     "intro": "Light guided in glass fibres and planar waveguides, and the basics of sending bits through them.",
      "notebooks": [
       "720_fibre_rays_step_graded",
       "721_fibre_modes",
@@ -352,7 +355,8 @@
       "723_fibre_pulse_broadening",
       "724_fibre_bragg_gratings",
       "725_fibre_link",
-      "726_fibre_spm_solitons"
+      "726_fibre_spm_solitons",
+      "727_slab_waveguides"
      ]
     },
     {

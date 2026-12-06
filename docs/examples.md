@@ -126,14 +126,15 @@ Full-wave solutions of Maxwell's equations on the Yee grid in the time domain (`
 - {doc}`224 FDTD devices <notebooks/224_fdtd_devices>`
 - {doc}`225 3D FDTD and nanojet <notebooks/225_fdtd_3d_nanojet>`
 
-### FDFD and nanophotonics (230–233)
+### FDFD and nanophotonics (230–234)
 
-Maxwell's equations one frequency at a time (`fdfd`): resonances, microcavities and a carpet cloak.
+Maxwell's equations one frequency at a time (`fdfd`): resonances, microcavities and a carpet cloak; scattering by spheres (Mie theory).
 
 - {doc}`230 FDFD basics <notebooks/230_fdfd_basics>`
 - {doc}`231 Limaçon microcavity <notebooks/231_fdfd_limacon_microcavity>`
 - {doc}`232 Husimi functions and ray chaos <notebooks/232_phase_space_husimi_chaos>`
 - {doc}`233 Carpet cloak <notebooks/233_carpet_cloak>`
+- {doc}`234 Mie scattering <notebooks/234_mie_scattering>`
 
 ```{toctree}
 :hidden:
@@ -158,6 +159,7 @@ notebooks/230_fdfd_basics
 notebooks/231_fdfd_limacon_microcavity
 notebooks/232_phase_space_husimi_chaos
 notebooks/233_carpet_cloak
+notebooks/234_mie_scattering
 ```
 
 ## 3xx Imaging and microscopy
@@ -212,9 +214,9 @@ notebooks/315_light_sheet_two_photon
 
 Sequential ray tracing and aberration theory, optimization and tolerancing, aspheres and diffractive surfaces, complete lens systems, stray light, and the bridge between rays and waves.
 
-### Ray tracing basics (400–408)
+### Ray tracing basics (400–409)
 
-Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Herschel conditions, telecentricity, glasses, Delano diagrams, polarization ray tracing, GRIN media, and stops, pupils and vignetting.
+Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Herschel conditions, telecentricity, glasses, Delano diagrams, polarization ray tracing, GRIN media, stops, pupils and vignetting, and the microscope to first order.
 
 - {doc}`400 Ray tracing to OPD <notebooks/400_ray_tracing_opd>`
 - {doc}`401 Seidel aberrations <notebooks/401_seidel_caldwell_lens>`
@@ -225,6 +227,7 @@ Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Hersch
 - {doc}`406 Polarization ray tracing <notebooks/406_polarization_raytrace>`
 - {doc}`407 GRIN optics <notebooks/407_grin_optics>`
 - {doc}`408 Stops, pupils and vignetting <notebooks/408_stops_pupils_vignetting>`
+- {doc}`409 The microscope to first order <notebooks/409_microscope_first_order>`
 
 ### Optimization and tolerancing (410–415)
 
@@ -245,9 +248,9 @@ Forbes Q polynomials, Fresnel lenses and diffractive surfaces.
 - {doc}`421 Fresnel lenses <notebooks/421_fresnel_lenses>`
 - {doc}`422 Hybrid diffractive lenses <notebooks/422_hybrid_diffractive_lenses>`
 
-### Lens systems (430–438)
+### Lens systems (430–439)
 
-Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses, off-axis mirror systems, a fisheye lens and a microscope objective built point by point with the SMS method.
+Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses, off-axis mirror systems, a fisheye lens and a microscope objective built point by point with the SMS method, and a cemented achromat designed by hand.
 
 - {doc}`430 Phone camera lens with Forbes Q polynomials <notebooks/430_phone_camera_lens_forbes_q>`
 - {doc}`431 Zoom lenses <notebooks/431_zoom_lenses>`
@@ -258,6 +261,7 @@ Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, sc
 - {doc}`436 Off-axis mirrors and nodal aberrations <notebooks/436_off_axis_mirrors_nodal_aberrations>`
 - {doc}`437 Fisheye lenses <notebooks/437_fisheye_lenses>`
 - {doc}`438 SMS microscope objective <notebooks/438_sms_microscope_objective>`
+- {doc}`439 Designing an achromat by hand <notebooks/439_achromat_by_hand>`
 
 ### Stray light (440–442)
 
@@ -299,6 +303,7 @@ notebooks/405_litho_delano_lens_design
 notebooks/406_polarization_raytrace
 notebooks/407_grin_optics
 notebooks/408_stops_pupils_vignetting
+notebooks/409_microscope_first_order
 notebooks/410_lens_optimization
 notebooks/411_multiconfig_optimization
 notebooks/412_global_optimization_saddle_points
@@ -317,6 +322,7 @@ notebooks/435_progressive_lenses
 notebooks/436_off_axis_mirrors_nodal_aberrations
 notebooks/437_fisheye_lenses
 notebooks/438_sms_microscope_objective
+notebooks/439_achromat_by_hand
 notebooks/440_non_sequential_ray_tracing
 notebooks/441_stray_light_caldwell_lens
 notebooks/442_surface_scatter_bsdf
@@ -478,9 +484,9 @@ Second harmonic generation, parametric amplification and the Kerr effect.
 - {doc}`711 Parametric amplification and OPOs <notebooks/711_parametric_amplification_opo>`
 - {doc}`712 Kerr effect and self-focusing <notebooks/712_kerr_effect_self_focusing>`
 
-### Fibre optics (720–726)
+### Fibre optics (720–727)
 
-Light guided in glass fibres and the basics of sending bits through them.
+Light guided in glass fibres and planar waveguides, and the basics of sending bits through them.
 
 - {doc}`720 Light in a fibre <notebooks/720_fibre_rays_step_graded>`
 - {doc}`721 Fibre modes <notebooks/721_fibre_modes>`
@@ -489,6 +495,7 @@ Light guided in glass fibres and the basics of sending bits through them.
 - {doc}`724 Fibre Bragg gratings <notebooks/724_fibre_bragg_gratings>`
 - {doc}`725 Fibre link <notebooks/725_fibre_link>`
 - {doc}`726 SPM and solitons in fibres <notebooks/726_fibre_spm_solitons>`
+- {doc}`727 Slab waveguides <notebooks/727_slab_waveguides>`
 
 ### Detectors (730)
 
@@ -514,6 +521,7 @@ notebooks/723_fibre_pulse_broadening
 notebooks/724_fibre_bragg_gratings
 notebooks/725_fibre_link
 notebooks/726_fibre_spm_solitons
+notebooks/727_slab_waveguides
 notebooks/730_detectors_photon_statistics
 ```
 

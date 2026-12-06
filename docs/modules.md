@@ -418,6 +418,31 @@ been around; the tier says what to build on.
   into the pupil, the vignetting factor (circle overlap, checked by
   tracing rays) and the field limits (notebook 408, stops, pupils and
   vignetting)
+- `slab_waveguides`: new, tested: planar waveguides. Guided modes of the
+  asymmetric slab from the transverse resonance (TE and TM), Kogelnik's
+  normalized b-V curves and cutoffs, mode fields, confinement factor and
+  effective thickness, multilayer slabs by the transfer matrix (slot
+  waveguide), the directional coupler from supermodes and from coupled
+  mode theory, and the effective index method for rib waveguides checked
+  against a 2D finite-difference solver (notebook 727, slab waveguides)
+- `mie`: new, tested: scattering by a sphere. Efficiencies for
+  extinction, scattering, absorption and backscattering, the asymmetry
+  parameter, electric and magnetic multipole contributions, the Rayleigh
+  limit and anomalous diffraction, phase function and degree of
+  polarization, Henyey-Greenstein, and the Fröhlich condition of small
+  metal spheres (notebook 234, Mie scattering)
+- `microscope_optics`: new, tested: the light microscope to first order.
+  Magnifier and compound magnification, infinity-corrected objectives and
+  tube lenses, back aperture, exit pupil and field of view, resolution
+  criteria, depth of field, useful magnification, Nyquist sampling with a
+  camera, image brightness, and a paraxial layout for `stops` (notebook
+  409, the microscope to first order)
+- `achromats`: new, tested: the cemented achromat by hand. Power split
+  of a thin achromat, curvatures from the shape factor, third-order
+  spherical aberration and coma of the thin doublet as functions of the
+  bending (checked against `raytrace`), the aplanatic shapes and a table
+  of glass pairs with their secondary spectrum (notebook 439, designing an
+  achromat by hand)
 - `unwrap`: 2D phase unwrapping, tested: least squares unwrapping with a
   DCT Poisson solver (Ghiglia-Romero), weighted least squares with
   modulation or amplitude weights and masks (conjugate gradients

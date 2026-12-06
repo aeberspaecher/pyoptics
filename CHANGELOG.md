@@ -5,6 +5,26 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `achromats` and notebook 439 (designing an achromat by
+  hand): the colour of a singlet and the glass maps, the power split and
+  the secondary spectrum of achromats and an apochromatic pair, the
+  bending of a cemented N-BK7/N-F2 doublet with its Fraunhofer and second
+  solution, the choice of the flint, and the thickened lens corrected with
+  real rays; sketch `sketch.achromat_doublet()`
+* New module `microscope_optics` and notebook 409 (the microscope to first
+  order): magnifier and compound microscope, the paraxial layout with its
+  pupils and field stop, a table of standard objectives, useful and empty
+  magnification, camera sampling, depth of field and brightness
+* New module `mie` and notebook 234 (Mie scattering): efficiencies against
+  the size parameter, the Rayleigh limit and the extinction paradox,
+  anomalous diffraction, multipoles and the Kerker condition, phase
+  functions and Henyey-Greenstein, polarization and the plasmon of gold
+  spheres; sketch `sketch.mie_geometry()`
+* New module `slab_waveguides` and notebook 727 (slab waveguides): the
+  transverse resonance, b-V curves, mode fields and confinement, the slot
+  waveguide, the directional coupler from supermodes and coupled modes,
+  and the effective index method for a silicon rib against a 2D mode
+  solver; sketch `sketch.rib_waveguide()`
 * `lens_optimization`: solves by rule as in Zemax and CODE V, `solve_for()`
   of any quantity with any variable, `solve_marginal_height()`,
   `solve_chief_height()`, `solve_marginal_angle()`, `solve_chief_angle()`,
