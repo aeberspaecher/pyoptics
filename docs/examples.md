@@ -48,9 +48,9 @@ Scalar and vectorial propagation of fields between planes, onto tilted planes an
 - {doc}`106 Diffraction integrals compared <notebooks/106_diffraction_integrals_compared>`
 - {doc}`107 Diffraction gratings <notebooks/107_diffraction_gratings>`
 
-### Beams and modes (110–117)
+### Beams and modes (110–118)
 
-Gaussian and structured beams, ABCD matrices and resonators, beam quality, mode decompositions and ultrashort pulses.
+Gaussian and structured beams, ABCD matrices and resonators, beam quality, mode decompositions, ultrashort pulses and how to measure them.
 
 - {doc}`110 Gaussian beams <notebooks/110_gaussian_beams>`
 - {doc}`111 ABCD matrices <notebooks/111_abcd_matrices>`
@@ -60,6 +60,7 @@ Gaussian and structured beams, ABCD matrices and resonators, beam quality, mode 
 - {doc}`115 Bessel and Airy beams <notebooks/115_bessel_airy_self_healing>`
 - {doc}`116 Optical vortices <notebooks/116_optical_vortices>`
 - {doc}`117 Ultrashort pulses <notebooks/117_ultrashort_pulses_lenses>`
+- {doc}`118 Measuring ultrashort pulses <notebooks/118_measuring_ultrashort_pulses>`
 
 ### Coherence (120–121)
 
@@ -88,6 +89,7 @@ notebooks/114_ince_gaussian_beams
 notebooks/115_bessel_airy_self_healing
 notebooks/116_optical_vortices
 notebooks/117_ultrashort_pulses_lenses
+notebooks/118_measuring_ultrashort_pulses
 notebooks/120_coherence_stellar_interferometry
 notebooks/121_two_beam_interference
 ```
@@ -126,15 +128,16 @@ Full-wave solutions of Maxwell's equations on the Yee grid in the time domain (`
 - {doc}`224 FDTD devices <notebooks/224_fdtd_devices>`
 - {doc}`225 3D FDTD and nanojet <notebooks/225_fdtd_3d_nanojet>`
 
-### FDFD and nanophotonics (230–234)
+### FDFD and nanophotonics (230–235)
 
-Maxwell's equations one frequency at a time (`fdfd`): resonances, microcavities and a carpet cloak; scattering by spheres (Mie theory).
+Maxwell's equations one frequency at a time (`fdfd`): resonances, microcavities and a carpet cloak; scattering by spheres (Mie theory); metasurface lenses from a library of nanopillars.
 
 - {doc}`230 FDFD basics <notebooks/230_fdfd_basics>`
 - {doc}`231 Limaçon microcavity <notebooks/231_fdfd_limacon_microcavity>`
 - {doc}`232 Husimi functions and ray chaos <notebooks/232_phase_space_husimi_chaos>`
 - {doc}`233 Carpet cloak <notebooks/233_carpet_cloak>`
 - {doc}`234 Mie scattering <notebooks/234_mie_scattering>`
+- {doc}`235 Metasurface lenses <notebooks/235_metasurface_lenses>`
 
 ```{toctree}
 :hidden:
@@ -160,6 +163,7 @@ notebooks/231_fdfd_limacon_microcavity
 notebooks/232_phase_space_husimi_chaos
 notebooks/233_carpet_cloak
 notebooks/234_mie_scattering
+notebooks/235_metasurface_lenses
 ```
 
 ## 3xx Imaging and microscopy
@@ -179,9 +183,9 @@ Abbe's diffraction orders and the pupil, PSF, MTF and Strehl ratio, Zernike and 
 - {doc}`306 Image restoration and PSF deconvolution <notebooks/306_image_restoration_deconvolution>`
 - {doc}`307 4f systems and spatial filtering <notebooks/307_4f_spatial_filtering>`
 
-### Microscopy (310–315)
+### Microscopy (310–316)
 
-Contrast methods, confocal and super-resolution microscopy, Fourier ptychography and optical traps.
+Contrast methods, fluorescence, confocal and super-resolution microscopy, Fourier ptychography and optical traps.
 
 - {doc}`310 Phase contrast and DIC <notebooks/310_phase_contrast_dic>`
 - {doc}`311 Confocal microscopy <notebooks/311_confocal_microscopy>`
@@ -189,6 +193,7 @@ Contrast methods, confocal and super-resolution microscopy, Fourier ptychography
 - {doc}`313 Super-resolution microscopy <notebooks/313_super_resolution_microscopy>`
 - {doc}`314 Optical tweezers <notebooks/314_optical_tweezers>`
 - {doc}`315 Light-sheet and two-photon microscopy <notebooks/315_light_sheet_two_photon>`
+- {doc}`316 Fluorescence microscopy <notebooks/316_fluorescence_microscopy>`
 
 ```{toctree}
 :hidden:
@@ -208,6 +213,7 @@ notebooks/312_fourier_ptychography
 notebooks/313_super_resolution_microscopy
 notebooks/314_optical_tweezers
 notebooks/315_light_sheet_two_photon
+notebooks/316_fluorescence_microscopy
 ```
 
 ## 4xx Ray tracing and lens design
@@ -415,9 +421,9 @@ notebooks/536_lensless_coded_aperture_imaging
 
 Watts and lumens, étendue and the design of illumination optics; the optics of cameras and photography.
 
-### Radiometry and illumination (600–608)
+### Radiometry and illumination (600–609)
 
-Radiometry and photometry, étendue, nonimaging concentrators, Köhler illumination, homogenizers, speckle, LEDs and freeform beam shaping.
+Radiometry and photometry, étendue, nonimaging concentrators, Köhler illumination, homogenizers, speckle, LEDs, freeform beam shaping and colour.
 
 - {doc}`600 Radiometry and photometry <notebooks/600_radiometry_photometry>`
 - {doc}`601 Radiometry of images <notebooks/601_radiometry_of_images>`
@@ -428,6 +434,7 @@ Radiometry and photometry, étendue, nonimaging concentrators, Köhler illuminat
 - {doc}`606 Speckle reduction <notebooks/606_speckle_reduction>`
 - {doc}`607 LED optics <notebooks/607_led_optics_monte_carlo>`
 - {doc}`608 Freeform beam shaping <notebooks/608_freeform_beam_shaping>`
+- {doc}`609 Colour and colorimetry <notebooks/609_colour_colorimetry>`
 
 ### Cameras and photography (610–616)
 
@@ -454,6 +461,7 @@ notebooks/605_homogenizers
 notebooks/606_speckle_reduction
 notebooks/607_led_optics_monte_carlo
 notebooks/608_freeform_beam_shaping
+notebooks/609_colour_colorimetry
 notebooks/610_sensor
 notebooks/611_bokeh
 notebooks/612_sunstars
@@ -467,14 +475,15 @@ notebooks/616_light_field_camera
 
 How lasers work, light that changes the medium it travels in, light guided in fibres, the detectors at the end of the line, and light as photons: correlations, multiphoton interference and quantum key distribution.
 
-### Lasers (700–703)
+### Lasers (700–704)
 
-Gain, threshold and modes, Q-switching and mode-locking, laser diodes.
+Gain, threshold and modes, Q-switching and mode-locking, laser diodes and frequency combs.
 
 - {doc}`700 Laser fundamentals <notebooks/700_laser_fundamentals>`
 - {doc}`701 Laser resonator modes <notebooks/701_laser_resonator_modes>`
 - {doc}`702 Q-switching and mode-locking <notebooks/702_q_switching_mode_locking>`
 - {doc}`703 Laser diodes <notebooks/703_laser_diodes>`
+- {doc}`704 Frequency combs <notebooks/704_frequency_combs>`
 
 ### Nonlinear optics (710–712)
 
@@ -519,6 +528,7 @@ notebooks/700_laser_fundamentals
 notebooks/701_laser_resonator_modes
 notebooks/702_q_switching_mode_locking
 notebooks/703_laser_diodes
+notebooks/704_frequency_combs
 notebooks/710_second_harmonic_generation
 notebooks/711_parametric_amplification_opo
 notebooks/712_kerr_effect_self_focusing

@@ -423,6 +423,14 @@ Setup sketches for the other example notebooks:
   multiphoton interference).
 - bb84_setup(): a BB84 link with polarization encoding, a fibre and
   Bob's passive basis choice (notebook 742, quantum key distribution).
+- pulse_measurement_setups(): a noncollinear SHG autocorrelator or FROG
+  and a SPIDER setup (notebook 118, measuring ultrashort pulses).
+- metalens_pillars(): a nanopillar unit cell and a metalens in cross
+  section (notebook 235, metasurface lenses).
+- fluorescence_basics(): a Jablonski diagram and the epi-fluorescence
+  filter cube (notebook 316, fluorescence microscopy).
+- frequency_comb_f2f(): the comb of modes n f_rep + f_ceo and the f-2f
+  beat (notebook 704, frequency combs).
 
 text_scale() is a context manager that enlarges the labels of a sketch,
 for wide layouts that are shown scaled down.
@@ -511,7 +519,9 @@ __all__ = ["lens", "stop", "plane", "prism", "mirror", "detector", "point_source
            "aperture_selection", "thermal_lens_resonator", "unstable_resonator", "eyepiece_layout",
            "binocular_layout", "text_scale", "image_placement", "energetic_telecentricity", "edge_library_mask", "carpet_cloak_map", "pancake_states", "twisted_beam", "tolerance_chain", "unrolled_solver", "stage_metrology", "dbo_target", "surface_scatter_geometry", "light_sheet_layout", "ice_crystal_paths", "oscillator_models", "aperture_diffraction", "grating_orders", "two_beam_setups", "four_f_system", "stops_and_pupils",
            "rib_waveguide", "mie_geometry", "achromat_doublet", "hbt_and_homodyne",
-           "multiphoton_interference", "bb84_setup"]
+           "multiphoton_interference", "bb84_setup",
+           "pulse_measurement_setups", "metalens_pillars",
+           "fluorescence_basics", "frequency_comb_f2f"]
 
 from ._primitives import (
     GLASS,
@@ -911,6 +921,10 @@ from ._basics import (
     hbt_and_homodyne,
     multiphoton_interference,
     bb84_setup,
+    pulse_measurement_setups,
+    metalens_pillars,
+    fluorescence_basics,
+    frequency_comb_f2f,
 )
 
 

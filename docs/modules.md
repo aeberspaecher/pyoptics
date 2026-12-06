@@ -217,7 +217,10 @@ been around; the tier says what to build on.
   knife-edge rule, Couder zone readings, Ronchi band periods and ripple
   contrast (notebook 511, Schlieren and knife-edge)
 - `colour`: new, tested: CIE 1931 colour matching functions (analytic fit
-  of Wyman, Sloan and Shirley), XYZ and sRGB of spectra, black body spectra
+  of Wyman, Sloan and Shirley), XYZ and sRGB of spectra, black body spectra;
+  chromaticity x, y and u', v', the Planckian locus, correlated colour
+  temperature and Duv, CIELAB and Delta E*ab, Bradford and von Kries
+  chromatic adaptation (notebook 609, colour and colorimetry)
 - `glasses`: optical glass catalogues of SCHOTT, OHARA, HOYA, CDGM, SUMITA
   and HIKARI (about 1600 glasses with the vendors' Sellmeier and power
   series formulas, from the refractiveindex.info database, CC0), tested:
@@ -1539,6 +1542,35 @@ been around; the tier says what to build on.
   decoys (GLLP), with infinite decoys and with the vacuum + weak decoy
   bounds, and the CHSH value of entangled pairs (notebook 742, quantum key
   distribution)
+- `pulse_measurement`: new, tested: measuring ultrashort pulses. Gaussian
+  and sech² pulses with spectral phase, time-bandwidth products and the
+  deconvolution factors of the intensity autocorrelation, the
+  interferometric autocorrelation (8:1), SHG FROG traces and their
+  retrieval with PCGPA (with the trivial ambiguities removed by
+  `align_pulse()`), and SPIDER interferograms with Takeda's Fourier filter
+  and concatenation; checked against the closed forms, the ±GDD ambiguity
+  of SHG FROG and exact GDD and TOD (notebook 118, measuring ultrashort
+  pulses)
+- `metalens`: new, tested: metasurface lenses. The hyperbolic lens phase
+  and its sampling limit, unit cell libraries of square dielectric pillars
+  by 2D RCWA (`litho.rcwa2d`), assignment of pillars to the lens phase
+  (local periodic approximation), phase quantization and the sinc² law of
+  multilevel lenses, encircled power and the 1/λ focal length; checked
+  against equal optical paths, Fresnel transmission of a bare interface
+  and sinc²(1/N) for quantized lenses (notebook 235, metasurface lenses)
+- `fluorescence`: new, tested: fluorescence microscopy. Model dye spectra
+  and interference filters, absorption cross sections, excitation and
+  saturation of a two-level emitter, photons before bleaching, collection
+  efficiency of an objective, pixel SNR with read and excess noise, and
+  widefield images of several planes with defocused PSFs; checked against
+  the saturation and collection formulas, the Airy zero and power
+  conservation (notebook 316, fluorescence microscopy)
+- `frequency_combs`: new, tested: optical frequency combs. The comb
+  equation, carrier-envelope phase slip from dispersion, synthetic pulse
+  trains, the beat notes of f-2f self-referencing, mode number and sign of
+  a beat for absolute frequency measurement, the fixed point of the comb
+  and the n² scaling of phase noise; checked against the comb spectrum of
+  a pulse train and the f-2f identity (notebook 704, frequency combs)
 - `wpm`: wave propagation method for inhomogeneous, also
   absorbing media, 2D and y-invariant 1D fields, multi-step driver; direct
   O(N^2) sum (multithreaded numba kernel, NumPy without numba) or the fast "levels" variant (one FFT pair per distinct

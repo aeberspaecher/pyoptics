@@ -37,7 +37,7 @@
     },
     {
      "title": "Beams and modes",
-     "intro": "Gaussian and structured beams, ABCD matrices and resonators, beam quality, mode decompositions and ultrashort pulses.",
+     "intro": "Gaussian and structured beams, ABCD matrices and resonators, beam quality, mode decompositions, ultrashort pulses and how to measure them.",
      "notebooks": [
       "110_gaussian_beams",
       "111_abcd_matrices",
@@ -46,7 +46,8 @@
       "114_ince_gaussian_beams",
       "115_bessel_airy_self_healing",
       "116_optical_vortices",
-      "117_ultrashort_pulses_lenses"
+      "117_ultrashort_pulses_lenses",
+      "118_measuring_ultrashort_pulses"
      ]
     },
     {
@@ -99,13 +100,14 @@
     },
     {
      "title": "FDFD and nanophotonics",
-     "intro": "Maxwell's equations one frequency at a time (`fdfd`): resonances, microcavities and a carpet cloak; scattering by spheres (Mie theory).",
+     "intro": "Maxwell's equations one frequency at a time (`fdfd`): resonances, microcavities and a carpet cloak; scattering by spheres (Mie theory); metasurface lenses from a library of nanopillars.",
      "notebooks": [
       "230_fdfd_basics",
       "231_fdfd_limacon_microcavity",
       "232_phase_space_husimi_chaos",
       "233_carpet_cloak",
-      "234_mie_scattering"
+      "234_mie_scattering",
+      "235_metasurface_lenses"
      ]
     }
    ]
@@ -131,14 +133,15 @@
     },
     {
      "title": "Microscopy",
-     "intro": "Contrast methods, confocal and super-resolution microscopy, Fourier ptychography and optical traps.",
+     "intro": "Contrast methods, fluorescence, confocal and super-resolution microscopy, Fourier ptychography and optical traps.",
      "notebooks": [
       "310_phase_contrast_dic",
       "311_confocal_microscopy",
       "312_fourier_ptychography",
       "313_super_resolution_microscopy",
       "314_optical_tweezers",
-      "315_light_sheet_two_photon"
+      "315_light_sheet_two_photon",
+      "316_fluorescence_microscopy"
      ]
     }
    ]
@@ -293,7 +296,7 @@
    "chapters": [
     {
      "title": "Radiometry and illumination",
-     "intro": "Radiometry and photometry, étendue, nonimaging concentrators, Köhler illumination, homogenizers, speckle, LEDs and freeform beam shaping.",
+     "intro": "Radiometry and photometry, étendue, nonimaging concentrators, Köhler illumination, homogenizers, speckle, LEDs, freeform beam shaping and colour.",
      "notebooks": [
       "600_radiometry_photometry",
       "601_radiometry_of_images",
@@ -303,7 +306,8 @@
       "605_homogenizers",
       "606_speckle_reduction",
       "607_led_optics_monte_carlo",
-      "608_freeform_beam_shaping"
+      "608_freeform_beam_shaping",
+      "609_colour_colorimetry"
      ]
     },
     {
@@ -328,12 +332,13 @@
    "chapters": [
     {
      "title": "Lasers",
-     "intro": "Gain, threshold and modes, Q-switching and mode-locking, laser diodes.",
+     "intro": "Gain, threshold and modes, Q-switching and mode-locking, laser diodes and frequency combs.",
      "notebooks": [
       "700_laser_fundamentals",
       "701_laser_resonator_modes",
       "702_q_switching_mode_locking",
-      "703_laser_diodes"
+      "703_laser_diodes",
+      "704_frequency_combs"
      ]
     },
     {
