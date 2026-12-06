@@ -540,3 +540,213 @@ def achromat_doublet(ax, title=None):
           va="top")
     ax.axhline(0, color="0.6", lw=0.6, ls="-.")
     _finish(ax, (-1.8, z0 + 5.2), (-2.0, 2.0), title)
+
+
+def _box(ax, z, y, w, h, text, fontsize=8, color="0.93"):
+    mp = _patches()
+    ax.add_patch(mp.FancyBboxPatch((z - w/2, y - h/2), w, h, boxstyle="round,pad=0.04", facecolor=color,
+                                   edgecolor="0.4", lw=0.9, zorder=4))
+    label(ax, z, y, text, fontsize=fontsize, zorder=5)
+
+
+def hbt_and_homodyne(ax, title=None):
+    """Sketch of the two measurements of quantum light (notebook 740,
+    antibunching and squeezed light), not to scale.
+
+    Left: Hanbury Brown and Twiss. The light of a single emitter is split
+    by a 50:50 beam splitter onto two single-photon detectors; a time
+    tagger histograms the delays tau between their clicks, which is
+    proportional to g2(tau) and shows a dip at tau = 0 for a single emitter.
+    Right: balanced homodyne detection. The signal and a strong local
+    oscillator of phase theta meet at a 50:50 beam splitter; the difference
+    of the two photocurrents is proportional to the quadrature X_theta of
+    the signal, and its noise shows the squeezing.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    from ._primitives import point_source
+
+    mp = _patches()
+    # HBT
+    point_source(ax, -2.6, 0.0, color=STRAY, size=110)
+    label(ax, -2.6, -0.35, "single\nemitter", fontsize=8, va="top")
+    ax.plot([-2.4, 0.0], [0, 0], color=STRAY, lw=1.3)
+    beam_splitter(ax, 0.0, 0.0, 0.7, orientation="\\")
+    ax.plot([0.0, 1.6], [0, 0], color=STRAY, lw=1.3)
+    ax.plot([0.0, 0.0], [0, -1.4], color=STRAY, lw=1.3)
+    ax.add_patch(mp.Rectangle((1.6, -0.25), 0.25, 0.5, facecolor="0.35", zorder=4))
+    ax.add_patch(mp.Rectangle((-0.25, -1.65), 0.5, 0.25, facecolor="0.35", zorder=4))
+    label(ax, 1.72, 0.45, "SPAD A", fontsize=8)
+    label(ax, -0.55, -1.53, "SPAD B", fontsize=8, ha="right")
+    ax.plot([1.85, 2.6, 2.6], [0, 0, -0.95], color="0.4", lw=0.8)
+    ax.plot([0.25, 2.1], [-1.53, -1.53], color="0.4", lw=0.8)
+    _box(ax, 2.6, -1.45, 1.4, 0.75, "time tagger:\nhistogram of\nt_B − t_A", fontsize=7)
+    tt = np.linspace(-1, 1, 200)
+    gg = 1 - np.exp(-np.abs(tt)/0.18)
+    ax.plot(1.9 + 0.7*(tt + 1), -2.6 + 0.55*gg, color=IMAGING, lw=1.3)
+    ax.plot([1.9, 3.3], [-2.6, -2.6], color="0.5", lw=0.6)
+    label(ax, 2.6, -2.85, "g2(τ): dip at τ = 0", fontsize=8, color=IMAGING, va="top")
+    label(ax, 0.0, 1.5, "Hanbury Brown and Twiss", fontsize=9)
+
+    # homodyne
+    x0 = 7.6
+    ax.plot([x0 - 2.6, x0], [0, 0], color=STRAY, lw=1.6)
+    label(ax, x0 - 2.6, 0.25, "signal\n(squeezed)", fontsize=8, va="bottom", ha="left")
+    ax.plot([x0, x0], [1.9, 0], color=ILLUMINATION, lw=3.0)
+    label(ax, x0 + 0.15, 1.75, "local oscillator,\nphase θ", fontsize=8, ha="left")
+    beam_splitter(ax, x0, 0.0, 0.7, orientation="\\")
+    ax.plot([x0, x0 + 1.5], [0, 0], color="#e07a3a", lw=2.0)
+    ax.plot([x0, x0], [0, -1.4], color="#e07a3a", lw=2.0)
+    ax.add_patch(mp.Rectangle((x0 + 1.5, -0.25), 0.25, 0.5, facecolor="0.35", zorder=4))
+    ax.add_patch(mp.Rectangle((x0 - 0.25, -1.65), 0.5, 0.25, facecolor="0.35", zorder=4))
+    label(ax, x0 + 1.62, 0.45, "PD 1", fontsize=8)
+    label(ax, x0 - 0.4, -1.53, "PD 2", fontsize=8, ha="right")
+    ax.plot([x0 + 1.75, x0 + 2.5, x0 + 2.5], [0, 0, -1.1], color="0.4", lw=0.8)
+    ax.plot([x0 + 0.25, x0 + 2.0], [-1.53, -1.53], color="0.4", lw=0.8)
+    ax.add_patch(mp.Circle((x0 + 2.5, -1.53), 0.38, facecolor="white", edgecolor="0.4", lw=0.9, zorder=4))
+    label(ax, x0 + 2.5, -1.53, "−", fontsize=12, zorder=5)
+    arrow(ax, x0 + 2.5, -1.92, x0 + 2.5, -2.4)
+    label(ax, x0 + 2.5, -2.55, "i₁ − i₂ ∝ X_θ:\nnoise below shot noise", fontsize=8, va="top")
+    label(ax, x0, 2.55, "balanced homodyne detection", fontsize=9)
+    _finish(ax, (-3.3, x0 + 4.0), (-3.4, 3.0), title)
+
+
+def multiphoton_interference(ax, title=None):
+    """Sketch of two- and three-photon interference (notebook 741,
+    multiphoton interference), not to scale.
+
+    Left: two photons meet at a 50:50 beam splitter. For a coincidence both
+    must be transmitted (amplitude t**2 = 1/2) or both reflected
+    ((i r)**2 = -1/2); the two amplitudes cancel if the photons are
+    identical, and both leave together (Hong-Ou-Mandel). Right: three
+    photons in a multiport of three modes (a mesh of beam splitters and
+    phase shifters), counted at the outputs; the amplitudes are
+    permanents of the 3 x 3 unitary.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    c1, c2 = STRAY, IMAGING
+    # HOM: two small panels with the two paths
+    for k, (lab, amp) in enumerate((("both transmitted", "t·t = +1/2"), ("both reflected", "(ir)·(ir) = −1/2"))):
+        z0 = 3.2*k
+        beam_splitter(ax, z0, 0.0, 0.8, orientation="/")
+        ax.plot([z0 - 1.2, z0], [0, 0], color=c1, lw=1.4)
+        ax.plot([z0, z0], [-1.2, 0], color=c2, lw=1.4)
+        if k == 0:
+            ax.plot([z0, z0 + 1.2], [0, 0], color=c1, lw=1.4)
+            ax.plot([z0, z0], [0, 1.2], color=c2, lw=1.4)
+        else:
+            ax.plot([z0, z0], [0, 1.2], color=c1, lw=1.4)
+            ax.plot([z0, z0 + 1.2], [0, 0], color=c2, lw=1.4)
+        ax.scatter([z0 - 1.0, z0], [0, -1.0], s=40, color=[c1, c2], zorder=6)
+        ax.add_patch(mp.Rectangle((z0 + 1.2, -0.2), 0.2, 0.4, facecolor="0.35", zorder=4))
+        ax.add_patch(mp.Rectangle((z0 - 0.2, 1.2), 0.4, 0.2, facecolor="0.35", zorder=4))
+        label(ax, z0, -1.55, f"{lab}\n{amp}", fontsize=8, va="top")
+    label(ax, 1.6, 0.0, "+", fontsize=16)
+    label(ax, 1.6, 2.0, "coincidence amplitude: the two paths cancel", fontsize=9)
+
+    # multiport
+    x0, w, ys = 7.2, 3.0, (0.9, 0.0, -0.9)
+    ax.add_patch(mp.FancyBboxPatch((x0, -1.3), w, 2.6, boxstyle="round,pad=0.05", facecolor="#eef3f8",
+                                   edgecolor="0.5", lw=0.9))
+    for y, c in zip(ys, (STRAY, IMAGING, "#5aa469")):
+        ax.plot([x0 - 1.0, x0], [y, y], color=c, lw=1.4)
+        ax.scatter([x0 - 0.8], [y], s=40, color=c, zorder=6)
+        ax.plot([x0 + w, x0 + w + 0.8], [y, y], color="0.4", lw=1.2)
+        ax.add_patch(mp.Rectangle((x0 + w + 0.8, y - 0.17), 0.2, 0.34, facecolor="0.35", zorder=4))
+    # mesh of couplers
+    for zc, pair in ((x0 + 0.6, (0, 1)), (x0 + 1.5, (1, 2)), (x0 + 2.4, (0, 1))):
+        ya, yb = ys[pair[0]], ys[pair[1]]
+        ax.plot([zc - 0.35, zc + 0.35], [ya, yb], color="0.45", lw=1.0)
+        ax.plot([zc - 0.35, zc + 0.35], [yb, ya], color="0.45", lw=1.0)
+    for y in ys:
+        ax.plot([x0, x0 + w], [y, y], color="0.75", lw=0.6, zorder=1)
+    label(ax, x0 + w/2, -1.6, "multiport U (m = 3)", fontsize=8, va="top")
+    label(ax, x0 + w + 1.0, -1.6, "photon\ncounters", fontsize=8, va="top")
+    label(ax, x0 + w/2, 2.0, "three photons: amplitudes are permanents", fontsize=9)
+    _finish(ax, (-1.6, x0 + w + 1.6), (-2.5, 2.4), title)
+
+
+def bb84_setup(ax, title=None):
+    """Sketch of a BB84 link with polarization encoding (notebook 742,
+    quantum key distribution), not to scale.
+
+    Alice attenuates a pulsed laser to well below one photon per pulse and
+    sets each pulse to one of four polarizations, H or V (rectilinear
+    basis) or D or A (diagonal basis). The pulses travel through a fibre,
+    where an eavesdropper may tap them. Bob chooses the basis passively
+    with a 50:50 beam splitter: one arm analyses H/V with a polarizing beam
+    splitter, the other D/A behind a half-wave plate at 22.5 degrees; four
+    single-photon detectors register the bits.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    mp = _patches()
+    beam = STRAY
+    # Alice
+    ax.add_patch(mp.FancyBboxPatch((-0.2, -1.1), 4.4, 2.2, boxstyle="round,pad=0.05", facecolor="#f6f1e8",
+                                   edgecolor="0.6", lw=0.8))
+    label(ax, 2.0, 1.35, "Alice", fontsize=10)
+    _box(ax, 0.5, 0.0, 0.8, 0.5, "laser", fontsize=8)
+    _box(ax, 1.75, 0.0, 0.9, 0.5, "attenuator\nμ ≈ 0.5", fontsize=7)
+    _box(ax, 3.3, 0.0, 1.0, 0.5, "polarization\nmodulator", fontsize=7)
+    for z0, z1 in ((0.9, 1.3), (2.2, 2.8)):
+        ax.plot([z0, z1], [0, 0], color=beam, lw=1.2)
+    # the four states
+    for k, (ang, txt) in enumerate(((0, "H"), (90, "V"), (45, "D"), (135, "A"))):
+        zc, yc = 0.6 + 0.9*k, -0.7
+        d = 0.18*np.array([np.cos(np.radians(ang)), np.sin(np.radians(ang))])
+        arrow(ax, zc - d[0], yc - d[1], zc + d[0], yc + d[1], color="0.25", style="<|-|>")
+        label(ax, zc + 0.3, yc, txt, fontsize=8)
+    # fibre and Eve
+    zf = np.linspace(4.2, 8.0, 200)
+    ax.plot(zf, 0.08*np.sin(2*np.pi*(zf - 4.2)/0.6), color=beam, lw=1.2)
+    label(ax, 6.1, 0.35, "fibre, 0.2 dB/km", fontsize=8)
+    ax.plot([6.1, 6.1], [-0.1, -0.9], color="0.3", lw=0.9, ls="--")
+    _box(ax, 6.1, -1.2, 0.9, 0.45, "Eve?", fontsize=8, color="#f4dede")
+    # Bob
+    zb = 8.2
+    ax.add_patch(mp.FancyBboxPatch((zb - 0.1, -2.5), 4.6, 3.9, boxstyle="round,pad=0.05", facecolor="#eaf1f7",
+                                   edgecolor="0.6", lw=0.8))
+    label(ax, zb + 2.2, 1.65, "Bob", fontsize=10)
+    ax.plot([8.0, zb + 0.6], [0, 0], color=beam, lw=1.2)
+    beam_splitter(ax, zb + 0.6, 0.0, 0.5, orientation="\\")
+    label(ax, zb + 0.6, 0.45, "50:50:\nbasis", fontsize=7, va="bottom")
+    # arm 1: H/V
+    ax.plot([zb + 0.6, zb + 2.4], [0, 0], color=beam, lw=1.2)
+    ax.add_patch(mp.Rectangle((zb + 2.2, -0.2), 0.4, 0.4, facecolor="#9fc5e0", edgecolor="0.4", zorder=4))
+    ax.plot([zb + 2.2, zb + 2.6], [-0.2, 0.2], color="0.4", lw=0.8, zorder=5)
+    label(ax, zb + 2.4, -0.35, "PBS", fontsize=7, va="top")
+    ax.plot([zb + 2.6, zb + 3.6], [0, 0], color=beam, lw=1.0)
+    ax.plot([zb + 2.4, zb + 2.4], [0.2, 0.9], color=beam, lw=1.0)
+    ax.add_patch(mp.Rectangle((zb + 3.6, -0.15), 0.2, 0.3, facecolor="0.35", zorder=4))
+    ax.add_patch(mp.Rectangle((zb + 2.25, 0.9), 0.3, 0.2, facecolor="0.35", zorder=4))
+    label(ax, zb + 3.95, 0.0, "H", fontsize=8, ha="left")
+    label(ax, zb + 2.75, 1.0, "V", fontsize=8, ha="left")
+    # arm 2: D/A
+    ax.plot([zb + 0.6, zb + 0.6], [0, -1.6], color=beam, lw=1.2)
+    ax.add_patch(mp.Rectangle((zb + 0.4, -0.95), 0.4, 0.08, facecolor="#c9b3d9", edgecolor="0.4", zorder=4))
+    label(ax, zb + 0.95, -0.9, "λ/2 at 22.5°", fontsize=7, ha="left")
+    ax.add_patch(mp.Rectangle((zb + 0.4, -1.8), 0.4, 0.4, facecolor="#9fc5e0", edgecolor="0.4", zorder=4))
+    ax.plot([zb + 0.4, zb + 0.8], [-1.8, -1.4], color="0.4", lw=0.8, zorder=5)
+    ax.plot([zb + 0.8, zb + 1.8], [-1.6, -1.6], color=beam, lw=1.0)
+    ax.plot([zb + 0.6, zb + 0.6], [-1.8, -2.2], color=beam, lw=1.0)
+    ax.add_patch(mp.Rectangle((zb + 1.8, -1.75), 0.2, 0.3, facecolor="0.35", zorder=4))
+    ax.add_patch(mp.Rectangle((zb + 0.45, -2.4), 0.3, 0.2, facecolor="0.35", zorder=4))
+    label(ax, zb + 2.15, -1.6, "D", fontsize=8, ha="left")
+    label(ax, zb + 0.95, -2.3, "A", fontsize=8, ha="left")
+    label(ax, 6.1, -2.3, "public channel: bases, error correction,\nprivacy amplification", fontsize=8)
+    _finish(ax, (-0.6, zb + 4.8), (-2.8, 2.0), title)

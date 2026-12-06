@@ -324,7 +324,7 @@
   {
    "number": "7",
    "title": "Lasers, nonlinear optics, fibres and detectors",
-   "intro": "How lasers work, light that changes the medium it travels in, light guided in fibres, and the detectors at the end of the line.",
+   "intro": "How lasers work, light that changes the medium it travels in, light guided in fibres, the detectors at the end of the line, and light as photons: correlations, multiphoton interference and quantum key distribution.",
    "chapters": [
     {
      "title": "Lasers",
@@ -364,6 +364,15 @@
      "intro": "Where the numbers of a detector come from and what photons do to them.",
      "notebooks": [
       "730_detectors_photon_statistics"
+     ]
+    },
+    {
+     "title": "Quantum optics",
+     "intro": "Photon correlations and squeezed light, interference of several photons, and quantum key distribution.",
+     "notebooks": [
+      "740_antibunching_squeezing",
+      "741_multiphoton_interference",
+      "742_quantum_key_distribution"
      ]
     }
    ]

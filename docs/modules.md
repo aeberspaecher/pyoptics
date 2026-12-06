@@ -1518,6 +1518,27 @@ been around; the tier says what to build on.
   counts in windows; number states on a beam splitter, HBT cross
   correlation and the Hong–Ou–Mandel dip; checked against the closed
   forms by Monte Carlo (notebook 730, detectors and photon statistics)
+- `quantum_states`: new, tested: one mode of light in a truncated Fock
+  basis. Number, coherent, thermal, squeezed and displaced squeezed
+  states, photon statistics and g2(0), quadrature variances, homodyne
+  distributions and samples, Wigner functions; g2(tau) of chaotic light,
+  single emitters and resonance fluorescence, background correction, a
+  Monte Carlo of the Hanbury Brown and Twiss measurement with jitter and
+  dark counts; squeezing with losses and the OPO spectrum (notebook 740,
+  antibunching and squeezed light)
+- `multiphoton`: new, tested: photons in linear networks. Permanents by
+  Ryser's formula, beam splitters, Fourier and Haar-random multiports,
+  output probabilities of identical, distinguishable and partially
+  distinguishable photons (Gram matrix), the Hong-Ou-Mandel coincidence,
+  joint spectral amplitudes of down-conversion and their Schmidt
+  decomposition, Mach-Zehnder and NOON states (notebook 741, multiphoton
+  interference)
+- `qkd`: new, tested: quantum key distribution. A Monte Carlo of BB84
+  with intercept and resend, the Shor-Preskill secret fraction, fibre
+  links with dark counts, key rates of weak coherent pulses without
+  decoys (GLLP), with infinite decoys and with the vacuum + weak decoy
+  bounds, and the CHSH value of entangled pairs (notebook 742, quantum key
+  distribution)
 - `wpm`: wave propagation method for inhomogeneous, also
   absorbing media, 2D and y-invariant 1D fields, multi-step driver; direct
   O(N^2) sum (multithreaded numba kernel, NumPy without numba) or the fast "levels" variant (one FFT pair per distinct

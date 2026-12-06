@@ -270,13 +270,16 @@ Nonlinear optics
    pyoptics.nonlinear
    pyoptics.splitstep
 
-Detectors and photon statistics
--------------------------------
+Detectors, photon statistics and quantum optics
+-----------------------------------------------
 
 .. autosummary::
    :toctree: generated
 
    pyoptics.detectors
+   pyoptics.quantum_states
+   pyoptics.multiphoton
+   pyoptics.qkd
 
 Utilities
 ---------
