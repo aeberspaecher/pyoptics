@@ -343,7 +343,7 @@ def multilayer_modes(indices, thicknesses, n_sub, n_cover, wavelength, pol="TE",
 
 def multilayer_field(x, indices, thicknesses, n_sub, n_cover, wavelength, N, pol="TE"):
     """Field of a mode of the stack (substrate below x = 0, the layers from
-    x = 0 up), scaled to a maximum |field| of 1.
+    x = 0 up), scaled to a maximum abs(field) of 1.
 
     Parameters
     ----------

@@ -117,7 +117,7 @@ def efficiencies(radius, n_sphere, wavelength, n_medium=1.0, num_orders=None):
 
 def multipole_efficiencies(radius, n_sphere, wavelength, n_medium=1.0, n_max=3):
     """Scattering efficiency of each multipole, electric (a_n) and magnetic
-    (b_n): Q = 2/x**2 (2n + 1)|a_n|**2.
+    (b_n): Q = 2/x**2 (2n + 1)abs(a_n)**2.
 
     Parameters
     ----------
@@ -148,8 +148,8 @@ def multipole_efficiencies(radius, n_sphere, wavelength, n_medium=1.0, n_max=3):
 
 
 def rayleigh_efficiencies(radius, n_sphere, wavelength, n_medium=1.0):
-    """Efficiencies of a small sphere as an electric dipole (x << 1, |m| x
-    << 1): Q_sca = 8/3 x**4 |L|**2, Q_abs = 4 x Im(L), with
+    """Efficiencies of a small sphere as an electric dipole (x << 1, abs(m) x
+    << 1): Q_sca = 8/3 x**4 abs(L)**2, Q_abs = 4 x Im(L), with
     L = (m**2 - 1)/(m**2 + 2).
 
     Parameters
@@ -172,7 +172,7 @@ def rayleigh_efficiencies(radius, n_sphere, wavelength, n_medium=1.0):
 
 
 def anomalous_diffraction(x, m):
-    """Extinction efficiency of a large, optically soft sphere (|m - 1| << 1,
+    """Extinction efficiency of a large, optically soft sphere (abs(m - 1) << 1,
     x >> 1) in van de Hulst's anomalous diffraction approximation:
     Q_ext = 2 - (4/rho) sin rho + (4/rho**2)(1 - cos rho), rho = 2 x (m - 1),
     the phase delay of the central ray.
@@ -195,7 +195,7 @@ def anomalous_diffraction(x, m):
 
 def phase_function(theta, radius, n_sphere, wavelength, n_medium=1.0):
     """Phase function of unpolarized light, normalized to an integral of 1
-    over the sphere of directions: p(theta) = (|S1|**2 + |S2|**2)/(2 k**2
+    over the sphere of directions: p(theta) = (abs(S1)**2 + abs(S2)**2)/(2 k**2
     C_sca).
 
     Parameters
@@ -219,7 +219,7 @@ def phase_function(theta, radius, n_sphere, wavelength, n_medium=1.0):
 
 def degree_of_polarization(theta, radius, n_sphere, wavelength, n_medium=1.0):
     """Degree of linear polarization of the light scattered from
-    unpolarized illumination, (|S1|**2 - |S2|**2)/(|S1|**2 + |S2|**2):
+    unpolarized illumination, (abs(S1)**2 - abs(S2)**2)/(abs(S1)**2 + abs(S2)**2):
     positive when the light is polarized perpendicular to the scattering
     plane (1 at 90 degrees for a Rayleigh scatterer).
 
