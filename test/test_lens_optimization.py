@@ -435,3 +435,170 @@ def test_predicted_gain_ranks_new_variables():
                                                       lo.Aspheric(0, 4, rim), lo.Aspheric(0, 6, rim)],
                                          opt.operands, solves=opt.solves).run(max_iterations=30)
     assert with_asphere.merit < 0.2*opt.merit()
+
+
+# --- solves by rule and pickups ----------------------------------------------
+
+def _two_lens_relay():
+    """Two singlets, stop in front, finite object: chief and marginal rays
+    both change through the system."""
+
+    S = [rt.Surface(np.inf, 10.0, semi_diameter=5.0),
+         rt.Surface(50.0, 5.0, n_after=N_GLASS), rt.Surface(-50.0, 40.0, n_after=1.0),
+         rt.Surface(80.0, 4.0, n_after=N_GLASS), rt.Surface(-120.0, 30.0, n_after=1.0)]
+
+    return rt.System(S, 0, WL, object_distance=100.0, object_height=5.0)
+
+
+def test_f_number_and_marginal_height_solves_match_the_classical_ones():
+    system = singlet(0.5)
+    lo.solve_f_number(1, 5.0)(system)
+    lo.solve_marginal_height(1)(system)
+    p = system.paraxial()
+    # with the entrance pupil fixed (semi diameter 8 at the stop) F/5 is f = 80
+    assert np.isclose(p.f_number, 5.0, rtol=1e-12)
+    assert np.isclose(p.efl, 80.0, rtol=1e-12)
+    assert abs(lo.ray_height("marginal", -1)(system)) < 1e-9
+    assert np.isclose(system.surfaces[1].thickness, p.image_distance)
+    other = singlet(0.5)
+    lo.solve_curvature_for_efl(1, 80.0)(other)
+    lo.solve_paraxial_focus()(other)
+    assert np.isclose(other.surfaces[1].R, system.surfaces[1].R, rtol=1e-9)
+    assert np.isclose(other.surfaces[1].thickness, system.surfaces[1].thickness, rtol=1e-9)
+    # the marginal ray angle solve is the same rule written as a slope
+    third = singlet(0.5)
+    lo.solve_marginal_angle(1, -8.0/80.0)(third)
+    assert np.isclose(third.surfaces[1].R, system.surfaces[1].R, rtol=1e-9)
+
+
+def test_marginal_height_solve_on_an_inner_surface_finds_the_intermediate_image():
+    system = _two_lens_relay()
+    lo.solve_marginal_height(2, 0.0)(system)
+    assert abs(lo.ray_height("marginal", 3)(system)) < 1e-9
+    assert abs(system.paraxial().marginal[3, 0]) < 1e-9
+    # a non-zero height: a ring of the given radius on the next surface
+    lo.solve_marginal_height(2, 1.5)(system)
+    assert np.isclose(system.paraxial().marginal[3, 0], 1.5, atol=1e-9)
+
+
+def test_chief_ray_solves_find_the_pupil_and_make_the_image_side_telecentric():
+    system = _two_lens_relay()
+    lo.solve_chief_height(2)(system)
+    p = system.paraxial()
+    assert abs(p.chief[3, 0]) < 1e-9
+    # surface 3 now sits in the exit pupil of the first lens (an image of the stop)
+    front = rt.System(system.surfaces[:3], 0, WL, object_distance=100.0, object_height=5.0)
+    assert np.isclose(front.paraxial().xp_z, system.vertex_z[3], atol=1e-9)
+
+    system = _two_lens_relay()
+    lo.solve_chief_angle(4)(system)
+    assert abs(system.paraxial().chief[4, 1]) < 1e-12
+    assert np.isinf(system.paraxial().xp_z) or abs(system.paraxial().xp_z) > 1e9
+
+
+def test_aplanatic_and_concentric_solves():
+    system = _two_lens_relay()
+    lo.solve_aplanatic(2)(system)
+    S = system.seidel().S[2]
+    assert np.allclose(S[:3], 0.0, atol=1e-12)
+    # concentric with the stop: no coma, astigmatism or distortion from that surface
+    system = _two_lens_relay()
+    lo.solve_concentric(1, 0)(system)
+    assert np.isclose(system.surfaces[1].R, -10.0)
+    S = system.seidel().S[1]
+    assert np.allclose(S[[1, 2, 4]], 0.0, atol=1e-12)
+    # concentric with the image plane
+    lo.solve_concentric(4, -1)(system)
+    assert np.isclose(system.surfaces[4].R, system.surfaces[4].thickness)
+
+
+def test_edge_thickness_and_position_solves():
+    system = singlet(0.5)
+    lo.solve_edge_thickness(0, 1.5, height=8.0)(system)
+    assert np.isclose(lo.edge_thickness(0, 8.0)(system), 1.5, atol=1e-10)
+
+    # the second lens stays in place while the first one gets thicker
+    system = _two_lens_relay()
+    z3 = system.vertex_z[3]
+    solve = lo.solve_position(2, 1, z3 - system.vertex_z[1])
+    system.surfaces[1].thickness = 7.0
+    solve(system)
+    assert np.isclose(system.vertex_z[3], z3)
+    assert np.isclose(system.surfaces[2].thickness, 38.0)
+
+
+def test_solve_for_a_nonlinear_quantity_and_a_callable_target():
+    system = _two_lens_relay()
+    # the paraxial image distance is not linear in the lens spacing
+    solve = lo.solve_for(lo.paraxial_value("image_distance"), 20.0, lo.Thickness(2))
+    solve(system)
+    assert np.isclose(system.paraxial().image_distance, 20.0, atol=1e-8)
+    # a target that depends on the system: the image distance equal to the spacing
+    lo.solve_for(lo.paraxial_value("image_distance"), lambda s: s.surfaces[2].thickness,
+                 lo.Thickness(2))(system)
+    assert np.isclose(system.paraxial().image_distance, system.surfaces[2].thickness, atol=1e-8)
+
+
+def test_pickups_keep_a_symmetric_relay_free_of_odd_aberrations():
+    # a 1:1 relay symmetric about the stop: coma, distortion and lateral colour of
+    # the two halves cancel for any value of the free parameters
+    S = [rt.Surface(40.0, 6.0, n_after=N_GLASS), rt.Surface(-60.0, 10.0, n_after=1.0),
+         rt.Surface(np.inf, 10.0, semi_diameter=4.0),
+         rt.Surface(60.0, 6.0, n_after=N_GLASS), rt.Surface(-40.0, 50.0, n_after=1.0)]
+    system = rt.System(S, 2, WL, object_distance=50.0, object_height=5.0)
+    solves = [lo.pickup(lo.Curvature(4), lo.Curvature(0), -1.0),
+              lo.pickup(lo.Curvature(3), lo.Curvature(1), -1.0),
+              lo.pickup(lo.Thickness(3), lo.Thickness(0)),
+              lo.pickup(lo.Thickness(2), lo.Thickness(1)),
+              # the object in the plane that is imaged at the same distance behind
+              lo.solve_for(lambda s: s.paraxial().image_distance - s.object_distance, 0.0,
+                           lo.ObjectDistance()),
+              lo.solve_paraxial_focus()]
+    rng = np.random.default_rng(3)
+    for _ in range(3):
+        s = system.copy()
+        s.surfaces[0].R = rng.uniform(30, 60)
+        s.surfaces[1].R = -rng.uniform(40, 200)
+        s.surfaces[1].thickness = rng.uniform(5, 15)
+        for f in solves:
+            f(s)
+        assert np.isclose(s.paraxial().magnification, -1.0, rtol=1e-9)
+        sd = s.seidel()
+        scale = np.abs(sd.S).max()
+        assert abs(sd.total[1]) < 1e-9*scale   # coma
+        assert abs(sd.total[4]) < 1e-9*scale   # distortion
+
+
+def test_damped_least_squares_keeps_solves_and_pickups_exact():
+    S = [rt.Surface(40.0, 6.0, n_after=N_GLASS), rt.Surface(-60.0, 10.0, n_after=1.0),
+         rt.Surface(np.inf, 10.0, semi_diameter=4.0),
+         rt.Surface(60.0, 6.0, n_after=N_GLASS), rt.Surface(-40.0, 50.0, n_after=1.0)]
+    system = rt.System(S, 2, WL, field_angle=np.deg2rad(5.0))
+    solves = [lo.pickup(lo.Curvature(3), lo.Curvature(1), -1.0),
+              lo.solve_f_number(4, 4.0), lo.solve_marginal_height(4)]
+    opt = lo.DampedLeastSquares(system, [lo.Curvature(0), lo.Curvature(1)],
+                                [lo.seidel("W040", 0.0, 0.1), lo.seidel("W131", 0.0, 0.1)],
+                                solves=solves)
+    result = opt.run(max_iterations=20)
+    s = result.system
+    assert np.isclose(s.surfaces[3].R, -s.surfaces[1].R)
+    assert np.isclose(s.paraxial().marginal[4, 1], -1/8.0, rtol=1e-9)
+    assert abs(lo.ray_height("marginal", -1)(s)) < 1e-9
+    assert result.merit < 0.5*lo.DampedLeastSquares(system, [], opt.operands, solves=solves).merit()
+
+
+def test_solve_for_applies_dependent_pickups_while_it_iterates():
+    S = [rt.Surface(40.0, 6.0, n_after=N_GLASS), rt.Surface(-60.0, 10.0, n_after=1.0),
+         rt.Surface(np.inf, 10.0, semi_diameter=4.0),
+         rt.Surface(60.0, 6.0, n_after=N_GLASS), rt.Surface(-40.0, 50.0, n_after=1.0)]
+    system = rt.System(S, 2, WL, object_distance=50.0, object_height=5.0)
+    mirror = [lo.pickup(lo.Curvature(4), lo.Curvature(0), -1.0),
+              lo.pickup(lo.Curvature(3), lo.Curvature(1), -1.0)]
+    for f in mirror:
+        f(system)
+    # the first curvature (and with it the last) for unit magnification
+    lo.solve_for(lambda s: s.paraxial().image_distance - s.object_distance, 0.0,
+                 lo.Curvature(0), then=mirror)(system)
+    lo.solve_paraxial_focus()(system)
+    assert np.isclose(system.surfaces[4].R, -system.surfaces[0].R)
+    assert np.isclose(system.paraxial().magnification, -1.0, rtol=1e-9)
