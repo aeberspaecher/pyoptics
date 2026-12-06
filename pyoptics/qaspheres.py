@@ -143,7 +143,7 @@ def _qbfs_coefficients(n_terms):
     def slope(coef):
         # d/du [u^2 (1 - u^2) q(u^2)] = (2u - 4u^3) q + u^2 (1 - u^2) q'(x) 2u
         q = C.chebval(_x_to_t(x), coef)
-        dq = 2*C.chebval(_x_to_t(x), C.chebder(coef))  # dq/dx = 2 dq/dt
+        dq = 2*C.chebval(_x_to_t(x), _chebder(coef))  # dq/dx = 2 dq/dt
         return (2*u - 4*u**3)*q + 2*u**3*(1 - u**2)*dq
 
     def inner(a, b):
@@ -172,6 +172,25 @@ def _qbfs_at_vertex(n_terms):
     v = C.chebval(-1.0, _qbfs_coefficients(n_terms).T)
     v.flags.writeable = False
     return v
+
+
+_CHEBDER = {}
+
+
+def _chebder(coef, m=1):
+    """numpy's chebder(coef, m), memoized: the derivative series of a
+    surface are asked for in every trace of the surface (read only)."""
+
+    coef = np.asarray(coef)
+    key = (coef.dtype.str, coef.shape, coef.tobytes(), m)
+    out = _CHEBDER.get(key)
+    if out is None:
+        if len(_CHEBDER) >= 1024:
+            _CHEBDER.clear()
+        out = _CHEBDER[key] = C.chebder(coef, m)
+        out.flags.writeable = False
+
+    return out
 
 
 def _vertex_sum(a):
@@ -504,7 +523,7 @@ class QbfsSurface(_QSurface):
         x = r2/rn2
         coef = qbfs_series(self.q)
         S = C.chebval(_x_to_t(x), coef)
-        dS = 2*C.chebval(_x_to_t(x), C.chebder(coef))       # dS/dx
+        dS = 2*C.chebval(_x_to_t(x), _chebder(coef))       # dS/dx
         # D = x (1 - x) S g with g**2 = (1 - K cb^2 r2)/root^2, d(g^2)/d(r2) = cb^2/root^4;
         # dD/dr = 2 r dD/d(r2), dD/d(r2) = [(1 - 2x) S + x (1 - x) dS] g/rn2
         #                                  + x (1 - x) S cb^2/(2 g root^4)
@@ -519,7 +538,7 @@ class QbfsSurface(_QSurface):
         cb, rn = self.c_bfs, self.norm_radius
         coef = qbfs_series(self.q) if self.q else np.zeros(1)
         s0 = C.chebval(-1.0, coef)
-        s1 = 2*C.chebval(-1.0, C.chebder(coef)) if len(coef) > 1 else 0.0
+        s1 = 2*C.chebval(-1.0, _chebder(coef)) if len(coef) > 1 else 0.0
         # g = 1/cos = 1 + cb^2 r^2/2 + ... for any K
         total4 = (1 + self.conic)*cb**3/8 + (s1 - s0)/rn**4 + s0*cb**2/(2*rn**2)
 
@@ -593,7 +612,7 @@ class QconSurface(_QSurface):
         x = r2/rn2
         coef = qcon_series(self.q)
         S = C.chebval(_x_to_t(x), coef)
-        dS = 2*C.chebval(_x_to_t(x), C.chebder(coef))
+        dS = 2*C.chebval(_x_to_t(x), _chebder(coef))
 
         return s + 2*(2*x*S + x**2*dS)/rn2
 
@@ -679,7 +698,7 @@ def fit_qbfs(sag, norm_radius, n_terms=10, c_bfs=None):
     for m in range(n_terms):
         coef = _qbfs_coefficients(n_terms)[m]
         q = C.chebval(t, coef)
-        dq = 2*C.chebval(t, C.chebder(coef))
+        dq = 2*C.chebval(t, _chebder(coef))
         dS = (2*u - 4*u**3)*q + 2*u**3*(1 - u**2)*dq
         a.append(np.mean(dD*dS))
     R = 1/c_bfs if c_bfs else np.inf
@@ -771,7 +790,7 @@ def _q2d_coefficients(m, n_terms):
     def parts(coef):
         # S = u^m P(x): dS/du = m u^(m-1) P + 2 u^(m+1) P'(x); S/u = u^(m-1) P
         P = C.chebval(_x_to_t(x), coef)
-        dP = 2*C.chebval(_x_to_t(x), C.chebder(coef)) if len(coef) > 1 else 0.0*P
+        dP = 2*C.chebval(_x_to_t(x), _chebder(coef)) if len(coef) > 1 else 0.0*P
         return m*u**(m - 1)*P + 2*u**(m + 1)*dP, m*u**(m - 1)*P
 
     def inner(a, b):
@@ -952,7 +971,7 @@ class Q2DSurface(_SharedCoefficients, Surface):
             powers.append(powers[-1]*w)
         for (kind, m), coef in groups.items():
             P = T[..., :len(coef)] @ coef
-            dP = (2*(T[..., :len(coef) - 1] @ C.chebder(coef)) if len(coef) > 1
+            dP = (2*(T[..., :len(coef) - 1] @ _chebder(coef)) if len(coef) > 1
                   else np.zeros(w.shape))   # dP/dX
             if m == 0:
                 # X (1 - X) P(X)
@@ -994,8 +1013,8 @@ class Q2DSurface(_SharedCoefficients, Surface):
         for (kind, m), coef in groups.items():
             n = len(coef)
             P = T[..., :n] @ coef
-            dP = 2*(T[..., :n - 1] @ C.chebder(coef)) if n > 1 else zero        # dP/dX
-            d2P = 4*(T[..., :n - 2] @ C.chebder(coef, 2)) if n > 2 else zero    # d2P/dX2
+            dP = 2*(T[..., :n - 1] @ _chebder(coef)) if n > 1 else zero        # dP/dX
+            d2P = 4*(T[..., :n - 2] @ _chebder(coef, 2)) if n > 2 else zero    # d2P/dX2
             if m == 0:
                 f1 = (1 - 2*X)*P + X*(1 - X)*dP
                 f2 = -2*P + 2*(1 - 2*X)*dP + X*(1 - X)*d2P

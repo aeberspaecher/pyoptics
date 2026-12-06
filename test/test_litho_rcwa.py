@@ -160,3 +160,14 @@ def test_sqrt_branch_ignores_rounding_of_lossless_eigenvalues():
     g = _sqrt_branch(np.array([4 - 1e-15j, 4 + 1e-15j, -4 - 1e-15j, -4 + 1e-15j, 4 - 0.1j]))
     assert np.allclose(g[:2], 2) and np.allclose(g[2:4], 2j)
     assert g[4].imag > 0          # a real gain/loss still picks the decaying branch
+
+
+def test_slices_of_one_layer_equal_the_layer():
+    # the modes of equal layers are solved once (they do not depend on the
+    # thickness); two slices of a layer are the layer
+    from pyoptics.litho.rcwa import Layer, rcwa
+    L = [(0.0, 0.06, 1.7 + 0.4j)]
+    one = rcwa(0.2, [Layer(0.08, 1.0, L)], 0.193, k_x=0.3, n_in=1.0, n_out=1.5, n_orders=8)
+    two = rcwa(0.2, [Layer(0.03, 1.0, L), Layer(0.05, 1.0, L)], 0.193, k_x=0.3, n_in=1.0, n_out=1.5,
+               n_orders=8)
+    assert np.allclose(one.r, two.r, atol=1e-12) and np.allclose(one.t, two.t, atol=1e-12)

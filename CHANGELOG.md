@@ -5,6 +5,46 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Analytic tolerancing: `tolerancing.ToleranceAnalysis(..., jac="analytic")`
+  linearizes the performance in all tolerances and compensators with one
+  differential ray trace (`SpotErrors.linearize()`,
+  `WavefrontErrors.linearize()`; tolerances the trace does not cover get
+  differences, as do the metrics), also in `merit.tolerance_sensitivity()`
+  and `merit.as_built()` (`jac="analytic"`). The phone lens with 42
+  tolerances: linear model 2.2 to 0.1 s (spot errors), 4.3 to 0.3 s
+  (wavefront errors); the same Jacobian as small central differences
+* Fixed: `tolerancing.Power` on Q-bfs and Q-con surfaces changed R from
+  the vertex curvature of the whole profile instead of the best fit
+  sphere, a jump of the radius by tens of mm on the phone lens instead of
+  a few fringes
+* Faster ray aiming: the rays of all fields are aimed together, one
+  Newton iteration (and one continuation) for all of them, with the same
+  rays as one field at a time (`System._rays_fields()`, used by the
+  operands of `lens_optimization` and `merit.real_ray()`); the entrance
+  pupil is found once per call. Damped least squares on the phone lens
+  with a finite difference Jacobian (4 fields, 2 iterations): 369 to
+  180 ms
+* Faster merit operands: `merit.real_ray()` traces all fields in one
+  trace, cached on the system so that `real_ray()` quantities with the
+  same rays on other surfaces or of other kinds share it (10 such
+  quantities on the phone lens: 118 to 25 ms per evaluation);
+  `angle_of_incidence()` uses the same trace; `tolerance_sensitivity()`,
+  its per_tolerance form and `as_built()` share one linear model per
+  system (all three: 229 to 103 ms); `min_thickness()` quantities share
+  the clear apertures. The caches hold the state of the system, so a
+  change in place is seen
+* Faster angular spectrum propagation: the transfer function in real
+  arithmetic (with numba a parallel kernel) and no fftshifts on even
+  grids (`rayleigh_sommerfeld_I_TF` on 2048**2: 350 to 98 ms); all
+  propagators built on `_transfer_function()` gain
+* Faster litho: 3D resist development (`resist3d.develop_3d()`) with a
+  compiled upwind sweep (numba; 30x48x40 cells: 512 to 19 ms, identical
+  arrival times); ILT cost and gradient without temporary field arrays
+  (256**2 pixels, 2 foci: 140 to 98 ms); RCWA solves the modes of equal
+  layers once (slices of one profile, repeated layers: 4 equal layers
+  87 to 41 ms)
+* Q-type aspheres memoize the derivative series of their Chebyshev sums
+  (analytic DLS iterations on the phone lens about 20 % faster)
 * Release review: all modules and notebooks transform with the
   multithreaded wrappers of `pyoptics.fft` instead of `numpy.fft` and
   `scipy.fft` (new wrappers `rfft`, `irfft`, `rfftn`, `irfftn`, `dct`,

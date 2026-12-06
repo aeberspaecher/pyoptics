@@ -141,7 +141,7 @@ def _trace(system, fields, px, py):
     missing = [(f, k) for f, k in zip(fields, keys) if k not in cache]
     if missing:
         px1, py1 = np.concatenate([[0.0], px]), np.concatenate([[0.0], py])
-        rays = [system.rays(f, px1, py1) for f, _ in missing]
+        rays = system._rays_fields([f for f, _ in missing], px1, py1)
         joined = Rays(np.concatenate([np.reshape(r.points, (-1, 3)) for r in rays]),
                       np.concatenate([np.reshape(r.directions, (-1, 3)) for r in rays]),
                       np.concatenate([np.reshape(r.opl, -1) for r in rays]))
@@ -177,7 +177,7 @@ def _aimed_chief(system, fields):
     if key in cache:
         return cache[key]
     if system.infinite_object:
-        rays = [system.rays(f, 0.0, 0.0, aim=True) for f in fields]
+        rays = system._rays_fields(list(fields), 0.0, 0.0, aim=True)
         d0 = np.concatenate([np.reshape(r.directions, (-1, 3)) for r in rays])
         rays = Rays(np.concatenate([np.reshape(r.points, (-1, 3)) for r in rays]), d0,
                     np.concatenate([np.reshape(r.opl, -1) for r in rays]))

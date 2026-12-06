@@ -242,7 +242,10 @@ class Power(Tolerance):
 
     def apply(self, system, value):
         s = _finite_radius(system, self.surface)
-        c = s.c + value*self.test_wavelength/self.rim**2
+        # the curvature of R (the vertex curvature, the best fit sphere of
+        # Q-bfs and Q-con surfaces; their c is the vertex curvature of the
+        # whole profile)
+        c = (0.0 if np.isinf(s.R) else 1/s.R) + value*self.test_wavelength/self.rim**2
         s.R = 1/c if c != 0 else np.inf
 
 
@@ -1031,6 +1034,50 @@ class SpotErrors:
 
         return np.concatenate(out)
 
+    def linearize(self, lin):
+        """The performance vector and its Jacobian with respect to the
+        parameters of a `ray_derivatives.Linearization` (one differential
+        trace of all fields per wavelength).
+
+        Parameters
+        ----------
+        lin : ray_derivatives.Linearization
+
+        Returns
+        -------
+        y : array (m,)
+        J : array (m, n_parameters)
+        """
+
+        system = lin.system
+        wls = [system.wavelength] if self.wavelengths is None else list(self.wavelengths)
+        wk = np.ones(len(wls)) if self.weights is None else np.asarray(self.weights, float)
+        wk = wk/wk.sum()
+        fields = _field_points(system, self.fields)
+        n = len(self.px)
+        hits, dhits = [], []
+        for w in wls:
+            lw = lin if w == system.wavelength else lin.mapped(lambda s, w=w: s.with_wavelength(w))
+            rd = lw.trace_fields(fields, self.px, self.py)
+            hits.append(rd.I[:, :2].reshape(len(fields), n, 2))
+            dhits.append(rd.dI[:, :, :2].reshape(lin.n_parameters, len(fields), n, 2))
+        out, J = [], []
+        W = wk[:, None]*self.w_pupil[None, :]
+        for j in range(len(fields)):
+            P = np.stack([h[j] for h in hits])                  # (wavelength, ray, 2)
+            dP = np.stack([h[:, j] for h in dhits], axis=1)     # (V, wavelength, ray, 2)
+            if not np.all(np.isfinite(P)):
+                out.append(np.full(P.size, np.nan))
+                J.append(np.full((P.size, lin.n_parameters), np.nan))
+                continue
+            c = np.einsum("kr,krd->d", W, P)
+            dc = np.einsum("kr,vkrd->vd", W, dP)
+            out.append((np.sqrt(W)[..., None]*(P - c)).ravel())
+            dY = np.sqrt(W)[None, ..., None]*(dP - dc[:, None, None, :])
+            J.append(dY.reshape(lin.n_parameters, -1).T)
+
+        return np.concatenate(out), np.concatenate(J)
+
     def blocks(self, size):
         """Slices of the vector per field.
 
@@ -1093,6 +1140,40 @@ class WavefrontErrors:
             out.append(self._proj @ W/np.sqrt(n) if np.all(np.isfinite(W)) else np.full(n, np.nan))
 
         return np.concatenate(out)
+
+    def linearize(self, lin):
+        """The performance vector and its Jacobian with respect to the
+        parameters of a `ray_derivatives.Linearization` (one differential
+        trace of all fields).
+
+        Parameters
+        ----------
+        lin : ray_derivatives.Linearization
+
+        Returns
+        -------
+        y : array (m,)
+        J : array (m, n_parameters)
+        """
+
+        system = lin.system
+        fields = _field_points(system, self.fields)
+        n = len(self.px)
+        K = n + 1
+        rd = lin.trace_fields(fields, np.concatenate([[0.0], self.px]),
+                              np.concatenate([[0.0], self.py]))
+        out, J = [], []
+        for j in range(len(fields)):
+            W, dW = lin.opd(rd, j*K, K)
+            W, dW = W[1:]/system.wavelength, dW[:, 1:]/system.wavelength
+            if np.all(np.isfinite(W)):
+                out.append(self._proj @ W/np.sqrt(n))
+                J.append(self._proj @ dW.T/np.sqrt(n))
+            else:
+                out.append(np.full(n, np.nan))
+                J.append(np.full((n, lin.n_parameters), np.nan))
+
+        return np.concatenate(out), np.concatenate(J)
 
     def blocks(self, size):
         """Slices of the vector per field.
@@ -1183,16 +1264,32 @@ class ToleranceAnalysis:
         compensation minimizes ``|y|**2 + sum_c (dc_c/r_c)**2`` instead of
         ``|y|**2`` (damped least squares), so that a compensator moves far only
         where it pays, like a manipulator with a limited stroke.
+    jac : {"2-point", "analytic"}, optional
+        Derivatives of the performance vector in `linear_model()` and
+        `compensator_jacobian()`: "2-point" central differences of complete
+        traces (default), "analytic" a differential ray trace
+        (`ray_derivatives`) of all tolerances and compensators at once for
+        a performance with a ``linearize()`` method (`SpotErrors`,
+        `WavefrontErrors`). The analytic Jacobian is the tangent at the
+        nominal lens, the differences are secants over +-fraction*limit:
+        both agree where the performance is linear in the errors.
+        Tolerances that the differential trace does not cover (other
+        surface types, new surfaces) and the metrics get differences.
     """
 
     def __init__(self, system, tolerances, performance, compensators=(), metrics=None, steps=None,
-                 iterations=1, ranges=None):
+                 iterations=1, ranges=None, jac="2-point"):
+        if jac not in ("2-point", "analytic"):
+            raise ValueError("jac must be '2-point' or 'analytic'.")
         self.system = _uncached(system)
         self.tolerances = list(tolerances)
         self.performance = performance
         self.compensators = list(compensators)
         self.metrics = dict(metrics or {})
         self.iterations = iterations
+        self.jac = jac
+        self._steps = steps
+        self._lin = None
         self.y0 = performance(self.system)
         self.blocks = performance.blocks(len(self.y0))
         self.m0 = {k: f(self.system) for k, f in self.metrics.items()}
@@ -1218,8 +1315,21 @@ class ToleranceAnalysis:
 
         if steps is None:
             steps = [1e-4*v.typical(self.system) for v in compensators]
+        analytic = None
+        if compensators is self.compensators:
+            analytic = self._analytic()
         C, G = [], []
-        for v, h in zip(compensators, steps):
+        for c, (v, h) in enumerate(zip(compensators, steps)):
+            K = len(self.tolerances)
+            if analytic is not None and not analytic[1][K + c]:
+                if not self.metrics:
+                    C.append(analytic[0][:, K + c])
+                    G.append([])
+                    continue
+                sp, sm = v.perturbed(self.system, h), v.perturbed(self.system, -h)
+                C.append(analytic[0][:, K + c])
+                G.append([(f(sp) - f(sm))/(2*h) for f in self.metrics.values()])
+                continue
             sp, sm = v.perturbed(self.system, h), v.perturbed(self.system, -h)
             C.append((self.performance(sp) - self.performance(sm))/(2*h))
             G.append([(f(sp) - f(sm))/(2*h) for f in self.metrics.values()])
@@ -1407,16 +1517,71 @@ class ToleranceAnalysis:
 
         return other
 
-    def _jacobian(self, fraction=1.0):
+    def _system_at(self, x):
+        """The lens with the errors x[:K] of the K tolerances and the
+        compensators changed by x[K:] (for the linearization)."""
+
+        s = _uncached(self.system)
+        K = len(self.tolerances)
+        for t, v in zip(self.tolerances, x[:K]):
+            if v != 0:
+                t.apply(s, v)
+        for c, v in zip(self.compensators, x[K:]):
+            if v != 0:
+                s = c.perturbed(s, v)
+
+        return s
+
+    def _analytic(self):
+        """With jac="analytic": the Jacobian of the performance vector with
+        respect to the tolerances and the compensators from one
+        differential trace, and which columns it does not cover (None if
+        the performance or the system has no analytic derivatives)."""
+
+        if self.jac != "analytic" or not hasattr(self.performance, "linearize"):
+            return None
+        if self._lin is None:
+            from .ray_derivatives import Linearization
+
+            steps = self._steps
+            if steps is None:
+                steps = [1e-4*v.typical(self.system) for v in self.compensators]
+            h = np.array([1e-4*t.limit if t.limit > 0 else 1e-9 for t in self.tolerances]
+                         + [1e-2*abs(v) if v != 0 else 1e-9 for v in steps], float)
+            try:
+                lin = Linearization(self._system_at, np.zeros(len(h)), h, system=self.system)
+                J = self.performance.linearize(lin)[1]
+            except NotImplementedError:
+                J = lin = None
+            self._lin = (J, None if lin is None else lin.unsupported.copy())
+        if self._lin[0] is None:
+            return None
+
+        return self._lin
+
+    def _jacobian(self, fraction=1.0, analytic=False):
         """Central differences at +-fraction*limit of every tolerance:
         Jacobians of the performance vector and the metrics, and the
-        vectors at the steps."""
+        vectors at the steps (with analytic, the analytic Jacobian where
+        there is one; the metrics alone are differenced and the vectors at
+        the steps are not returned)."""
 
         J = np.zeros((len(self.y0), len(self.tolerances)))
         G = np.zeros((len(self.metrics), len(self.tolerances)))
         Yp, Ym, Mp, Mm = [], [], [], []
+        lin = self._analytic() if analytic else None
         for k, t in enumerate(self.tolerances):
             h = fraction*t.limit
+            if lin is not None and not lin[1][k]:
+                J[:, k] = lin[0][:, k]
+                if self.metrics:
+                    pair = []
+                    for sign in (1.0, -1.0):
+                        s = _uncached(self.system)
+                        t.apply(s, sign*h)
+                        pair.append(np.array([f(s) for f in self.metrics.values()]))
+                    G[:, k] = (pair[0] - pair[1])/(2*h)
+                continue
             pair = []
             for sign in (1.0, -1.0):
                 s = _uncached(self.system)
@@ -1445,7 +1610,7 @@ class ToleranceAnalysis:
         LinearModel
         """
 
-        J, G = self._jacobian(fraction)[:2]
+        J, G = self._jacobian(fraction, analytic=True)[:2]
 
         return LinearModel(self, J, G)
 

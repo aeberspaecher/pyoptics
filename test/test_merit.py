@@ -390,3 +390,21 @@ def test_tolerance_sensitivity_and_as_built():
     assert np.isclose(np.sqrt(np.mean(mc.rms**2)), built, rtol=0.02)
     nominal = np.sqrt(lm.a @ lm.a/3)
     assert np.isclose(built**2, nominal**2 + total**2) and total > 0
+
+
+def test_cached_traces_follow_changes_of_the_system():
+    # real_ray(), angle_of_incidence() and the tolerance operands cache their
+    # traces on the system; a change in place must not return stale values
+    s = doublet()
+    y = mf.real_ray(2, "y", fields=(0.5, 1.0))
+    aoi = mf.angle_of_incidence(fields=(0.0, 1.0))
+    y0, a0 = y(s), aoi(s)
+    s.surfaces[0].thickness += 0.5
+    fresh = s.copy()
+    fresh.__dict__.pop("_operand_cache", None)
+    assert not np.allclose(y(s), y0)
+    assert np.allclose(y(s), y(fresh)) and np.allclose(aoi(s), aoi(fresh))
+    assert not np.allclose(aoi(s), a0)
+    # all fields in one trace give the field by field values
+    b = s.trace_pupil(s.max_field, 0.0, 1.0, clip=False)
+    assert np.isclose(y(s)[1], np.reshape(b.points[3], (-1, 3))[0, 1])

@@ -104,6 +104,8 @@ from math import pi, ceil
 
 import numpy as np
 
+from . import _numba
+
 from . import fft as _fft
 from .fft import (fft2, ifft2, fftfreq, fftshift, ifftshift, FT, inv_FT, zoom_FT, zoom_inv_FT)
 from .utils import (freq_grid, frequencies, wavenumber, k_z, TWOPI, simpson_weights,
@@ -281,6 +283,11 @@ def _convolve_fft_order(field, TF):
     those of the field remain."""
 
     shifted = (-2, -1)
+    if all(N % 2 == 0 for N in np.shape(field)[-2:]):
+        # for even N, ifftshift() of the field multiplies its spectrum by
+        # (-1)**(m + n) and fftshift() of the result multiplies again: the
+        # shifts cancel
+        return ifft2(fft2(field)*TF)
 
     return fftshift(ifft2(fft2(ifftshift(field, axes=shifted))*TF), axes=shifted)
 
@@ -298,6 +305,22 @@ def _exp_i(phase):
     return out
 
 
+@_numba.jit(parallel=True, fastmath=False)
+def _tf_kernel(k2, kx, ky, z, KZ, TF):  # pragma: no cover - compiled
+    """k_z and exp(i k_z z) of a real k, in parallel (as `_transfer_function()`)."""
+
+    for i in _numba.prange(kx.size):
+        q = k2 - kx[i]*kx[i] - ky[i]*ky[i]
+        if q >= 0:
+            a = np.sqrt(q)
+            KZ[i] = a + 0j
+            TF[i] = np.cos(a*z) + 1j*np.sin(a*z)
+        else:
+            a = np.sqrt(-q)
+            KZ[i] = 1j*a
+            TF[i] = 0j if z < 0 else np.exp(-a*z) + 0j
+
+
 def _transfer_function(k, K_X, K_Y, z):
     """k_z and the angular spectrum transfer function exp(i*k_z*z).
 
@@ -307,12 +330,36 @@ def _transfer_function(k, K_X, K_Y, z):
     result.
     """
 
-    KZ = k_z(k, K_X, K_Y)
+    if np.iscomplexobj(k) and np.imag(k) != 0:      # absorbing medium
+        KZ = k_z(k, K_X, K_Y)
+        if z < 0:
+            drop = K_X**2 + K_Y**2 > np.real(k)**2
+            TF = np.where(drop, 0.0, _exp_i(np.where(drop, 0.0, KZ)*z))
+        else:
+            TF = _exp_i(KZ*z)
+        return KZ, TF
+
+    # real k: k_z is real (propagating) or i*|k_z| (evanescent); real
+    # arithmetic only, about twice as fast as the complex square root and
+    # exponential
+    if _numba.available and np.size(K_X) >= 65536:
+        K_X, K_Y = np.broadcast_arrays(np.asarray(K_X, float), np.asarray(K_Y, float))
+        KZ = np.empty(K_X.shape, dtype=complex)
+        TF = np.empty(K_X.shape, dtype=complex)
+        _tf_kernel(float(np.real(k))**2, np.ascontiguousarray(K_X).ravel(),
+                   np.ascontiguousarray(K_Y).ravel(), float(z), KZ.reshape(-1), TF.reshape(-1))
+        return KZ, TF
+    q = np.real(k)**2 - K_X**2 - K_Y**2
+    evanescent = q < 0
+    a = np.sqrt(np.abs(q))
+    KZ = np.empty(np.shape(q), dtype=complex)
+    KZ.real = np.where(evanescent, 0.0, a)
+    KZ.imag = np.where(evanescent, a, 0.0)
+    TF = _exp_i(KZ.real*z)
     if z < 0:
-        drop = K_X**2 + K_Y**2 > np.real(k)**2
-        TF = np.where(drop, 0.0, _exp_i(np.where(drop, 0.0, KZ)*z))
-    else:
-        TF = _exp_i(KZ*z)
+        TF[evanescent] = 0.0
+    elif np.any(evanescent):
+        TF[evanescent] *= np.exp(-a[evanescent]*z)
 
     return KZ, TF
 
