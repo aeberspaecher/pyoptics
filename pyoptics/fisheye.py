@@ -39,7 +39,7 @@ would show no fall-off at all, instead of the cos**4 of a rectilinear
 lens.
 
 `fisheye_lens()` is the 190 degree equisolid lens (f = 8 mm, f/4, six
-elements in five groups, a 23.6 mm image circle) designed in notebook 437
+elements in five groups, a 23.6 mm image circle) designed in notebook 436
 (fisheye lenses) with `lens_optimization.projection()`.
 
 Lengths in the unit of the system (mm), angles in radians.
@@ -319,7 +319,7 @@ def relative_illumination(system, fields, n_rim=64, step=None):
     return ri, area
 
 
-# DESIGN: the lens of notebook 437 (fisheye lenses): (R, thickness, glass,
+# DESIGN: the lens of notebook 436 (fisheye lenses): (R, thickness, glass,
 # semi diameter) per surface, glass None for air, "stop" for the stop.
 # Optimized in field stages from 40 to 95 degrees (monochromatic, f/6),
 # then at f/4 with the F, d and C lines; the rear of the front meniscus is
@@ -341,7 +341,7 @@ DESIGN = (
 
 
 def fisheye_lens(wavelength=587.56e-6, field_angle=np.radians(95.0)):
-    """The 190 degree equisolid fisheye lens of notebook 437 (fisheye lenses).
+    """The 190 degree equisolid fisheye lens of notebook 436 (fisheye lenses).
 
     f = 8 mm, f/4, six elements of SCHOTT glasses (two negative N-LAK9
     menisci, a thick N-SF6 lens, the stop, a cemented N-PSK53A/N-SF6

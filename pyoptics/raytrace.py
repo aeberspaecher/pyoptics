@@ -52,7 +52,7 @@ Sign conventions
   Fields can also be given as pairs (x, y): angles whose tangents are the
   direction slopes dx/dz and dy/dz, or object points (x, y).
 - Wide angle systems (``System(..., wide_angle=True)``, fisheye lenses with
-  field angles up to and beyond 90 degrees, notebook 437, fisheye lenses):
+  field angles up to and beyond 90 degrees, notebook 436, fisheye lenses):
   the field (x, y) is the direction (sin x cos y, cos x sin y, cos x cos y)
   (the same as above below 90 degrees, and for a y field the polar angle
   of the incoming rays up to 180 degrees), and rays are launched from a
@@ -153,7 +153,7 @@ The Fresnel coefficients and coatings act in `trace_polarization()`,
 them (`fieldtrace.Trace`, `litho.lens`, `photography.trace_flare()`). The
 non-sequential `nsrt.Scene.trace()` has unpolarized Fresnel losses by
 default, the WPM (`wpm.wpm_propagate()`) only with ``fresnel=...``. See
-notebook 406 (polarization ray tracing) for an overview.
+notebook 408 (polarization ray tracing) for an overview.
 
 Speed: if numba is installed (``pip install pyoptics[fast]``), `System.trace()`
 uses a compiled kernel that traces each ray through all surfaces in one loop
@@ -1039,7 +1039,7 @@ class ZernikeSurface(Surface):
     frame, Z_j((x - x0)/r_norm, (y - y0)/r_norm), while the base sag stays
     centred on the vertex: a freeform departure over the off-axis footprint
     of a mirror that is a segment of a rotationally symmetric parent
-    (`off_axis`, notebook 436, off-axis mirrors and nodal aberrations). These are surface
+    (`off_axis`, notebook 438, off-axis mirrors and nodal aberrations). These are surface
     coordinates, not pupil coordinates: a departure c_j on a surface in
     or next to the stop of a system in air adds about -(n' - n) c_j Z_j to the OPD
     of `System.opd()`/`System.zernike()` (n, n': indices in front of and behind it;
@@ -3976,7 +3976,7 @@ class System:
         point: its position (where the chief ray crosses the axis) and its
         area in a plane normal to the rays. In a wide angle lens both change
         with the field: the pupil moves forwards and turns towards the
-        field, and its projected area can grow (notebook 437, fisheye
+        field, and its projected area can grow (notebook 436, fisheye
         lenses). The rim rays are aimed at the rim of the stop.
 
         Parameters

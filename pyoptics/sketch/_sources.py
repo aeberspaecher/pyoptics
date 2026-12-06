@@ -540,7 +540,7 @@ def unstable_resonator(ax, M=2.0, title=None):
 
 
 def eyepiece_layout(ax, kind="telescope", title=None):
-    """Sketches of an eyepiece in a telescope (notebook 432, eyepieces).
+    """Sketches of an eyepiece in a telescope (notebook 431, eyepieces).
 
     Parameters
     ----------
@@ -621,7 +621,7 @@ def eyepiece_layout(ax, kind="telescope", title=None):
 
 def binocular_layout(ax, kind="porro", title=None):
     """Sketches of the two kinds of binoculars
-    (notebook 433, binoculars and erecting prisms).
+    (notebook 432, binoculars and erecting prisms).
 
     Parameters
     ----------
@@ -687,7 +687,7 @@ def binocular_layout(ax, kind="porro", title=None):
 
 def imaging_pupil(ax, title=None):
     """Sketch of scalar imaging through a 4f system with a pupil
-    (notebooks 301 (imaging and Zernikes) and 302 (PSF, MTF and Strehl)): a point in the
+    (notebooks 302 (imaging and Zernikes) and 303 (PSF, MTF and Strehl)): a point in the
     object plane, the first lens turns its spherical wave into a plane wave
     in the pupil (the common focal plane), the stop of radius f NA cuts the
     plane waves to ``|k_perp| <= k NA``, a wavefront error W tilts and bends the
@@ -745,7 +745,7 @@ def imaging_pupil(ax, title=None):
 
 def otf_overlap(ax, f=0.7, title=None):
     """Sketch of the optical transfer function as the overlap of two
-    shifted pupils (notebook 302, PSF, MTF and Strehl), with frequencies in
+    shifted pupils (notebook 303, PSF, MTF and Strehl), with frequencies in
     units of NA/lambda. Left: the pupil P(k) and its copy shifted by the
     spatial frequency f; the shaded overlap, normalized by the pupil area,
     is the OTF of an aberration free circular pupil (with aberrations the
@@ -1413,7 +1413,7 @@ def _chirped_pulse(ax, z0, y0, t, env, inst, sx, sy, cmap="coolwarm_r"):
 
 def dispersion_broadening(ax, title=None):
     """Sketch of a pulse in a dispersive fibre
-    (notebook 723, pulse broadening). The input pulse is short and unchirped. Its frequencies
+    (notebook 724, pulse broadening). The input pulse is short and unchirped. Its frequencies
     travel at different group velocities: with the anomalous dispersion of
     silica at 1550 nm (beta2 < 0) blue runs ahead and red falls behind.
     After the length L the pulse is longer, lower and chirped,
@@ -1457,7 +1457,7 @@ def dispersion_broadening(ax, title=None):
 
 def spm_chirp(ax, title=None):
     """Sketch of self-phase modulation and the soliton
-    (notebook 726, SPM and solitons in fibres). Left: the Kerr effect gives the pulse a nonlinear
+    (notebook 727, SPM and solitons in fibres). Left: the Kerr effect gives the pulse a nonlinear
     phase that follows its power, phi_NL(t) = gamma P(t) z. Its slope is a
     frequency shift, delta omega = -d phi_NL/dt: the leading edge is shifted
     to the red, the trailing edge to the blue, and the spectrum broadens.

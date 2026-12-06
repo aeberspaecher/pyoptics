@@ -31,7 +31,7 @@ Two ways to make two coherent beams from one source:
   `newton_ring_radii()`).
 
 A finite bandwidth limits the path difference over which fringes are
-visible to the coherence length, about lambda**2/dlambda; notebook 120
+visible to the coherence length, about lambda**2/dlambda; notebook 121
 (coherence and stellar interferometry) treats coherence in depth with
 `pyoptics.coherence`.
 

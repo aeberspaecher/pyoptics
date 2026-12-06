@@ -74,10 +74,10 @@ changing one parameter after every step; any quantity with one value is a
 function system -> number for them.
 
 Notebook 410 (lens optimization) introduces the module in its section
-"Merit function operands"; notebooks 117 (ultrashort pulses), 404 (glass
-catalogues), 405 (Delano diagrams), 413 (Monte Carlo tolerancing), 422
-(hybrid diffractive lenses), 430 (phone camera lens with Forbes Q
-polynomials), 437 (fisheye lenses), 438 (SMS microscope objective), 601
+"Merit function operands"; notebooks 117 (ultrashort pulses), 407 (glass
+catalogues), 406 (Delano diagrams), 413 (Monte Carlo tolerancing), 422
+(hybrid diffractive lenses), 437 (phone camera lens with Forbes Q
+polynomials), 436 (fisheye lenses), 439 (SMS microscope objective), 602
 (radiometry of images) and 843 (six-mirror EUV projector) use it.
 """
 

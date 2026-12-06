@@ -22,7 +22,7 @@ obliquity (radiometric) factor 1/sqrt(cos(theta)) conserves the energy
 flowing through the lens, as in propagators.vectorial_mansuripur(). It is
 the image side part of the factor sqrt(cos(theta_mask)/cos(theta)) of a lens
 at finite conjugates; the mask side part is neglected (0.97 at the rim of a
-4x lens at NA 1.35, see notebook 402, sine and Herschel conditions). In the
+4x lens at NA 1.35, see notebook 403, sine and Herschel conditions). In the
 scalar model the Jones vector is kept as it is.
 
 The image is the energy density ``|E_x|**2`` + ``|E_y|**2`` + ``|E_z|**2``, summed over

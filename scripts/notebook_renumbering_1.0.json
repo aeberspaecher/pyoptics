@@ -1,0 +1,206 @@
+{
+ "121_two_beam_interference": {
+  "new": "120_two_beam_interference",
+  "name": "two-beam interference"
+ },
+ "120_coherence_stellar_interferometry": {
+  "new": "121_coherence_stellar_interferometry",
+  "name": "coherence and stellar interferometry"
+ },
+ "307_4f_spatial_filtering": {
+  "new": "301_4f_spatial_filtering",
+  "name": "4f systems and spatial filtering"
+ },
+ "301_imaging_zernikes": {
+  "new": "302_imaging_zernikes",
+  "name": "imaging and Zernikes"
+ },
+ "302_psf_mtf_strehl": {
+  "new": "303_psf_mtf_strehl",
+  "name": "PSF, MTF and Strehl"
+ },
+ "303_zernike_aberration_gallery": {
+  "new": "304_zernike_aberration_gallery",
+  "name": "Zernike aberration gallery"
+ },
+ "304_basis_functions": {
+  "new": "305_basis_functions",
+  "name": "basis functions"
+ },
+ "305_image_processing": {
+  "new": "306_image_processing",
+  "name": "image processing"
+ },
+ "306_image_restoration_deconvolution": {
+  "new": "307_image_restoration_deconvolution",
+  "name": "image restoration and PSF deconvolution"
+ },
+ "316_fluorescence_microscopy": {
+  "new": "311_fluorescence_microscopy",
+  "name": "fluorescence microscopy"
+ },
+ "311_confocal_microscopy": {
+  "new": "312_confocal_microscopy",
+  "name": "confocal microscopy"
+ },
+ "315_light_sheet_two_photon": {
+  "new": "313_light_sheet_two_photon",
+  "name": "light-sheet and two-photon microscopy"
+ },
+ "313_super_resolution_microscopy": {
+  "new": "314_super_resolution_microscopy",
+  "name": "super-resolution microscopy"
+ },
+ "312_fourier_ptychography": {
+  "new": "315_fourier_ptychography",
+  "name": "Fourier ptychography"
+ },
+ "314_optical_tweezers": {
+  "new": "316_optical_tweezers",
+  "name": "optical tweezers"
+ },
+ "439_achromat_by_hand": {
+  "new": "430_achromat_by_hand",
+  "name": "designing an achromat by hand"
+ },
+ "432_eyepieces": {
+  "new": "431_eyepieces",
+  "name": "eyepieces"
+ },
+ "433_binoculars_erecting_prisms": {
+  "new": "432_binoculars_erecting_prisms",
+  "name": "binoculars and erecting prisms"
+ },
+ "434_scan_lenses": {
+  "new": "433_scan_lenses",
+  "name": "scan lenses"
+ },
+ "435_progressive_lenses": {
+  "new": "434_progressive_lenses",
+  "name": "progressive spectacle lenses"
+ },
+ "431_zoom_lenses": {
+  "new": "435_zoom_lenses",
+  "name": "zoom lenses"
+ },
+ "437_fisheye_lenses": {
+  "new": "436_fisheye_lenses",
+  "name": "fisheye lenses"
+ },
+ "430_phone_camera_lens_forbes_q": {
+  "new": "437_phone_camera_lens_forbes_q",
+  "name": "phone camera lens with Forbes Q polynomials"
+ },
+ "436_off_axis_mirrors_nodal_aberrations": {
+  "new": "438_off_axis_mirrors_nodal_aberrations",
+  "name": "off-axis mirrors and nodal aberrations"
+ },
+ "438_sms_microscope_objective": {
+  "new": "439_sms_microscope_objective",
+  "name": "SMS microscope objective"
+ },
+ "609_colour_colorimetry": {
+  "new": "601_colour_colorimetry",
+  "name": "colour and colorimetry"
+ },
+ "601_radiometry_of_images": {
+  "new": "602_radiometry_of_images",
+  "name": "radiometry of images"
+ },
+ "602_etendue_brightness_theorem": {
+  "new": "603_etendue_brightness_theorem",
+  "name": "étendue"
+ },
+ "603_nonimaging_concentrators": {
+  "new": "604_nonimaging_concentrators",
+  "name": "nonimaging concentrators"
+ },
+ "604_koehler_critical_illumination": {
+  "new": "605_koehler_critical_illumination",
+  "name": "Köhler and critical illumination"
+ },
+ "605_homogenizers": {
+  "new": "606_homogenizers",
+  "name": "homogenizers"
+ },
+ "606_speckle_reduction": {
+  "new": "607_speckle_reduction",
+  "name": "speckle reduction"
+ },
+ "607_led_optics_monte_carlo": {
+  "new": "608_led_optics_monte_carlo",
+  "name": "LED optics"
+ },
+ "608_freeform_beam_shaping": {
+  "new": "609_freeform_beam_shaping",
+  "name": "freeform beam shaping"
+ },
+ "727_slab_waveguides": {
+  "new": "720_slab_waveguides",
+  "name": "slab waveguides"
+ },
+ "720_fibre_rays_step_graded": {
+  "new": "721_fibre_rays_step_graded",
+  "name": "light in a fibre"
+ },
+ "721_fibre_modes": {
+  "new": "722_fibre_modes",
+  "name": "fibre modes"
+ },
+ "722_fibre_dispersion": {
+  "new": "723_fibre_dispersion",
+  "name": "dispersion in fibres"
+ },
+ "723_fibre_pulse_broadening": {
+  "new": "724_fibre_pulse_broadening",
+  "name": "pulse broadening"
+ },
+ "724_fibre_bragg_gratings": {
+  "new": "725_fibre_bragg_gratings",
+  "name": "fibre Bragg gratings"
+ },
+ "725_fibre_link": {
+  "new": "726_fibre_link",
+  "name": "fibre link"
+ },
+ "726_fibre_spm_solitons": {
+  "new": "727_fibre_spm_solitons",
+  "name": "SPM and solitons in fibres"
+ },
+ "408_stops_pupils_vignetting": {
+  "new": "401_stops_pupils_vignetting",
+  "name": "stops, pupils and vignetting"
+ },
+ "401_seidel_caldwell_lens": {
+  "new": "402_seidel_caldwell_lens",
+  "name": "Seidel aberrations"
+ },
+ "402_sine_herschel_lagrange": {
+  "new": "403_sine_herschel_lagrange",
+  "name": "sine and Herschel conditions"
+ },
+ "403_magnification_distortion_telecentricity": {
+  "new": "404_magnification_distortion_telecentricity",
+  "name": "magnification, distortion and telecentricity"
+ },
+ "409_microscope_first_order": {
+  "new": "405_microscope_first_order",
+  "name": "the microscope to first order"
+ },
+ "405_litho_delano_lens_design": {
+  "new": "406_litho_delano_lens_design",
+  "name": "Delano diagrams"
+ },
+ "404_glass_catalogues": {
+  "new": "407_glass_catalogues",
+  "name": "glass catalogues"
+ },
+ "406_polarization_raytrace": {
+  "new": "408_polarization_raytrace",
+  "name": "polarization ray tracing"
+ },
+ "407_grin_optics": {
+  "new": "409_grin_optics",
+  "name": "GRIN optics"
+ }
+}

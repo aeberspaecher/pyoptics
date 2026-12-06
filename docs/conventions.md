@@ -108,7 +108,7 @@ Maxwell's equations and checks each of them numerically. In particular:
 - "Intensity": the wave optics modules and notebooks follow the wave
   optics habit and call |E|² the intensity, a power per area (an
   irradiance in radiometric terms, up to a constant). In `radiometry`,
-  `illumination` and notebooks 607 (LED optics), 600 (radiometry and photometry) and 601 (radiometry of images), intensity has its
+  `illumination` and notebooks 608 (LED optics), 600 (radiometry and photometry) and 602 (radiometry of images), intensity has its
   radiometric meaning, power per solid angle (W/sr, or cd); notebook 600 (radiometry and photometry)
   defines flux, intensity, irradiance and radiance.
 - Arrays of the wave optics modules are indexed [y, x] (from

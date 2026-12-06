@@ -66,8 +66,8 @@ Gaussian and structured beams, ABCD matrices and resonators, beam quality, mode 
 
 Spatial and temporal coherence, and how they measure stars; two-beam interference, fringe visibility and speckle.
 
-- {doc}`120 Coherence and stellar interferometry <notebooks/120_coherence_stellar_interferometry>`
-- {doc}`121 Two-beam interference <notebooks/121_two_beam_interference>`
+- {doc}`120 Two-beam interference <notebooks/120_two_beam_interference>`
+- {doc}`121 Coherence and stellar interferometry <notebooks/121_coherence_stellar_interferometry>`
 
 ```{toctree}
 :hidden:
@@ -90,8 +90,8 @@ notebooks/115_bessel_airy_self_healing
 notebooks/116_optical_vortices
 notebooks/117_ultrashort_pulses_lenses
 notebooks/118_measuring_ultrashort_pulses
-notebooks/120_coherence_stellar_interferometry
-notebooks/121_two_beam_interference
+notebooks/120_two_beam_interference
+notebooks/121_coherence_stellar_interferometry
 ```
 
 ## 2xx Light in matter
@@ -175,45 +175,45 @@ How an image forms and how good it is: diffraction orders and the pupil, PSF, MT
 Abbe's diffraction orders and the pupil, PSF, MTF and Strehl ratio, Zernike and other bases, image processing and restoration, and the 4f system with spatial filtering.
 
 - {doc}`300 Abbe image formation <notebooks/300_abbe_image_formation>`
-- {doc}`301 Imaging and Zernikes <notebooks/301_imaging_zernikes>`
-- {doc}`302 PSF, MTF and Strehl <notebooks/302_psf_mtf_strehl>`
-- {doc}`303 Zernike aberration gallery <notebooks/303_zernike_aberration_gallery>`
-- {doc}`304 Basis functions <notebooks/304_basis_functions>`
-- {doc}`305 Image processing <notebooks/305_image_processing>`
-- {doc}`306 Image restoration and PSF deconvolution <notebooks/306_image_restoration_deconvolution>`
-- {doc}`307 4f systems and spatial filtering <notebooks/307_4f_spatial_filtering>`
+- {doc}`301 4f systems and spatial filtering <notebooks/301_4f_spatial_filtering>`
+- {doc}`302 Imaging and Zernikes <notebooks/302_imaging_zernikes>`
+- {doc}`303 PSF, MTF and Strehl <notebooks/303_psf_mtf_strehl>`
+- {doc}`304 Zernike aberration gallery <notebooks/304_zernike_aberration_gallery>`
+- {doc}`305 Basis functions <notebooks/305_basis_functions>`
+- {doc}`306 Image processing <notebooks/306_image_processing>`
+- {doc}`307 Image restoration and PSF deconvolution <notebooks/307_image_restoration_deconvolution>`
 
 ### Microscopy (310–316)
 
 Contrast methods, fluorescence, confocal and super-resolution microscopy, Fourier ptychography and optical traps.
 
 - {doc}`310 Phase contrast and DIC <notebooks/310_phase_contrast_dic>`
-- {doc}`311 Confocal microscopy <notebooks/311_confocal_microscopy>`
-- {doc}`312 Fourier ptychography <notebooks/312_fourier_ptychography>`
-- {doc}`313 Super-resolution microscopy <notebooks/313_super_resolution_microscopy>`
-- {doc}`314 Optical tweezers <notebooks/314_optical_tweezers>`
-- {doc}`315 Light-sheet and two-photon microscopy <notebooks/315_light_sheet_two_photon>`
-- {doc}`316 Fluorescence microscopy <notebooks/316_fluorescence_microscopy>`
+- {doc}`311 Fluorescence microscopy <notebooks/311_fluorescence_microscopy>`
+- {doc}`312 Confocal microscopy <notebooks/312_confocal_microscopy>`
+- {doc}`313 Light-sheet and two-photon microscopy <notebooks/313_light_sheet_two_photon>`
+- {doc}`314 Super-resolution microscopy <notebooks/314_super_resolution_microscopy>`
+- {doc}`315 Fourier ptychography <notebooks/315_fourier_ptychography>`
+- {doc}`316 Optical tweezers <notebooks/316_optical_tweezers>`
 
 ```{toctree}
 :hidden:
 :caption: 3xx Imaging and microscopy
 
 notebooks/300_abbe_image_formation
-notebooks/301_imaging_zernikes
-notebooks/302_psf_mtf_strehl
-notebooks/303_zernike_aberration_gallery
-notebooks/304_basis_functions
-notebooks/305_image_processing
-notebooks/306_image_restoration_deconvolution
-notebooks/307_4f_spatial_filtering
+notebooks/301_4f_spatial_filtering
+notebooks/302_imaging_zernikes
+notebooks/303_psf_mtf_strehl
+notebooks/304_zernike_aberration_gallery
+notebooks/305_basis_functions
+notebooks/306_image_processing
+notebooks/307_image_restoration_deconvolution
 notebooks/310_phase_contrast_dic
-notebooks/311_confocal_microscopy
-notebooks/312_fourier_ptychography
-notebooks/313_super_resolution_microscopy
-notebooks/314_optical_tweezers
-notebooks/315_light_sheet_two_photon
-notebooks/316_fluorescence_microscopy
+notebooks/311_fluorescence_microscopy
+notebooks/312_confocal_microscopy
+notebooks/313_light_sheet_two_photon
+notebooks/314_super_resolution_microscopy
+notebooks/315_fourier_ptychography
+notebooks/316_optical_tweezers
 ```
 
 ## 4xx Ray tracing and lens design
@@ -225,15 +225,15 @@ Sequential ray tracing and aberration theory, optimization and tolerancing, asph
 Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Herschel conditions, telecentricity, glasses, Delano diagrams, polarization ray tracing, GRIN media, stops, pupils and vignetting, and the microscope to first order.
 
 - {doc}`400 Ray tracing to OPD <notebooks/400_ray_tracing_opd>`
-- {doc}`401 Seidel aberrations <notebooks/401_seidel_caldwell_lens>`
-- {doc}`402 Sine and Herschel conditions <notebooks/402_sine_herschel_lagrange>`
-- {doc}`403 Magnification, distortion and telecentricity <notebooks/403_magnification_distortion_telecentricity>`
-- {doc}`404 Glass catalogues <notebooks/404_glass_catalogues>`
-- {doc}`405 Delano diagrams <notebooks/405_litho_delano_lens_design>`
-- {doc}`406 Polarization ray tracing <notebooks/406_polarization_raytrace>`
-- {doc}`407 GRIN optics <notebooks/407_grin_optics>`
-- {doc}`408 Stops, pupils and vignetting <notebooks/408_stops_pupils_vignetting>`
-- {doc}`409 The microscope to first order <notebooks/409_microscope_first_order>`
+- {doc}`401 Stops, pupils and vignetting <notebooks/401_stops_pupils_vignetting>`
+- {doc}`402 Seidel aberrations <notebooks/402_seidel_caldwell_lens>`
+- {doc}`403 Sine and Herschel conditions <notebooks/403_sine_herschel_lagrange>`
+- {doc}`404 Magnification, distortion and telecentricity <notebooks/404_magnification_distortion_telecentricity>`
+- {doc}`405 The microscope to first order <notebooks/405_microscope_first_order>`
+- {doc}`406 Delano diagrams <notebooks/406_litho_delano_lens_design>`
+- {doc}`407 Glass catalogues <notebooks/407_glass_catalogues>`
+- {doc}`408 Polarization ray tracing <notebooks/408_polarization_raytrace>`
+- {doc}`409 GRIN optics <notebooks/409_grin_optics>`
 
 ### Optimization and tolerancing (410–415)
 
@@ -258,16 +258,16 @@ Forbes Q polynomials, Fresnel lenses and diffractive surfaces.
 
 Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses, off-axis mirror systems, a fisheye lens and a microscope objective built point by point with the SMS method, and a cemented achromat designed by hand.
 
-- {doc}`430 Phone camera lens with Forbes Q polynomials <notebooks/430_phone_camera_lens_forbes_q>`
-- {doc}`431 Zoom lenses <notebooks/431_zoom_lenses>`
-- {doc}`432 Eyepieces <notebooks/432_eyepieces>`
-- {doc}`433 Binoculars and erecting prisms <notebooks/433_binoculars_erecting_prisms>`
-- {doc}`434 Scan lenses <notebooks/434_scan_lenses>`
-- {doc}`435 Progressive spectacle lenses <notebooks/435_progressive_lenses>`
-- {doc}`436 Off-axis mirrors and nodal aberrations <notebooks/436_off_axis_mirrors_nodal_aberrations>`
-- {doc}`437 Fisheye lenses <notebooks/437_fisheye_lenses>`
-- {doc}`438 SMS microscope objective <notebooks/438_sms_microscope_objective>`
-- {doc}`439 Designing an achromat by hand <notebooks/439_achromat_by_hand>`
+- {doc}`430 Designing an achromat by hand <notebooks/430_achromat_by_hand>`
+- {doc}`431 Eyepieces <notebooks/431_eyepieces>`
+- {doc}`432 Binoculars and erecting prisms <notebooks/432_binoculars_erecting_prisms>`
+- {doc}`433 Scan lenses <notebooks/433_scan_lenses>`
+- {doc}`434 Progressive spectacle lenses <notebooks/434_progressive_lenses>`
+- {doc}`435 Zoom lenses <notebooks/435_zoom_lenses>`
+- {doc}`436 Fisheye lenses <notebooks/436_fisheye_lenses>`
+- {doc}`437 Phone camera lens with Forbes Q polynomials <notebooks/437_phone_camera_lens_forbes_q>`
+- {doc}`438 Off-axis mirrors and nodal aberrations <notebooks/438_off_axis_mirrors_nodal_aberrations>`
+- {doc}`439 SMS microscope objective <notebooks/439_sms_microscope_objective>`
 
 ### Stray light (440–442)
 
@@ -301,15 +301,15 @@ Rays through the lenses, waves where diffraction matters: chains of propagation 
 :caption: 4xx Ray tracing and lens design
 
 notebooks/400_ray_tracing_opd
-notebooks/401_seidel_caldwell_lens
-notebooks/402_sine_herschel_lagrange
-notebooks/403_magnification_distortion_telecentricity
-notebooks/404_glass_catalogues
-notebooks/405_litho_delano_lens_design
-notebooks/406_polarization_raytrace
-notebooks/407_grin_optics
-notebooks/408_stops_pupils_vignetting
-notebooks/409_microscope_first_order
+notebooks/401_stops_pupils_vignetting
+notebooks/402_seidel_caldwell_lens
+notebooks/403_sine_herschel_lagrange
+notebooks/404_magnification_distortion_telecentricity
+notebooks/405_microscope_first_order
+notebooks/406_litho_delano_lens_design
+notebooks/407_glass_catalogues
+notebooks/408_polarization_raytrace
+notebooks/409_grin_optics
 notebooks/410_lens_optimization
 notebooks/411_multiconfig_optimization
 notebooks/412_global_optimization_saddle_points
@@ -319,16 +319,16 @@ notebooks/415_cad_export_lens_systems
 notebooks/420_forbes_q_aspheres
 notebooks/421_fresnel_lenses
 notebooks/422_hybrid_diffractive_lenses
-notebooks/430_phone_camera_lens_forbes_q
-notebooks/431_zoom_lenses
-notebooks/432_eyepieces
-notebooks/433_binoculars_erecting_prisms
-notebooks/434_scan_lenses
-notebooks/435_progressive_lenses
-notebooks/436_off_axis_mirrors_nodal_aberrations
-notebooks/437_fisheye_lenses
-notebooks/438_sms_microscope_objective
-notebooks/439_achromat_by_hand
+notebooks/430_achromat_by_hand
+notebooks/431_eyepieces
+notebooks/432_binoculars_erecting_prisms
+notebooks/433_scan_lenses
+notebooks/434_progressive_lenses
+notebooks/435_zoom_lenses
+notebooks/436_fisheye_lenses
+notebooks/437_phone_camera_lens_forbes_q
+notebooks/438_off_axis_mirrors_nodal_aberrations
+notebooks/439_sms_microscope_objective
 notebooks/440_non_sequential_ray_tracing
 notebooks/441_stray_light_caldwell_lens
 notebooks/442_surface_scatter_bsdf
@@ -426,15 +426,15 @@ Watts and lumens, étendue and the design of illumination optics; the optics of 
 Radiometry and photometry, étendue, nonimaging concentrators, Köhler illumination, homogenizers, speckle, LEDs, freeform beam shaping and colour.
 
 - {doc}`600 Radiometry and photometry <notebooks/600_radiometry_photometry>`
-- {doc}`601 Radiometry of images <notebooks/601_radiometry_of_images>`
-- {doc}`602 Étendue <notebooks/602_etendue_brightness_theorem>`
-- {doc}`603 Nonimaging concentrators <notebooks/603_nonimaging_concentrators>`
-- {doc}`604 Köhler and critical illumination <notebooks/604_koehler_critical_illumination>`
-- {doc}`605 Homogenizers <notebooks/605_homogenizers>`
-- {doc}`606 Speckle reduction <notebooks/606_speckle_reduction>`
-- {doc}`607 LED optics <notebooks/607_led_optics_monte_carlo>`
-- {doc}`608 Freeform beam shaping <notebooks/608_freeform_beam_shaping>`
-- {doc}`609 Colour and colorimetry <notebooks/609_colour_colorimetry>`
+- {doc}`601 Colour and colorimetry <notebooks/601_colour_colorimetry>`
+- {doc}`602 Radiometry of images <notebooks/602_radiometry_of_images>`
+- {doc}`603 Étendue <notebooks/603_etendue_brightness_theorem>`
+- {doc}`604 Nonimaging concentrators <notebooks/604_nonimaging_concentrators>`
+- {doc}`605 Köhler and critical illumination <notebooks/605_koehler_critical_illumination>`
+- {doc}`606 Homogenizers <notebooks/606_homogenizers>`
+- {doc}`607 Speckle reduction <notebooks/607_speckle_reduction>`
+- {doc}`608 LED optics <notebooks/608_led_optics_monte_carlo>`
+- {doc}`609 Freeform beam shaping <notebooks/609_freeform_beam_shaping>`
 
 ### Cameras and photography (610–616)
 
@@ -453,15 +453,15 @@ The sensor, bokeh, sunstars, flare, depth of field, image correction and the lig
 :caption: 6xx Illumination, radiometry and cameras
 
 notebooks/600_radiometry_photometry
-notebooks/601_radiometry_of_images
-notebooks/602_etendue_brightness_theorem
-notebooks/603_nonimaging_concentrators
-notebooks/604_koehler_critical_illumination
-notebooks/605_homogenizers
-notebooks/606_speckle_reduction
-notebooks/607_led_optics_monte_carlo
-notebooks/608_freeform_beam_shaping
-notebooks/609_colour_colorimetry
+notebooks/601_colour_colorimetry
+notebooks/602_radiometry_of_images
+notebooks/603_etendue_brightness_theorem
+notebooks/604_nonimaging_concentrators
+notebooks/605_koehler_critical_illumination
+notebooks/606_homogenizers
+notebooks/607_speckle_reduction
+notebooks/608_led_optics_monte_carlo
+notebooks/609_freeform_beam_shaping
 notebooks/610_sensor
 notebooks/611_bokeh
 notebooks/612_sunstars
@@ -497,14 +497,14 @@ Second harmonic generation, parametric amplification and the Kerr effect.
 
 Light guided in glass fibres and planar waveguides, and the basics of sending bits through them.
 
-- {doc}`720 Light in a fibre <notebooks/720_fibre_rays_step_graded>`
-- {doc}`721 Fibre modes <notebooks/721_fibre_modes>`
-- {doc}`722 Dispersion in fibres <notebooks/722_fibre_dispersion>`
-- {doc}`723 Pulse broadening <notebooks/723_fibre_pulse_broadening>`
-- {doc}`724 Fibre Bragg gratings <notebooks/724_fibre_bragg_gratings>`
-- {doc}`725 Fibre link <notebooks/725_fibre_link>`
-- {doc}`726 SPM and solitons in fibres <notebooks/726_fibre_spm_solitons>`
-- {doc}`727 Slab waveguides <notebooks/727_slab_waveguides>`
+- {doc}`720 Slab waveguides <notebooks/720_slab_waveguides>`
+- {doc}`721 Light in a fibre <notebooks/721_fibre_rays_step_graded>`
+- {doc}`722 Fibre modes <notebooks/722_fibre_modes>`
+- {doc}`723 Dispersion in fibres <notebooks/723_fibre_dispersion>`
+- {doc}`724 Pulse broadening <notebooks/724_fibre_pulse_broadening>`
+- {doc}`725 Fibre Bragg gratings <notebooks/725_fibre_bragg_gratings>`
+- {doc}`726 Fibre link <notebooks/726_fibre_link>`
+- {doc}`727 SPM and solitons in fibres <notebooks/727_fibre_spm_solitons>`
 
 ### Detectors (730)
 
@@ -532,14 +532,14 @@ notebooks/704_frequency_combs
 notebooks/710_second_harmonic_generation
 notebooks/711_parametric_amplification_opo
 notebooks/712_kerr_effect_self_focusing
-notebooks/720_fibre_rays_step_graded
-notebooks/721_fibre_modes
-notebooks/722_fibre_dispersion
-notebooks/723_fibre_pulse_broadening
-notebooks/724_fibre_bragg_gratings
-notebooks/725_fibre_link
-notebooks/726_fibre_spm_solitons
-notebooks/727_slab_waveguides
+notebooks/720_slab_waveguides
+notebooks/721_fibre_rays_step_graded
+notebooks/722_fibre_modes
+notebooks/723_fibre_dispersion
+notebooks/724_fibre_pulse_broadening
+notebooks/725_fibre_bragg_gratings
+notebooks/726_fibre_link
+notebooks/727_fibre_spm_solitons
 notebooks/730_detectors_photon_statistics
 notebooks/740_antibunching_squeezing
 notebooks/741_multiphoton_interference

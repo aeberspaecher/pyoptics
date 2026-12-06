@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-"""Tests of the phone camera lens helpers (notebook 430,
+"""Tests of the phone camera lens helpers (notebook 437,
 phone camera lens with Forbes Q polynomials)."""
 
 import numpy as np

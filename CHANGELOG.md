@@ -5,6 +5,20 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Notebooks in reading order (for 1.0.0): two-beam interference before
+  coherence (120, 121); in imaging the 4f systems before Zernikes, PSF
+  and the aberration gallery (301 to 307); in microscopy fluorescence,
+  confocal, light-sheet and super-resolution before Fourier ptychography
+  and optical tweezers (311 to 316); in the lens design basics stops and
+  pupils before Seidel aberrations, then first-order properties, glass,
+  polarization and GRIN (401 to 409); the design examples from the
+  achromat by hand to the SMS objective (430 to 439); radiometry and
+  photometry first in illumination (600 to 609); slab waveguides first
+  in fibres (720 to 727). All references, the docs, figure paths and
+  `notebooks/toc.json` follow; branches convert theirs with
+  `python scripts/renumber_notebooks.py --no-move --map
+  scripts/notebook_renumbering_1.0.json`
+
 * Faster merit operands: `merit.real_ray()` traces all fields in one
   trace, cached on the system so that `real_ray()` quantities with the
   same rays on other surfaces or of other kinds share it (10 such
@@ -45,12 +59,12 @@ here, with the module and the notebook (number and name) that shows it.
   metalens focused to the diffraction limit, pillars against 2 to 16
   phase levels, the chromatic focal shift and the field of view; sketch
   `sketch.metalens_pillars()`
-* New module `fluorescence` and notebook 316 (fluorescence microscopy):
+* New module `fluorescence` and notebook 311 (fluorescence microscopy):
   dye spectra and the filter cube, the blocking budget, saturation and
   photobleaching, collection efficiency and camera noise, widefield
   images with out-of-focus light and photon noise; sketch
   `sketch.fluorescence_basics()`
-* Colorimetry in `colour` and notebook 609 (colour and colorimetry):
+* Colorimetry in `colour` and notebook 601 (colour and colorimetry):
   the chromaticity diagram, sRGB gamut and Planckian locus, CCT and Duv,
   metamerism, colour rendering of white light sources and white balance
   by chromatic adaptation
@@ -77,13 +91,13 @@ here, with the module and the notebook (number and name) that shows it.
     simulated with an eavesdropper, the secret fraction, single photons
     over lossy fibre, weak pulses with and without decoy states, and the
     CHSH test; sketch `sketch.bb84_setup()`
-* New module `achromats` and notebook 439 (designing an achromat by
+* New module `achromats` and notebook 430 (designing an achromat by
   hand): the colour of a singlet and the glass maps, the power split and
   the secondary spectrum of achromats and an apochromatic pair, the
   bending of a cemented N-BK7/N-F2 doublet with its Fraunhofer and second
   solution, the choice of the flint, and the thickened lens corrected with
   real rays; sketch `sketch.achromat_doublet()`
-* New module `microscope_optics` and notebook 409 (the microscope to first
+* New module `microscope_optics` and notebook 405 (the microscope to first
   order): magnifier and compound microscope, the paraxial layout with its
   pupils and field stop, a table of standard objectives, useful and empty
   magnification, camera sampling, depth of field and brightness
@@ -92,7 +106,7 @@ here, with the module and the notebook (number and name) that shows it.
   anomalous diffraction, multipoles and the Kerker condition, phase
   functions and Henyey-Greenstein, polarization and the plasmon of gold
   spheres; sketch `sketch.mie_geometry()`
-* New module `slab_waveguides` and notebook 727 (slab waveguides): the
+* New module `slab_waveguides` and notebook 720 (slab waveguides): the
   transverse resonance, b-V curves, mode fields and confinement, the slot
   waveguide, the directional coupler from supermodes and coupled modes,
   and the effective index method for a silicon rib against a 2D mode
@@ -105,11 +119,11 @@ here, with the module and the notebook (number and name) that shows it.
   tolerance sensitivity and as-built performance, ...) becomes an
   operand (`target()`) or a constraint (`equal()`, `at_least()`, ...)
   and composes with arithmetic, its Jacobian along; the operands of
-  `phone_lens` delegate to it, and notebooks 117 (ultrashort pulses), 404
-  (glass catalogues), 405 (Delano diagrams), 413 (Monte Carlo
-  tolerancing), 422 (hybrid diffractive lenses), 430 (phone camera lens
-  with Forbes Q polynomials), 437 (fisheye lenses), 438 (SMS microscope
-  objective), 601 (radiometry of images) and 843 (six-mirror EUV
+  `phone_lens` delegate to it, and notebooks 117 (ultrashort pulses), 407
+  (glass catalogues), 406 (Delano diagrams), 413 (Monte Carlo
+  tolerancing), 422 (hybrid diffractive lenses), 437 (phone camera lens
+  with Forbes Q polynomials), 436 (fisheye lenses), 439 (SMS microscope
+  objective), 602 (radiometry of images) and 843 (six-mirror EUV
   projector) use it instead of inline code; notebook 410 (lens
   optimization) gets a section "Merit function operands"
 * `lens_optimization`: solves by rule as in Zemax and CODE V, `solve_for()`
@@ -130,17 +144,17 @@ here, with the module and the notebook (number and name) that shows it.
   dispersion, thin-grating efficiencies of amplitude, binary, sinusoidal
   and blazed gratings against RCWA, and the Rayleigh and Wood anomalies;
   sketch `sketch.grating_orders()`
-* New module `two_beam` and notebook 121 (two-beam interference): fringe
+* New module `two_beam` and notebook 120 (two-beam interference): fringe
   visibility, Young's fringes and the visibility of an extended source,
   white-light fringes, Michelson and Newton's rings, and speckle as the
   sum of many beams; sketch `sketch.two_beam_setups()`
-* New module `fourier_optics` and notebook 307 (4f systems and spatial
+* New module `fourier_optics` and notebook 301 (4f systems and spatial
   filtering): the lens as a Fourier transformer checked against
   propagation, the 4f system and its impulse response, low and high pass,
   the pinhole spatial filter, Zernike phase contrast, knife edge and
   spiral phase on a phase object, and the matched and phase-only
   correlators; sketch `sketch.four_f_system()`
-* New module `stops` and notebook 408 (stops, pupils and vignetting): the
+* New module `stops` and notebook 401 (stops, pupils and vignetting): the
   aperture stop and how it changes with the object distance, entrance and
   exit pupils and the chief ray, vignetting as the overlap of the
   projected apertures, relative illumination, the field lens of a
@@ -175,7 +189,7 @@ here, with the module and the notebook (number and name) that shows it.
   model of a K-correlation PSD for stray light codes, wavelength scaling
   and the failure of first order theory for rough surfaces; sketch
   `sketch.surface_scatter_geometry()`
-* New module `lightsheet` and notebook 315 (light-sheet and two-photon
+* New module `lightsheet` and notebook 313 (light-sheet and two-photon
   microscopy): the thickness and field of view of Gaussian sheets, the
   axial PSF of a light-sheet microscope, scanned Gaussian and Bessel
   sheets, two-photon sectioning without a pinhole and the depth reach in
@@ -193,10 +207,10 @@ here, with the module and the notebook (number and name) that shows it.
   concept sketches in `sketch` (`image_placement()`,
   `energetic_telecentricity()`, `edge_library_mask()`, `carpet_cloak_map()`,
   `pancake_states()`, `twisted_beam()`, `tolerance_chain()`,
-  `unrolled_solver()`) in notebooks 403 (magnification, distortion and
+  `unrolled_solver()`) in notebooks 404 (magnification, distortion and
   telecentricity), 822 (telecentricity across the slit), 815
   (quasi-rigorous mask model), 233 (carpet cloak), 922 (pancake lenses), 112
-  (beam quality), 824 (lens tolerances and wafer yield) and 306 (image
+  (beam quality), 824 (lens tolerances and wafer yield) and 307 (image
   restoration and PSF deconvolution); the reference test also catches bare
   lists of numbers in parentheses after "notebooks"
 * Photothermal common-path interferometry (`photothermal`): the modulated
@@ -222,7 +236,7 @@ here, with the module and the notebook (number and name) that shows it.
   etendue and a 190 degree equisolid f/4 lens (f = 8 mm, six elements);
   the operand `lens_optimization.projection()`; `cad.system_model()`
   starts the rays of wide angle systems in front of their first hit;
-  notebook 437 (fisheye lenses)
+  notebook 436 (fisheye lenses)
 * SMS design (`sms`: the simultaneous multiple surface method of Miñano
   and Benítez in two dimensions; `SMSDesign.from_system()` builds two
   surfaces of a start system point by point so that two object points are
@@ -233,7 +247,7 @@ here, with the module and the notebook (number and name) that shows it.
   microscope objective laid out in the Delano diagram, first as two
   singlets (from 8 waves RMS to 0.1 without optimization), then as two
   cemented achromats (Lister form) with SMS outer surfaces and a
-  polychromatic polish; notebook 438 (SMS microscope objective)
+  polychromatic polish; notebook 439 (SMS microscope objective)
 * Zemax multi-configurations, solves and pickups in `lens_files`:
   `read_zmx(config=...)` and `read_zmx_configs()` apply the rows of the
   multi-configuration editor (THIC, CRVT, CONN, GLSS, SDIA, PRAM, XDAT,
@@ -242,13 +256,13 @@ here, with the module and the notebook (number and name) that shows it.
   configuration (checked against the file in the current one), and
   `write_zmx()` writes a list of systems as one multi-configuration file;
   the Olympus zoom as a three-configuration file with its image distance
-  as a solve in notebook 431 (zoom lenses), section 8
+  as a solve in notebook 435 (zoom lenses), section 8
 * Fifth order aberration sums (`fifth_order`, `raytrace.System.fifth_order()`):
   W060, W151, W242, W240, W333, W331, W422, W420 and W511 of every surface
   and their sums, from real rays, next to the fourth order terms (which
   reproduce the Seidel sums); the fifth order tension of Caldwell's lens
   and how far third plus fifth order get to the real wavefront in
-  notebook 401 (Seidel aberrations), section 4
+  notebook 402 (Seidel aberrations), section 4
 * `wpm` is pure Python now: the direct WPM sum is a multithreaded numba
   kernel (`_wpm_numba`, the `fast` extra) with a NumPy fallback, replacing
   the OpenMP Cython extension, so installing pyoptics no longer needs Cython
@@ -332,7 +346,7 @@ here, with the module and the notebook (number and name) that shows it.
 * Radiometry and photometry (`radiometry`: black bodies, V(λ) and V'(λ)
   fits, luminous efficacy, view factors, the integrating sphere, the
   camera equation and exposure; `photography.retrofocus()` and the image
-  side relative illumination; notebooks 600 (radiometry and photometry) and 601 (radiometry of images))
+  side relative illumination; notebooks 600 (radiometry and photometry) and 602 (radiometry of images))
 
 * Trigonometric interpolation (`interpolator`: 1D/2D Fourier interpolation,
   FFT upsampling, Lanczos sigma factors and other windows against Gibbs,
@@ -340,7 +354,7 @@ here, with the module and the notebook (number and name) that shows it.
 * Microscopy (`microscopy`: Abbe imaging with Köhler illumination, weak
   object transfer, Zernike phase contrast, Nomarski DIC, confocal PSFs and
   optical sectioning, Fourier ptychography with pupil recovery; notebooks
-  300 (Abbe image formation) and 310 (phase contrast and DIC) to 312 (Fourier ptychography))
+  300 (Abbe image formation), 310 (phase contrast and DIC), 312 (confocal microscopy) and 315 (Fourier ptychography))
 * Fresnel lenses (`fresnel`: zones from a parent surface, ideal and real
   facet ray tracing with draft, shadowing and riser losses, exact facet
   design and the fit back to an asphere, kinoforms; notebook 421, Fresnel lenses)
@@ -402,14 +416,14 @@ here, with the module and the notebook (number and name) that shows it.
   optimizer (`lens_optimization`), first order layout and correction of a
   20 element KrF lens of real NA 0.7 with 10 aspheres, from the layout and
   from Caldwell's lens, asphere placement by predicted gain, the axial
-  position of the NA stop (`raytrace.delano_krf_lens`, notebook 405, Delano diagrams)
+  position of the NA stop (`raytrace.delano_krf_lens`, notebook 406, Delano diagrams)
 * Lens design: classical damped least squares optimizer with variables
   (curvatures, thicknesses, conics, aspheres, model glasses), solves,
   operands (ray errors, spots, wavefront, Seidel, colour) and Lagrange
   multiplier constraints (`lens_optimization.DampedLeastSquares`, notebook 410, lens optimization:
   achromat, Cooke triplet, Lister and plan microscope objectives)
 * Glass catalogues of SCHOTT, OHARA, HOYA, CDGM, SUMITA, HIKARI with partial
-  dispersions; snapping model glasses to real ones (`glasses`, notebook 404, glass catalogues)
+  dispersions; snapping model glasses to real ones (`glasses`, notebook 407, glass catalogues)
 
 * FFT module
 * fitting bases to scattered data
@@ -436,7 +450,7 @@ here, with the module and the notebook (number and name) that shows it.
   approximations (`imaging`)
 * transfer functions of thin film systems for the angular spectrum
   (`thin_films.stack_transfer_functions()`)
-* notebooks 302 (PSF, MTF and Strehl), 112 (beam quality) and 202 (stacks as transfer functions) (PSF/MTF/Strehl, beam quality, stack transfer
+* notebooks 303 (PSF, MTF and Strehl), 112 (beam quality) and 202 (stacks as transfer functions) (PSF/MTF/Strehl, beam quality, stack transfer
   functions)
 * vectorial propagation: E_z from div E = 0, vectorial angular spectrum,
   vectorized scalar propagators, Mansuripur's high NA focusing checked
@@ -498,7 +512,7 @@ here, with the module and the notebook (number and name) that shows it.
   `raytrace.Axicon` cones, invented source, diffuser, coupling lens and
   glass rod; sigma, annular settings, pupil fill per field point,
   uniformity and telecentricity against the lens (notebook 823, KrF illuminator)
-* Zernike aberration gallery (notebook 303): a ray traced lens for each Fringe
+* Zernike aberration gallery (notebook 304): a ray traced lens for each Fringe
   Zernike Z2 to Z16 with ray fans, rays and waves through focus and PSFs;
   `raytrace.ZernikeSurface` (Fringe Zernike sag departure) and
   `System.draw(plane="xz")`

@@ -9,12 +9,12 @@ number::
 
     notebook 450 (rays and waves) showed ...
     ... as before (notebook 450, rays and waves).
-    notebooks 722 (dispersion in fibres) and 723 (pulse broadening)
+    notebooks 723 (dispersion in fibres) and 724 (pulse broadening)
     notebook [300 (Abbe image formation)](300_abbe_image_formation.ipynb)
     [450 rays and waves](450_rays_and_waves.ipynb)
 
 The name may also stand just before the reference, as in
-"the Zernike aberration gallery (notebook 303)". The check covers the
+"the Zernike aberration gallery (notebook 304)". The check covers the
 markdown cells and code comments of all notebooks, the Markdown files of
 the repository and the docs, and the comments and docstrings of the
 package and the tests.
@@ -148,12 +148,12 @@ _N = "note" + "book"
     (f"({_N} 450, rays and waves)", 0),
     (f"{_N} 450 rays and waves", 0),
     ("(nb450)", 1),
-    (f"{_N}s 722 (dispersion in fibres) and 723.", 1),
-    (f"{_N}s 722 (dispersion in fibres) and 723 (pulse broadening)", 0),
+    (f"{_N}s 723 (dispersion in fibres) and 724.", 1),
+    (f"{_N}s 723 (dispersion in fibres) and 724 (pulse broadening)", 0),
     (f"{_N}s 310 (phase contrast and DIC) to 312.", 1),
     (f"{_N} [300](300_abbe_image_formation.ipynb)", 2),
     (f"{_N} [300 (Abbe image formation)](300_abbe_image_formation.ipynb)", 0),
-    (f"the Zernike aberration gallery ({_N} 303)", 0),
+    (f"the Zernike aberration gallery ({_N} 304)", 0),
     ("see [450](450_rays_and_waves.ipynb)", 1),
     ("{doc}`450 <notebooks/450_rays_and_waves>`", 1),
     (f"({_N} 105, section 12)", 1),

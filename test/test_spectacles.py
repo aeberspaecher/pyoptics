@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-"""Tests of the spectacle lens tools (notebook 435, progressive spectacle lenses)."""
+"""Tests of the spectacle lens tools (notebook 434, progressive spectacle lenses)."""
 
 import numpy as np
 import pytest

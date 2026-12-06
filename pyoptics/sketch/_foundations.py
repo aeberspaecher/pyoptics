@@ -333,7 +333,7 @@ def eikonal_wavefronts(ax, n2=1.5, title=None):
 
 
 # ---------------------------------------------------------------------------
-# illumination optics: étendue and nonimaging concentrators (notebooks 602 (étendue) and 603 (nonimaging concentrators))
+# illumination optics: étendue and nonimaging concentrators (notebooks 603 (étendue) and 604 (nonimaging concentrators))
 
 SOURCE_COLORS = ("#3b4cc0", "0.45", "#b40426")   # bottom, centre and top of a source
 ABSORBER = "0.12"
@@ -488,7 +488,7 @@ def _phase_poly(ax, z0, y0, sx, sy, xp, color, filled=True, zorder=4):
 
 
 def phase_space_portraits(ax, title=None):
-    """Sketch of the three systems of notebook 602 (étendue), section 1, and what they
+    """Sketch of the three systems of notebook 603 (étendue), section 1, and what they
     do to the phase space of a strip source.
 
     A strip source (width w, every point emitting into abs(p) <= NA, the
@@ -571,7 +571,7 @@ def phase_space_portraits(ax, title=None):
 
 
 def liouville_lens(ax, text="reduction lens (Caldwell's KrF lens, 4×)", title=None):
-    """Sketch of Liouville's theorem in a reducing lens (notebook 602, étendue, section 2).
+    """Sketch of Liouville's theorem in a reducing lens (notebook 603, étendue, section 2).
 
     Three points of an object field of radius h each emit into a cone of
     numerical aperture NA; the lens images the field 4x reduced, and the
@@ -620,7 +620,7 @@ def liouville_lens(ax, text="reduction lens (Caldwell's KrF lens, 4×)", title=N
 
 
 def burning_glass(ax, lens="hyperbolic", title=None):
-    """Sketch of a lens as a burning glass (notebook 602, étendue, sections 3 and 4).
+    """Sketch of a lens as a burning glass (notebook 603, étendue, sections 3 and 4).
 
     lens="ideal": the paraxial ideal lens of lens design programs sends
     every parallel bundle to the point where its chief ray meets the focal
@@ -696,7 +696,7 @@ def burning_glass(ax, lens="hyperbolic", title=None):
 
 
 def etendue_diffuser(ax, title=None):
-    """Sketch of a diffuser in a Gaussian beam (notebook 602, étendue, section 5).
+    """Sketch of a diffuser in a Gaussian beam (notebook 603, étendue, section 5).
 
     Two cases: the diffuser at the waist, and further on where the beam is
     wider. A diffuser adds the rms spread sigma_d to the direction sines;
@@ -749,7 +749,7 @@ def etendue_diffuser(ax, title=None):
 
 
 def light_pipe_images(ax, title=None):
-    """Sketch of a light pipe and its mirror images (notebook 602, étendue, section 6).
+    """Sketch of a light pipe and its mirror images (notebook 603, étendue, section 6).
 
     A lens focuses a small spot on the entrance of a glass rod. Inside, the
     rays are reflected at the walls (solid); unfolded (dashed), they run
@@ -804,7 +804,7 @@ def _cpc_walls(theta, a_exit, z0=0.0, y0=0.0, truncation=None, n=300):
 
 
 def cpc_edge_rays(ax, acceptance=20.0, ray_angle=None, n=1.0, truncation=None, title=None):
-    """Sketch of a 2D compound parabolic concentrator (notebook 603, nonimaging concentrators).
+    """Sketch of a 2D compound parabolic concentrator (notebook 604, nonimaging concentrators).
 
     Each wall is a parabola (dashed: its continuation to the vertex) whose
     axis is tilted by the acceptance angle theta_a and whose focus lies on
@@ -900,7 +900,7 @@ def cpc_edge_rays(ax, acceptance=20.0, ray_angle=None, n=1.0, truncation=None, t
 
 
 def cpc_skew_ray(ax, acceptance=20.0, title=None):
-    """Sketch of a skew ray in a 3D CPC, seen along the axis (notebook 603, nonimaging concentrators,
+    """Sketch of a skew ray in a 3D CPC, seen along the axis (notebook 604, nonimaging concentrators,
     section 3).
 
     The entrance (radius a) and exit (radius a') circles; a meridional ray
@@ -975,10 +975,10 @@ def cpc_skew_ray(ax, acceptance=20.0, title=None):
 
 
 def cpc_secondary(ax, title=None):
-    """Sketch of a CPC secondary behind a lens (notebook 603, nonimaging concentrators, section 6).
+    """Sketch of a CPC secondary behind a lens (notebook 604, nonimaging concentrators, section 6).
 
     Sunlight (the edge of the Sun exaggerated) through the hyperbolic lens of
-    notebook 602 (étendue) at f/0.5; a CPC in the focal plane with the rim angle of the
+    notebook 603 (étendue) at f/0.5; a CPC in the focal plane with the rim angle of the
     lens as its acceptance angle collects the coma-blurred image of the Sun
     and concentrates it on a smaller absorber at its exit (magnified in the
     inset).
@@ -1042,7 +1042,7 @@ def cpc_secondary(ax, title=None):
 
 def koehler_critical(ax, mode="koehler", title=None):
     """Sketch of a microscope illuminator with Köhler or critical
-    illumination (notebook 604, Köhler and critical illumination).
+    illumination (notebook 605, Köhler and critical illumination).
 
     Lamp filament, collector, field diaphragm, aperture diaphragm (in the
     front focal plane of the condenser), condenser and specimen. Rays from
@@ -1125,7 +1125,7 @@ def _lens_at(ax, z, y, h, thickness=None, zorder=3):
 
 
 def fly_eye_homogenizer(ax, imaging=True, tilt=0.0, title=None):
-    """Sketch of a fly's eye (lenslet array) homogenizer (notebook 605, homogenizers).
+    """Sketch of a fly's eye (lenslet array) homogenizer (notebook 606, homogenizers).
 
     A beam with a bell-shaped profile meets an array of lenslets of pitch p
     and focal length f; with imaging=True a second array sits in the focal
@@ -1253,7 +1253,7 @@ def _rough_screen(ax, z, h, amplitude=0.07, depth=0.25, seed=1, text=None, fonts
 
 
 def speckle_formation(ax, title=None):
-    """Sketch of how speckle forms (notebook 606, speckle reduction).
+    """Sketch of how speckle forms (notebook 607, speckle reduction).
 
     Laser light falls on a rough surface; every point reflects it with a
     random phase 4 pi h/lambda. A lens of numerical aperture NA images the
@@ -1306,7 +1306,7 @@ def speckle_formation(ax, title=None):
 
 def speckle_diversity(ax, method="angle", title=None):
     """Sketches of the three ways to make uncorrelated speckle patterns
-    (notebook 606, speckle reduction).
+    (notebook 607, speckle reduction).
 
     - "polarization": a depolarizing screen scatters polarized light into
       two orthogonal polarizations with independent speckle; a detector
@@ -1426,7 +1426,7 @@ def speckle_diversity(ax, method="angle", title=None):
 
 
 def laser_projector(ax, title=None):
-    """Sketch of a laser projector, its screen and a viewer (notebook 606, speckle reduction).
+    """Sketch of a laser projector, its screen and a viewer (notebook 607, speckle reduction).
 
     The projection lens of aperture D illuminates a point of the screen at
     the distance z from the cone NA_ill = D/(2z) (when a moving diffuser
@@ -1484,7 +1484,7 @@ def _lobe(ax, z, y, m, scale, direction=-90.0, color=LED_COLOR, alpha=0.25, zord
 
 def led_above_plane(ax, n_leds=1, spacing=1.6, m=1.0, title=None):
     """Sketch of LEDs above a plane and the irradiance they make (notebook
-    607, LED optics).
+    608, LED optics).
 
     One LED at the height h with the intensity pattern I_0 cos(theta)**m
     lights a point of the plane at the distance r = h/cos(theta) under the
@@ -1551,7 +1551,7 @@ def led_above_plane(ax, n_leds=1, spacing=1.6, m=1.0, title=None):
 
 
 def photometric_distance(ax, title=None):
-    """Sketch of the inverse square law and its limit (notebook 607, LED optics).
+    """Sketch of the inverse square law and its limit (notebook 608, LED optics).
 
     A Lambertian disk of radius a and radiance L gives on its axis the
     irradiance pi L a**2/(a**2 + d**2); a point source of the same intensity
@@ -1586,7 +1586,7 @@ def photometric_distance(ax, title=None):
 
 
 def led_collimator(ax, kind="hybrid", title=None):
-    """Sketch of LED collimators (notebook 607, LED optics), drawn to scale (mm) for the
+    """Sketch of LED collimators (notebook 608, LED optics), drawn to scale (mm) for the
     design of the notebook: a 1 mm die, a stigmatic (hyperbolic) lens with
     the focal length 10 mm and the semi-diameter 8 mm, and a paraboloid
     with the focal length 4 mm whose rim ends where the lens takes over.
@@ -1662,7 +1662,7 @@ def led_collimator(ax, kind="hybrid", title=None):
 
 
 def beam_shaping_ray_map(ax, title=None):
-    """Sketch of the ray map of a beam shaper (notebook 608, freeform beam shaping).
+    """Sketch of the ray map of a beam shaper (notebook 609, freeform beam shaping).
 
     A Gaussian beam is cut into rings (here: strips) of equal power, dense
     in the centre, sparse in the wings; the shaper sends each of them to a
@@ -1701,7 +1701,7 @@ def beam_shaping_ray_map(ax, title=None):
 
 def flattop_beam_shaper(ax, title=None):
     """Sketch of the two-lens refractive Gaussian to flat-top shaper
-    (notebook 608, freeform beam shaping): a plano-aspheric lens spreads the centre of the beam and
+    (notebook 609, freeform beam shaping): a plano-aspheric lens spreads the centre of the beam and
     bends the wings in, a second lens at the distance D collimates the rays
     again. The equal optical path of all rays keeps the output wavefront
     plane. The sags are exaggerated.
@@ -1750,7 +1750,7 @@ def flattop_beam_shaper(ax, title=None):
 
 def freeform_projection(ax, image=None, title=None):
     """Sketch of a plano-freeform lens that projects a prescribed
-    irradiance (notebook 608, freeform beam shaping): a collimated beam, the lens with its freeform
+    irradiance (notebook 609, freeform beam shaping): a collimated beam, the lens with its freeform
     exit surface and the rays to the target plane at the distance L, where
     an image (optional 2D array) forms.
 
@@ -3201,7 +3201,7 @@ def lensing_geometry(ax, ring=False, title=None):
 
 
 def sine_herschel_conditions(ax, kind="sine", title=None):
-    """Sketch of the sine condition or the Herschel condition (notebook 402, sine and Herschel conditions).
+    """Sketch of the sine condition or the Herschel condition (notebook 403, sine and Herschel conditions).
 
     A lens images the axial point P perfectly onto P'. kind="sine": the
     neighbouring point Q a small height eta above P is imaged onto Q' at

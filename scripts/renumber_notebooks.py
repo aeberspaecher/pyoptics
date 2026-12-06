@@ -38,7 +38,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 NB_DIR = ROOT/"notebooks"
 TEXT_SUFFIXES = {".md", ".py", ".pyx", ".ipynb", ".json", ".yml", ".yaml", ".toml", ".txt", ".cfg", ".rst"}
-SKIP = {"scripts/notebook_renumbering.json", "scripts/renumber_notebooks.py",
+SKIP = {"scripts/notebook_renumbering.json", "scripts/notebook_renumbering_1.0.json",
+        "scripts/renumber_notebooks.py",
         "test/test_notebook_references.py"}  # the last holds old numbers on purpose
 
 NUM = r"\d{2,3}"

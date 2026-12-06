@@ -30,7 +30,7 @@ Contents:
   `lens_optimization` (notebook 611, bokeh), with clear apertures that vignette
   off-axis beams as real lenses of this type do; `focus()` moves the
   image plane to the smallest spot for an object distance (unit focusing).
-- `retrofocus()`: a 28 mm f/2.8 retrofocus wide angle lens (notebook 601, radiometry of images)
+- `retrofocus()`: a 28 mm f/2.8 retrofocus wide angle lens (notebook 602, radiometry of images)
   whose entrance pupil grows towards the field; `chief_ray_mapping()`,
   the real image height against the field, for the image side factor of
   `relative_illumination(image_side=True)`.
@@ -198,7 +198,7 @@ _DOUBLE_GAUSS = """
 
 RETROFOCUS_F = 28.0  # mm, focal length of retrofocus()
 
-# The retrofocus wide angle lens of notebook 601 (radiometry of images) (f = 28 mm, f/2.8, back
+# The retrofocus wide angle lens of notebook 602 (radiometry of images) (f = 28 mm, f/2.8, back
 # focal length 39 mm): radius, thickness, glass behind ("A": air), clear
 # semi-diameter (mm). The stop is surface 4.
 _RETROFOCUS = """
@@ -310,7 +310,7 @@ def retrofocus(f_number=2.8, wavelength=D_LINE, apertures=True, field=None):
     in front of the stop, and a positive-negative-positive group (N-LAK9,
     N-SF5, N-LAK9) behind it; 100 mm from the first vertex to the image
     and a back focal length of 39 mm, enough for the mirror of a reflex
-    camera. Designed for notebook 601 (radiometry of images) with `lens_optimization.LensOptimizer`
+    camera. Designed for notebook 602 (radiometry of images) with `lens_optimization.LensOptimizer`
     for the d line over +-37.7 deg (the corner of a 36 x 24 mm frame), with
     the distortion limited to a few percent at 75 % of the field. The
     negative front group makes the pupil magnification large (m_p = 2.3)

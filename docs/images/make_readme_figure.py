@@ -7,12 +7,12 @@ Top row, light through Caldwell's KrF lithography lens: the CAD model with a
 cut-away barrel and the traced rays, the wave field around the focus with
 one element shifted for spherical aberration and the rays on top (as in
 notebook 451, lens focus from rays to waves), and the aerial image of
-contact holes. Bottom row: the patent zoom lens of notebook 431 (zoom
+contact holes. Bottom row: the patent zoom lens of notebook 435 (zoom
 lenses) at its tele position, with cam barrel and moving cells, the Fringe
 Zernike coefficients of the aberrated KrF lens above, and the diffraction
 orders of the contact holes in the pupil under quasar illumination.
 
-The zoom lens mechanics are not repeated here: the cells of notebook 431
+The zoom lens mechanics are not repeated here: the cells of notebook 435
 (zoom lenses) that build them are run from the notebook file.
 """
 
@@ -42,16 +42,16 @@ cut = bd.Box(1000, 1000, 4000, align=(bd.Align.MAX, bd.Align.CENTER, bd.Align.CE
 
 def zoom_tele():
     """CAD parts of the zoom lens at the tele position, built by the cells of
-    notebook 431 (zoom lenses)."""
+    notebook 435 (zoom lenses)."""
 
-    with open(os.path.join(ROOT, "notebooks", "431_zoom_lenses.ipynb")) as f:
+    with open(os.path.join(ROOT, "notebooks", "435_zoom_lenses.ipynb")) as f:
         cells = ["".join(c["source"]) for c in json.load(f)["cells"] if c["cell_type"] == "code"]
 
     def cell(marker):
         try:
             return next(c for c in cells if marker in c)
         except StopIteration:
-            raise RuntimeError("notebook 431 (zoom lenses) has no cell with " + repr(marker)) from None
+            raise RuntimeError("notebook 435 (zoom lenses) has no cell with " + repr(marker)) from None
 
     ns = {"np": np, "plt": plt, "focus_gaps": (11, 13)}
     with contextlib.redirect_stdout(io.StringIO()):

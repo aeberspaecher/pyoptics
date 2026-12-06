@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-"""Tests of the zoom lens tools (notebook 431, zoom lenses)."""
+"""Tests of the zoom lens tools (notebook 435, zoom lenses)."""
 
 import numpy as np
 import pytest

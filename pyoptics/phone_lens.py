@@ -14,7 +14,7 @@ surface is aspheric, and the last element, which sits close to the sensor
 and acts as a field flattener and a "telecentricity corrector", has a
 strongly curved centre and a rim that bends back, with inflection points.
 
-This module holds what notebook 430
+This module holds what notebook 437
 (phone camera lens with Forbes Q polynomials) needs:
 
 - `PLASTICS`: model glasses (n_d, V_d) of the two plastic families
@@ -164,7 +164,7 @@ def min_thickness(surfaces, rims, n=24):
     return mf.min_thickness(surfaces, rims, n).named("thickness")
 
 
-# The designs of notebook 430 (phone camera lens with Forbes Q polynomials):
+# The designs of notebook 437 (phone camera lens with Forbes Q polynomials):
 # f = 4 mm, f/1.8, image height 3 mm (36.9 degrees half field), stop on the
 # first surface. Per lens surface: radius of the best fit sphere, thickness
 # behind it, normalization radius and Q-bfs coefficients a_0... [mm]; the
@@ -237,7 +237,7 @@ CLOSE_DISTANCE = 100.0
 # the sensor, distortion within 15 %, chief ray angle at most 36 degrees
 # and the beam inside the normalization radius of every surface (beyond it
 # a Q-bfs surface is an extrapolation), then polished with the merit function
-# of notebook 430 (phone camera lens with Forbes Q polynomials), section 8.
+# of notebook 437 (phone camera lens with Forbes Q polynomials), section 8.
 DESIGN = (
     (1.726562365, 0.731784556, 1.30051, (-0.364916345, 0.263440316, -0.307463435, 0.331332771, -0.344948431, 0.326524738, -0.280953929, 0.212689679, -0.138603424, 0.0728914619, -0.0266652617, 0.00325164176, 0.00364647028, -0.00383869001, 0.001570074, 0.000599892039),
      PLASTICS["COP"]),
@@ -291,7 +291,7 @@ def lens_surfaces(system=None):
 
 def phone_lens(design=None, wavelength=WAVELENGTHS[1]):
     """The six element f/1.8 phone camera lens of
-    notebook 430 (phone camera lens with Forbes Q polynomials) as a `raytrace.System` of
+    notebook 437 (phone camera lens with Forbes Q polynomials) as a `raytrace.System` of
     Q-bfs surfaces, an IR filter and the sensor.
 
     Parameters
