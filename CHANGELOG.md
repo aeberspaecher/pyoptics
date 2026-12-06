@@ -14,6 +14,10 @@ here, with the module and the notebook (number and name) that shows it.
   system (all three: 229 to 103 ms); `min_thickness()` quantities share
   the clear apertures. The caches hold the state of the system, so a
   change in place is seen
+* Faster angular spectrum propagation: the transfer function in real
+  arithmetic (with numba a parallel kernel) and no fftshifts on even
+  grids (`rayleigh_sommerfeld_I_TF` on 2048**2: 350 to 98 ms); all
+  propagators built on `_transfer_function()` gain
 * Release review: all modules and notebooks transform with the
   multithreaded wrappers of `pyoptics.fft` instead of `numpy.fft` and
   `scipy.fft` (new wrappers `rfft`, `irfft`, `rfftn`, `irfftn`, `dct`,

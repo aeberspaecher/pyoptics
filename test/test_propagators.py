@@ -428,3 +428,21 @@ def test_propagate_1d_tilted_plane_wave():
     out = propagate_1d(rayleigh_sommerfeld_I_TF, u, x, z, WL)
     assert out.shape == x.shape
     assert np.allclose(out, u*np.exp(1j*kz*z), atol=1e-10)
+
+
+@pytest.mark.parametrize("z", [0.7, -0.7])
+def test_transfer_function_paths_agree(z):
+    # the real arithmetic (and, with numba, the parallel kernel) against the
+    # complex square root and exponential, propagating and evanescent waves
+    from pyoptics import propagators as P
+    from pyoptics.utils import k_z
+    k = 2*np.pi/0.5
+    kx = np.linspace(-2*k, 2*k, 300)
+    KX, KY = np.meshgrid(kx, kx)                         # 90000 points: the kernel's size
+    KZ, TF = P._transfer_function(k, KX, KY, z)
+    KZ0 = k_z(k, KX, KY)
+    drop = (KX**2 + KY**2 > k**2) & (z < 0)
+    TF0 = np.where(drop, 0.0, np.exp(1j*np.where(drop, 0.0, KZ0)*z))
+    assert np.allclose(KZ, KZ0, rtol=1e-14, atol=1e-12) and np.allclose(TF, TF0, rtol=1e-12, atol=1e-14)
+    small = P._transfer_function(k, KX[:50, :50], KY[:50, :50], z)[1]   # the NumPy path
+    assert np.allclose(small, TF0[:50, :50], rtol=1e-12, atol=1e-14)
