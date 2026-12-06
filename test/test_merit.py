@@ -312,3 +312,80 @@ def test_ray_quantities_at_surfaces_and_on_the_axis():
     assert np.allclose(la, sc.axis_crossing - s.image_z)
     assert np.allclose(mf.sine_condition_offence((0.7, 1.0))(s), sc.osc)
     assert np.isclose(mf.third_order()(s)[0], s.third_order().petzval_sum)
+
+
+# --- real rays on any surface, manufacturability, tolerance sensitivity ----------------
+
+def test_real_ray_data_on_any_surface():
+    s = doublet()
+    s.surfaces[0].aspheric = ()
+    b = s.trace_pupil(s.max_field, np.array([0.0, 0.3]), np.array([1.0, -0.5]), clip=False)
+    for k, i in enumerate((1, 3)):  # a lens surface and the image plane
+        P = np.reshape(b.points[i + 1], (-1, 3))
+        y = mf.real_ray(i, "y", px=[0.0, 0.3], py=[1.0, -0.5])(s)
+        r = mf.real_ray(i, "r", px=[0.0, 0.3], py=[1.0, -0.5])(s)
+        assert np.allclose(y, P[:, 1]) and np.allclose(r, np.hypot(P[:, 0], P[:, 1]))
+    d = np.reshape(b.directions[2], (-1, 3))
+    d = d/np.linalg.norm(d, axis=1)[:, None]
+    assert np.allclose(mf.real_ray(1, "m", px=[0.0, 0.3], py=[1.0, -0.5])(s), d[:, 1])
+    assert np.allclose(mf.real_ray(1, "angle", px=[0.0, 0.3], py=[1.0, -0.5])(s),
+                       np.degrees(np.arctan2(np.hypot(d[:, 0], d[:, 1]), d[:, 2])))
+    # the marginal ray on axis meets the spherical front at sin i = h/R
+    inc = mf.real_ray(0, "incidence", fields=(0.0,))(s)[0]
+    assert np.isclose(inc, np.degrees(np.arcsin(10.0/s.surfaces[0].R)))
+    with pytest.raises(ValueError):
+        mf.real_ray(0, "w")
+    # analytic Jacobians of the coordinates
+    quantities = [mf.real_ray(1, "y", fields=(0.5, 1.0)), mf.real_ray(2, "r", px=[0.0, 0.5], py=[1.0, 0.5]),
+                  mf.real_ray(1, "z")]
+    dls = lo.DampedLeastSquares(s, doublet_variables(s), [q.target() for q in quantities],
+                                solves=[lo.solve_paraxial_focus()])
+    lin = dls.linearization()
+    for q in quantities:
+        v, J = q.linearize(lin)
+        assert np.allclose(v, q(dls.system))
+        Jfd = lin.finite_difference(q)
+        assert np.max(np.abs(J - Jfd)) < 1e-5*np.max(np.abs(Jfd)), q
+
+
+def test_asphere_manufacturability():
+    s = doublet()
+    s.surfaces[0].aspheric = ()
+    # a sphere departs from itself nowhere; its steepest normal is at the rim
+    assert np.allclose(mf.asphere_departure([0, 1])(s), 0.0, atol=1e-12)
+    assert np.allclose(mf.asphere_slope([0, 1])(s), 0.0, atol=1e-9)
+    R, rim = s.surfaces[0].R, s.surfaces[0].semi_diameter
+    assert np.isclose(mf.surface_slope(0)(s)[0], np.degrees(np.arcsin(rim/R)), rtol=1e-9)
+    # an aspheric term: departure from the sphere through vertex and rim
+    s.surfaces[0].aspheric = (2e-6,)
+    r = np.linspace(0, rim, 2001)
+    z = s.surfaces[0].sag(r**2)
+    c = 2*z[-1]/(rim**2 + z[-1]**2)
+    dep = z - c*r**2/(1 + np.sqrt(1 - (c*r)**2))
+    assert np.isclose(mf.asphere_departure(0, n=2001)(s)[0], np.ptp(dep), rtol=1e-6)
+    assert np.isclose(mf.asphere_slope(0, n=2001)(s)[0], np.max(np.abs(np.gradient(dep, r, edge_order=2))), rtol=1e-3)
+    assert mf.asphere_departure(0, rims=5.0)(s)[0] < mf.asphere_departure(0)(s)[0]
+    assert np.isclose(mf.diameter_to_thickness(0)(s)[0], 2*max(rim, s.surfaces[1].semi_diameter)/5.0)
+    assert np.isclose(mf.diameter_to_thickness(1, rims=4.0)(s)[0], 8.0/2.5)
+    # as a constraint in an optimization (paraxial: central difference Jacobian)
+    assert hasattr(mf.asphere_departure(0), "linearize")
+
+
+def test_tolerance_sensitivity_and_as_built():
+    from pyoptics import tolerancing as tl
+
+    s = doublet()
+    tols = tl.element_tolerances(s, fringes=3, thickness=0.05, index=1e-3, decenter=0.02)
+    perf = tl.SpotErrors(fields=(0.0, 1.0, -1.0), rings=(0.5, 1.0), spokes=8)
+    comp = [lo.Thickness(2)]
+    total = mf.tolerance_sensitivity(tols, perf, comp)(s)[0]
+    parts = mf.tolerance_sensitivity(tols, perf, comp, per_tolerance=True)(s)
+    built = mf.as_built(tols, perf, comp)(s)[0]
+    assert len(parts) == len(tols) and np.isclose(np.sqrt(np.sum(parts**2)), total)
+    # the linear model of tolerancing: the same mean square, and its Monte Carlo agrees
+    lm = tl.ToleranceAnalysis(s, tols, perf, comp).linear_model(0.5)
+    assert np.isclose(built**2, lm.mean_square())
+    mc = lm.monte_carlo(20000, seed=3)
+    assert np.isclose(np.sqrt(np.mean(mc.rms**2)), built, rtol=0.02)
+    nominal = np.sqrt(lm.a @ lm.a/3)
+    assert np.isclose(built**2, nominal**2 + total**2) and total > 0

@@ -899,7 +899,12 @@ been around; the tier says what to build on.
   against projection laws, chromatic focal shift, real ray lateral colour,
   paraxial ray data, angles of incidence, longitudinal aberration and
   spherochromatism, the offence against the sine condition, Seidel and
-  third order sums, asphere coefficient norms; Jacobians checked against
+  third order sums, asphere coefficient norms; real ray data on any
+  surface (coordinates, direction cosines, angles, incidence); surface
+  manufacturability (asphere departure from the best fit sphere and its
+  slope, surface slope at the rim, diameter to thickness); tolerance
+  sensitivity and as-built performance from the linear model of
+  `tolerancing`, with compensators; Jacobians checked against
   differences of complete traces (notebook 410, lens optimization,
   section 7)
 - `lens_landscape`: the merit function landscape beyond one local

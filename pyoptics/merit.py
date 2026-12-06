@@ -51,6 +51,14 @@ Quantities (fields are fractions of the maximum field of the system):
   chief ray heights and slopes), `angle_of_incidence()` (the steepest
   real ray on each surface), `longitudinal_aberration()` (and with two
   wavelengths the spherochromatism), `sine_condition_offence()` (OSC).
+- Real rays on any surface: `real_ray()` (coordinates, ray height,
+  direction cosines, angle with the axis, angle of incidence).
+- Manufacturability of aspheres: `asphere_departure()` and
+  `asphere_slope()` (departure from the best-fit sphere and its slope),
+  `surface_slope()`, `diameter_to_thickness()`.
+- Tolerance sensitivity: `tolerance_sensitivity()` and `as_built()` (the
+  expected performance of the built lens from the tolerances of
+  `tolerancing`, with compensators), to desensitize a design.
 - Aberration sums: `seidel()`, `third_order()` (Petzval sum, field
   curvatures).
 - Surface coefficients: `coefficient_norm()` (the high order content of an
@@ -84,7 +92,9 @@ __all__ = ["Quantity", "constant", "paraxial", "efl", "real_na", "total_length",
            "min_thickness", "stop_air_space", "clear_apertures", "chief_ray_height",
            "chief_ray_slope", "object_chief_ray_slope", "chief_ray_angle", "distortion",
            "focal_shift", "lateral_colour", "chromatic", "paraxial_ray", "angle_of_incidence",
-           "longitudinal_aberration", "sine_condition_offence", "third_order", "seidel",
+           "longitudinal_aberration", "sine_condition_offence", "third_order", "real_ray",
+           "asphere_departure", "asphere_slope", "surface_slope", "diameter_to_thickness",
+           "tolerance_sensitivity", "as_built", "seidel",
            "coefficient_norm",
            "stack", "ray_errors", "polychromatic_ray_errors", "spot_rms", "wavefront",
            "clearances"]
@@ -1064,6 +1074,333 @@ def third_order(name="petzval_sum", field=None):
 
     return Quantity(lambda system: getattr(system.third_order(field), name), name=name,
                     paraxial=True)
+
+
+def real_ray(surface, kind="y", fields=(1.0,), px=0.0, py=1.0, aim=None):
+    """Real ray data on any surface (Zemax REAX, REAY, REAZ, REAR, RANG,
+    RAID, REAA ... REAC): coordinates of the rays on the surface or their
+    directions behind it, for pupil points at fields.
+
+    Parameters
+    ----------
+    surface : int
+        Surface index (``len(system.surfaces)``: the image plane).
+    kind : str, optional
+        "x", "y", "z": the point on the surface in global coordinates;
+        "r": its distance from the global z axis (the ray height of a
+        centred system); "l", "m", "n": direction cosines behind the
+        surface; "angle": angle of the ray with the z axis behind the
+        surface (degrees); "incidence": angle of incidence on the surface
+        (degrees).
+    fields : sequence, optional
+        Fractions of the maximum field.
+    px, py : number or array, optional
+        Normalized pupil coordinates (default: the upper marginal ray).
+    aim : bool, optional
+        Ray aiming (default: that of the system).
+
+    Returns
+    -------
+    Quantity
+        One value per field and pupil point (field by field). The
+        coordinates have analytic Jacobians, directions and angles forward
+        differences.
+    """
+
+    kinds = ("x", "y", "z", "r", "l", "m", "n", "angle", "incidence")
+    if kind not in kinds:
+        raise ValueError("kind is one of {}.".format(kinds))
+    px_, py_ = np.broadcast_arrays(np.atleast_1d(np.asarray(px, float)),
+                                   np.atleast_1d(np.asarray(py, float)))
+    px_, py_ = px_.ravel(), py_.ravel()
+
+    def f(system):
+        idx = surface % (len(system.surfaces) + 1)
+        out = []
+        for fr in fields:
+            rays = system.rays(fr*system.max_field, px_, py_, aim=aim)
+            b = system.trace(rays, clip=False)
+            P = np.reshape(b.points[idx + 1], (-1, 3))
+            d = np.reshape(b.directions[min(idx + 1, len(b.directions) - 1)], (-1, 3))
+            d = d/np.linalg.norm(d, axis=1)[:, None]
+            if kind in ("x", "y", "z"):
+                out.append(P[:, "xyz".index(kind)])
+            elif kind == "r":
+                out.append(np.hypot(P[:, 0], P[:, 1]))
+            elif kind in ("l", "m", "n"):
+                out.append(d[:, "lmn".index(kind)])
+            elif kind == "angle":
+                out.append(np.degrees(np.arctan2(np.hypot(d[:, 0], d[:, 1]), d[:, 2])))
+            else:
+                if idx == len(system.surfaces):
+                    raise ValueError("No angle of incidence on the image plane.")
+                o, R = system.frames()[0][idx]
+                d_in = np.reshape(b.directions[idx], (-1, 3)) @ R
+                nrm = system.surfaces[idx].normal((P - o) @ R)
+                c = np.abs(np.sum(d_in*nrm, axis=1))/np.linalg.norm(d_in, axis=1)
+                out.append(np.degrees(np.arccos(np.clip(c, 0.0, 1.0))))
+        return np.concatenate(out)
+
+    linearize = None
+    if kind in ("x", "y", "z", "r"):
+        def linearize(lin):
+            s = lin.system
+            idx = surface % (len(s.surfaces) + 1)
+            rd = lin.trace_fields(lo._fields(s, fields), px_, py_, aim=aim, points=True)
+            P, dP = rd.points[idx + 1], rd.dpoints[:, idx + 1]  # (N, 3), (V, N, 3)
+            if kind == "r":
+                r = np.hypot(P[:, 0], P[:, 1])
+                safe = np.where(r > 0, r, 1.0)
+                dr = np.where(r > 0, (P[:, 0]*dP[:, :, 0] + P[:, 1]*dP[:, :, 1])/safe, 0.0)
+                return _clean(r, dr.T)
+            k = "xyz".index(kind)
+            return _clean(P[:, k], dP[:, :, k].T)
+
+    return Quantity(f, linearize, "ray {} on {}".format(kind, surface))
+
+
+# --- manufacturability of aspheres -------------------------------------------------
+
+def _rim(system, i, rims, margin):
+    if rims is not None:
+        return float(np.broadcast_to(rims, (len(system.surfaces),))[i]) if np.ndim(rims) else float(rims)
+    sd = system.surfaces[i].semi_diameter
+    if sd is not None:
+        return float(sd)
+    p = lo._paraxial(system)
+    na_scale, field_scale = system.__dict__.get("_stage", (1.0, 1.0))
+
+    return margin*(abs(p.marginal[i, 0])/na_scale + abs(p.chief[i, 0])/field_scale)
+
+
+def _profile(system, i, rims, margin, n):
+    """Radii, sag and departure from the sphere through the vertex and the
+    rim (the best-fit sphere of Forbes' Q-bfs) of surface i."""
+
+    rim = _rim(system, i, rims, margin)
+    r = np.linspace(0.0, rim, n)
+    z = system.surfaces[i].sag(r**2)
+    zr = z[-1]
+    c = 2*zr/(rim**2 + zr**2) if rim > 0 else 0.0  # sphere through (0, 0) and (rim, zr)
+    sphere = c*r**2/(1 + np.sqrt(np.maximum(1 - (c*r)**2, 0.0)))
+
+    return r, z, z - sphere
+
+
+def asphere_departure(surfaces, rims=None, margin=1.0, n=101):
+    """Peak to valley departure of surfaces from their best-fit sphere
+    (the sphere through the vertex and the rim, as Forbes' Q-bfs; Zemax
+    DSAG, BFSD): what the polishing or diamond turning has to remove and
+    the measurement has to resolve beyond a sphere.
+
+    Parameters
+    ----------
+    surfaces : int or sequence of int
+    rims : number or sequence, optional
+        Semi apertures (one per surface of the system, or one for all).
+        Default: the semi diameter of the surface, or the paraxial rim
+        ``|y| + |ybar|`` of the beam times margin.
+    margin : number, optional
+    n : int, optional
+        Samples along the radius.
+
+    Returns
+    -------
+    Quantity
+    """
+
+    idx = _surfaces(surfaces)
+
+    def f(system):
+        return [np.ptp(_profile(system, i, rims, margin, n)[2]) for i in idx]
+
+    return Quantity(f, name="departure", paraxial=True)
+
+
+def asphere_slope(surfaces, rims=None, margin=1.0, n=101):
+    """Largest slope of the departure from the best-fit sphere,
+    ``max |d(departure)/dr|`` (dimensionless; Zemax DSLP): the quantity of
+    Forbes' manufacturability estimates, set by the tool radius and the
+    dynamic range of the interferometer or the null corrector.
+
+    Parameters
+    ----------
+    surfaces : int or sequence of int
+    rims : number or sequence, optional
+        See `asphere_departure()`.
+    margin : number, optional
+    n : int, optional
+
+    Returns
+    -------
+    Quantity
+    """
+
+    idx = _surfaces(surfaces)
+
+    def f(system):
+        out = []
+        for i in idx:
+            r, _, dep = _profile(system, i, rims, margin, n)
+            out.append(np.max(np.abs(np.gradient(dep, r, edge_order=2))))
+        return out
+
+    return Quantity(f, name="departure slope", paraxial=True)
+
+
+def surface_slope(surfaces, rims=None, margin=1.0, n=101, degrees=True):
+    """Steepest angle of the surface normal with the axis within the rim:
+    polishing, coating and tactile measurement get hard beyond 40 to 50
+    degrees.
+
+    Parameters
+    ----------
+    surfaces : int or sequence of int
+    rims : number or sequence, optional
+        See `asphere_departure()`.
+    margin : number, optional
+    n : int, optional
+    degrees : bool, optional
+
+    Returns
+    -------
+    Quantity
+    """
+
+    idx = _surfaces(surfaces)
+    scale = 180/np.pi if degrees else 1.0
+
+    def f(system):
+        out = []
+        for i in idx:
+            r, z, _ = _profile(system, i, rims, margin, n)
+            nrm = system.surfaces[i].normal(np.column_stack([np.zeros_like(r), r, z]))
+            out.append(scale*np.max(np.arccos(np.clip(np.abs(nrm[:, 2]), 0.0, 1.0))))
+        return out
+
+    return Quantity(f, name="surface slope", paraxial=True)
+
+
+def diameter_to_thickness(surfaces, rims=None, margin=1.0):
+    """Ratio of the diameter to the centre thickness of the elements whose
+    front surfaces are given (Zemax MNDT, MXDT): thin wide elements bend
+    when they are polished and mounted; a common rule keeps it below about
+    10 (precision optics) to 20.
+
+    Parameters
+    ----------
+    surfaces : int or sequence of int
+        Front surface of each element (the thickness behind it is the
+        centre thickness).
+    rims : number or sequence, optional
+        See `asphere_departure()`; the larger rim of the two surfaces.
+    margin : number, optional
+
+    Returns
+    -------
+    Quantity
+    """
+
+    idx = _surfaces(surfaces)
+
+    def f(system):
+        return [2*max(_rim(system, i, rims, margin), _rim(system, i + 1, rims, margin))
+                /abs(system.surfaces[i].thickness) for i in idx]
+
+    return Quantity(f, name="D/t", paraxial=True)
+
+
+# --- tolerance sensitivity ------------------------------------------------------------
+
+def _linear_model(system, tolerances, performance, compensators, step):
+    """`tolerancing.LinearModel` of the system (compensated), the sigmas of
+    the tolerances and the number of blocks (fields) of the performance."""
+
+    from .tolerancing import ToleranceAnalysis
+
+    ta = ToleranceAnalysis(system, tolerances, performance, compensators)
+    lm = ta.linear_model(step)
+    sigma = np.array([t.sigma for t in ta.tolerances])
+
+    return lm, sigma, len(ta.blocks)
+
+
+def tolerance_sensitivity(tolerances, performance, compensators=(), per_tolerance=False,
+                          step=0.5):
+    """Expected degradation of the built lens by its tolerances, to
+    desensitize a design while it is optimized (as-built optimization, in
+    the spirit of CODE V's SAB and Zemax's TOLR operands).
+
+    The performance vector y (`tolerancing.SpotErrors` or
+    `tolerancing.WavefrontErrors`: per field, a block whose norm is the RMS
+    spot radius or wavefront error) is linearized in every tolerance by
+    central differences at ±step times its limit, and the linear correction
+    by the compensators (refocus, ...) is projected out, as in
+    `tolerancing.ToleranceAnalysis.linear_model()`. For independent errors
+    with standard deviations sigma_k the expected mean square over the
+    fields of the built lens is ``(|a|^2 + sum_k sigma_k^2 |B_k|^2)/F``
+    (a: the compensated nominal vector, B_k: the compensated columns, F:
+    the number of fields, `LinearModel.mean_square()`). This quantity is
+    the square root of the tolerance part, or with per_tolerance the single
+    contributions ``sigma_k |B_k|/sqrt(F)`` (their root sum square is the
+    total). `as_built()` adds the nominal part.
+
+    Parameters
+    ----------
+    tolerances : sequence of tolerancing.Tolerance
+    performance : tolerancing.SpotErrors or tolerancing.WavefrontErrors
+        Or any callable system -> vector with a method blocks(size).
+    compensators : sequence of lens_optimization.Variable, optional
+    per_tolerance : bool, optional
+    step : number, optional
+        Difference step as a fraction of the limits.
+
+    Returns
+    -------
+    Quantity
+        In the unit of the performance (length or waves). Each evaluation
+        traces the performance 2 (tolerances + compensators) + 1 times; no
+        analytic Jacobian.
+
+    Notes
+    -----
+    Linear in the errors: nonlinear and cross terms are missing. The
+    vector, not its norm, is linearized, so the decentre of a centred lens
+    counts (its first order effect is coma, although the RMS spot changes
+    only to second order).
+    """
+
+    def f(system):
+        lm, sigma, F = _linear_model(system, tolerances, performance, compensators, step)
+        c = sigma*np.linalg.norm(lm.B, axis=0)/np.sqrt(F)
+        return c if per_tolerance else np.sqrt(np.sum(c**2))
+
+    return Quantity(f, name="tolerance sensitivity")
+
+
+def as_built(tolerances, performance, compensators=(), step=0.5):
+    """Expected RMS over the fields of the performance of the built lens,
+    ``sqrt(LinearModel.mean_square())``: the compensated nominal and the
+    tolerance part (see `tolerance_sensitivity()`) in one number, e.g. the
+    expected RMS spot radius.
+
+    Parameters
+    ----------
+    tolerances : sequence of tolerancing.Tolerance
+    performance : tolerancing.SpotErrors or tolerancing.WavefrontErrors
+    compensators : sequence of lens_optimization.Variable, optional
+    step : number, optional
+
+    Returns
+    -------
+    Quantity
+    """
+
+    def f(system):
+        lm = _linear_model(system, tolerances, performance, compensators, step)[0]
+        return np.sqrt(lm.mean_square())
+
+    return Quantity(f, name="as built")
 
 
 # --- aberration sums and coefficients ---------------------------------------------

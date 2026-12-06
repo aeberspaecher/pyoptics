@@ -45,7 +45,9 @@ here, with the module and the notebook (number and name) that shows it.
 * New module `merit`: composable merit function operands. A `Quantity`
   (focal shift, lateral colour, chief ray angle, telecentric slope,
   distortion, centre, edge and sampled thicknesses, stop air space, real
-  NA, angles of incidence, longitudinal aberration, OSC, ...) becomes an
+  NA, angles of incidence, longitudinal aberration, OSC, real ray data on
+  any surface, asphere departure and slope, diameter to thickness,
+  tolerance sensitivity and as-built performance, ...) becomes an
   operand (`target()`) or a constraint (`equal()`, `at_least()`, ...)
   and composes with arithmetic, its Jacobian along; the operands of
   `phone_lens` delegate to it, and notebooks 117 (ultrashort pulses), 404
