@@ -19,6 +19,25 @@ here, with the module and the notebook (number and name) that shows it.
   `python scripts/renumber_notebooks.py --no-move --map
   scripts/notebook_renumbering_1.0.json`
 
+* Analytic tolerancing: `tolerancing.ToleranceAnalysis(..., jac="analytic")`
+  linearizes the performance in all tolerances and compensators with one
+  differential ray trace (`SpotErrors.linearize()`,
+  `WavefrontErrors.linearize()`; tolerances the trace does not cover get
+  differences, as do the metrics), also in `merit.tolerance_sensitivity()`
+  and `merit.as_built()` (`jac="analytic"`). The phone lens with 42
+  tolerances: linear model 2.2 to 0.1 s (spot errors), 4.3 to 0.3 s
+  (wavefront errors); the same Jacobian as small central differences
+* Fixed: `tolerancing.Power` on Q-bfs and Q-con surfaces changed R from
+  the vertex curvature of the whole profile instead of the best fit
+  sphere, a jump of the radius by tens of mm on the phone lens instead of
+  a few fringes
+* Faster ray aiming: the rays of all fields are aimed together, one
+  Newton iteration (and one continuation) for all of them, with the same
+  rays as one field at a time (`System._rays_fields()`, used by the
+  operands of `lens_optimization` and `merit.real_ray()`); the entrance
+  pupil is found once per call. Damped least squares on the phone lens
+  with a finite difference Jacobian (4 fields, 2 iterations): 369 to
+  180 ms
 * Faster merit operands: `merit.real_ray()` traces all fields in one
   trace, cached on the system so that `real_ray()` quantities with the
   same rays on other surfaces or of other kinds share it (10 such
