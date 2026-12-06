@@ -462,8 +462,9 @@ def test_analytic_linear_model_matches_small_differences(perf):
     scale = np.linalg.norm(J_fd, axis=0).max()
     assert np.allclose(J_an, J_fd, rtol=1e-4, atol=1e-6*scale)
     assert np.allclose(an.C, fd.C, rtol=1e-5, atol=1e-8*np.abs(fd.C).max())
-    # the linear models agree where the steps are linear
-    B_fd, B_an = fd.linear_model(1e-3).B, an.linear_model().B
+    # the linear models agree where the steps are linear (steps large
+    # enough for the noise of complete traces)
+    B_fd, B_an = fd.linear_model(1e-2).B, an.linear_model().B
     assert np.allclose(B_an, B_fd, rtol=1e-4, atol=1e-6*np.abs(B_fd).max())
 
 
