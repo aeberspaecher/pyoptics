@@ -5164,11 +5164,16 @@ class System:
                 return s.sag_xy(0*yy, yy) if a == 1 else s.sag_xy(yy, 0*yy)
             return s.sag(yy**2)
 
+        def is_open_stop(i):  # a flat dummy aperture stop: drawn as the blades of a diaphragm
+            s = self.surfaces[i]
+            return (i == self.stop_index and type(s) is Surface and np.isinf(s.R) and not s.mirror
+                    and not s.changes_medium and not s.aspheric)
+
         heights = []
         for i, s in enumerate(self.surfaces):
             h = s.semi_diameter if s.semi_diameter is not None else 1.05*r_max[i]
             heights.append(h)
-            if isinstance(s, CoordinateBreak):
+            if isinstance(s, CoordinateBreak) or is_open_stop(i):
                 continue
             if hasattr(s, "section"):  # e.g. the facets of a fresnel.FresnelSurface
                 yy, zz = s.section(h)
@@ -5179,7 +5184,8 @@ class System:
         # lens edges between surfaces in glass (not in air or the background gas):
         for i in range(len(self.surfaces) - 1):
             s1, s2 = self.surfaces[i], self.surfaces[i + 1]
-            if not self._is_gap(n[i + 1]) and not s1.mirror and not isinstance(s2, CoordinateBreak):
+            if (not self._is_gap(n[i + 1]) and not s1.mirror and not isinstance(s2, CoordinateBreak)
+                    and not is_open_stop(i) and not is_open_stop(i + 1)):
                 # rims joined by a flat bevel on the smaller surface:
                 h1, h2 = heights[i], heights[i + 1]
                 for sgn in (-1, 1):
@@ -5188,6 +5194,15 @@ class System:
                     corner = (z2, y1) if h1 > h2 else (z1, y2)
                     ax.plot([z1[0], corner[0][0], z2[0]], [y1[0], corner[1][0], y2[0]], color="k",
                             lw=1.2)
+        i = self.stop_index
+        if is_open_stop(i):
+            h = heights[i]
+            near = [heights[j] for j in (i - 1, i + 1) if 0 <= j < len(heights)
+                    and not isinstance(self.surfaces[j], CoordinateBreak)]
+            h_out = max([1.25*h] + [x for x in near if np.isfinite(x)])
+            for sgn in (-1, 1):
+                ax.plot(*to_global(i, sgn*np.array([h, h_out]), np.zeros(2)), color="k", lw=2.5,
+                        solid_capstyle="butt")
         h_img = 1.1*np.nanmax(np.abs(r_max)) if np.any(np.isfinite(r_max)) else 1.0
         corners = np.zeros((2, 3))
         corners[:, a] = (-h_img, h_img)

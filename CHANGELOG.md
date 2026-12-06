@@ -5,6 +5,10 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* `raytrace.System.draw` draws a flat dummy aperture stop as the two
+  blades of a diaphragm outside its aperture, and no longer closes a lens
+  rim through it (the iris of the eye in notebook 455, the eye and visual
+  optics).
 * New module `visual_optics` and notebook 455 (the eye and visual
   optics): the Navarro schematic eye with accommodation and ocular
   dispersion as a ray-traced system, retinal image quality against the

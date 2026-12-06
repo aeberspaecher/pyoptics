@@ -815,6 +815,30 @@ def test_draw_xz_plane_of_a_rotated_system():
     plt.close(fig)
 
 
+
+def test_draw_shows_a_dummy_stop_as_diaphragm_blades():
+    """A flat stop without a material is drawn as two blades outside its
+    aperture, not as a line across it, and no lens rim is drawn through it,
+    even in a liquid (the iris between cornea and lens of an eye)."""
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    system = rt.System([rt.Surface(8.0, 0.5, n_after=1.376, semi_diameter=6.0),
+                        rt.Surface(6.5, 3.0, n_after=1.336, semi_diameter=6.0),
+                        rt.Surface(np.inf, 0.0, semi_diameter=2.0),
+                        rt.Surface(10.0, 4.0, n_after=1.42, semi_diameter=5.0),
+                        rt.Surface(-6.0, 16.0, n_after=1.336, semi_diameter=5.0)], 2, WL)
+    fig, ax = plt.subplots()
+    system.draw(ax, fields=[0.0], n_rays=3)
+    z_stop = 3.5
+    at_stop = [ln.get_xydata() for ln in ax.get_lines() if ln.get_color() == "k"
+               and np.allclose(ln.get_xydata()[:, 0], z_stop)]
+    spans = sorted(tuple(sorted(np.abs(xy[:, 1]))) for xy in at_stop)
+    assert spans == [(2.0, 6.0), (2.0, 6.0)]
+    plt.close(fig)
+
 # Lagrange invariant, sine and Herschel conditions:
 def test_lagrange_invariants_constant_through_a_lens():
     system = rt.System([rt.Surface(40.0, 5.0, n_after=1.6, semi_diameter=10.0),
