@@ -161,6 +161,30 @@ def test_ray_aiming_hits_stop():
     assert abs(system.trace_pupil(None, 0.0, 0.0).points[3, 0, 1]) > 1e-3
 
 
+
+@pytest.mark.parametrize("finite", [False, True])
+def test_fields_aimed_together_as_one_at_a_time(finite):
+    # all fields in one Newton iteration: the same rays as field by field,
+    # also where rays at the rim need the continuation
+    from pyoptics.phone_lens import phone_lens
+
+    system = phone_lens()
+    if finite:
+        system = rt.System(system.surfaces, system.stop_index, system.wavelength,
+                           object_distance=300.0, object_height=150.0)
+    fields = [0.0, 0.4*system.max_field, (0.3*system.max_field, 0.8*system.max_field),
+              system.max_field]
+    phi = np.linspace(0, 2*np.pi, 25)
+    px, py = np.concatenate([0.5*np.sin(phi), np.sin(phi)]), np.concatenate([0.5*np.cos(phi), np.cos(phi)])
+    together = system._rays_fields(fields, px, py, aim=True)
+    for f, r in zip(fields, together):
+        alone = rt.System.__new__(rt.System)
+        alone.__dict__.update({k: v for k, v in system.__dict__.items() if k != "_aim_cache"})
+        one = alone.rays(f, px, py, aim=True)
+        assert np.array_equal(r.points, one.points, equal_nan=True)
+        assert np.array_equal(r.directions, one.directions, equal_nan=True)
+
+
 # wavefronts:
 def test_parabolic_mirror_is_perfect_on_axis():
     system = rt.System([rt.Surface(-200.0, -100.0, conic=-1.0, mirror=True, semi_diameter=25.0)],

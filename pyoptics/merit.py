@@ -1104,7 +1104,7 @@ def _real_bundle(system, fields, px, py, aim):
     hit = cache.get(key)
     if hit is not None and hit[0] == state:
         return hit[1]
-    rays = [system.rays(fr*system.max_field, px, py, aim=aim) for fr in fields]
+    rays = system._rays_fields([fr*system.max_field for fr in fields], px, py, aim=aim)
     joined = Rays(np.concatenate([np.reshape(r.points, (-1, 3)) for r in rays]),
                   np.concatenate([np.reshape(r.directions, (-1, 3)) for r in rays]),
                   np.concatenate([np.reshape(r.opl, -1) for r in rays]))

@@ -5,6 +5,13 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Faster ray aiming: the rays of all fields are aimed together, one
+  Newton iteration (and one continuation) for all of them, with the same
+  rays as one field at a time (`System._rays_fields()`, used by the
+  operands of `lens_optimization` and `merit.real_ray()`); the entrance
+  pupil is found once per call. Damped least squares on the phone lens
+  with a finite difference Jacobian (4 fields, 2 iterations): 369 to
+  180 ms
 * Faster merit operands: `merit.real_ray()` traces all fields in one
   trace, cached on the system so that `real_ray()` quantities with the
   same rays on other surfaces or of other kinds share it (10 such

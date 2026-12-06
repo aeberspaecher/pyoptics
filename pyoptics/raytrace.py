@@ -249,9 +249,32 @@ class _SharedCache(dict):
         return self
 
 
-def _field_xy(field):
-    """(x, y) components of a scalar (y) or pair field."""
+class _RayFields:
+    """Fields of the single rays, for rays of several fields aimed in one
+    Newton iteration: arrays (fx, fy) of the x and y fields."""
 
+    def __init__(self, fx, fy):
+        self.fx, self.fy = fx, fy
+
+    def __len__(self):
+        return len(self.fx)
+
+    def __getitem__(self, idx):
+        return _RayFields(self.fx[idx], self.fy[idx])
+
+
+def _sub(field, idx):
+    """The fields of the rays idx (a field of all rays stays as it is)."""
+
+    return field[idx] if isinstance(field, _RayFields) else field
+
+
+def _field_xy(field):
+    """(x, y) components of a scalar (y) or pair field (or the arrays of
+    per ray fields)."""
+
+    if isinstance(field, _RayFields):
+        return field.fx, field.fy
     f = np.atleast_1d(np.asarray(field, dtype=float))
     if f.size == 1:
         return 0.0, float(f[0])
@@ -3839,22 +3862,40 @@ class System:
         """
 
         field = self.max_field if field is None else field
+
+        return self._rays_fields([field], px, py, aim)[0]
+
+    def _rays_fields(self, fields, px=0.0, py=0.0, aim=None):
+        """`rays()` of the same pupil points at several fields: a list of
+        Rays, one per field. With ray aiming, the rays of all fields are
+        aimed together (one Newton iteration for all of them; the same rays
+        as one field at a time)."""
+
         px, py = np.broadcast_arrays(np.atleast_1d(np.asarray(px, float)),
                                      np.atleast_1d(np.asarray(py, float)))
         px, py = px.ravel(), py.ravel()
-        fx, fy = _field_xy(field)
-        if self._wide:
-            a, b = self._wide_guess(field, px, py)
-        elif self.infinite_object:
-            ep_r = self._pupils()[1]
-            a, b = px*ep_r, py*ep_r
-        else:
-            u_m, u_c = self._object_slopes()
-            a, b = u_c*fx + px*u_m, u_c*fy + py*u_m
+        guesses = []
+        ep_z = None
+        if self.infinite_object:
+            ep_z, ep_r = self._pupils()[:2]
+        if not self._wide:
+            if not self.infinite_object:
+                u_m, u_c = self._object_slopes()
+        for field in fields:
+            if self._wide:
+                guesses.append(self._wide_guess(field, px, py))
+            elif self.infinite_object:
+                guesses.append((px*ep_r, py*ep_r))
+            else:
+                fx, fy = _field_xy(field)
+                guesses.append((u_c*fx + px*u_m, u_c*fy + py*u_m))
         if self.ray_aiming if aim is None else aim:
-            a, b = self._aim(field, a, b, px, py)
+            if self._wide:
+                guesses = [self._aim(f, a, b, px, py) for f, (a, b) in zip(fields, guesses)]
+            else:
+                guesses = self._aim_fields(fields, guesses, px, py)
 
-        return self._launch(field, a, b)
+        return [self._launch(f, a, b, ep_z) for f, (a, b) in zip(fields, guesses)]
 
     @property
     def _wide(self):
@@ -3873,17 +3914,18 @@ class System:
 
         return 1.1*np.hypot(h, abs(ep_z) + abs(sag)) + 0.05*h
 
-    def _launch(self, field, a, b):
+    def _launch(self, field, a, b, ep_z=None):
         """Rays through the points (a, b) of the paraxial entrance pupil plane
         (object at infinity) or from the object point with the slopes
         (a, b) = (dx/dz, dy/dz) (finite object); wide angle: through the
         points (a, b) of the plane normal to the rays at the axis point of
-        the paraxial entrance pupil."""
+        the paraxial entrance pupil. ep_z: the entrance pupil, if known."""
 
         n0 = self.n_object
         fx, fy = _field_xy(field)
-        if self._wide:
+        if ep_z is None and self.infinite_object:
             ep_z = self._constants[2] if self.__dict__.get("_constants") else self._pupils()[0]
+        if self._wide:
             d = field_direction(field)
             e1, e2 = _launch_basis(d)
             a, b = np.asarray(a, float), np.asarray(b, float)
@@ -3893,19 +3935,24 @@ class System:
             d = np.tile(d, (len(a), 1))
             opl = np.full(len(a), -n0*L)
         elif self.infinite_object:
-            ep_z = self._constants[2] if self.__dict__.get("_constants") else self._pupils()[0]
             E = np.stack([a, b, np.full(len(a), ep_z)], axis=-1)
-            d = np.array([np.tan(fx), np.tan(fy), 1.0])
-            d = np.tile(d/_norm(d), (len(a), 1))
+            if isinstance(field, _RayFields):
+                d = np.stack([np.tan(fx), np.tan(fy), np.ones(len(a))], axis=-1)
+                d = d/_norm(d)[:, None]
+            else:
+                d = np.array([np.tan(fx), np.tan(fy), 1.0])
+                d = np.tile(d/_norm(d), (len(a), 1))
             scale = max(np.sum(np.abs([s.thickness for s in self.surfaces])), 1.0)
             z0 = min(0.0, ep_z) - 0.1*scale
             P = E - ((ep_z - z0)/d[:, 2])[:, None]*d
             opl = n0*_dot(P - [0.0, 0.0, ep_z], d)
         else:
-            O = np.array([fx, fy, -self.object_distance])
             d = np.stack([a, b, np.ones(len(a))], axis=-1)
             d /= _norm(d)[:, None]
-            P = np.tile(O, (len(a), 1))
+            if isinstance(field, _RayFields):
+                P = np.stack([fx, fy, np.full(len(a), -self.object_distance)], axis=-1)
+            else:
+                P = np.tile(np.array([fx, fy, -self.object_distance]), (len(a), 1))
             opl = np.zeros(len(a))
 
         return Rays(P, d, opl)
@@ -4043,42 +4090,87 @@ class System:
         # of Newton's method for a changed system (an optimizer aims the
         # same rays of slightly changed systems over and over). The cache
         # is shared by the copies of the system.
+        return self._aim_fields([field], [(a, b)], px, py)[0]
+
+    def _aim_fields(self, fields, guesses, px, py):
+        """`_aim()` of the same pupil points at several fields, from the
+        guesses [(a, b), ...] of each field: the fields not in the cache are
+        aimed together, one Newton iteration for the rays of all of them.
+        Returns [(a, b), ...]."""
+
         cache = self.__dict__.get("_aim_cache")
         if cache is None:
             cache = self.__dict__["_aim_cache"] = _SharedCache()
-        key = (tuple(float(v) for v in _field_xy(field)), px.tobytes(), py.tobytes())
         state = self._state_key()
-        entry = cache.get(key)
-        if entry is not None and entry[0] == state:
-            return entry[1].copy(), entry[2].copy()
-        self._constants = None
-        self._constants = self.frames(), self.n, self._pupils()[0]
-        self._aim_memo = {}
-        try:
-            warm = entry[1:] if entry is not None and self.aim_warm_start else None
-            a, b = self._aim_rays(field, a, b, px, py, warm)
-        finally:
+        out = [None]*len(fields)
+        cold, warm = [], []
+        for j, field in enumerate(fields):
+            key = (tuple(float(v) for v in _field_xy(field)), px.tobytes(), py.tobytes())
+            entry = cache.get(key)
+            if entry is not None and entry[0] == state:
+                out[j] = entry[1].copy(), entry[2].copy()
+            elif entry is not None and self.aim_warm_start:
+                warm.append((j, key, entry[1:]))
+            else:
+                cold.append((j, key, None))
+        if cold or warm:
             self._constants = None
-            self._aim_memo = None
-        if len(cache) >= 256:
-            cache.pop(next(iter(cache)))
-        cache.pop(key, None)
-        cache[key] = (state, a.copy(), b.copy())
+            self._constants = self.frames(), self.n, self._pupils()[0]
+            self._aim_memo = {}
+            try:
+                # wide angle rays start from planes that turn with the
+                # field: one field at a time
+                batches = [[m] for m in cold + warm] if self._wide else [cold, warm]
+                for group in batches:
+                    if not group:
+                        continue
+                    n = len(px)
+                    if self._wide:
+                        field = fields[group[0][0]]
+                    else:
+                        xy = [_field_xy(fields[j]) for j, _, _ in group]
+                        field = _RayFields(np.repeat([f[0] for f in xy], n),
+                                           np.repeat([f[1] for f in xy], n))
+                    a = np.concatenate([np.asarray(guesses[j][0], float) for j, _, _ in group])
+                    b = np.concatenate([np.asarray(guesses[j][1], float) for j, _, _ in group])
+                    w = None
+                    if group[0][2] is not None:
+                        w = tuple(np.concatenate([e[k] for _, _, e in group]) for k in range(2))
+                    a, b = self._aim_rays(field, a, b, np.tile(px, len(group)), np.tile(py, len(group)),
+                                          w, np.repeat(np.arange(len(group)), n))
+                    for g, (j, key, _) in enumerate(group):
+                        sl = slice(g*n, (g + 1)*n)
+                        out[j] = a[sl].copy(), b[sl].copy()
+                        if len(cache) >= 256:
+                            cache.pop(next(iter(cache)))
+                        cache.pop(key, None)
+                        cache[key] = (state, a[sl].copy(), b[sl].copy())
+            finally:
+                self._constants = None
+                self._aim_memo = None
 
-        return a, b
+        return out
 
-    def _aim_rays(self, field, a, b, px, py, warm=None):
+    def _aim_rays(self, field, a, b, px, py, warm=None, groups=None):
+        """Aim the rays: field is the field of all rays or their fields
+        (`_RayFields`), groups the field of each ray (an index; each group
+        is aimed as if alone: its own spread, outliers, chief ray and rings
+        of the continuation)."""
+
         a_s = self.surfaces[self.stop_index].semi_diameter
         sign = np.sign(self._ep_matrix()[0]) if self.infinite_object else 1.0
         tx, ty = sign*px*a_s, sign*py*a_s
         a0, b0 = np.asarray(a, float), np.asarray(b, float)
+        if groups is None:
+            groups = np.zeros(len(a0), int)
+        members = [np.flatnonzero(groups == g) for g in range(groups.max() + 1 if len(groups) else 0)]
         if warm is not None:
             # from the aimed rays of a nearby system; where they fail, from the paraxial guess
             a_w, b_w = (np.where(np.isfinite(w), w, g) for w, g in zip(warm, (a0, b0)))
             a, b, done = self._newton_aim(field, a_w, b_w, tx, ty, iterations=6, polish=True)
             if not np.all(done):
-                a_p, b_p, done_p = self._newton_aim(field, a0[~done], b0[~done], tx[~done], ty[~done],
-                                                    iterations=6)
+                a_p, b_p, done_p = self._newton_aim(_sub(field, ~done), a0[~done], b0[~done],
+                                                    tx[~done], ty[~done], iterations=6)
                 a, b = a.copy(), b.copy()
                 a[~done], b[~done] = a_p, b_p
                 done = done.copy()
@@ -4086,56 +4178,81 @@ class System:
         else:
             a, b, done = self._newton_aim(field, a, b, tx, ty, iterations=6)
         # a solution far from the paraxial guess (more than twice the spread
-        # of the guesses over the pupil away) passes the stop on a folded
-        # path: aim it by continuation instead
-        spread = np.max(np.hypot(a0 - np.mean(a0), b0 - np.mean(b0)), initial=0.0)
-        if not self.infinite_object:
-            spread = max(spread, abs(self._object_slopes()[0]))
-        if spread > 0:
-            with np.errstate(invalid="ignore"):
-                done = done & (np.hypot(a - a0, b - b0) <= 2*spread)
-        done = done & ~self._aim_outliers(a, b, tx, ty, done, a_s)
+        # of the guesses over the pupil of its field away) passes the stop on
+        # a folded path: aim it by continuation instead
+        spread = np.zeros(len(a0))
+        for m in members:
+            sp = np.max(np.hypot(a0[m] - np.mean(a0[m]), b0[m] - np.mean(b0[m])), initial=0.0)
+            if not self.infinite_object:
+                sp = max(sp, abs(self._object_slopes()[0]))
+            spread[m] = sp
+        with np.errstate(invalid="ignore"):
+            done = done & ((spread <= 0) | (np.hypot(a - a0, b - b0) <= 2*spread))
+        for m in members:
+            done[m] = done[m] & ~self._aim_outliers(a[m], b[m], tx[m], ty[m], done[m], a_s)
         if np.all(done):
             return a, b
         a, b = a.copy(), b.copy()
-        # aimed rays: their targets and launch parameters
-        known_t = np.stack([tx[done], ty[done]], axis=-1)
-        known_ab = np.stack([a[done], b[done]], axis=-1)
-        if not np.any(done):
+        # aimed rays of each field: their targets and launch parameters
+        known_t = [np.stack([tx[m][done[m]], ty[m][done[m]]], axis=-1) for m in members]
+        known_ab = [np.stack([a[m][done[m]], b[m][done[m]]], axis=-1) for m in members]
+        # fields without an aimed ray: from the chief ray
+        empty = [g for g, m in enumerate(members) if len(m) and not np.any(done[m])]
+        if empty:
+            first = np.array([members[g][0] for g in empty])
+            f_c = _sub(field, first)
             if self._wide:
                 a_c, b_c = (np.array([v]) for v in self._wide_chief(field)[:2])
             elif self.infinite_object:
-                a_c, b_c = np.zeros(1), np.zeros(1)
+                a_c, b_c = np.zeros(len(empty)), np.zeros(len(empty))
             else:
                 u_c = self._object_slopes()[1]
-                a_c, b_c = (np.array([u_c*f]) for f in _field_xy(field))
-            a_c, b_c, _ = self._newton_aim(field, a_c, b_c, np.zeros(1), np.zeros(1))
-            known_t, known_ab = np.zeros((1, 2)), np.stack([a_c, b_c], axis=-1)
-        lost = np.flatnonzero(~done)
+                fx, fy = _field_xy(f_c)
+                a_c, b_c = u_c*np.broadcast_to(fx, len(empty)), u_c*np.broadcast_to(fy, len(empty))
+            a_c, b_c, _ = self._newton_aim(f_c, a_c, b_c, np.zeros(len(empty)), np.zeros(len(empty)))
+            for k, g in enumerate(empty):
+                known_t[g], known_ab[g] = np.zeros((1, 2)), np.array([[a_c[k], b_c[k]]])
+        lost = [m[~done[m]] for m in members]
         # small steps keep the rays on the physical branch (large ones can
         # converge to rays that pass the stop on folded paths outside the
         # clear apertures):
         h = a_s/8
-        while len(lost):
-            # nearest aimed ray of each lost one
+        while any(len(lo) for lo in lost):
+            # this ring of each field: the lost rays within one step of its
+            # aimed region, from the nearest aimed ray of the field
             # (a k-d tree: a brute force search costs len(lost)*len(known),
             # quadratic in the number of rays)
-            t_lost = np.stack([tx[lost], ty[lost]], axis=-1)
-            dist, nearest = cKDTree(known_t).query(t_lost)
-            # this ring: the lost rays within one step of the aimed region
-            ring = dist <= dist.min() + h
-            steps = max(1, int(np.ceil((dist.min() + h)/h - 1e-9)))
-            i, k = lost[ring], nearest[ring]
-            t0 = known_t[k]
-            a_r, b_r = known_ab[k, 0], known_ab[k, 1]
-            for j in range(steps):
-                a_r, b_r = self._continue_aim(field, a_r, b_r, t0[:, 0], t0[:, 1], tx[i], ty[i],
-                                              j/steps, (j + 1)/steps)
+            ring_i, ring_t0, ring_ab, ring_steps, ring_g = [], [], [], [], []
+            for g, lo in enumerate(lost):
+                if not len(lo):
+                    continue
+                dist, nearest = cKDTree(known_t[g]).query(np.stack([tx[lo], ty[lo]], axis=-1))
+                ring = dist <= dist.min() + h
+                steps = max(1, int(np.ceil((dist.min() + h)/h - 1e-9)))
+                k = nearest[ring]
+                ring_i.append(lo[ring])
+                ring_t0.append(known_t[g][k])
+                ring_ab.append(known_ab[g][k])
+                ring_steps.append(np.full(len(k), steps))
+                ring_g.append(np.full(len(k), g))
+                lost[g] = lo[~ring]
+            i, t0, ab = np.concatenate(ring_i), np.concatenate(ring_t0), np.concatenate(ring_ab)
+            st, rg = np.concatenate(ring_steps), np.concatenate(ring_g)
+            a_r, b_r = ab[:, 0].copy(), ab[:, 1].copy()
+            for steps in np.unique(st):
+                q = st == steps
+                iq = i[q]
+                a_q, b_q = a_r[q], b_r[q]
+                for j in range(steps):
+                    a_q, b_q = self._continue_aim(_sub(field, iq), a_q, b_q, t0[q, 0], t0[q, 1],
+                                                  tx[iq], ty[iq], j/steps, (j + 1)/steps)
+                a_r[q], b_r[q] = a_q, b_q
             ok = np.isfinite(a_r + b_r)
             a[i[ok]], b[i[ok]] = a_r[ok], b_r[ok]
-            known_t = np.concatenate([known_t, np.stack([tx[i[ok]], ty[i[ok]]], axis=-1)])
-            known_ab = np.concatenate([known_ab, np.stack([a_r[ok], b_r[ok]], axis=-1)])
-            lost = lost[~ring]
+            for g in np.unique(rg):
+                q = ok & (rg == g)
+                known_t[g] = np.concatenate([known_t[g], np.stack([tx[i[q]], ty[i[q]]], axis=-1)])
+                known_ab[g] = np.concatenate([known_ab[g], np.stack([a_r[q], b_r[q]], axis=-1)])
 
         return a, b
 
@@ -4180,10 +4297,11 @@ class System:
             return a_n, b_n
         s_m = (s0 + s1)/2
         sub = (tx0[bad], ty0[bad], tx1[bad], ty1[bad])
-        a_m, b_m = self._continue_aim(field, a[bad], b[bad], *sub, s0, s_m, depth + 1)
+        f_bad = _sub(field, bad)
+        a_m, b_m = self._continue_aim(f_bad, a[bad], b[bad], *sub, s0, s_m, depth + 1)
         ok = np.isfinite(a_m + b_m)
-        a_m[ok], b_m[ok] = self._continue_aim(field, a_m[ok], b_m[ok], *(v[ok] for v in sub),
-                                              s_m, s1, depth + 1)
+        a_m[ok], b_m[ok] = self._continue_aim(_sub(f_bad, ok), a_m[ok], b_m[ok],
+                                              *(v[ok] for v in sub), s_m, s1, depth + 1)
         a_n[bad], b_n[bad] = a_m, b_m
 
         return a_n, b_n
@@ -4208,9 +4326,10 @@ class System:
             a_i, b_i = a[active], b[active]
             last = it == iterations
             if last:  # only the residual
-                hx, hy = self._stop_hits(field, a_i, b_i)
+                hx, hy = self._stop_hits(_sub(field, active), a_i, b_i)
             else:
-                h_x, h_y = self._stop_hits(field, np.concatenate([a_i, a_i + eps, a_i]),
+                h_x, h_y = self._stop_hits(_sub(field, np.tile(active, 3)),
+                                           np.concatenate([a_i, a_i + eps, a_i]),
                                            np.concatenate([b_i, b_i, b_i + eps]))
                 hx, hy = h_x[:n], h_y[:n]
             rx, ry = hx - tx[active], hy - ty[active]
@@ -4238,7 +4357,7 @@ class System:
         # a solution far outside the clear apertures passes the stop on a
         # folded path (a wrong branch of the aspheres or spheres):
         if np.any(done):
-            done[done] = self._inside_apertures(field, a[done], b[done], 1.05)
+            done[done] = self._inside_apertures(_sub(field, done), a[done], b[done], 1.05)
 
         return a, b, done
 
