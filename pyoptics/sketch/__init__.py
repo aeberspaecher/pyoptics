@@ -399,11 +399,14 @@ Setup sketches for the other example notebooks:
 - aperture_diffraction(): a screen with an aperture, the quantities of the
   diffraction integrals and the regimes along the axis (notebook 106,
   diffraction integrals compared).
-- grating_orders(), two_beam_setups(), four_f_system(),
-  stops_and_pupils(): grating orders and a blazed grating, Young's double
-  slit and a Michelson interferometer, the 4f system with a Fourier
-  filter, and a two-lens system with its stop, pupils and field stop
-  (for the textbook basics notebooks in preparation).
+- grating_orders(): grating orders and a blazed grating (notebook 107,
+  diffraction gratings).
+- two_beam_setups(): Young's double slit and a Michelson interferometer
+  (notebook 121, two-beam interference).
+- four_f_system(): the 4f system with a Fourier filter (notebook 307, 4f
+  systems and spatial filtering).
+- stops_and_pupils(): a two-lens system with its stop, pupils and field
+  stop (notebook 408, stops, pupils and vignetting).
 
 text_scale() is a context manager that enlarges the labels of a sketch,
 for wide layouts that are shown scaled down.

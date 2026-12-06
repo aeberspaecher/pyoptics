@@ -23,7 +23,7 @@
    "chapters": [
     {
      "title": "Free-space propagation",
-     "intro": "Scalar and vectorial propagation of fields between planes, onto tilted planes and through inhomogeneous media, and the diffraction integrals compared against a rigorous solution.",
+     "intro": "Scalar and vectorial propagation of fields between planes, onto tilted planes and through inhomogeneous media, the diffraction integrals compared against a rigorous solution, and diffraction gratings.",
      "notebooks": [
       "100_propagation",
       "101_chirp_z_transform",
@@ -31,7 +31,8 @@
       "103_analytic_phase_propagation",
       "104_vectorial_diffraction",
       "105_wave_propagation_method",
-      "106_diffraction_integrals_compared"
+      "106_diffraction_integrals_compared",
+      "107_diffraction_gratings"
      ]
     },
     {
@@ -50,9 +51,10 @@
     },
     {
      "title": "Coherence",
-     "intro": "Spatial and temporal coherence, and how they measure stars.",
+     "intro": "Spatial and temporal coherence, and how they measure stars; two-beam interference, fringe visibility and speckle.",
      "notebooks": [
-      "120_coherence_stellar_interferometry"
+      "120_coherence_stellar_interferometry",
+      "121_two_beam_interference"
      ]
     }
    ]
@@ -114,7 +116,7 @@
    "chapters": [
     {
      "title": "Image formation and quality",
-     "intro": "Abbe's diffraction orders and the pupil, PSF, MTF and Strehl ratio, Zernike and other bases, image processing and restoration.",
+     "intro": "Abbe's diffraction orders and the pupil, PSF, MTF and Strehl ratio, Zernike and other bases, image processing and restoration, and the 4f system with spatial filtering.",
      "notebooks": [
       "300_abbe_image_formation",
       "301_imaging_zernikes",
@@ -122,7 +124,8 @@
       "303_zernike_aberration_gallery",
       "304_basis_functions",
       "305_image_processing",
-      "306_image_restoration_deconvolution"
+      "306_image_restoration_deconvolution",
+      "307_4f_spatial_filtering"
      ]
     },
     {
@@ -146,7 +149,7 @@
    "chapters": [
     {
      "title": "Ray tracing basics",
-     "intro": "Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Herschel conditions, telecentricity, glasses, Delano diagrams, polarization ray tracing and GRIN media.",
+     "intro": "Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Herschel conditions, telecentricity, glasses, Delano diagrams, polarization ray tracing, GRIN media, and stops, pupils and vignetting.",
      "notebooks": [
       "400_ray_tracing_opd",
       "401_seidel_caldwell_lens",
@@ -155,7 +158,8 @@
       "404_glass_catalogues",
       "405_litho_delano_lens_design",
       "406_polarization_raytrace",
-      "407_grin_optics"
+      "407_grin_optics",
+      "408_stops_pupils_vignetting"
      ]
     },
     {

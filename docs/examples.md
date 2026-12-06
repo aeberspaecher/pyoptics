@@ -35,9 +35,9 @@ notebooks/002_optical_constants_kramers_kronig
 
 Fields between planes, from the angular spectrum to tilted planes and inhomogeneous media; Gaussian and structured beams; coherence.
 
-### Free-space propagation (100–106)
+### Free-space propagation (100–107)
 
-Scalar and vectorial propagation of fields between planes, onto tilted planes and through inhomogeneous media, and the diffraction integrals compared against a rigorous solution.
+Scalar and vectorial propagation of fields between planes, onto tilted planes and through inhomogeneous media, the diffraction integrals compared against a rigorous solution, and diffraction gratings.
 
 - {doc}`100 Free-space propagation <notebooks/100_propagation>`
 - {doc}`101 Chirp-z transform <notebooks/101_chirp_z_transform>`
@@ -46,6 +46,7 @@ Scalar and vectorial propagation of fields between planes, onto tilted planes an
 - {doc}`104 Vectorial diffraction <notebooks/104_vectorial_diffraction>`
 - {doc}`105 Wave propagation method <notebooks/105_wave_propagation_method>`
 - {doc}`106 Diffraction integrals compared <notebooks/106_diffraction_integrals_compared>`
+- {doc}`107 Diffraction gratings <notebooks/107_diffraction_gratings>`
 
 ### Beams and modes (110–117)
 
@@ -60,11 +61,12 @@ Gaussian and structured beams, ABCD matrices and resonators, beam quality, mode 
 - {doc}`116 Optical vortices <notebooks/116_optical_vortices>`
 - {doc}`117 Ultrashort pulses <notebooks/117_ultrashort_pulses_lenses>`
 
-### Coherence (120)
+### Coherence (120–121)
 
-Spatial and temporal coherence, and how they measure stars.
+Spatial and temporal coherence, and how they measure stars; two-beam interference, fringe visibility and speckle.
 
 - {doc}`120 Coherence and stellar interferometry <notebooks/120_coherence_stellar_interferometry>`
+- {doc}`121 Two-beam interference <notebooks/121_two_beam_interference>`
 
 ```{toctree}
 :hidden:
@@ -77,6 +79,7 @@ notebooks/103_analytic_phase_propagation
 notebooks/104_vectorial_diffraction
 notebooks/105_wave_propagation_method
 notebooks/106_diffraction_integrals_compared
+notebooks/107_diffraction_gratings
 notebooks/110_gaussian_beams
 notebooks/111_abcd_matrices
 notebooks/112_beam_quality
@@ -86,6 +89,7 @@ notebooks/115_bessel_airy_self_healing
 notebooks/116_optical_vortices
 notebooks/117_ultrashort_pulses_lenses
 notebooks/120_coherence_stellar_interferometry
+notebooks/121_two_beam_interference
 ```
 
 ## 2xx Light in matter
@@ -160,9 +164,9 @@ notebooks/233_carpet_cloak
 
 How an image forms and how good it is: diffraction orders and the pupil, PSF, MTF and Strehl, Zernike aberrations, image processing; then the microscope and its contrast methods.
 
-### Image formation and quality (300–306)
+### Image formation and quality (300–307)
 
-Abbe's diffraction orders and the pupil, PSF, MTF and Strehl ratio, Zernike and other bases, image processing and restoration.
+Abbe's diffraction orders and the pupil, PSF, MTF and Strehl ratio, Zernike and other bases, image processing and restoration, and the 4f system with spatial filtering.
 
 - {doc}`300 Abbe image formation <notebooks/300_abbe_image_formation>`
 - {doc}`301 Imaging and Zernikes <notebooks/301_imaging_zernikes>`
@@ -171,6 +175,7 @@ Abbe's diffraction orders and the pupil, PSF, MTF and Strehl ratio, Zernike and 
 - {doc}`304 Basis functions <notebooks/304_basis_functions>`
 - {doc}`305 Image processing <notebooks/305_image_processing>`
 - {doc}`306 Image restoration and PSF deconvolution <notebooks/306_image_restoration_deconvolution>`
+- {doc}`307 4f systems and spatial filtering <notebooks/307_4f_spatial_filtering>`
 
 ### Microscopy (310–315)
 
@@ -194,6 +199,7 @@ notebooks/303_zernike_aberration_gallery
 notebooks/304_basis_functions
 notebooks/305_image_processing
 notebooks/306_image_restoration_deconvolution
+notebooks/307_4f_spatial_filtering
 notebooks/310_phase_contrast_dic
 notebooks/311_confocal_microscopy
 notebooks/312_fourier_ptychography
@@ -206,9 +212,9 @@ notebooks/315_light_sheet_two_photon
 
 Sequential ray tracing and aberration theory, optimization and tolerancing, aspheres and diffractive surfaces, complete lens systems, stray light, and the bridge between rays and waves.
 
-### Ray tracing basics (400–407)
+### Ray tracing basics (400–408)
 
-Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Herschel conditions, telecentricity, glasses, Delano diagrams, polarization ray tracing and GRIN media.
+Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Herschel conditions, telecentricity, glasses, Delano diagrams, polarization ray tracing, GRIN media, and stops, pupils and vignetting.
 
 - {doc}`400 Ray tracing to OPD <notebooks/400_ray_tracing_opd>`
 - {doc}`401 Seidel aberrations <notebooks/401_seidel_caldwell_lens>`
@@ -218,6 +224,7 @@ Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Hersch
 - {doc}`405 Delano diagrams <notebooks/405_litho_delano_lens_design>`
 - {doc}`406 Polarization ray tracing <notebooks/406_polarization_raytrace>`
 - {doc}`407 GRIN optics <notebooks/407_grin_optics>`
+- {doc}`408 Stops, pupils and vignetting <notebooks/408_stops_pupils_vignetting>`
 
 ### Optimization and tolerancing (410–415)
 
@@ -291,6 +298,7 @@ notebooks/404_glass_catalogues
 notebooks/405_litho_delano_lens_design
 notebooks/406_polarization_raytrace
 notebooks/407_grin_optics
+notebooks/408_stops_pupils_vignetting
 notebooks/410_lens_optimization
 notebooks/411_multiconfig_optimization
 notebooks/412_global_optimization_saddle_points

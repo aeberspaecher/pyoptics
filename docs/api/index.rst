@@ -14,6 +14,7 @@ Propagation
 
    pyoptics.propagators
    pyoptics.diffraction_integrals
+   pyoptics.gratings
    pyoptics.tilted
    pyoptics.analytic_phase
    pyoptics.fieldtrace
@@ -75,6 +76,7 @@ Imaging and ray tracing
    :toctree: generated
 
    pyoptics.imaging
+   pyoptics.fourier_optics
    pyoptics.analytical
    pyoptics.bases
    pyoptics.vectorial_imaging
@@ -85,6 +87,7 @@ Imaging and ray tracing
    pyoptics.superresolution
    pyoptics.schlieren
    pyoptics.raytrace
+   pyoptics.stops
    pyoptics.lens_catalog
    pyoptics.cad
    pyoptics.lens_files
@@ -202,6 +205,7 @@ Measurement and phase retrieval
    pyoptics.interferometry
    pyoptics.cgh
    pyoptics.coherence
+   pyoptics.two_beam
    pyoptics.oct
    pyoptics.holography
    pyoptics.unwrap

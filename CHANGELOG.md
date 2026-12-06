@@ -5,6 +5,31 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Fix `litho.rcwa`: eigenvalues of lossless layers with a rounding-level
+  negative imaginary part reversed the direction of propagating modes,
+  which broke energy conservation by a few per cent in stacks of many
+  thin layers (staircase reliefs) and made results depend on the BLAS
+  thread count; also used by `litho.rcwa2d`
+* New module `gratings` and notebook 107 (diffraction gratings): the
+  grating equation and its orders, the Littrow mount, resolving power and
+  dispersion, thin-grating efficiencies of amplitude, binary, sinusoidal
+  and blazed gratings against RCWA, and the Rayleigh and Wood anomalies;
+  sketch `sketch.grating_orders()`
+* New module `two_beam` and notebook 121 (two-beam interference): fringe
+  visibility, Young's fringes and the visibility of an extended source,
+  white-light fringes, Michelson and Newton's rings, and speckle as the
+  sum of many beams; sketch `sketch.two_beam_setups()`
+* New module `fourier_optics` and notebook 307 (4f systems and spatial
+  filtering): the lens as a Fourier transformer checked against
+  propagation, the 4f system and its impulse response, low and high pass,
+  the pinhole spatial filter, Zernike phase contrast, knife edge and
+  spiral phase on a phase object, and the matched and phase-only
+  correlators; sketch `sketch.four_f_system()`
+* New module `stops` and notebook 408 (stops, pupils and vignetting): the
+  aperture stop and how it changes with the object distance, entrance and
+  exit pupils and the chief ray, vignetting as the overlap of the
+  projected apertures, relative illumination, the field lens of a
+  telescope and telecentricity; sketch `sketch.stops_and_pupils()`
 * New module `optical_constants` and notebook 002 (optical constants and
   Kramers-Kronig): the Lorentz oscillator and its four spectral regions,
   the Sellmeier formula of N-BK7 as oscillators and the single effective

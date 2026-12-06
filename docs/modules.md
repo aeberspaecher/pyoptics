@@ -41,6 +41,13 @@ been around; the tier says what to build on.
   and a slit in a nearly perfectly conducting screen solved with the FDFD
   for both polarizations (`slit_rigorous()`, reproduced by RS I from its
   aperture field) (notebook 106, diffraction integrals compared)
+- `gratings`: new, tested: diffraction gratings. The grating equation and
+  the propagating orders (`order_angles()`, `propagating_orders()`), the
+  Littrow angle, Rayleigh wavelengths, resolving power and angular
+  dispersion; thin-grating efficiencies of amplitude, binary, sinusoidal
+  and blazed phase gratings, and rigorous efficiencies of surface relief
+  profiles with RCWA (`relief_layers()`, `rcwa_efficiencies()`)
+  (notebook 107, diffraction gratings)
 - `tilted`: propagation onto tilted planes, tested: scalar and vectorial
   fields from z = 0 onto a plane with any rotated normal and back (tilted
   source to parallel target), sampled in the plane's own coordinates; exact
@@ -348,6 +355,12 @@ been around; the tier says what to build on.
   pupil, PSF with pupil masks (obscuration, apodization) and phases (also
   zoomed onto any output window via the chirp-z transform), OTF and
   MTF, Strehl ratio and Maréchal approximations
+- `fourier_optics`: new, tested: the lens as a Fourier transformer
+  (`lens_fourier_transform()`, checked against angular spectrum
+  propagation through a thin lens), the 4f system with a Fourier plane
+  filter (`four_f()`), low and high pass, Zernike phase dot, knife edge,
+  spiral phase, and the matched and phase-only filters of the optical
+  correlator (notebook 307, 4f systems and spatial filtering)
 - `microscopy`: microscope imaging, tested: partially coherent bright
   field images of thin objects after Abbe, with Köhler illumination sampled
   on the frequency grid (disk, annulus, oblique or any source points,
@@ -399,6 +412,12 @@ been around; the tier says what to build on.
   ellipses of twisted Gaussian beams, and `collins_4x4()` for any field
   through a 4x4 system (checked against the Q law and element by element
   propagation; notebook 111, ABCD matrices, sections 11 and 12)
+- `stops`: new, tested: stops, pupils and vignetting of paraxial
+  systems of thin lenses and apertures: the aperture stop, entrance and
+  exit pupils (also telecentric), the chief ray, the apertures projected
+  into the pupil, the vignetting factor (circle overlap, checked by
+  tracing rays) and the field limits (notebook 408, stops, pupils and
+  vignetting)
 - `unwrap`: 2D phase unwrapping, tested: least squares unwrapping with a
   DCT Poisson solver (Ghiglia-Romero), weighted least squares with
   modulation or amplitude weights and masks (conjugate gradients
@@ -427,6 +446,10 @@ been around; the tier says what to build on.
   and Twiss); checked against 2J1(v)/v, the limb darkening formula, the
   Siegert relation and random-phase sources propagated with
   `fresnel_scaled()` (notebook 120, coherence and stellar interferometry)
+- `two_beam`: new, tested: two-beam interference: fringe period and
+  visibility, Young's fringes with the visibility of an extended source,
+  Michelson rings, Newton's rings and the statistics of random-phasor
+  speckle (notebook 121, two-beam interference)
 - `oct`: new, tested: optical coherence tomography; spectral interferograms
   of a Michelson interferometer with DC, autocorrelation and cross terms, a
   spectrometer model (pixel averaging and Gaussian resolution), A-scans by
