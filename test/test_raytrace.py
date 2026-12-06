@@ -165,7 +165,9 @@ def test_ray_aiming_hits_stop():
 @pytest.mark.parametrize("finite", [False, True])
 def test_fields_aimed_together_as_one_at_a_time(finite):
     # all fields in one Newton iteration: the same rays as field by field,
-    # also where rays at the rim need the continuation
+    # also where rays at the rim need the continuation (bit-identical with
+    # numba; the NumPy trace can round the last bit differently in longer
+    # arrays)
     from pyoptics.phone_lens import phone_lens
 
     system = phone_lens()
@@ -181,8 +183,8 @@ def test_fields_aimed_together_as_one_at_a_time(finite):
         alone = rt.System.__new__(rt.System)
         alone.__dict__.update({k: v for k, v in system.__dict__.items() if k != "_aim_cache"})
         one = alone.rays(f, px, py, aim=True)
-        assert np.array_equal(r.points, one.points, equal_nan=True)
-        assert np.array_equal(r.directions, one.directions, equal_nan=True)
+        assert np.allclose(r.points, one.points, rtol=0, atol=1e-13, equal_nan=True)
+        assert np.allclose(r.directions, one.directions, rtol=0, atol=1e-13, equal_nan=True)
 
 
 # wavefronts:
