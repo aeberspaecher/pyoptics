@@ -130,12 +130,15 @@ def _toeplitz(c, N):
     return c[(i[:, None] - i[None, :]) + N - 1]
 
 
-def _sqrt_branch(g2):
+def _sqrt_branch(g2, tol=1e-10):
     """sqrt with Im >= 0 (decaying for exp(i*gamma*z)), and Re >= 0 for
-    real arguments."""
+    real arguments. An imaginary part below tol*|gamma| counts as zero: the
+    eigenvalues of a lossless layer pick up rounding errors of either sign,
+    which must not reverse the direction of a propagating mode."""
 
     g = np.sqrt(g2.astype(complex))
-    flip = (g.imag < 0) | ((g.imag == 0) & (g.real < 0))
+    tiny = np.abs(g.imag) <= tol*np.abs(g)
+    flip = np.where(tiny, g.real < 0, g.imag < 0)
 
     return np.where(flip, -g, g)
 

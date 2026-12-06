@@ -152,3 +152,11 @@ def test_boundary_layer_calibration():
                           Illumination.annular(0.9, 0.6, n_samples=11), immersion())
     cd_rig, cd_film, cd_bl = (sim.with_(stack=s).cd(0.25) for s in (rig, rig.film_mask(), cal.stack))
     assert abs(cd_bl - cd_rig) < 0.3*abs(cd_film - cd_rig)
+
+
+def test_sqrt_branch_ignores_rounding_of_lossless_eigenvalues():
+    # rounding errors of either sign must not reverse a propagating mode
+    from pyoptics.litho.rcwa import _sqrt_branch
+    g = _sqrt_branch(np.array([4 - 1e-15j, 4 + 1e-15j, -4 - 1e-15j, -4 + 1e-15j, 4 - 0.1j]))
+    assert np.allclose(g[:2], 2) and np.allclose(g[2:4], 2j)
+    assert g[4].imag > 0          # a real gain/loss still picks the decaying branch
