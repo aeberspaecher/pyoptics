@@ -529,15 +529,16 @@ def fizeau_flat_test(ax, focus="test", title=None):
     wave, the test flat (red, its ripple exaggerated) a cavity length L
     behind it the test wave. Both are focused into a small stop and imaged
     onto the camera. The camera images one plane of the cavity (dotted):
-    the test surface (focus="test") or the reference surface
-    (focus="reference"). The ripple diffracts weak orders at the angles
-    wavelength/period (dashed), which separate from the specular beam over
-    the cavity and are clipped by the stop if they are steep enough.
+    the test surface (focus="test"), the reference surface
+    (focus="reference") or, with focus="both", the two choices marked A and
+    B. The ripple diffracts weak orders at the angles wavelength/period
+    (dashed), which separate from the specular beam over the cavity and are
+    clipped by the stop if they are steep enough.
 
     Parameters
     ----------
     ax : matplotlib Axes
-    focus : {"test", "reference"}, optional
+    focus : {"test", "reference", "both"}, optional
         Plane imaged onto the camera.
     title : str, optional
     """
@@ -580,11 +581,16 @@ def fizeau_flat_test(ax, focus="test", title=None):
         for s in (-1, 1):
             ax.plot([z_test, z_ref], [y0, y0 + s*0.18], color=TEST, lw=0.8, ls="--", zorder=3.5)
     # plane imaged onto the camera
-    z_f = z_test if focus == "test" else z_ref
-    ax.plot([z_f, z_f], [-0.9, 0.9], color="0.15", lw=1.2, ls=":", zorder=5)
-    label(ax, z_f + (0.08 if focus == "test" else -0.08), 0.98,
-          "imaged onto\nthe camera", fontsize=8, ha="left" if focus == "test" else "right",
-          va="bottom")
+    if focus not in ("test", "reference", "both"):
+        raise ValueError("focus must be 'test', 'reference' or 'both'")
+    planes = {"test": [(z_test, "imaged onto\nthe camera", 1)],
+              "reference": [(z_ref, "imaged onto\nthe camera", -1)],
+              "both": [(z_test, "focus A:\ntest surface", 1),
+                       (z_ref, "focus B:\nreference", -1)]}[focus]
+    for z_f, text, side in planes:
+        ax.plot([z_f, z_f], [-0.9, 0.9], color="0.15", lw=1.2, ls=":", zorder=5)
+        label(ax, z_f + 0.08*side, 0.98, text, fontsize=8, ha="left" if side > 0 else "right",
+              va="bottom")
     # returning waves: beam splitter, stop, imaging lens, camera
     w_bs = u*(z_bs - z_ph)
     y_foc = z_bs - z_ph
@@ -603,6 +609,65 @@ def fizeau_flat_test(ax, focus="test", title=None):
     beam_splitter(ax, z_bs, 0.0, 0.7, "\\")
     label(ax, z_bs + 0.35, -0.6, "beam\nsplitter", va="top", fontsize=8)
     _finish(ax, (-2.4, 4.6), (-1.6, y_il + 1.0), title)
+
+
+def ripple_in_cavity(ax, title=None):
+    """Sketch of a weak phase ripple of the period p diffracting in the
+    cavity of a Fizeau interferometer (the Talbot effect).
+
+    The test wave leaves the test flat (right) with a corrugated wavefront
+    and uniform intensity. Its orders +-1 leave at the angles
+    +-wavelength/p (dashed) and pick up the phase pi*wavelength*z/p**2
+    against the zeroth order. A quarter of the Talbot distance
+    z_T = 2 p**2/wavelength from the surface, the wavefront is flat and the
+    intensity rippled (ITF 0); at half of it the wavefront ripple is back,
+    inverted (ITF -1). Each station shows the wavefront (red) and the
+    intensity profile (grey) across the beam. The camera measures the
+    wavefront of the plane it images.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    h, p, a = 0.9, 0.3, 0.07
+    z_test, z_q, z_h = 5.6, 3.1, 0.6
+    yy = np.linspace(-h, h, 400)
+    # test flat with its ripple, light travelling to the left
+    zz = z_test + 1.0 + 0.03*np.cos(2*np.pi*yy/p)
+    ax.add_patch(_patches().Polygon(np.r_[np.c_[zz, yy], [[z_test + 1.3, h], [z_test + 1.3, -h]]],
+                                    closed=True, facecolor=GLASS, edgecolor=EDGE, lw=1, zorder=3))
+    ax.plot(zz, yy, color=TEST, lw=1.6, zorder=4)
+    label(ax, z_test + 1.15, -h - 0.12, "test\nflat", va="top", color=TEST, fontsize=9)
+    ax.add_patch(_patches().Rectangle((z_h - 0.6, -h), 0.6, 2*h, facecolor=LASER, alpha=0.08,
+                                      edgecolor="none", zorder=1))
+    ax.add_patch(_patches().Rectangle((z_h, -h), z_test + 1.0 - z_h, 2*h, facecolor=LASER,
+                                      alpha=0.12, edgecolor="none", zorder=1))
+    arrow(ax, z_test + 0.8, h + 0.32, z_h - 0.3, h + 0.32, color="0.35",
+          text="test wave, back towards the reference", text_pos=((z_test + z_h)/2, h + 0.4),
+          va="bottom", fontsize=8)
+    # orders +-1 from two points of the surface
+    for y0 in (-0.35, 0.25):
+        for sgn in (-1, 1):
+            ax.plot([z_test + 1.0, z_h], [y0, y0 + sgn*0.12*(z_test + 1.0 - z_h)/3],
+                    color=TEST, lw=0.7, ls="--", alpha=0.6, zorder=2)
+    stations = [(z_test, 1.0, 0.0, "at the surface:\nphase ripple,\nflat intensity",
+                 "ITF = 1"),
+                (z_q, 0.0, 1.0, "$z = z_T/4$:\nflat wavefront,\nintensity ripple", "ITF = 0"),
+                (z_h, -1.0, 0.0, "$z = z_T/2$:\nphase ripple\ninverted", "ITF = −1")]
+    for z0, c, s_, text, itf in stations:
+        ax.plot(z0 + a*c*np.cos(2*np.pi*yy/p), yy, color=TEST, lw=1.8, zorder=4)
+        ax.plot(z0 + 0.45 + 0.12*(1 + s_*np.sin(2*np.pi*yy/p)), yy, color="0.35", lw=1.2,
+                zorder=4)
+        label(ax, z0 + 0.25, -h - 0.12, text, va="top", fontsize=8)
+        label(ax, z0 + 0.25, -h - 0.95, itf, va="top", fontsize=9, color=TEST)
+    label(ax, z_h - 0.7, h + 0.12, "red: wavefront, grey: intensity", ha="left", va="bottom",
+          fontsize=8, color="0.35")
+    label(ax, (z_h + z_test)/2 + 0.3, -h - 1.35,
+          "$z_T = 2p^2/\\lambda$,  measured ripple = $\\cos(\\pi\\lambda z/p^2)$ $\\times$ true ripple",
+          va="top", fontsize=9)
+    _finish(ax, (z_h - 0.8, z_test + 1.5), (-h - 1.8, h + 0.75), title)
 
 
 def cgh_null_test(ax, show="orders", title=None):

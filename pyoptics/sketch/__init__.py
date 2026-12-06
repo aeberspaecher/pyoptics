@@ -43,6 +43,9 @@ Setup sketches for the other example notebooks:
   (notebook 500, interferometry).
 - fizeau_interferometer(): Fizeau interferometer with a transmission
   sphere, confocal and cat's eye positions (notebook 502, radius interferometer).
+- fizeau_flat_test(): Fizeau interferometer testing a flat with ripple and
+  the plane the camera images; ripple_in_cavity(): the ripple's phase and
+  intensity along the cavity (notebook 506, measuring polishing errors).
 - photothermal_cpi(): photothermal common-path interferometry, a chopped
   pump crossing a probe in an absorbing sample, with pinhole, photodiode
   and lock-in (notebook 507, photothermal common-path interferometry).
@@ -449,7 +452,7 @@ __all__ = ["lens", "stop", "plane", "prism", "mirror", "detector", "point_source
            "abbe_4f", "phase_contrast_microscope", "dic_microscope",
            "confocal_microscope", "fpm_microscope", "rotated_lens", "rotated_detector",
            "beam_splitter", "laser", "sphere", "lenslet_array", "band", "arrow", "wavefront",
-           "twyman_green", "fizeau_interferometer", "photothermal_cpi", "shack_hartmann_sensor",
+           "twyman_green", "fizeau_interferometer", "fizeau_flat_test", "ripple_in_cavity", "photothermal_cpi", "shack_hartmann_sensor",
            "phase_diversity_setup", "holography_setup", "fold_mirror", "krf_illuminator",
            "spatial_filter", "vortex_interferometer", "mode_converter",
            "axicon_bessel", "cubic_phase_airy", "young_extended_source", "vcz_setup",
@@ -545,6 +548,7 @@ from ._instruments import (
     _expander,
     twyman_green,
     fizeau_flat_test,
+    ripple_in_cavity,
     fizeau_interferometer,
     cgh_null_test,
     _lens_under_test,
