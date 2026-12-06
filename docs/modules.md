@@ -220,7 +220,7 @@ been around; the tier says what to build on.
   of Wyman, Sloan and Shirley), XYZ and sRGB of spectra, black body spectra;
   chromaticity x, y and u', v', the Planckian locus, correlated colour
   temperature and Duv, CIELAB and Delta E*ab, Bradford and von Kries
-  chromatic adaptation (notebook 609, colour and colorimetry)
+  chromatic adaptation (notebook 601, colour and colorimetry)
 - `glasses`: optical glass catalogues of SCHOTT, OHARA, HOYA, CDGM, SUMITA
   and HIKARI (about 1600 glasses with the vendors' Sellmeier and power
   series formulas, from the refractiveindex.info database, CC0), tested:
@@ -228,7 +228,7 @@ been around; the tier says what to build on.
   numbers and relative partial dispersions for any lines, the normal line
   and dP_gF, catalogue search by n_d/V_d (and dP_gF), filters by status,
   index and Abbe number, secondary spectrum of thin achromats; real glasses
-  for `lens_optimization.DampedLeastSquares.snap_glasses()` (notebook 404, glass catalogues)
+  for `lens_optimization.DampedLeastSquares.snap_glasses()` (notebook 407, glass catalogues)
 - `polarization.mueller`, `polarization.jones`: Mueller calculus and basic
   Jones vectors and matrices, tested
 - `vectorial_imaging`: vectorial, partially coherent imaging (Abbe's method)
@@ -363,7 +363,7 @@ been around; the tier says what to build on.
   propagation through a thin lens), the 4f system with a Fourier plane
   filter (`four_f()`), low and high pass, Zernike phase dot, knife edge,
   spiral phase, and the matched and phase-only filters of the optical
-  correlator (notebook 307, 4f systems and spatial filtering)
+  correlator (notebook 301, 4f systems and spatial filtering)
 - `microscopy`: microscope imaging, tested: partially coherent bright
   field images of thin objects after Abbe, with Köhler illumination sampled
   on the frequency grid (disk, annulus, oblique or any source points,
@@ -391,7 +391,7 @@ been around; the tier says what to build on.
   stiffness, overdamped Brownian motion and the Lorentzian power spectrum;
   checked against the dipole force (deviation ∝ (ka)²), Mie radiation
   pressure, the Poynting flux of the focus and ray optics for large beads
-  (notebook 314, optical tweezers)
+  (notebook 316, optical tweezers)
 - `superresolution`: new, tested: super-resolution fluorescence microscopy;
   SIM patterns and raw images, band separation from the pattern phases
   (`sim_bands()`), band shifts by any wave vector, the generalized Wiener
@@ -400,7 +400,7 @@ been around; the tier says what to build on.
   parallel to the orbital angular momentum), the effective STED PSF and the
   square root law; pixelated Gaussian spots, centroid, least squares and
   Poisson maximum likelihood localization, Mortensen's precision formulas
-  (notebook 313, super-resolution microscopy)
+  (notebook 314, super-resolution microscopy)
 - `abcd`: ABCD (ray transfer) matrices, tested: thin and thick lenses,
   spherical interfaces, tilted mirrors (tangential/sagittal), GRIN media;
   `OpticalSystem` builds systems element by element and traces rays and
@@ -419,7 +419,7 @@ been around; the tier says what to build on.
   systems of thin lenses and apertures: the aperture stop, entrance and
   exit pupils (also telecentric), the chief ray, the apertures projected
   into the pupil, the vignetting factor (circle overlap, checked by
-  tracing rays) and the field limits (notebook 408, stops, pupils and
+  tracing rays) and the field limits (notebook 401, stops, pupils and
   vignetting)
 - `slab_waveguides`: new, tested: planar waveguides. Guided modes of the
   asymmetric slab from the transverse resonance (TE and TM), Kogelnik's
@@ -427,7 +427,7 @@ been around; the tier says what to build on.
   effective thickness, multilayer slabs by the transfer matrix (slot
   waveguide), the directional coupler from supermodes and from coupled
   mode theory, and the effective index method for rib waveguides checked
-  against a 2D finite-difference solver (notebook 727, slab waveguides)
+  against a 2D finite-difference solver (notebook 720, slab waveguides)
 - `mie`: new, tested: scattering by a sphere. Efficiencies for
   extinction, scattering, absorption and backscattering, the asymmetry
   parameter, electric and magnetic multipole contributions, the Rayleigh
@@ -439,12 +439,12 @@ been around; the tier says what to build on.
   tube lenses, back aperture, exit pupil and field of view, resolution
   criteria, depth of field, useful magnification, Nyquist sampling with a
   camera, image brightness, and a paraxial layout for `stops` (notebook
-  409, the microscope to first order)
+  405, the microscope to first order)
 - `achromats`: new, tested: the cemented achromat by hand. Power split
   of a thin achromat, curvatures from the shape factor, third-order
   spherical aberration and coma of the thin doublet as functions of the
   bending (checked against `raytrace`), the aplanatic shapes and a table
-  of glass pairs with their secondary spectrum (notebook 439, designing an
+  of glass pairs with their secondary spectrum (notebook 430, designing an
   achromat by hand)
 - `unwrap`: 2D phase unwrapping, tested: least squares unwrapping with a
   DCT Poisson solver (Ghiglia-Romero), weighted least squares with
@@ -473,11 +473,11 @@ been around; the tier says what to build on.
   of coherence, g1, g2 and normalized intensity correlations (Hanbury Brown
   and Twiss); checked against 2J1(v)/v, the limb darkening formula, the
   Siegert relation and random-phase sources propagated with
-  `fresnel_scaled()` (notebook 120, coherence and stellar interferometry)
+  `fresnel_scaled()` (notebook 121, coherence and stellar interferometry)
 - `two_beam`: new, tested: two-beam interference: fringe period and
   visibility, Young's fringes with the visibility of an extended source,
   Michelson rings, Newton's rings and the statistics of random-phasor
-  speckle (notebook 121, two-beam interference)
+  speckle (notebook 120, two-beam interference)
 - `oct`: new, tested: optical coherence tomography; spectral interferograms
   of a Michelson interferometer with DC, autocorrelation and cross terms, a
   spectrometer model (pixel averaging and Gaussian resolution), A-scans by
@@ -525,7 +525,7 @@ been around; the tier says what to build on.
   surface); media with closed form rays: Luneburg lens, Maxwell's
   fish-eye, parabolic and hyperbolic secant rods, an exponential layer
   (mirage), or any index function with a numerical gradient; checked
-  against all closed forms (notebook 407, GRIN optics)
+  against all closed forms (notebook 409, GRIN optics)
 - `cloak`: new, tested: carpet cloaks from quasi-conformal maps (Li and
   Pendry): the map above a bump on a mirror from two Laplace solves on a
   boundary-fitted grid with sliding, mirror-sliding or fixed boundaries,
@@ -546,25 +546,25 @@ been around; the tier says what to build on.
   diffusers and straight light pipes traced by unfolding (TIR or mirror
   walls); checked against 2w·NA, 4π√det Σ, det J = 1 for a real lens and
   cos⁴θ′ for the paraxial ideal lens, and the brightness bound
-  NA′²/sin²α of a stigmatic lens (notebook 602, étendue); compound parabolic
+  NA′²/sin²α of a stigmatic lens (notebook 603, étendue); compound parabolic
   concentrators (edge-ray design, hollow or dielectric with TIR walls, 2D
   trough or 3D, truncated) traced through their wall reflections, with a
   compiled kernel if numba is installed; checked against the ideal 2D step,
   the exit étendue under Lambertian input and the 1/n² bound for a
-  dielectric CPC that exits into air (notebook 603, nonimaging concentrators); backward ray tracing
+  dielectric CPC that exits into air (notebook 604, nonimaging concentrators); backward ray tracing
   through the reversed system (`reverse_system()`, `backward_trace()`,
   `backward_irradiance()`), checked against forward Monte Carlo and
-  π sin²θ behind a stop (notebook 604, Köhler and critical illumination); ideal thin lenses and lenslet
+  π sin²θ behind a stop (notebook 605, Köhler and critical illumination); ideal thin lenses and lenslet
   arrays for rays (`thin_lens()`, `lenslet_array()`) and the scalar wave
   field of a fly's eye homogenizer (`fly_eye_field_1d()`), checked against
   the flat top p F/f, its independence of the input tilt and the
-  interference period λF/p (notebook 605, homogenizers); LED emitters with the pattern
+  interference period λF/p (notebook 606, homogenizers); LED emitters with the pattern
   cos^m θ (also from quasi-random samples), irradiance maps and far-field
   intensity profiles from rays, the irradiance of a point source on a
   plane and of a Lambertian disk on its axis, and a paraboloidal
   reflector; checked against cos^m θ, E = I_0 cos^(m+3) θ/h², the
   photometric distance and the brightness bound I = L A of an LED
-  collimator (notebook 607, LED optics)
+  collimator (notebook 608, LED optics)
 - `speckle`: new, tested: speckle statistics and speckle reduction; rough
   surfaces with Gaussian heights and correlation, coherent images through
   a circular pupil, random diffuser illumination of a given NA; contrast,
@@ -575,7 +575,7 @@ been around; the tier says what to build on.
   or sampled spectrum, the limit of angle diversity from the mutual
   intensity of the illumination (0.678 NA_obs/NA_ill for large ratios) and
   C² = C∞² + (1 + C∞²)/M for M diffuser positions; checked against wave
-  optics simulations (notebook 606, speckle reduction)
+  optics simulations (notebook 607, speckle reduction)
 - `cad`: new, tested: export of `raytrace.System` lens systems to STEP with
   build123d; lenses and mirror substrates as solids (spheres and planes
   exact, aspheres as B-spline sections, Fresnel facets and risers, toric
@@ -604,14 +604,14 @@ been around; the tier says what to build on.
   (THIC, CRVT, CONN, GLSS, SDIA, PRAM, XDAT, APER, field and wavelength
   operands), thickness and glass pickups and marginal ray height solves
   evaluated again in every configuration, and a list of systems written
-  as one multi-configuration file (notebook 431, zoom lenses, section 8)
+  as one multi-configuration file (notebook 435, zoom lenses, section 8)
 - `fifth_order`: new, tested: the nine fifth order (sixth order wavefront)
   aberration coefficients W060 ... W511 of every surface and their sums,
   next to the fourth order ones, from real rays (Hopkins' surface
   contributions with the intermediate Gaussian images, fitted with
   invariant polynomials up to tenth order); the fourth order parts
   reproduce the Seidel sums, the on-axis sums the real ray wavefront
-  (`raytrace.System.fifth_order()`; notebook 401, Seidel aberrations,
+  (`raytrace.System.fifth_order()`; notebook 402, Seidel aberrations,
   section 4)
 - `nsrt`: new, tested: non-sequential ray tracing; oriented faces with a
   medium on each side (conics and `raytrace` sag surfaces, rectangles,
@@ -653,7 +653,7 @@ been around; the tier says what to build on.
   apparent field, distortion and lateral colour in angle, field curves in
   diopters, angular blur, pupil aberration (kidney beans) and afocal
   telescopes with an objective in front; checked against Newton's equation
-  for the pupil (notebook 432, eyepieces)
+  for the pupil (notebook 431, eyepieces)
 - `prisms`: new, tested: a non-sequential polarization ray trace through
   convex glass prisms with refracting, TIR, mirror coated and roof faces
   (3×3 polarization ray tracing matrices, coatings from `coatings`); Porro
@@ -661,7 +661,7 @@ been around; the tier says what to build on.
   from the reflections, 2D sections, tunnel diagrams and glass paths, Jones
   pupils, the roof phase error, the polarized PSF and a multilayer phase
   coating; checked against the TIR phase formula and the reflection
-  matrices (notebook 433, binoculars and erecting prisms)
+  matrices (notebook 432, binoculars and erecting prisms)
 - `freeform`: new, tested: beam shaping by ray mapping; the radial ray map
   from equal enclosed power, Fermi–Dirac flat tops, the two-lens Gaussian
   to flat-top shaper (Kreuzer, Hoffnagle–Jefferson) from equal optical path
@@ -671,7 +671,7 @@ been around; the tier says what to build on.
   collimated beam along a given map, and `TabulatedSurface`, a tabulated
   radial or x–y sag for the ray tracer; checked against the closed-form
   map, collimation and equal optical path, separable maps and traced
-  irradiance (notebook 608, freeform beam shaping)
+  irradiance (notebook 609, freeform beam shaping)
 - `radiometry`: new, tested: radiometry and photometry; black bodies in
   absolute units (`planck_radiance()`, Stefan–Boltzmann, Wien), the
   spectral luminous efficiencies V(λ) and V'(λ) as analytic fits (the CIE
@@ -682,7 +682,7 @@ been around; the tier says what to build on.
   equation with the working F-number, exposure values, reflected light
   metering and photons per pixel; checked against Stefan–Boltzmann, the
   CIE tables, the solar constant, reciprocity and Monte Carlo (notebooks
-  600 (radiometry and photometry) and 601 (radiometry of images))
+  600 (radiometry and photometry) and 602 (radiometry of images))
 - `photography`: new, tested: camera lens optics, the out-of-focus image
   (bokeh); a 50 mm f/1.8 double Gauss with clear apertures that vignette
   (`double_gauss()`), focusing to the smallest spot (`focus()`), blur
@@ -723,7 +723,7 @@ been around; the tier says what to build on.
   (`retrofocus()`), the real chief ray mapping (`chief_ray_mapping()`)
   and the relative illumination with the image side area factor
   (`relative_illumination(image_side=True)`), checked against cos⁴ for an
-  ideal lens (notebook 601, radiometry of images)
+  ideal lens (notebook 602, radiometry of images)
 - `sensor`: new, tested: image sensors; the pixel aperture MTF and the
   sampling of the image (`sensor_image()`: lens diffraction, an optical
   low pass filter and the pixel aperture on a fine grid), the slanted edge
@@ -750,7 +750,7 @@ been around; the tier says what to build on.
   solver, an unrolled half-quadratic splitting with a Haar denoiser, dead
   leaves and Siemens star scenes; checked against direct convolution,
   adjoint identities, noiseless inversion and an ideal lens
-  (notebook 306, image restoration and PSF deconvolution)
+  (notebook 307, image restoration and PSF deconvolution)
 - `lens_correction`: new, tested: distortion, lateral colour and lens
   shading of a traced camera lens and their correction; chief ray image
   heights against f tan θ per wavelength and per colour channel
@@ -802,7 +802,7 @@ been around; the tier says what to build on.
   condition and Herschel's condition along real rays (`sine_condition()`:
   Conrady's OSC, checked against tan^2(U'/2) of a paraboloid, the focal
   radii of an ellipsoid, the aplanatic sphere and traced sagittal coma,
-  notebook 402, sine and Herschel conditions); OPD maps over the
+  notebook 403, sine and Herschel conditions); OPD maps over the
   pupil relative to the reference sphere on the chief ray, Fringe Zernike
   fits, RMS OPD and Strehl ratio; PSF and MTF via `imaging`; spot diagrams,
   ray fans and layout plots; example: Caldwell's all fused silica KrF
@@ -813,7 +813,7 @@ been around; the tier says what to build on.
   figure errors, mount deformations, freeforms), toroidal and biconic
   surfaces (`ToroidalSurface`, `BiconicSurface`: toric spectacle lenses,
   cylinder lenses, anamorphic optics; exact intersections and analytic
-  derivatives for the optimizer, notebook 435, progressive spectacle lenses), x-z
+  derivatives for the optimizer, notebook 434, progressive spectacle lenses), x-z
   sections in `draw()`; polarization ray
   trace with energy (`System.trace_polarization()`, Chipman's 3x3 matrices):
   Fresnel refraction and reflection through thin film coatings on any
@@ -845,7 +845,7 @@ been around; the tier says what to build on.
   the folded meridional section drawn from the polygon (`vertex_z`,
   `clearance()`, `draw_folded()`; notebook 843, six-mirror EUV projector); cemented
   achromats with the power split of a thin achromat (`achromat()`) and
-  systems of them from a diagram (`thicken_achromats()`; notebook 438,
+  systems of them from a diagram (`thicken_achromats()`; notebook 439,
   SMS microscope objective)
 - `sms`: new, tested: the simultaneous multiple surface (SMS) method in
   two dimensions: two rotationally symmetric surfaces built point by point
@@ -856,7 +856,7 @@ been around; the tier says what to build on.
   keeps its first order properties; the profile traced directly
   (`ProfileSurface`) or fitted with Q-bfs polynomials; checked against the
   ray trace (meridional fans of the design points at 1e-8 waves; notebook
-  438, SMS microscope objective)
+  439, SMS microscope objective)
 - `lens_optimization`: damped least squares lens optimization, tested
   (singlet bending for minimum spherical aberration, aspheres, solves):
   curvatures, thicknesses, object distance and even aspheric terms as
@@ -874,11 +874,11 @@ been around; the tier says what to build on.
   sums and primary colour; constraints (focal length, colour, edge and centre
   thickness, length) held with Lagrange multipliers (notebook 410, lens optimization); solves for
   the length and the object side NA and the object distance as a variable,
-  as in `LensOptimizer` (notebook 405, Delano diagrams, section 8: clearances as constraints
+  as in `LensOptimizer` (notebook 406, Delano diagrams, section 8: clearances as constraints
   and their prices); `predicted_gain()` ranks candidate variables (e.g. an
   asphere on each surface) by the linearized decrease of the merit function
-  (notebook 405, Delano diagrams, section 7); `ftheta()`, the F-theta law
-  h = f*theta of scan lenses as an operand (notebook 434, scan lenses);
+  (notebook 406, Delano diagrams, section 7); `ftheta()`, the F-theta law
+  h = f*theta of scan lenses as an operand (notebook 433, scan lenses);
   `DiffractivePhase` and `diffractive()`, the phase terms of a diffractive
   surface as variables (notebook 422, hybrid diffractive lenses);
   `MultiConfiguration`, several configurations of one lens (zoom positions,
@@ -941,7 +941,7 @@ been around; the tier says what to build on.
   `focal_length()` from real chief rays, `clearance_penalty()`); with the
   new variables `ZernikeTerm`, `Tilt`, `Decenter` and `ImageTilt` of
   `lens_optimization` and the `centre` of `raytrace.ZernikeSurface`
-  (notebook 436, off-axis mirrors and nodal aberrations)
+  (notebook 438, off-axis mirrors and nodal aberrations)
 - `nodal`: new, tested: nodal aberration theory: the field displacement
   vectors of the spherical and aspheric part of every decentred or
   tilted surface relative to the optical axis ray, the sums W131, A131,
@@ -953,7 +953,7 @@ been around; the tier says what to build on.
   checked against the ray tracer on a misaligned Ritchey–Chrétien (coma
   and astigmatism within a few per cent), an off-axis paraboloid and
   freeform terms on both mirrors
-  (notebook 436, off-axis mirrors and nodal aberrations)
+  (notebook 438, off-axis mirrors and nodal aberrations)
 - `tolerancing`: Monte Carlo tolerancing, tested: tolerances (power in
   fringes, radius, thickness and air space, axial position of an element,
   image plane, index, Abbe number, element decentre, element tilt about a
@@ -985,7 +985,7 @@ been around; the tier says what to build on.
   phi) whose gradients are orthonormal in the Q-bfs weight (Forbes 2012),
   checked for orthonormality, against Q-bfs for m = 0 and against
   numerical gradients
-  (notebook 430, phone camera lens with Forbes Q polynomials)
+  (notebook 437, phone camera lens with Forbes Q polynomials)
 - `phone_lens`: new, tested: smartphone camera lenses; model glasses of
   the optical plastics (cyclo-olefin polymers and polycarbonate or
   polyester flints), operands and constraint functions for the sensor
@@ -993,7 +993,7 @@ been around; the tier says what to build on.
   element and air thicknesses sampled from the axis to the rim of the
   real beam), real ray clear apertures, a refit of Q-bfs surfaces as even
   aspheres, `close_focus()` (the whole lens moved to focus on a near
-  object), the six element f/1.8 design of notebook 430 (phone camera
+  object), the six element f/1.8 design of notebook 437 (phone camera
   lens with Forbes Q polynomials) with a 0.11 mm IR filter and a 0.15 mm
   gap to the sensor (`DESIGN`), and the earlier five element designs for
   infinity and 100 mm (`DESIGN_5P`) and for infinity only
@@ -1006,7 +1006,7 @@ been around; the tier says what to build on.
   spacings, refocusing, group positions and focal lengths) and the Olympus
   4.7× compact zoom of US 7,583,450 with catalogue glasses
   (`olympus_zoom_us7583450()`, also with its inner focusing for near
-  objects) (notebook 431, zoom lenses); a zoom optimized over all its
+  objects) (notebook 435, zoom lenses); a zoom optimized over all its
   positions at once with `lens_optimization.MultiConfiguration.from_zoom()`
   (notebook 411, multi-configuration optimization)
 - `spectacles`: new, tested: spectacle lenses and presbyopia; Hofstetter's
@@ -1017,7 +1017,7 @@ been around; the tier says what to build on.
   cylinder from the fundamental forms, sphero-cylinders from power
   matrices, and `ProgressiveLens`, a lens traced as worn from the centre
   of rotation of the eye (power and prism along every line of sight)
-  (notebook 435, progressive spectacle lenses)
+  (notebook 434, progressive spectacle lenses)
 - `scan_lenses`: new, tested: scan lenses for laser scanning; the chief
   ray heights against the F-theta law (`ftheta_error()`,
   `ftheta_distortion()`), the image space telecentricity, the beam of a
@@ -1028,7 +1028,7 @@ been around; the tier says what to build on.
   controllers with bilinear or bicubic interpolation; checked against an
   ideal lens (f tan theta, telecentric and one-mirror scans exact) and
   `galvo_xy()`; an F-theta lens and a telecentric scan lens designed with
-  `lens_optimization` (notebook 434, scan lenses)
+  `lens_optimization` (notebook 433, scan lenses)
 - `fisheye`: new, tested: fisheye lenses; the rectilinear, equidistant,
   equisolid, stereographic and orthographic projections and their
   inverses (`image_height()`, `field_angle()`), their radial and
@@ -1036,7 +1036,7 @@ been around; the tier says what to build on.
   projection (`projection_error()`, `projection_distortion()`), the
   relative illumination from the real entrance pupil area and the image
   heights (`relative_illumination()`, checked against cos^4 of an ideal
-  lens) and the 190 degree equisolid f/4 lens of notebook 437 (fisheye
+  lens) and the 190 degree equisolid f/4 lens of notebook 436 (fisheye
   lenses) (`fisheye_lens()`); with `raytrace.System(wide_angle=True)`
   (rays beyond 90 degrees launched normal to their direction and aimed by
   continuation in the field angle, `raytrace.field_direction()`,
@@ -1101,8 +1101,8 @@ been around; the tier says what to build on.
   of silica (Rayleigh, UV, IR and OH); fibre Bragg gratings by coupled mode
   theory (uniform analytic, piecewise uniform transfer matrices with
   apodization, chirp and phase shifts; checked against `thin_films`), group
-  delay and the Bragg shift with strain and temperature (notebooks 720 (light in a fibre) to
-  725 (fibre link))
+  delay and the Bragg shift with strain and temperature (notebooks 721 (light in a fibre) to
+  726 (fibre link))
 - `fibrecomm`: new, tested: a basic intensity modulated fibre link; PRBS
   patterns, NRZ transmitters with extinction ratio, rise time and transient
   chirp, linear pulse propagation with β₂, β₃ and loss (checked against
@@ -1110,7 +1110,7 @@ been around; the tier says what to build on.
   and a Gaussian filter, Q factor, BER and sensitivity (Agrawal), optimum
   APD gain, eye diagrams and openings, power and rise-time budgets and the
   Bellcore dispersion penalty, laser intensity noise (`rin_noise()`, the
-  `rin_db_hz` of `detect()`) (notebooks 723 (pulse broadening) to 725 (fibre link));
+  `rin_db_hz` of `detect()`) (notebooks 724 (pulse broadening) to 726 (fibre link));
   nonlinear propagation is in `splitstep`
 - `splitstep`: new, tested: nonlinear pulse and beam propagation. The
   nonlinear Schrödinger equation by symmetric split-step Fourier
@@ -1124,7 +1124,7 @@ been around; the tier says what to build on.
   soliton self-frequency shift; checked against the SPM broadening
   formula, the fundamental and higher-order solitons, the convergence
   orders dz² and dz⁴, Gordon's shift and free Gaussian beams (notebooks
-  726 (SPM and solitons in fibres) and 712 (Kerr effect and self-focusing))
+  727 (SPM and solitons in fibres) and 712 (Kerr effect and self-focusing))
 - `TIE`: basic transport of intensity solver, partly tested
 - `ifta`: basic Gerchberg-Saxton and variants for beam shaping, tested
   (convergence of GS, HIO-HOO and over-compensation on a reachable target,
@@ -1361,7 +1361,7 @@ been around; the tier says what to build on.
   (`beam_length()`), the two-photon excitation PSF (`two_photon_psf()`)
   and the ballistic fraction in scattering tissue
   (`ballistic_fraction()`); checked against `microscopy.psf_3d()` and
-  `microscopy.plane_response()` (notebook 315, light-sheet and two-photon
+  `microscopy.plane_response()` (notebook 313, light-sheet and two-photon
   microscopy)
 - `halos`: new, tested: ice crystal halos. The index of ice
   (`ice_index()`), minimum deviation of prisms (`min_deviation()`), the
@@ -1584,7 +1584,7 @@ been around; the tier says what to build on.
   efficiency of an objective, pixel SNR with read and excess noise, and
   widefield images of several planes with defocused PSFs; checked against
   the saturation and collection formulas, the Airy zero and power
-  conservation (notebook 316, fluorescence microscopy)
+  conservation (notebook 311, fluorescence microscopy)
 - `frequency_combs`: new, tested: optical frequency combs. The comb
   equation, carrier-envelope phase slip from dispersion, synthetic pulse
   trains, the beat notes of f-2f self-referencing, mode number and sign of

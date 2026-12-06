@@ -54,8 +54,8 @@
      "title": "Coherence",
      "intro": "Spatial and temporal coherence, and how they measure stars; two-beam interference, fringe visibility and speckle.",
      "notebooks": [
-      "120_coherence_stellar_interferometry",
-      "121_two_beam_interference"
+      "120_two_beam_interference",
+      "121_coherence_stellar_interferometry"
      ]
     }
    ]
@@ -122,13 +122,13 @@
      "intro": "Abbe's diffraction orders and the pupil, PSF, MTF and Strehl ratio, Zernike and other bases, image processing and restoration, and the 4f system with spatial filtering.",
      "notebooks": [
       "300_abbe_image_formation",
-      "301_imaging_zernikes",
-      "302_psf_mtf_strehl",
-      "303_zernike_aberration_gallery",
-      "304_basis_functions",
-      "305_image_processing",
-      "306_image_restoration_deconvolution",
-      "307_4f_spatial_filtering"
+      "301_4f_spatial_filtering",
+      "302_imaging_zernikes",
+      "303_psf_mtf_strehl",
+      "304_zernike_aberration_gallery",
+      "305_basis_functions",
+      "306_image_processing",
+      "307_image_restoration_deconvolution"
      ]
     },
     {
@@ -136,12 +136,12 @@
      "intro": "Contrast methods, fluorescence, confocal and super-resolution microscopy, Fourier ptychography and optical traps.",
      "notebooks": [
       "310_phase_contrast_dic",
-      "311_confocal_microscopy",
-      "312_fourier_ptychography",
-      "313_super_resolution_microscopy",
-      "314_optical_tweezers",
-      "315_light_sheet_two_photon",
-      "316_fluorescence_microscopy"
+      "311_fluorescence_microscopy",
+      "312_confocal_microscopy",
+      "313_light_sheet_two_photon",
+      "314_super_resolution_microscopy",
+      "315_fourier_ptychography",
+      "316_optical_tweezers"
      ]
     }
    ]
@@ -156,15 +156,15 @@
      "intro": "Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Herschel conditions, telecentricity, glasses, Delano diagrams, polarization ray tracing, GRIN media, stops, pupils and vignetting, and the microscope to first order.",
      "notebooks": [
       "400_ray_tracing_opd",
-      "401_seidel_caldwell_lens",
-      "402_sine_herschel_lagrange",
-      "403_magnification_distortion_telecentricity",
-      "404_glass_catalogues",
-      "405_litho_delano_lens_design",
-      "406_polarization_raytrace",
-      "407_grin_optics",
-      "408_stops_pupils_vignetting",
-      "409_microscope_first_order"
+      "401_stops_pupils_vignetting",
+      "402_seidel_caldwell_lens",
+      "403_sine_herschel_lagrange",
+      "404_magnification_distortion_telecentricity",
+      "405_microscope_first_order",
+      "406_litho_delano_lens_design",
+      "407_glass_catalogues",
+      "408_polarization_raytrace",
+      "409_grin_optics"
      ]
     },
     {
@@ -192,16 +192,16 @@
      "title": "Lens systems",
      "intro": "Complete designs: a phone camera lens, zoom lenses, eyepieces and binoculars, scan lenses, spectacle lenses, off-axis mirror systems, a fisheye lens and a microscope objective built point by point with the SMS method, and a cemented achromat designed by hand.",
      "notebooks": [
-      "430_phone_camera_lens_forbes_q",
-      "431_zoom_lenses",
-      "432_eyepieces",
-      "433_binoculars_erecting_prisms",
-      "434_scan_lenses",
-      "435_progressive_lenses",
-      "436_off_axis_mirrors_nodal_aberrations",
-      "437_fisheye_lenses",
-      "438_sms_microscope_objective",
-      "439_achromat_by_hand"
+      "430_achromat_by_hand",
+      "431_eyepieces",
+      "432_binoculars_erecting_prisms",
+      "433_scan_lenses",
+      "434_progressive_lenses",
+      "435_zoom_lenses",
+      "436_fisheye_lenses",
+      "437_phone_camera_lens_forbes_q",
+      "438_off_axis_mirrors_nodal_aberrations",
+      "439_sms_microscope_objective"
      ]
     },
     {
@@ -299,15 +299,15 @@
      "intro": "Radiometry and photometry, étendue, nonimaging concentrators, Köhler illumination, homogenizers, speckle, LEDs, freeform beam shaping and colour.",
      "notebooks": [
       "600_radiometry_photometry",
-      "601_radiometry_of_images",
-      "602_etendue_brightness_theorem",
-      "603_nonimaging_concentrators",
-      "604_koehler_critical_illumination",
-      "605_homogenizers",
-      "606_speckle_reduction",
-      "607_led_optics_monte_carlo",
-      "608_freeform_beam_shaping",
-      "609_colour_colorimetry"
+      "601_colour_colorimetry",
+      "602_radiometry_of_images",
+      "603_etendue_brightness_theorem",
+      "604_nonimaging_concentrators",
+      "605_koehler_critical_illumination",
+      "606_homogenizers",
+      "607_speckle_reduction",
+      "608_led_optics_monte_carlo",
+      "609_freeform_beam_shaping"
      ]
     },
     {
@@ -354,14 +354,14 @@
      "title": "Fibre optics",
      "intro": "Light guided in glass fibres and planar waveguides, and the basics of sending bits through them.",
      "notebooks": [
-      "720_fibre_rays_step_graded",
-      "721_fibre_modes",
-      "722_fibre_dispersion",
-      "723_fibre_pulse_broadening",
-      "724_fibre_bragg_gratings",
-      "725_fibre_link",
-      "726_fibre_spm_solitons",
-      "727_slab_waveguides"
+      "720_slab_waveguides",
+      "721_fibre_rays_step_graded",
+      "722_fibre_modes",
+      "723_fibre_dispersion",
+      "724_fibre_pulse_broadening",
+      "725_fibre_bragg_gratings",
+      "726_fibre_link",
+      "727_fibre_spm_solitons"
      ]
     },
     {

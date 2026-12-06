@@ -163,3 +163,19 @@ def test_pillar_and_polarization():
     lat = resist3d.intensity_in_resist_3d(contact_sim(polarization="x"), N_x=32, N_z=8)
     p = resist3d.process_3d(model, lat, 35.0, n_theta=24).profile
     assert abs(p.cd_at(45.0, "cd_x") - p.cd_at(45.0, "cd_y")) > 3.0
+
+
+def test_compiled_development_equals_numpy():
+    from pyoptics import _numba
+    from pyoptics.litho import resist3d as r3
+    if not _numba.available:
+        pytest.skip("numba not installed")
+    rate = np.exp(np.random.default_rng(0).standard_normal((12, 10, 14)))
+    T = np.full(rate.shape, np.inf)
+    U = np.empty_like(T)
+    for _ in range(25):
+        ref = r3._upwind(T, 1/rate, 2.0, 2.5, 1.5)
+        r3._upwind_kernel(T, 1/rate, 2.0, 2.5, 1.5, U)
+        assert np.array_equal(np.isfinite(ref), np.isfinite(U))
+        assert np.allclose(np.where(np.isfinite(ref), ref, 0), np.where(np.isfinite(U), U, 0), rtol=1e-14)
+        T = np.minimum(T, ref)

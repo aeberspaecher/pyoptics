@@ -118,3 +118,12 @@ def test_rejects_unsupported_stacks(sim):
         ilt.MaskOptimizer(sim.with_(stack=ThinMask(0.0, boundary_layer=BoundaryLayer(5.0, 0.3, 0.5))))
     with pytest.raises(ValueError):
         ilt.MaskOptimizer(sim.with_(layout=MaskLayout.lines_spaces(100, 50)))
+
+
+def test_compiled_intensity_and_scaling():
+    rng = np.random.default_rng(2)
+    E = rng.standard_normal((2, 3, 4, 5, 6)) + 1j*rng.standard_normal((2, 3, 4, 5, 6))
+    lam = rng.random((2, 3, 4))
+    s = rng.random((3, 5, 6))
+    assert np.allclose(ilt._weighted_intensity(E, lam), np.einsum("gfk,gfkyx->gfyx", lam, np.abs(E)**2))
+    assert np.allclose(ilt._scale_fields(E, s), s[None, :, None]*E)

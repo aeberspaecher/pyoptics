@@ -1,6 +1,6 @@
 """Split-step solvers for nonlinear propagation: pulses in fibres and
 crystals, coupled envelopes of several frequencies, and beams in Kerr media
-(notebooks 726 (SPM and solitons in fibres),
+(notebooks 727 (SPM and solitons in fibres),
 710 (second harmonic generation and phase matching),
 711 (parametric amplification and OPOs) and
 712 (Kerr effect and self-focusing)).

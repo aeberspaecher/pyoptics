@@ -17,7 +17,7 @@ Primitives (all draw onto a given matplotlib Axes):
 - paraxial_ray(), draw_ray(): trace a ray through a sequence of thin lenses
   (in either direction along z) and draw it.
 
-Microscope sketches used by the example notebooks 300 (Abbe image formation) and 310 (phase contrast and DIC) to 312 (Fourier ptychography):
+Microscope sketches used by the example notebooks 300 (Abbe image formation), 310 (phase contrast and DIC), 312 (confocal microscopy) and 315 (Fourier ptychography):
 
 - koehler_microscope(): a transmitted light microscope with Köhler
   illumination, the illumination and image forming ray paths and the two
@@ -71,15 +71,15 @@ Setup sketches for the other example notebooks:
   michelson_interferometer(), hbt_interferometer(): Young's double pinhole
   with an extended source, the van Cittert-Zernike theorem, Michelson's
   stellar interferometer, a Michelson interferometer for temporal coherence
-  and a Hanbury Brown-Twiss intensity interferometer (notebook 120, coherence and stellar interferometry).
+  and a Hanbury Brown-Twiss intensity interferometer (notebook 121, coherence and stellar interferometry).
 - fibre_types(), fibre_acceptance(), skew_ray_end_view(): step-index,
   graded-index and single-mode fibres with their profiles and rays, the
-  acceptance cone and a skew ray seen along the axis (notebook 720, light in a fibre);
+  acceptance cone and a skew ray seen along the axis (notebook 721, light in a fibre);
   slab_transverse_resonance(): the ray picture of a slab mode (notebook
-  721, fibre modes); dispersion_mechanisms(): intermodal, chromatic and polarization
-  mode dispersion (notebooks 722 (dispersion in fibres) and 723 (pulse broadening)); fibre_bragg_grating(): a
-  grating in the core with its spectra (notebook 724, fibre Bragg gratings); fibre_link(): a
-  basic intensity modulated link (notebook 725, fibre link).
+  722, fibre modes); dispersion_mechanisms(): intermodal, chromatic and polarization
+  mode dispersion (notebooks 723 (dispersion in fibres) and 724 (pulse broadening)); fibre_bragg_grating(): a
+  grating in the core with its spectra (notebook 725, fibre Bragg gratings); fibre_link(): a
+  basic intensity modulated link (notebook 726, fibre link).
 - field_tracing_chain(), propagation_operators(), ball_lens_handover(),
   mach_zehnder_defect(), babinet_split(): a field tracing chain as a product
   of operators, what each free-space operator does, rays through a ball lens
@@ -109,10 +109,10 @@ Setup sketches for the other example notebooks:
   its output beam (notebook 701, laser resonator modes).
 - eyepiece_layout(): an eyepiece behind a telescope objective, the
   eyepiece traced backwards from the eye pupil, and the exit pupil with
-  pupil aberration (notebook 432, eyepieces).
+  pupil aberration (notebook 431, eyepieces).
 - binocular_layout(): a Keplerian telescope, a Porro binocular and a roof
   prism binocular with its Schmidt–Pechan prism
-  (notebook 433, binoculars and erecting prisms).
+  (notebook 432, binoculars and erecting prisms).
 - diode_collimator(), fibre_coupling(): an astigmatic laser diode with an
   aspheric collimator and a focusing lens, and a Gaussian beam focused into
   a single-mode fibre by a spherical lens or an asphere (notebook 463, field tracing applications).
@@ -140,10 +140,10 @@ Setup sketches for the other example notebooks:
   direct shadowgraph (notebook 511, Schlieren and knife-edge).
 - sim_microscope(), sted_microscope(): structured illumination with a
   grating and an order mask, and a STED microscope with a vortex plate,
-  dichroic mirrors and a pinhole (notebook 313, super-resolution microscopy).
+  dichroic mirrors and a pinhole (notebook 314, super-resolution microscopy).
 - grin_rod_imaging(): sine rays in a GRIN rod, inverted and upright
   images at half and full pitch; road_mirage(): direct and bent rays from
-  a car to the eye over a hot road, the inverted image (notebook 407, GRIN optics).
+  a car to the eye over a hot road, the inverted image (notebook 409, GRIN optics).
 - lensless_camera(): a pinhole camera, a coded aperture camera and a
   diffuser camera (notebook 536, lensless imaging).
 - oct_setup(): a time-domain and a spectral-domain optical coherence
@@ -152,7 +152,7 @@ Setup sketches for the other example notebooks:
   objective, sample chamber with a bead, condenser and quadrant photodiode;
   ashkin_rays(): two rays refracted by a sphere near the focus and the
   forces they exert; momentum_balance(): the force from the momentum flux
-  through a sphere far away (notebook 314, optical tweezers).
+  through a sphere far away (notebook 316, optical tweezers).
 - pulse_through_lens(): a pulse through a singlet lags behind the phase
   front, most on the axis (Bor's pulse-front delay), not through an
   achromat; pulse_front_tilt(): the tilted pulse front behind a prism or a
@@ -165,35 +165,35 @@ Setup sketches for the other example notebooks:
   the rays normal to them (notebook 000, foundations and conventions).
 - sine_herschel_conditions(): a lens that images an axial point and its
   neighbour in the object plane (sine condition) or on the axis (Herschel
-  condition), with the path differences of one ray (notebook 402, sine and Herschel conditions).
+  condition), with the path differences of one ray (notebook 403, sine and Herschel conditions).
 - phase_space_portraits(): a strip source through free space, a singlet
   and a glass rod, and the phase space behind each; liouville_lens(): field
   and NA through a reducing lens; burning_glass(): the paraxial ideal lens
   and a hyperbolic lens in sunlight; etendue_diffuser(): a diffuser at and
   behind the waist of a Gaussian beam; light_pipe_images(): a light pipe
-  unfolded into mirror copies (notebook 602, étendue).
+  unfolded into mirror copies (notebook 603, étendue).
 - cpc_edge_rays(): the compound parabolic concentrator, its tilted
   parabolas, foci and edge rays, also truncated or dielectric;
   cpc_skew_ray(): a skew ray in a 3D CPC seen along the axis;
-  cpc_secondary(): a CPC secondary in the focus of a lens (notebook 603, nonimaging concentrators).
+  cpc_secondary(): a CPC secondary in the focus of a lens (notebook 604, nonimaging concentrators).
 - koehler_critical(): a microscope illuminator, the filament imaged into
   the aperture diaphragm (Köhler) or the field diaphragm (critical)
-  (notebook 604, Köhler and critical illumination).
+  (notebook 605, Köhler and critical illumination).
 - fly_eye_homogenizer(): one or two lenslet arrays and a condenser that
   overlap the channels into a flat field, with a tilted input (notebook
-  605, homogenizers); the rod integrator is light_pipe_images().
+  606, homogenizers); the rod integrator is light_pipe_images().
 - speckle_formation(): laser light on a rough surface, one resolution cell
   imaged into one grain; speckle_diversity(): polarization, wavelength and
   angle (moving diffuser) diversity; laser_projector(): illumination and
-  observation apertures of a projector and a viewer (notebook 606, speckle reduction).
+  observation apertures of a projector and a viewer (notebook 607, speckle reduction).
 - led_above_plane(): one or several LEDs above a plane and their
   irradiance; photometric_distance(): a Lambertian disk and the inverse
   square law; led_collimator(): a lens, a paraboloid and both together
-  in front of an LED (notebook 607, LED optics).
+  in front of an LED (notebook 608, LED optics).
 - beam_shaping_ray_map(): equal power strips of a Gaussian mapped onto a
   flat top; flattop_beam_shaper(): the two-lens refractive Gaussian to
   flat-top shaper; freeform_projection(): a plano-freeform lens that
-  projects an image (notebook 608, freeform beam shaping).
+  projects an image (notebook 609, freeform beam shaping).
 - bokeh_formation(): blur disks of a background and a foreground point
   around a sharp subject; spherical_aberration_bokeh(): bright and soft
   edged blurs on the two sides of an undercorrected focus;
@@ -253,7 +253,7 @@ Setup sketches for the other example notebooks:
   prisms and the vector sum of their dispersions (notebook 902, atmospheric dispersion corrector).
 - zoom_cams(): a four-group zoom lens drawn at three zoom positions with
   the cam curves of the variator and the compensator
-  (notebook 431, zoom lenses).
+  (notebook 435, zoom lenses).
 - qbfs_geometry(): an asphere, its best fit sphere through vertex and rim
   and the departure measured along the normal of the sphere
   (notebook 420, Forbes Q aspheres).
@@ -262,7 +262,7 @@ Setup sketches for the other example notebooks:
   flanks, fitting cross and prism reference point), or (view="side") the
   eye turning about its centre of rotation to look into the distance and
   down through the corridor to a page at 40 cm
-  (notebook 435, progressive spectacle lenses).
+  (notebook 434, progressive spectacle lenses).
 - fresnel_zones(): the Fresnel zones of an opening seen from a point on
   the axis, and the Fresnel number (notebook 100, free-space propagation).
 - iso_caustic(): a beam caustic with the waist, the Rayleigh length, the
@@ -272,9 +272,9 @@ Setup sketches for the other example notebooks:
   reflection across a gap (notebook 202, stacks as transfer functions).
 - imaging_pupil(): a point imaged through a 4f system with a pupil, the
   wavefront error in the pupil and the PSF
-  (notebooks 301 (imaging and Zernikes) and 302 (PSF, MTF and Strehl));
+  (notebooks 302 (imaging and Zernikes) and 303 (PSF, MTF and Strehl));
   otf_overlap(): the OTF as the
-  overlap of two shifted pupils, and the MTF (notebook 302, PSF, MTF and Strehl).
+  overlap of two shifted pupils, and the MTF (notebook 303, PSF, MTF and Strehl).
 - alternating_projections(): ER/HIO phase retrieval and Gerchberg-Saxton
   as projections between two planes
   (notebooks 532 (phase retrieval) and 534 (IFTA beam shaping));
@@ -293,9 +293,9 @@ Setup sketches for the other example notebooks:
   kerr_self_focusing(): a beam that writes its own lens
   (notebook 712, Kerr effect and self-focusing).
 - dispersion_broadening(): a short pulse that leaves a fibre long and
-  chirped (notebook 723, pulse broadening); spm_chirp(): the SPM chirp,
+  chirped (notebook 724, pulse broadening); spm_chirp(): the SPM chirp,
   the opposite chirp of anomalous dispersion and the soliton
-  (notebook 726, SPM and solitons in fibres).
+  (notebook 727, SPM and solitons in fibres).
 - high_na_focus(): the field of tilted rays behind an aplanatic lens and
   its z component (notebook 104, vectorial diffraction); tilted_plane():
   a beam cut by a rotated plane with its own axes
@@ -346,7 +346,7 @@ Setup sketches for the other example notebooks:
   mirrors, a polygon, a resonant MEMS mirror, an optical phased array
   and Risley prisms (notebook 932, beam scanning); scan_lens_layout(): a
   laser processing head, an F-theta and a telecentric scan lens and the
-  two galvo pivots unfolded (notebook 434, scan lenses); hybrid_lens_layout():
+  two galvo pivots unfolded (notebook 433, scan lenses); hybrid_lens_layout():
   the colour of refractive, diffractive and hybrid lenses, the zones of a
   kinoform, its Sweatt model and its diffraction orders (notebook 422,
   hybrid diffractive lenses);
@@ -369,7 +369,7 @@ Setup sketches for the other example notebooks:
   focus spread from the laser bandwidth and the stage
   (notebook 832, litho stochastics, flare and focus blur).
 - image_placement(): nominal and real image point, and the image shift of
-  a tilted cone through focus (notebook 403, magnification, distortion and
+  a tilted cone through focus (notebook 404, magnification, distortion and
   telecentricity); energetic_telecentricity(): a cone whose light is
   brighter on one side, its chief ray and its centroid (notebook 822,
   telecentricity across the slit).
@@ -384,7 +384,7 @@ Setup sketches for the other example notebooks:
 - tolerance_chain(): from lens tolerances to wafer yield (notebook 824,
   lens tolerances and wafer yield).
 - unrolled_solver(): half-quadratic splitting unrolled into K trained
-  steps (notebook 306, image restoration and PSF deconvolution).
+  steps (notebook 307, image restoration and PSF deconvolution).
 - stage_metrology(): heterodyne interferometer and grating encoder
   (notebook 508, displacement interferometry and encoders).
 - dbo_target(): two biased pads of stacked gratings and their first
@@ -392,7 +392,7 @@ Setup sketches for the other example notebooks:
 - surface_scatter_geometry(): rough surface, one grating component and
   the shape of the BSDF (notebook 442, surface scatter and BSDF).
 - light_sheet_layout(): a light sheet with its detection objective, and
-  one- against two-photon excitation of a focus (notebook 315, light-sheet
+  one- against two-photon excitation of a focus (notebook 313, light-sheet
   and two-photon microscopy).
 - ice_crystal_paths(): the 60° and 90° prisms of a hexagonal ice crystal
   with rays at minimum deviation (notebook 907, ice crystal halos).
@@ -405,17 +405,17 @@ Setup sketches for the other example notebooks:
 - grating_orders(): grating orders and a blazed grating (notebook 107,
   diffraction gratings).
 - two_beam_setups(): Young's double slit and a Michelson interferometer
-  (notebook 121, two-beam interference).
-- four_f_system(): the 4f system with a Fourier filter (notebook 307, 4f
+  (notebook 120, two-beam interference).
+- four_f_system(): the 4f system with a Fourier filter (notebook 301, 4f
   systems and spatial filtering).
 - stops_and_pupils(): a two-lens system with its stop, pupils and field
-  stop (notebook 408, stops, pupils and vignetting).
+  stop (notebook 401, stops, pupils and vignetting).
 - rib_waveguide(): a rib waveguide and the two steps of the effective
-  index method (notebook 727, slab waveguides).
+  index method (notebook 720, slab waveguides).
 - mie_geometry(): a plane wave scattered by a sphere, the scattering angle
   and the two polarizations S1 and S2 (notebook 234, Mie scattering).
 - achromat_doublet(): the colour of a singlet and the cemented crown-flint
-  achromat (notebook 439, designing an achromat by hand).
+  achromat (notebook 430, designing an achromat by hand).
 - hbt_and_homodyne(): the Hanbury Brown and Twiss setup and balanced
   homodyne detection (notebook 740, antibunching and squeezed light).
 - multiphoton_interference(): the two cancelling paths of the
@@ -428,7 +428,7 @@ Setup sketches for the other example notebooks:
 - metalens_pillars(): a nanopillar unit cell and a metalens in cross
   section (notebook 235, metasurface lenses).
 - fluorescence_basics(): a Jablonski diagram and the epi-fluorescence
-  filter cube (notebook 316, fluorescence microscopy).
+  filter cube (notebook 311, fluorescence microscopy).
 - frequency_comb_f2f(): the comb of modes n f_rep + f_ceo and the f-2f
   beat (notebook 704, frequency combs).
 

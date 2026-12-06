@@ -343,6 +343,18 @@ def rcwa(period, layers, wavelength, k_x=0.0, k_y=0.0, n_in=1.0, n_out=1.0, n_or
     return RCWAResult(m, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out)
 
 
+def _modes_key(layer):
+    """Key of the eigenmodes of a layer: its permittivity (background and
+    segments or rectangles), not its thickness; other layer types by
+    identity."""
+
+    for attr in ("segments", "rectangles"):
+        if hasattr(layer, attr) and hasattr(layer, "background"):
+            return (type(layer), layer.background, tuple(getattr(layer, attr)))
+
+    return ("id", id(layer))
+
+
 def _solve(layers, modes, Kx, Ky, i0, n_in, n_out, k0):
     """Enhanced transmittance matrix solution of a stack of layers.
 
@@ -384,8 +396,12 @@ def _solve(layers, modes, Kx, Ky, i0, n_in, n_out, k0):
         layers = layers[:len(layers) - n_uniform]
     else:
         f, g = np.broadcast_to(np.eye(2*N, dtype=complex), (B, 2*N, 2*N)), V_II
+    solved = {}  # the modes do not depend on the thickness: slices of one profile share them
     for layer in reversed(layers):
-        W, V, gamma = modes(layer)
+        key = _modes_key(layer)
+        if key not in solved:
+            solved[key] = modes(layer)
+        W, V, gamma = solved[key]
         X = np.exp(1j*gamma*k0*layer.thickness)  # (B, 2N), |X| <= 1
         Wf, Vg = np.linalg.solve(W, f), np.linalg.solve(V, g)
         a, b = (Wf + Vg)/2, (Wf - Vg)/2

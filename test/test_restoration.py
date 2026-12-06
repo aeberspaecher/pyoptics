@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 """Tests of the restoration module
-(notebook 306, image restoration and PSF deconvolution)."""
+(notebook 307, image restoration and PSF deconvolution)."""
 
 import numpy as np
 import pytest

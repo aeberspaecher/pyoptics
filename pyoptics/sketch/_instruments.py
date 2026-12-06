@@ -1470,7 +1470,7 @@ def _fringe_curve(ax, z0, y, phase, period, amplitude, visibility=1.0, color="0.
 
 def young_extended_source(ax, title=None):
     """Sketch of Young's double pinhole lit by an extended incoherent source
-    (section 1 of notebook 120, coherence and stellar interferometry).
+    (section 1 of notebook 121, coherence and stellar interferometry).
 
     The source sits in the front focal plane of a collimator. Each source
     point sends a plane wave onto the pinholes, tilted by its height over
@@ -1524,7 +1524,7 @@ def young_extended_source(ax, title=None):
 
 
 def vcz_setup(ax, title=None):
-    """Sketch of the van Cittert-Zernike theorem (section 2 of notebook 120, coherence and stellar interferometry).
+    """Sketch of the van Cittert-Zernike theorem (section 2 of notebook 121, coherence and stellar interferometry).
 
     An incoherent source of diameter D: every point radiates a spherical
     wave with its own random phase (drawn in different colours). A distance
@@ -1569,7 +1569,7 @@ def vcz_setup(ax, title=None):
 
 
 def stellar_interferometer(ax, title=None):
-    """Sketch of Michelson's stellar interferometer (section 3 of notebook 120, coherence and stellar interferometry).
+    """Sketch of Michelson's stellar interferometer (section 3 of notebook 121, coherence and stellar interferometry).
 
     Light of a star falls on two outer mirrors a baseline B apart. They and
     two inner mirrors a fixed distance h apart send it into a telescope,
@@ -1626,7 +1626,7 @@ def stellar_interferometer(ax, title=None):
 
 def michelson_interferometer(ax, title=None):
     """Sketch of a Michelson interferometer measuring temporal coherence
-    (section 4 of notebook 120, coherence and stellar interferometry).
+    (section 4 of notebook 121, coherence and stellar interferometry).
 
     A collimated beam from a broadband source is split; one mirror is fixed,
     the other moves by Delta/2, which gives the optical path difference
@@ -1672,7 +1672,7 @@ def michelson_interferometer(ax, title=None):
 
 def hbt_interferometer(ax, title=None):
     """Sketch of a Hanbury Brown-Twiss intensity interferometer (section 5
-    of notebook 120, coherence and stellar interferometry).
+    of notebook 121, coherence and stellar interferometry).
 
     Two light collectors a baseline B apart focus starlight onto
     photodetectors. Their photocurrents are band-pass filtered (electronic
@@ -2371,7 +2371,7 @@ def _fold_up_backslash(z_m, z_unf, y_unf):
 
 
 def sim_microscope(ax, title=None):
-    """Sketch of a structured illumination microscope with a grating (notebook 313, super-resolution microscopy).
+    """Sketch of a structured illumination microscope with a grating (notebook 314, super-resolution microscopy).
 
     A phase grating in a plane conjugate to the specimen diffracts the
     collimated laser beam. A mask in the following pupil plane blocks the
@@ -2461,7 +2461,7 @@ def sim_microscope(ax, title=None):
 
 
 def sted_microscope(ax, images=None, title=None):
-    """Sketch of a STED microscope (notebook 313, super-resolution microscopy).
+    """Sketch of a STED microscope (notebook 314, super-resolution microscopy).
 
     An excitation beam (blue) and a depletion beam (red) are combined by a
     dichroic mirror and focused by the same objective. The depletion beam
@@ -2568,7 +2568,7 @@ HOT_AIR = "#f4c99a"
 def grin_rod_imaging(ax, title=None):
     """Sketch of a GRIN rod lens: an object in contact with the front face,
     rays that run on sine curves about the axis, an inverted image at half a
-    pitch and an upright one after a full pitch (notebook 407, GRIN optics).
+    pitch and an upright one after a full pitch (notebook 409, GRIN optics).
 
     The index falls from the axis outwards (shaded); a point on the axis is
     focused again every half pitch, a parallel bundle at a quarter pitch.
@@ -2617,7 +2617,7 @@ def grin_rod_imaging(ax, title=None):
 
 
 def road_mirage(ax, title=None):
-    """Sketch of the inferior mirage over a hot road (notebook 407, GRIN optics).
+    """Sketch of the inferior mirage over a hot road (notebook 409, GRIN optics).
 
     The air just above the road is hotter and has a lower index. Rays from
     the top of a distant car reach the eye on a direct, nearly straight
@@ -2895,7 +2895,7 @@ def _ray_through_sphere(p0, d, c, R, n_rel):
 
 
 def optical_tweezers(ax, title=None):
-    """Sketch of an optical tweezers setup (notebook 314).
+    """Sketch of an optical tweezers setup (notebook 316).
 
     A laser beam is expanded so that it overfills the back aperture of a
     high NA water immersion objective, which focuses it into a sample
@@ -2974,7 +2974,7 @@ def optical_tweezers(ax, title=None):
 
 
 def ashkin_rays(ax, offset=(0.6, 0.0), n_rel=1.35, title=None):
-    """Ashkin's picture of the forces on a sphere in a focus (notebook 314, optical tweezers).
+    """Ashkin's picture of the forces on a sphere in a focus (notebook 316, optical tweezers).
 
     Two rays a and b from the edge of the objective's aperture converge
     towards the focus f, are refracted by a sphere (index ratio n_rel; the
@@ -3032,7 +3032,7 @@ def ashkin_rays(ax, offset=(0.6, 0.0), n_rel=1.35, title=None):
 
 
 def momentum_balance(ax, title=None):
-    """The force on a scatterer from the momentum flux far away (notebook 314, optical tweezers).
+    """The force on a scatterer from the momentum flux far away (notebook 316, optical tweezers).
 
     The focused beam comes in through the left part of a large sphere
     around the focus and leaves through the right part. A bead near the

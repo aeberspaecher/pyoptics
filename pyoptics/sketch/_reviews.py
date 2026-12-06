@@ -394,7 +394,7 @@ def radiance_geometry(ax, title=None):
 
 
 def cos4_law(ax, title=None):
-    """Sketch of the cos^4 law of image irradiance (notebook 601, radiometry of images).
+    """Sketch of the cos^4 law of image irradiance (notebook 602, radiometry of images).
 
     A lens images a uniform Lambertian object at infinity. An off-axis
     image point at the field angle theta receives less light than the
@@ -853,7 +853,7 @@ def fibre_coupling(ax, lens="aspheric", title=None):
     _finish(ax, (-0.1, z_f + 2.1), (-1.25, 1.25), title)
 
 
-# ---------------------------------------------------------------- fibres (notebooks 720 (light in a fibre) to 725 (fibre link))
+# ---------------------------------------------------------------- fibres (notebooks 721 (light in a fibre) to 726 (fibre link))
 
 CORE = "#cfe3f3"
 CLADDING = "#eef4f8"
@@ -881,7 +881,7 @@ def _zigzag(z0, z1, y0, slope, a):
 
 
 def fibre_types(ax, title=None):
-    """Sketch of the three classic fibres (notebook 720, light in a fibre).
+    """Sketch of the three classic fibres (notebook 721, light in a fibre).
 
     For a step-index multimode, a graded-index multimode and a step-index
     single-mode fibre: the cross section, the index profile n(r) and rays
@@ -948,7 +948,7 @@ def fibre_types(ax, title=None):
 
 
 def fibre_acceptance(ax, n0=1.0, n1=1.48, n2=1.46, title=None):
-    """Sketch of the acceptance angle of a fibre (notebook 720, light in a fibre).
+    """Sketch of the acceptance angle of a fibre (notebook 721, light in a fibre).
 
     A ray from the medium n0 hits the flat end face at the angle theta_0,
     is refracted into the core and meets the core-cladding interface at
@@ -1008,7 +1008,7 @@ def fibre_acceptance(ax, n0=1.0, n1=1.48, n2=1.46, title=None):
 
 def skew_ray_end_view(ax, title=None):
     """Sketch of a meridional and a skew ray seen along the fibre axis
-    (notebook 720, light in a fibre).
+    (notebook 721, light in a fibre).
 
     The meridional ray passes through the axis and stays in one plane. The
     skew ray never meets the axis: its projection is a polygon of equal
@@ -1041,7 +1041,7 @@ def skew_ray_end_view(ax, title=None):
 
 def slab_transverse_resonance(ax, title=None):
     """Sketch of a ray in a slab waveguide and the transverse resonance
-    condition (notebook 721, fibre modes).
+    condition (notebook 722, fibre modes).
 
     A plane wave bounces between the two interfaces at the angle theta to
     the axis. After a round trip across the slab (thickness d) its phase has
@@ -1075,8 +1075,8 @@ def slab_transverse_resonance(ax, title=None):
 
 
 def dispersion_mechanisms(ax, title=None):
-    """Sketch of the three ways a pulse spreads in a fibre (notebooks 722 (dispersion in fibres)
-    and 723 (pulse broadening)).
+    """Sketch of the three ways a pulse spreads in a fibre (notebooks 723 (dispersion in fibres)
+    and 724 (pulse broadening)).
 
     Intermodal: the same wavelength in different modes (ray angles) takes
     different times. Chromatic: different wavelengths of the source travel
@@ -1103,7 +1103,7 @@ def dispersion_mechanisms(ax, title=None):
 
 
 def fibre_bragg_grating(ax, title=None):
-    """Sketch of a fibre Bragg grating (notebook 724, fibre Bragg gratings).
+    """Sketch of a fibre Bragg grating (notebook 725, fibre Bragg gratings).
 
     A periodic index modulation of period Lambda in the core reflects the
     narrow band around the Bragg wavelength lambda_B = 2 n_eff Lambda, where
@@ -1141,7 +1141,7 @@ def fibre_bragg_grating(ax, title=None):
 
 
 def fibre_link(ax, title=None):
-    """Sketch of a basic intensity modulated fibre link (notebook 725).
+    """Sketch of a basic intensity modulated fibre link (notebook 726).
 
     A laser driven by the bit pattern (directly or through an external
     modulator), connectors and splices, fibre spans, a photodiode (PIN or

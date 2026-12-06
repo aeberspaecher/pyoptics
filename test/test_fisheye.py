@@ -3,7 +3,7 @@
 """Test the fisheye projections, the wide angle ray launch and aiming of
 `raytrace.System`, the real entrance pupil and the relative illumination
 (against the cos**4 law of an ideal lens), the projection operand and the
-fisheye lens of notebook 437 (fisheye lenses).
+fisheye lens of notebook 436 (fisheye lenses).
 """
 
 import numpy as np

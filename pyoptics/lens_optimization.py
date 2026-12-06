@@ -8,7 +8,7 @@ Two optimizers:
   surfaces (toric and cylinder lenses), the phase coefficients of diffractive surfaces
   `DiffractivePhase` with `diffractive()`, freeform terms `ZernikeTerm`
   with `zernike_terms()`, `Tilt`, `Decenter` and `ImageTilt` of off-axis
-  systems (notebook 436, off-axis mirrors and nodal aberrations), model glasses
+  systems (notebook 438, off-axis mirrors and nodal aberrations), model glasses
   `GlassIndex`/`GlassAbbe` with `glass()`), solves (`solve_paraxial_focus()`, `solve_entrance_pupil()`,
   `solve_object_na()`, `solve_real_na()` with `real_na()` and
   `paraxial_na_for_real_na()`,
@@ -141,7 +141,7 @@ def _trace(system, fields, px, py):
     missing = [(f, k) for f, k in zip(fields, keys) if k not in cache]
     if missing:
         px1, py1 = np.concatenate([[0.0], px]), np.concatenate([[0.0], py])
-        rays = [system.rays(f, px1, py1) for f, _ in missing]
+        rays = system._rays_fields([f for f, _ in missing], px1, py1)
         joined = Rays(np.concatenate([np.reshape(r.points, (-1, 3)) for r in rays]),
                       np.concatenate([np.reshape(r.directions, (-1, 3)) for r in rays]),
                       np.concatenate([np.reshape(r.opl, -1) for r in rays]))
@@ -177,7 +177,7 @@ def _aimed_chief(system, fields):
     if key in cache:
         return cache[key]
     if system.infinite_object:
-        rays = [system.rays(f, 0.0, 0.0, aim=True) for f in fields]
+        rays = system._rays_fields(list(fields), 0.0, 0.0, aim=True)
         d0 = np.concatenate([np.reshape(r.directions, (-1, 3)) for r in rays])
         rays = Rays(np.concatenate([np.reshape(r.points, (-1, 3)) for r in rays]), d0,
                     np.concatenate([np.reshape(r.opl, -1) for r in rays]))
@@ -439,7 +439,7 @@ def projection(kind="equisolid", efl=None, fields=(0.3, 0.5, 0.7, 0.85, 1.0), to
 
     Notes
     -----
-    Notebook 437 (fisheye lenses) designs a 190 degree equisolid lens with it.
+    Notebook 436 (fisheye lenses) designs a 190 degree equisolid lens with it.
     """
 
     from .fisheye import image_height, _check
@@ -1392,7 +1392,7 @@ class Aspheric(Variable):
 class Tilt(Variable):
     """Tilt angle (radians) of a surface about its local x, y or z axis
     (`raytrace.Surface.tilt`), e.g. of the mirrors of an off-axis system
-    (notebook 436, off-axis mirrors and nodal aberrations)."""
+    (notebook 438, off-axis mirrors and nodal aberrations)."""
 
     def __init__(self, surface, axis=0, bounds=(None, None)):
         super().__init__(bounds)

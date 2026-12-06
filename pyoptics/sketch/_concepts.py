@@ -11,7 +11,7 @@ from ._sources import _flow_box
 
 
 def image_placement(ax, title=None):
-    """Sketch of where an image lands (notebook 403, magnification, distortion
+    """Sketch of where an image lands (notebook 404, magnification, distortion
     and telecentricity), not to scale.
 
     Left: the image plane near one field point. The nominal image point m h
@@ -348,7 +348,7 @@ def tolerance_chain(ax, title=None):
 
 def unrolled_solver(ax, steps=3, title=None):
     """Sketch of an unrolled deconvolution solver, half-quadratic splitting
-    with a fixed number of steps (notebook 306, image restoration and PSF
+    with a fixed number of steps (notebook 307, image restoration and PSF
     deconvolution).
 
     The blurred, noisy image y enters a chain of K identical steps. Each
@@ -585,7 +585,7 @@ def surface_scatter_geometry(ax, title=None):
 
 
 def light_sheet_layout(ax, title=None):
-    """Sketch of light-sheet and two-photon excitation (notebook 315,
+    """Sketch of light-sheet and two-photon excitation (notebook 313,
     light-sheet and two-photon microscopy), not to scale.
 
     Left: a cylindrical lens or illumination objective forms a thin sheet

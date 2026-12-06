@@ -197,7 +197,7 @@ def grating_orders(ax, title=None):
 
 
 def two_beam_setups(ax, title=None):
-    """Sketch of the two ways to make two beams interfere (notebook 121,
+    """Sketch of the two ways to make two beams interfere (notebook 120,
     two-beam interference), not to scale.
 
     Left: division of the wavefront, Young's double slit with a point
@@ -253,7 +253,7 @@ def two_beam_setups(ax, title=None):
 
 
 def four_f_system(ax, title=None):
-    """Sketch of the 4f system (notebook 307, 4f systems and spatial
+    """Sketch of the 4f system (notebook 301, 4f systems and spatial
     filtering), not to scale.
 
     An object in the front focal plane of the first lens; each plane wave
@@ -300,7 +300,7 @@ def four_f_system(ax, title=None):
 
 
 def stops_and_pupils(ax, title=None):
-    """Sketch of stops and pupils (notebook 408, stops, pupils and
+    """Sketch of stops and pupils (notebook 401, stops, pupils and
     vignetting), not to scale.
 
     Two thin lenses with an aperture stop between them. The entrance pupil
@@ -365,7 +365,7 @@ def stops_and_pupils(ax, title=None):
 
 def rib_waveguide(ax, title=None):
     """Sketch of a rib waveguide and the effective index method (notebook
-    727, slab waveguides), not to scale.
+    720, slab waveguides), not to scale.
 
     Left: the cross section, a film of index n_f on a substrate n_s under a
     cover n_c, thickness H under the rib of width W and T beside it. Middle:
@@ -490,7 +490,7 @@ def _spherical_element(ax, z0, t, c1, c2, h, color=GLASS, edgecolor=EDGE, zorder
 
 
 def achromat_doublet(ax, title=None):
-    """Sketch of a singlet and a cemented achromat (notebook 439, designing
+    """Sketch of a singlet and a cemented achromat (notebook 430, designing
     an achromat by hand), not to scale.
 
     Left: a positive singlet bends blue light more than red, so the blue
@@ -890,7 +890,7 @@ def metalens_pillars(ax, title=None):
 
 def fluorescence_basics(ax, title=None):
     """Sketch of fluorescence and the epi-fluorescence microscope (notebook
-    316, fluorescence microscopy), not to scale.
+    311, fluorescence microscopy), not to scale.
 
     Left: a Jablonski diagram. Absorption lifts the molecule from the
     ground state S0 to a vibrational level of S1, it relaxes within

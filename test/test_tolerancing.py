@@ -237,6 +237,18 @@ def test_irregularity_peak_to_valley(term, pv):
     assert np.all(np.isfinite(image_points(other, 1.0)))
 
 
+def test_power_in_fringes_on_a_qbfs_asphere():
+    # the fringes change the vertex curvature by dc also where R is the
+    # best fit sphere (Q-bfs: c is the curvature of the whole profile)
+    from pyoptics import phone_lens as pl
+
+    s = pl.phone_lens()
+    other = s.copy()
+    tol.Power(5, 3.0, 1.0).apply(other, 3.0)
+    assert other.surfaces[5].c - s.surfaces[5].c == pytest.approx(3.0*tol.TEST_WAVELENGTH, rel=1e-9)
+    assert other.surfaces[5].q == s.surfaces[5].q
+
+
 def test_irregularity_on_a_qbfs_asphere():
     from pyoptics import phone_lens as pl
     from pyoptics import qaspheres as qa
@@ -429,3 +441,45 @@ def test_compensator_ranges_damp_the_strokes(doublet_model):
     ana_t = ana.with_compensators(ana.compensators, ana.C, ana.G_comp, ranges=[r])
     dc = ana_t.perturbed(X[0])[2]
     assert dc == pytest.approx(tight.predict(X[:1]).compensators[0], rel=0.05)
+
+
+@pytest.mark.parametrize("perf", [tol.SpotErrors(fields=(0.0, 1.0, (1.0, 0.0)), rings=(0.5, 1.0)),
+                                  tol.WavefrontErrors(fields=(0.0, 1.0, (1.0, 0.0)), N=10)])
+def test_analytic_linear_model_matches_small_differences(perf):
+    # the differential trace of all tolerances and compensators against
+    # central differences with small steps (the tangent); tilts and
+    # irregularity are differenced (other surfaces) in the analytic model
+    s = doublet()
+    tols = tol.element_tolerances(s, [(0, 1), (2, 3)], fringes=1.0, thickness=0.02, index=1e-3,
+                                  decenter=0.01, tilt=2e-4)
+    tols.append(tol.Irregularity(1, 0.5, 11.5, 9))
+    comp = [lo.Thickness(-1)]
+    fd = tol.ToleranceAnalysis(s, tols, perf, comp)
+    an = tol.ToleranceAnalysis(s, tols, perf, comp, jac="analytic")
+    J_fd = fd._jacobian(1e-3)[0]
+    J_an = an._jacobian(1e-3, analytic=True)[0]
+    assert an._lin is not None and an._lin[1].sum() >= 1     # the irregularity
+    scale = np.linalg.norm(J_fd, axis=0).max()
+    assert np.allclose(J_an, J_fd, rtol=1e-4, atol=1e-6*scale)
+    assert np.allclose(an.C, fd.C, rtol=1e-5, atol=1e-8*np.abs(fd.C).max())
+    # the linear models agree where the steps are linear (steps large
+    # enough for the noise of complete traces)
+    B_fd, B_an = fd.linear_model(1e-2).B, an.linear_model().B
+    assert np.allclose(B_an, B_fd, rtol=1e-4, atol=1e-6*np.abs(B_fd).max())
+
+
+def test_analytic_tolerance_operands():
+    from pyoptics import merit as mf
+
+    s = doublet()
+    tols = tol.element_tolerances(s, [(0, 1), (2, 3)], fringes=1.0, thickness=0.02, decenter=0.01)
+    perf = tol.SpotErrors(fields=(0.0, 1.0), rings=(0.5, 1.0))
+    comp = [lo.Thickness(-1)]
+    a = mf.tolerance_sensitivity(tols, perf, comp, step=1e-3)(s)
+    b = mf.tolerance_sensitivity(tols, perf, comp, jac="analytic")(s)
+    assert b == pytest.approx(a, rel=1e-4)
+    c = mf.as_built(tols, perf, comp, step=1e-3)(s)
+    d = mf.as_built(tols, perf, comp, jac="analytic")(s)
+    assert d == pytest.approx(c, rel=1e-4)
+    with pytest.raises(ValueError):
+        tol.ToleranceAnalysis(s, tols, perf, comp, jac="3-point")

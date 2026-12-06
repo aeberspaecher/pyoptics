@@ -4,7 +4,7 @@ Each function returns a list of surfaces (or a `raytrace.System`): a
 hyperbolic singlet (`hyperbolic_lens`), Caldwell's all fused silica KrF
 projection lens (`caldwell_krf_lens`), an ArF immersion objective
 (`zeiss_arfi_lens`), a KrF REMA objective (`zeiss_krf_rema`), a zoom axicon
-illuminator (`zeiss_zoom_axicon`) and the KrF lenses of notebook 405
+illuminator (`zeiss_zoom_axicon`) and the KrF lenses of notebook 406
 (Delano diagrams) (`delano_krf_lens`), with the refractive indices of fused
 silica they use. All are also available from `pyoptics.raytrace` under
 their old names.
@@ -585,7 +585,7 @@ def zeiss_zoom_axicon(zoom=0.0, axicon_gap=0.0, wavelength=KRF_REMA_WAVELENGTH_N
     return System(surfaces, 0, wavelength, object_distance=35.0, object_height=source_radius)
 
 
-# KrF lenses of notebook 405 (Delano diagrams), corrected with
+# KrF lenses of notebook 406 (Delano diagrams), corrected with
 # pyoptics.lens_optimization from the layout drawn in the y-ybar diagram
 # (pyoptics.delano, "delano") and from Caldwell's lens ("caldwell"), with 5
 # or 10 aspheres: surface, radius, thickness to the next surface, medium
@@ -805,7 +805,7 @@ def delano_krf_lens(wavelength=248.3e-6, start="delano", aspheres=10):
     """All fused silica KrF projection lens of 20 (or 21) elements, NA 0.7,
     4x, 1 m, with 10 (or 5) aspheres.
 
-    Designed in notebook 405 (Delano diagrams). Magnification -0.25, image
+    Designed in notebook 406 (Delano diagrams). Magnification -0.25, image
     side NA 0.7 (the real marginal ray on axis, not the paraxial one), image
     field radius 13.6 mm (a 26 x 8 mm slit), object to image 1000 mm, at
     least 30 mm in front of the reticle and 8 mm working distance, an air

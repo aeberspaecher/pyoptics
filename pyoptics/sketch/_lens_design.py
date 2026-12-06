@@ -444,7 +444,7 @@ def beam_scanner(ax, kind="galvo", title=None):
 
 
 def scan_lens_layout(ax, kind="ftheta", title=None):
-    """Sketch of a scan lens behind a scanner (notebook 434, scan lenses).
+    """Sketch of a scan lens behind a scanner (notebook 433, scan lenses).
 
     Parameters
     ----------
