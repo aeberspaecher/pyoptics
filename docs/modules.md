@@ -876,7 +876,7 @@ been around; the tier says what to build on.
   spherochromatism, the offence against the sine condition, Seidel and
   third order sums, asphere coefficient norms; Jacobians checked against
   differences of complete traces (notebook 410, lens optimization,
-  section 6)
+  section 7)
 - `lens_landscape`: the merit function landscape beyond one local
   minimum, tested on an analytic double well and on real lenses: random
   starts that trace, damped least squares from each and clustering into
