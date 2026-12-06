@@ -465,7 +465,7 @@ notebooks/616_light_field_camera
 
 ## 7xx Lasers, nonlinear optics, fibres and detectors
 
-How lasers work, light that changes the medium it travels in, light guided in fibres, and the detectors at the end of the line.
+How lasers work, light that changes the medium it travels in, light guided in fibres, the detectors at the end of the line, and light as photons: correlations, multiphoton interference and quantum key distribution.
 
 ### Lasers (700–703)
 
@@ -503,6 +503,14 @@ Where the numbers of a detector come from and what photons do to them.
 
 - {doc}`730 Detectors and photon statistics <notebooks/730_detectors_photon_statistics>`
 
+### Quantum optics (740–742)
+
+Photon correlations and squeezed light, interference of several photons, and quantum key distribution.
+
+- {doc}`740 Antibunching and squeezed light <notebooks/740_antibunching_squeezing>`
+- {doc}`741 Multiphoton interference <notebooks/741_multiphoton_interference>`
+- {doc}`742 Quantum key distribution <notebooks/742_quantum_key_distribution>`
+
 ```{toctree}
 :hidden:
 :caption: 7xx Lasers, nonlinear optics, fibres and detectors
@@ -523,6 +531,9 @@ notebooks/725_fibre_link
 notebooks/726_fibre_spm_solitons
 notebooks/727_slab_waveguides
 notebooks/730_detectors_photon_statistics
+notebooks/740_antibunching_squeezing
+notebooks/741_multiphoton_interference
+notebooks/742_quantum_key_distribution
 ```
 
 ## 8xx Lithography

@@ -416,6 +416,13 @@ Setup sketches for the other example notebooks:
   and the two polarizations S1 and S2 (notebook 234, Mie scattering).
 - achromat_doublet(): the colour of a singlet and the cemented crown-flint
   achromat (notebook 439, designing an achromat by hand).
+- hbt_and_homodyne(): the Hanbury Brown and Twiss setup and balanced
+  homodyne detection (notebook 740, antibunching and squeezed light).
+- multiphoton_interference(): the two cancelling paths of the
+  Hong-Ou-Mandel effect and three photons in a multiport (notebook 741,
+  multiphoton interference).
+- bb84_setup(): a BB84 link with polarization encoding, a fibre and
+  Bob's passive basis choice (notebook 742, quantum key distribution).
 
 text_scale() is a context manager that enlarges the labels of a sketch,
 for wide layouts that are shown scaled down.
@@ -503,7 +510,8 @@ __all__ = ["lens", "stop", "plane", "prism", "mirror", "detector", "point_source
            "multimode_fibre", "led_behind_collimator", "young_broadband", "fox_li_unfolded",
            "aperture_selection", "thermal_lens_resonator", "unstable_resonator", "eyepiece_layout",
            "binocular_layout", "text_scale", "image_placement", "energetic_telecentricity", "edge_library_mask", "carpet_cloak_map", "pancake_states", "twisted_beam", "tolerance_chain", "unrolled_solver", "stage_metrology", "dbo_target", "surface_scatter_geometry", "light_sheet_layout", "ice_crystal_paths", "oscillator_models", "aperture_diffraction", "grating_orders", "two_beam_setups", "four_f_system", "stops_and_pupils",
-           "rib_waveguide", "mie_geometry", "achromat_doublet"]
+           "rib_waveguide", "mie_geometry", "achromat_doublet", "hbt_and_homodyne",
+           "multiphoton_interference", "bb84_setup"]
 
 from ._primitives import (
     GLASS,
@@ -900,6 +908,9 @@ from ._basics import (
     rib_waveguide,
     mie_geometry,
     achromat_doublet,
+    hbt_and_homodyne,
+    multiphoton_interference,
+    bb84_setup,
 )
 
 

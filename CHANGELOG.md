@@ -5,6 +5,23 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New quantum optics chapter after notebook 730 (detectors and photon
+  statistics):
+  - module `quantum_states` and notebook 740 (antibunching and squeezed
+    light): states of one mode and their g2(0), bunching, coherence and
+    antibunching in g2(tau), resonance fluorescence, a simulated Hanbury
+    Brown and Twiss measurement with jitter, background and a fit,
+    Wigner functions, homodyne detection of squeezed light, losses and
+    the OPO squeezing spectrum; sketch `sketch.hbt_and_homodyne()`
+  - module `multiphoton` and notebook 741 (multiphoton interference): the
+    Hong-Ou-Mandel effect from amplitudes, permanents and the suppression
+    law of the tritter, partial distinguishability and the triad phase,
+    spectral purity of heralded photons, NOON states and boson sampling;
+    sketch `sketch.multiphoton_interference()`
+  - module `qkd` and notebook 742 (quantum key distribution): BB84
+    simulated with an eavesdropper, the secret fraction, single photons
+    over lossy fibre, weak pulses with and without decoy states, and the
+    CHSH test; sketch `sketch.bb84_setup()`
 * New module `achromats` and notebook 439 (designing an achromat by
   hand): the colour of a singlet and the glass maps, the power split and
   the secondary spectrum of achromats and an apochromatic pair, the
