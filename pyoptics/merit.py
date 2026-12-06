@@ -925,7 +925,8 @@ def chromatic(kind, d_wavelength, field=None):
 def paraxial_ray(ray="marginal", kind="height", surfaces=None):
     """Paraxial marginal or chief ray data at surfaces (Zemax PARY, PANA;
     OSLO PY, PU, PYC, PUC): the height on the surface or the slope behind
-    it.
+    it. `lens_optimization.ray_height()` and `ray_slope()` give the same
+    for one surface (also at the image plane and other fields), for solves.
 
     Parameters
     ----------

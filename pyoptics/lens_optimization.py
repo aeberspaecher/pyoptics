@@ -12,7 +12,12 @@ Two optimizers:
   `GlassIndex`/`GlassAbbe` with `glass()`), solves (`solve_paraxial_focus()`, `solve_entrance_pupil()`,
   `solve_object_na()`, `solve_real_na()` with `real_na()` and
   `paraxial_na_for_real_na()`,
-  `solve_curvature_for_efl()`), operands (the factories below plus
+  `solve_curvature_for_efl()`, and the solves by rule of Zemax and CODE V:
+  `solve_for()` of any quantity, `solve_marginal_height()`,
+  `solve_chief_height()`, `solve_marginal_angle()`, `solve_chief_angle()`,
+  `solve_f_number()`, `solve_aplanatic()`, `solve_concentric()`,
+  `solve_edge_thickness()`, `solve_position()` and `pickup()`; notebook
+  410, lens optimization, section 6), operands (the factories below plus
   `polychromatic_ray_errors()`, `spot_rms()`, `wavefront()`, `seidel()`,
   `chromatic()`, `focal_shift()`) and `Constraint` objects held with
   Lagrange multipliers; a small glass catalogue `GLASSES` with
@@ -1866,6 +1871,315 @@ def solve_curvature_for_efl(surface, efl):
     return solve
 
 
+# --- solves by rule, as in Zemax and CODE V ------------------------------------
+#
+# A solve sets one parameter of the lens from a rule each time the variables
+# change: the image distance from the paraxial focus, the last curvature from
+# the F-number, a curvature from the value of another one (a pickup). It is
+# exact at every step (not only at convergence like an operand or a
+# constraint), takes one parameter out of the variables, and keeps a
+# requirement out of the merit function. `solve_for()` holds any quantity
+# (a function system -> number) at a target by changing one `Variable`; the
+# named solves below are the classical ones written with it. Solves are
+# applied in the order of their list, so a solve that depends on the result
+# of another (the focus on the last curvature) comes after it.
+
+def _paraxial_ray_trace(system, ray, field=None):
+    """Heights at the vertices and slopes behind the surfaces of the
+    paraxial marginal or chief ray (at full aperture; the chief ray at
+    `field`, default the maximum field)."""
+
+    if ray not in ("marginal", "chief"):
+        raise ValueError("ray is 'marginal' or 'chief'.")
+    marginal, chief = system._paraxial_rays(field)
+
+    return system._paraxial_trace(*(marginal if ray == "marginal" else chief))
+
+
+def ray_height(ray, surface, field=None):
+    """Function system -> height of the paraxial marginal or chief ray at
+    the vertex of a surface (``surface = len(system.surfaces)``, or -1:
+    the image plane).
+
+    Parameters
+    ----------
+    ray : {"marginal", "chief"}
+        The marginal ray at full aperture, or the chief ray at `field`.
+    surface : int
+    field : number, optional
+        Field of the chief ray (default: the maximum field).
+
+    Returns
+    -------
+    callable
+    """
+
+    def f(system):
+        S = system.surfaces
+        k = len(S) if surface == -1 else surface
+        ys, us = _paraxial_ray_trace(system, ray, field)
+        if k == 0:
+            return float(ys[0])
+        return float(ys[k - 1] + us[k - 1]*S[k - 1].thickness)
+    f.__name__ = "{}_y{}".format(ray, surface)
+
+    return f
+
+
+def ray_slope(ray, surface, field=None):
+    """Function system -> slope of the paraxial marginal or chief ray
+    behind a surface (true slope dy/dz along z as `raytrace` reports it, so
+    it changes sign at a mirror with the direction of travel).
+
+    Parameters
+    ----------
+    ray : {"marginal", "chief"}
+    surface : int
+    field : number, optional
+        Field of the chief ray (default: the maximum field).
+
+    Returns
+    -------
+    callable
+    """
+
+    def f(system):
+        return float(_paraxial_ray_trace(system, ray, field)[1][surface])
+    f.__name__ = "{}_u{}".format(ray, surface)
+
+    return f
+
+
+def solve_for(quantity, target, variable, then=(), iterations=20):
+    """Solve: change one variable so that a quantity takes a target value.
+
+    Secant steps from the current value of the variable; a quantity that is
+    linear in the variable (a ray height in a thickness, a ray slope in the
+    curvature of the surface it leaves, as long as the variable does not
+    move the paraxial rays in front of it) is solved in one step. If the
+    secant steps fail (a ray that cannot be traced, no change of the
+    quantity) the variable keeps its best value.
+
+    Parameters
+    ----------
+    quantity : callable
+        Function system -> number (or an array of one number), e.g.
+        `ray_height()`, `ray_slope()`, `paraxial_value()`,
+        `edge_thickness()`.
+    target : number or callable
+        Target value, or a function system -> target (evaluated anew at
+        every step, for a target that depends on the system).
+    variable : Variable
+        Parameter that is solved (`Curvature`, `Thickness`, `Conic`, ...).
+        It must not be a variable of the optimizer as well.
+    then : sequence of callables, optional
+        Solves that depend on the variable (a `pickup()` of it, e.g. the
+        mirrored curvature of a symmetric lens), applied after every
+        secant step so that the quantity sees them, and once more at the
+        end.
+    iterations : int, optional
+        Largest number of secant steps.
+
+    Returns
+    -------
+    callable
+        The solve, a function system -> None that changes the system in
+        place.
+    """
+
+    def residual(system):
+        for f in then:
+            f(system)
+        _drop_cache(system)
+        q = np.ravel(quantity(system))
+        if q.size != 1:
+            raise ValueError("solve_for() needs a quantity with one value, not {}.".format(q.size))
+        t = target(system) if callable(target) else target
+        with np.errstate(invalid="ignore"):
+            return float(q[0] - t)
+
+    def solve(system):
+        x0 = variable.get(system)
+        try:
+            f0 = residual(system)
+        except (ValueError, ZeroDivisionError, FloatingPointError, NotImplementedError):
+            return
+        if not np.isfinite(f0) or f0 == 0:
+            return
+        scale = variable.typical(system)
+        best = (abs(f0), x0)
+        x1 = x0 + 1e-2*scale
+        for _ in range(iterations):
+            variable.set(system, x1)
+            try:
+                f1 = residual(system)
+            except (ValueError, ZeroDivisionError, FloatingPointError):
+                f1 = np.nan
+            if not np.isfinite(f1):
+                break
+            if abs(f1) < best[0]:
+                best = (abs(f1), x1)
+            if f1 == 0 or f1 == f0 or abs(x1 - x0) <= 1e-14*(abs(x1) + scale):
+                break
+            x0, f0, x1 = x1, f1, x1 - f1*(x1 - x0)/(f1 - f0)
+        variable.set(system, best[1])
+        for f in then:
+            f(system)
+        _drop_cache(system)
+    solve.__name__ = "solve_{}".format(getattr(variable, "name", "variable"))
+
+    return solve
+
+
+def solve_marginal_height(surface, height=0.0):
+    """Solve: thickness behind a surface such that the paraxial marginal
+    ray has the given height on the next surface (Zemax "marginal ray
+    height", CODE V "PIM" for the image distance with height 0). Height 0
+    on the image plane is `solve_paraxial_focus()`; on another surface it
+    puts that surface into a paraxial image (a field lens or reticle in an
+    intermediate image, a field stop)."""
+
+    return solve_for(ray_height("marginal", surface + 1), height, Thickness(surface))
+
+
+def solve_chief_height(surface, height=0.0, field=None):
+    """Solve: thickness behind a surface such that the paraxial chief ray
+    has the given height (at `field`, default the maximum field) on the
+    next surface (Zemax "chief ray height"). Height 0 puts the next surface
+    into an image of the stop, a pupil (a Lyot stop, a scan mirror, the
+    stop of a relay)."""
+
+    return solve_for(ray_height("chief", surface + 1, field), height, Thickness(surface))
+
+
+def solve_marginal_angle(surface, angle):
+    """Solve: curvature of a surface such that the paraxial marginal ray
+    leaves it with the given slope (Zemax "marginal ray angle", the
+    "angle solve" of Kingslake). On the last surface of a lens for a
+    distant object with a fixed entrance pupil this fixes the focal length:
+    ``u' = -y_1/f'``; see `solve_f_number()` and
+    `solve_curvature_for_efl()`. Slopes as `ray_slope()`."""
+
+    return solve_for(ray_slope("marginal", surface), angle, Curvature(surface))
+
+
+def solve_chief_angle(surface, angle=0.0, field=None):
+    """Solve: curvature of a surface such that the paraxial chief ray (at
+    `field`, default the maximum field) leaves it with the given slope
+    (Zemax "chief ray angle"). Slope 0 on the last powered surface makes
+    the image side telecentric (the exit pupil at infinity)."""
+
+    return solve_for(ray_slope("chief", surface, field), angle, Curvature(surface))
+
+
+def solve_f_number(surface, f_number):
+    """Solve: curvature of a surface such that the paraxial marginal ray
+    leaves it with the slope ``-1/(2 F)`` (towards the axis, in the
+    direction of travel), Zemax's "F number" solve. On the last surface
+    this is the paraxial working F-number in image space of index 1 (for a
+    distant object the F-number efl/EPD, so with a fixed entrance pupil it
+    also fixes the focal length)."""
+
+    k = surface
+
+    def target(system):
+        return -system.sigma[k + 1]/(2*f_number)
+
+    return solve_for(ray_slope("marginal", k), target, Curvature(k))
+
+
+def solve_aplanatic(surface):
+    """Solve: curvature of a surface such that it is aplanatic for the
+    paraxial marginal ray, ``u'/n' = u/n`` (Zemax "aplanatic"). The surface
+    then adds no spherical aberration, coma or astigmatism (its Seidel sums
+    S_I, S_II and S_III vanish, see `raytrace.System.seidel()`), as the
+    front surfaces of the meniscus lenses behind an oil immersion
+    objective's hemisphere (Amici)."""
+
+    k = surface
+
+    def target(system):
+        ys, us = _paraxial_ray_trace(system, "marginal")
+        n_s = system.n*system.sigma
+        u_in = system._paraxial_rays()[0][1] if k == 0 else us[k - 1]
+        return u_in*n_s[k + 1]/n_s[k]
+
+    return solve_for(ray_slope("marginal", k), target, Curvature(k))
+
+
+def solve_concentric(surface, centre):
+    """Solve: radius of a surface such that its centre of curvature lies on
+    the vertex of another surface (Zemax "concentric with surface"; ``centre
+    = len(system.surfaces)`` or -1: the image plane). A surface concentric
+    with the stop adds no coma, astigmatism or distortion (its chief ray
+    passes through the centre of curvature), as the meniscus of a Bouwers
+    or Maksutov camera and the mirrors of a Schmidt camera."""
+
+    def solve(system):
+        S = system.surfaces
+        z = np.concatenate([system.vertex_z, [system.vertex_z[-1] + S[-1].thickness]])
+        k = len(S) if centre == -1 else centre
+        R = z[k] - z[surface]
+        S[surface].R = R if R != 0 else np.inf
+        _drop_cache(system)
+    solve.__name__ = "solve_concentric{}".format(surface)
+
+    return solve
+
+
+def solve_edge_thickness(surface, edge, height=None, margin=1.05):
+    """Solve: thickness behind a surface (a centre thickness) for a given
+    edge thickness at `height` (default: the paraxial rim of the beam, see
+    `edge_thickness()`), Zemax "edge thickness"."""
+
+    return solve_for(edge_thickness(surface, height, margin), edge, Thickness(surface))
+
+
+def solve_position(surface, reference, distance):
+    """Solve: thickness behind a surface such that the next surface stays
+    at a given axial distance from the vertex of the surface `reference`
+    in front of it (Zemax "position"): a group or the image plane that
+    stays in place while the spaces in front of it change, e.g. the
+    compensating space of a zoom lens."""
+
+    if reference > surface:
+        raise ValueError("The reference surface lies in front of the solved thickness.")
+
+    def solve(system):
+        S = system.surfaces
+        S[surface].thickness = distance - sum(S[i].thickness for i in range(reference, surface))
+        _drop_cache(system)
+    solve.__name__ = "solve_position{}".format(surface)
+
+    return solve
+
+
+def pickup(target, source, scale=1.0, offset=0.0):
+    """Pickup: set a parameter to a multiple of another one plus an
+    offset, ``target = scale*source + offset`` (Zemax and CODE V pickups).
+    `target` and `source` are `Variable` objects of the same kind or not:
+    ``pickup(Curvature(5), Curvature(0), -1)`` makes the last lens of a
+    symmetric system the mirror image of the first,
+    ``pickup(Thickness(5), Thickness(1))`` repeats a thickness,
+    ``pickup(GlassIndex(4), GlassIndex(0))`` a model glass (and
+    `GlassAbbe` its dispersion). The source may be a variable of the
+    optimizer, the target not.
+
+    Returns
+    -------
+    callable
+        The solve.
+    """
+
+    def solve(system):
+        target.set(system, scale*source.get(system) + offset)
+        _drop_cache(system)
+    solve.__name__ = "pickup_{}_{}".format(getattr(target, "name", "t"),
+                                           getattr(source, "name", "s"))
+
+    return solve
+
+
 # --- more operands -----------------------------------------------------------
 
 def _rays_at(system, fields, wavelengths, px, py):
@@ -2761,8 +3075,10 @@ class DampedLeastSquares:
         Held with Lagrange multipliers.
     solves : sequence of callables, optional
         Functions that change the system in place after every change of the
-        variables (`solve_paraxial_focus()`, `solve_entrance_pupil()`,
-        `solve_curvature_for_efl()`).
+        variables, in the order of the list (`solve_paraxial_focus()`,
+        `solve_entrance_pupil()`, `solve_curvature_for_efl()`, `solve_for()`
+        and the solves by rule, `pickup()`). A parameter that a solve sets
+        must not be a variable as well.
     weights : sequence, optional
         Weight of each operand (default 1).
     damping : number, optional

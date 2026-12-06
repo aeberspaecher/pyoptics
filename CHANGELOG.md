@@ -18,6 +18,14 @@ here, with the module and the notebook (number and name) that shows it.
   objective), 601 (radiometry of images) and 843 (six-mirror EUV
   projector) use it instead of inline code; notebook 410 (lens
   optimization) gets a section "Merit function operands"
+* `lens_optimization`: solves by rule as in Zemax and CODE V, `solve_for()`
+  of any quantity with any variable, `solve_marginal_height()`,
+  `solve_chief_height()`, `solve_marginal_angle()`, `solve_chief_angle()`,
+  `solve_f_number()`, `solve_aplanatic()`, `solve_concentric()`,
+  `solve_edge_thickness()`, `solve_position()`, `pickup()` and the paraxial
+  quantities `ray_height()` and `ray_slope()`; section 6 of notebook 410
+  (lens optimization): the bending of a singlet, a field lens placed and
+  shaped by solves, a symmetric relay held symmetric by pickups
 * Fix `litho.rcwa`: eigenvalues of lossless layers with a rounding-level
   negative imaginary part reversed the direction of propagating modes,
   which broke energy conservation by a few per cent in stacks of many
