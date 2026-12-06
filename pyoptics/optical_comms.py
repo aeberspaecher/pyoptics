@@ -16,7 +16,7 @@ noise figure is NF = 2 n_sp (for G >> 1), at best 3 dB. In a reference
 bandwidth B (both polarizations) the ASE power of one amplifier is
 NF h nu (G - 1) B (`ase_power()`). A chain of N spans, each with a loss
 compensated by an amplifier of the same gain, has the optical signal to
-noise ratio (`osnr_db()`)
+noise ratio (`osnr_db()`) ::
 
     OSNR = P_ch/(N NF h nu (G - 1) B_ref),
 
@@ -39,7 +39,7 @@ Coherent receiver
 `hybrid_90()` mixes the signal field with a local oscillator in a 90
 degree hybrid; the differences of its four outputs (balanced detection)
 are proportional to Re and Im of E_s E_LO*, the signal field itself,
-while the direct-detection terms |E_s|**2 and |E_LO|**2 cancel.
+while the direct-detection terms abs(E_s)**2 and abs(E_LO)**2 cancel.
 `rrc_taps()` is the root raised cosine pulse, `pulse_shape()` and
 `matched_filter()` apply it. `compensate_dispersion()` undoes chromatic
 dispersion in the receiver by the inverse all-pass filter of the fibre.
@@ -52,9 +52,9 @@ Nonlinear limit
 The Kerr effect adds nonlinear interference (NLI) between and within the
 channels of a WDM comb. In the Gaussian noise model (Poggiolini et al.)
 its power in a channel grows as eta P**3; for Nyquist WDM of total
-bandwidth B_tot, symbol rate R_s, per span (`gn_eta()`)
+bandwidth B_tot, symbol rate R_s, per span (`gn_eta()`) ::
 
-    eta = (8/27) gamma**2 L_eff**2 asinh(pi**2/2 |beta_2| L_eff,a B_tot**2)/(pi |beta_2| L_eff,a R_s**2),
+    eta = (8/27) gamma**2 L_eff**2 asinh(pi**2/2 abs(beta_2) L_eff,a B_tot**2)/(pi abs(beta_2) L_eff,a R_s**2),
 
 with L_eff = (1 - exp(-alpha L))/alpha and L_eff,a = 1/alpha (alpha the
 power attenuation in 1/km), added incoherently over the spans. The SNR
@@ -222,7 +222,7 @@ def add_awgn(x, snr_db, rng=None, signal_power=None):
 
 def hybrid_90(Es, Elo, responsivity=1.0):
     """Photocurrents of the four outputs of a 90 degree hybrid,
-    |E_s + j**k E_LO|**2/4 for k = 0, 2, 1, 3 (times the responsivity),
+    abs(E_s + j**k E_LO)**2/4 for k = 0, 2, 1, 3 (times the responsivity),
     and the balanced I and Q currents (out0 - out1, out2 - out3), which are
     R Re(E_s E_LO*) and R Im(E_s E_LO*) with this hybrid."""
 
