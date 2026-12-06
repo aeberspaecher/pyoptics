@@ -62,6 +62,7 @@ kernels come from numba, the `fast` extra), so no C compiler is needed:
 ```bash
 git clone https://github.com/aeberspaecher/pyoptics.git
 cd pyoptics
+git checkout v1.0.0          # the release; leave out for the latest master
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 python -m pip install -e ".[plot]"
 ```
