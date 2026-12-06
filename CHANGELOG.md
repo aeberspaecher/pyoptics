@@ -5,6 +5,43 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New quantum optics chapter after notebook 730 (detectors and photon
+  statistics):
+  - module `quantum_states` and notebook 740 (antibunching and squeezed
+    light): states of one mode and their g2(0), bunching, coherence and
+    antibunching in g2(tau), resonance fluorescence, a simulated Hanbury
+    Brown and Twiss measurement with jitter, background and a fit,
+    Wigner functions, homodyne detection of squeezed light, losses and
+    the OPO squeezing spectrum; sketch `sketch.hbt_and_homodyne()`
+  - module `multiphoton` and notebook 741 (multiphoton interference): the
+    Hong-Ou-Mandel effect from amplitudes, permanents and the suppression
+    law of the tritter, partial distinguishability and the triad phase,
+    spectral purity of heralded photons, NOON states and boson sampling;
+    sketch `sketch.multiphoton_interference()`
+  - module `qkd` and notebook 742 (quantum key distribution): BB84
+    simulated with an eavesdropper, the secret fraction, single photons
+    over lossy fibre, weak pulses with and without decoy states, and the
+    CHSH test; sketch `sketch.bb84_setup()`
+* New module `achromats` and notebook 439 (designing an achromat by
+  hand): the colour of a singlet and the glass maps, the power split and
+  the secondary spectrum of achromats and an apochromatic pair, the
+  bending of a cemented N-BK7/N-F2 doublet with its Fraunhofer and second
+  solution, the choice of the flint, and the thickened lens corrected with
+  real rays; sketch `sketch.achromat_doublet()`
+* New module `microscope_optics` and notebook 409 (the microscope to first
+  order): magnifier and compound microscope, the paraxial layout with its
+  pupils and field stop, a table of standard objectives, useful and empty
+  magnification, camera sampling, depth of field and brightness
+* New module `mie` and notebook 234 (Mie scattering): efficiencies against
+  the size parameter, the Rayleigh limit and the extinction paradox,
+  anomalous diffraction, multipoles and the Kerker condition, phase
+  functions and Henyey-Greenstein, polarization and the plasmon of gold
+  spheres; sketch `sketch.mie_geometry()`
+* New module `slab_waveguides` and notebook 727 (slab waveguides): the
+  transverse resonance, b-V curves, mode fields and confinement, the slot
+  waveguide, the directional coupler from supermodes and coupled modes,
+  and the effective index method for a silicon rib against a 2D mode
+  solver; sketch `sketch.rib_waveguide()`
 * New module `merit`: composable merit function operands. A `Quantity`
   (focal shift, lateral colour, chief ray angle, telecentric slope,
   distortion, centre, edge and sampled thicknesses, stop air space, real

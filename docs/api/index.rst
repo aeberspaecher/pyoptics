@@ -68,6 +68,7 @@ Fibre optics and optical communication
 
    pyoptics.fibres
    pyoptics.fibrecomm
+   pyoptics.slab_waveguides
 
 Imaging and ray tracing
 -----------------------
@@ -81,6 +82,7 @@ Imaging and ray tracing
    pyoptics.bases
    pyoptics.vectorial_imaging
    pyoptics.microscopy
+   pyoptics.microscope_optics
    pyoptics.lightsheet
    pyoptics.tweezers
    pyoptics.lensless
@@ -113,6 +115,7 @@ Imaging and ray tracing
    pyoptics.lens_correction
    pyoptics.lightfield
    pyoptics.delano
+   pyoptics.achromats
    pyoptics.sms
    pyoptics.lens_optimization
    pyoptics.merit
@@ -187,6 +190,7 @@ Atmospheric optics, astronomy and colour
    :toctree: generated
 
    pyoptics.rainbow
+   pyoptics.mie
    pyoptics.halos
    pyoptics.colour
    pyoptics.turbulence
@@ -267,13 +271,16 @@ Nonlinear optics
    pyoptics.nonlinear
    pyoptics.splitstep
 
-Detectors and photon statistics
--------------------------------
+Detectors, photon statistics and quantum optics
+-----------------------------------------------
 
 .. autosummary::
    :toctree: generated
 
    pyoptics.detectors
+   pyoptics.quantum_states
+   pyoptics.multiphoton
+   pyoptics.qkd
 
 Utilities
 ---------
