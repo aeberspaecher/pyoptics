@@ -221,7 +221,8 @@
       "451_lens_focus_waves",
       "452_gaussian_beam_decomposition",
       "453_laser_head_doe",
-      "454_eye_aberrometer"
+      "454_eye_aberrometer",
+      "455_eye_visual_optics"
      ]
     },
     {
@@ -361,7 +362,8 @@
       "724_fibre_pulse_broadening",
       "725_fibre_bragg_gratings",
       "726_fibre_link",
-      "727_fibre_spm_solitons"
+      "727_fibre_spm_solitons",
+      "728_optical_communication_systems"
      ]
     },
     {

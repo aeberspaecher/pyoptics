@@ -654,6 +654,16 @@ been around; the tier says what to build on.
   diopters, angular blur, pupil aberration (kidney beans) and afocal
   telescopes with an objective in front; checked against Newton's equation
   for the pupil (notebook 431, eyepieces)
+- `visual_optics`: new, tested: the eye as an optical instrument. The
+  Navarro schematic eye with accommodation and the dispersion of the
+  ocular media as a `raytrace` system (`navarro_eye()`), the vergence it
+  focuses (`focus_vergence()`, `eye_for_vergence()`), the retinal scale,
+  the chromatic eye of Thibos, the Stiles-Crawford apodization, the
+  monochromatic and polychromatic OTF in cycles per degree from the traced
+  wavefront (checked against the diffraction limit), retinal images of
+  charts, cone mosaics and their Nyquist limit, Barten's contrast
+  sensitivity and Hofstetter's amplitude of accommodation (notebook 455,
+  the eye and visual optics)
 - `prisms`: new, tested: a non-sequential polarization ray trace through
   convex glass prisms with refracting, TIR, mirror coated and roof faces
   (3×3 polarization ray tracing matrices, coatings from `coatings`); Porro
@@ -1112,6 +1122,16 @@ been around; the tier says what to build on.
   Bellcore dispersion penalty, laser intensity noise (`rin_noise()`, the
   `rin_db_hz` of `detect()`) (notebooks 724 (pulse broadening) to 726 (fibre link));
   nonlinear propagation is in `splitstep`
+- `optical_comms`: new, tested: amplified, coherent and WDM links. ASE
+  power and the OSNR of a chain of amplified spans (`osnr_db()`, checked
+  against the 58 dB rule), Gray coded BPSK to 64QAM constellations with
+  bit mapping and minimum distance decisions, BER in white Gaussian noise
+  (checked by Monte Carlo through root raised cosine pulses and the
+  matched filter), the 90 degree hybrid with balanced detection, digital
+  compensation of chromatic dispersion, Wiener laser phase noise and
+  Viterbi-Viterbi carrier recovery, the GN model of nonlinear
+  interference with the optimum launch power, and the Shannon capacity
+  (notebook 728, optical communication systems)
 - `splitstep`: new, tested: nonlinear pulse and beam propagation. The
   nonlinear Schrödinger equation by symmetric split-step Fourier
   (`nlse()`), the fourth-order Runge–Kutta interaction picture method

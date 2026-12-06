@@ -69,6 +69,7 @@ Fibre optics and optical communication
 
    pyoptics.fibres
    pyoptics.fibrecomm
+   pyoptics.optical_comms
    pyoptics.slab_waveguides
 
 Imaging and ray tracing
@@ -135,6 +136,7 @@ Imaging and ray tracing
    pyoptics.zoom
    pyoptics.spectacles
    pyoptics.eyepieces
+   pyoptics.visual_optics
    pyoptics.prisms
 
 Lithography

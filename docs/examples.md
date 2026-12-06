@@ -277,7 +277,7 @@ Non-sequential ray tracing, ghosts and scatter.
 - {doc}`441 Stray light in Caldwell's lens <notebooks/441_stray_light_caldwell_lens>`
 - {doc}`442 Surface scatter and BSDF <notebooks/442_surface_scatter_bsdf>`
 
-### Rays and waves (450–454)
+### Rays and waves (450–455)
 
 Converting between ray ensembles and wave fields: ray field summation, foci of real lenses, Gaussian beamlets, DOEs and the eye.
 
@@ -286,6 +286,7 @@ Converting between ray ensembles and wave fields: ray field summation, foci of r
 - {doc}`452 Gaussian beam decomposition <notebooks/452_gaussian_beam_decomposition>`
 - {doc}`453 Laser head DOE <notebooks/453_laser_head_doe>`
 - {doc}`454 Eye aberrometer <notebooks/454_eye_aberrometer>`
+- {doc}`455 The eye and visual optics <notebooks/455_eye_visual_optics>`
 
 ### Field tracing (460–463)
 
@@ -337,6 +338,7 @@ notebooks/451_lens_focus_waves
 notebooks/452_gaussian_beam_decomposition
 notebooks/453_laser_head_doe
 notebooks/454_eye_aberrometer
+notebooks/455_eye_visual_optics
 notebooks/460_field_tracing
 notebooks/461_source_models_field_tracing
 notebooks/462_local_plane_interface_approximation
@@ -493,7 +495,7 @@ Second harmonic generation, parametric amplification and the Kerr effect.
 - {doc}`711 Parametric amplification and OPOs <notebooks/711_parametric_amplification_opo>`
 - {doc}`712 Kerr effect and self-focusing <notebooks/712_kerr_effect_self_focusing>`
 
-### Fibre optics (720–727)
+### Fibre optics (720–728)
 
 Light guided in glass fibres and planar waveguides, and the basics of sending bits through them.
 
@@ -505,6 +507,7 @@ Light guided in glass fibres and planar waveguides, and the basics of sending bi
 - {doc}`725 Fibre Bragg gratings <notebooks/725_fibre_bragg_gratings>`
 - {doc}`726 Fibre link <notebooks/726_fibre_link>`
 - {doc}`727 SPM and solitons in fibres <notebooks/727_fibre_spm_solitons>`
+- {doc}`728 Optical communication systems <notebooks/728_optical_communication_systems>`
 
 ### Detectors (730)
 
@@ -540,6 +543,7 @@ notebooks/724_fibre_pulse_broadening
 notebooks/725_fibre_bragg_gratings
 notebooks/726_fibre_link
 notebooks/727_fibre_spm_solitons
+notebooks/728_optical_communication_systems
 notebooks/730_detectors_photon_statistics
 notebooks/740_antibunching_squeezing
 notebooks/741_multiphoton_interference
