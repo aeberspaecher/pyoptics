@@ -632,6 +632,19 @@ def clear_apertures(system, fields=(0.0, 0.5, 0.7, 0.85, 1.0), n=33, margin=1.0)
     return np.maximum(r, 0.0)*margin
 
 
+def _clear_apertures_cached(system):
+    """`clear_apertures()` with its defaults, cached for the operands of one
+    evaluation (several `min_thickness()` quantities trace them once)."""
+
+    cache = system.__dict__.setdefault("_operand_cache", {})
+    state = system._state_key()
+    hit = cache.get("clear apertures")
+    if hit is None or hit[0] != state:
+        hit = cache["clear apertures"] = (state, clear_apertures(system))
+
+    return hit[1]
+
+
 def min_thickness(surfaces, rims=None, n=24):
     """Smallest axial distance between surface i and i + 1 for each i in
     surfaces, sampled from the axis to the larger of their rims, each
@@ -657,7 +670,7 @@ def min_thickness(surfaces, rims=None, n=24):
 
     def f(system):
         S = system.surfaces
-        rr = clear_apertures(system) if rims is None else rims
+        rr = _clear_apertures_cached(system) if rims is None else rims
         out = []
         for i in idx:
             r = np.linspace(0, max(rr[i], rr[i + 1]), n)
@@ -995,17 +1008,17 @@ def angle_of_incidence(surfaces=None, fields=(0.0, 0.7, 1.0), rings=(1.0,), spok
         S = system.surfaces
         idx = range(len(S)) if surfaces is None else _surfaces(surfaces)
         frames = system.frames()[0]
+        b = _real_bundle(system, fields, px, py, None)      # all fields in one trace
         out = np.zeros(len(idx))
-        for fr in fields:
-            b = system.trace_pupil(fr*system.max_field, px, py, clip=False)
-            for k, i in enumerate(idx):
-                o, R = frames[i]
-                P = (np.reshape(b.points[i + 1], (-1, 3)) - o) @ R
-                d = np.reshape(b.directions[i], (-1, 3)) @ R
-                nrm = S[i].normal(P)
-                c = np.abs(np.sum(d*nrm, axis=1))/np.linalg.norm(d, axis=1)
-                ang = np.arccos(np.clip(c, 0.0, 1.0))
-                out[k] = max(out[k], np.nanmax(ang) if np.any(np.isfinite(ang)) else np.pi/2)
+        for k, i in enumerate(idx):
+            o, R = frames[i]
+            P = (np.reshape(b.points[i + 1], (-1, 3)) - o) @ R
+            d = np.reshape(b.directions[i], (-1, 3)) @ R
+            nrm = S[i].normal(P)
+            c = np.abs(np.sum(d*nrm, axis=1))/np.linalg.norm(d, axis=1)
+            ang = np.arccos(np.clip(c, 0.0, 1.0)).reshape(len(fields), -1)
+            lost = ~np.any(np.isfinite(ang), axis=1)              # a field without rays: 90 degrees
+            out[k] = np.pi/2 if lost.any() else np.nanmax(ang)
         return scale*out
 
     return Quantity(f, name="AOI")
@@ -1076,6 +1089,31 @@ def third_order(name="petzval_sum", field=None):
                     paraxial=True)
 
 
+def _real_bundle(system, fields, px, py, aim):
+    """Trace of the pupil points (px, py) at the fields (fractions of the
+    maximum field), all fields in one trace (rays ordered field by field),
+    unclipped. Cached on the system for the operands of one evaluation, so
+    that several `real_ray()` quantities with the same rays (other surfaces
+    or kinds) share it; the key holds the state of the system."""
+
+    from .raytrace import Rays
+
+    cache = system.__dict__.setdefault("_operand_cache", {})
+    key = ("real rays", tuple(float(fr) for fr in fields), px.tobytes(), py.tobytes(), aim)
+    state = system._state_key()
+    hit = cache.get(key)
+    if hit is not None and hit[0] == state:
+        return hit[1]
+    rays = [system.rays(fr*system.max_field, px, py, aim=aim) for fr in fields]
+    joined = Rays(np.concatenate([np.reshape(r.points, (-1, 3)) for r in rays]),
+                  np.concatenate([np.reshape(r.directions, (-1, 3)) for r in rays]),
+                  np.concatenate([np.reshape(r.opl, -1) for r in rays]))
+    b = system.trace(joined, clip=False)
+    cache[key] = (state, b)
+
+    return b
+
+
 def real_ray(surface, kind="y", fields=(1.0,), px=0.0, py=1.0, aim=None):
     """Real ray data on any surface (Zemax REAX, REAY, REAZ, REAR, RANG,
     RAID, REAA ... REAC): coordinates of the rays on the surface or their
@@ -1116,30 +1154,25 @@ def real_ray(surface, kind="y", fields=(1.0,), px=0.0, py=1.0, aim=None):
 
     def f(system):
         idx = surface % (len(system.surfaces) + 1)
-        out = []
-        for fr in fields:
-            rays = system.rays(fr*system.max_field, px_, py_, aim=aim)
-            b = system.trace(rays, clip=False)
-            P = np.reshape(b.points[idx + 1], (-1, 3))
-            d = np.reshape(b.directions[min(idx + 1, len(b.directions) - 1)], (-1, 3))
-            d = d/np.linalg.norm(d, axis=1)[:, None]
-            if kind in ("x", "y", "z"):
-                out.append(P[:, "xyz".index(kind)])
-            elif kind == "r":
-                out.append(np.hypot(P[:, 0], P[:, 1]))
-            elif kind in ("l", "m", "n"):
-                out.append(d[:, "lmn".index(kind)])
-            elif kind == "angle":
-                out.append(np.degrees(np.arctan2(np.hypot(d[:, 0], d[:, 1]), d[:, 2])))
-            else:
-                if idx == len(system.surfaces):
-                    raise ValueError("No angle of incidence on the image plane.")
-                o, R = system.frames()[0][idx]
-                d_in = np.reshape(b.directions[idx], (-1, 3)) @ R
-                nrm = system.surfaces[idx].normal((P - o) @ R)
-                c = np.abs(np.sum(d_in*nrm, axis=1))/np.linalg.norm(d_in, axis=1)
-                out.append(np.degrees(np.arccos(np.clip(c, 0.0, 1.0))))
-        return np.concatenate(out)
+        b = _real_bundle(system, fields, px_, py_, aim)
+        P = np.reshape(b.points[idx + 1], (-1, 3))
+        if kind in ("x", "y", "z"):
+            return P[:, "xyz".index(kind)]
+        if kind == "r":
+            return np.hypot(P[:, 0], P[:, 1])
+        if kind == "incidence":
+            if idx == len(system.surfaces):
+                raise ValueError("No angle of incidence on the image plane.")
+            o, R = system.frames()[0][idx]
+            d_in = np.reshape(b.directions[idx], (-1, 3)) @ R
+            nrm = system.surfaces[idx].normal((P - o) @ R)
+            c = np.abs(np.sum(d_in*nrm, axis=1))/np.linalg.norm(d_in, axis=1)
+            return np.degrees(np.arccos(np.clip(c, 0.0, 1.0)))
+        d = np.reshape(b.directions[min(idx + 1, len(b.directions) - 1)], (-1, 3))
+        d = d/np.linalg.norm(d, axis=1)[:, None]
+        if kind == "angle":
+            return np.degrees(np.arctan2(np.hypot(d[:, 0], d[:, 1]), d[:, 2]))
+        return d[:, "lmn".index(kind)]
 
     linearize = None
     if kind in ("x", "y", "z", "r"):
@@ -1318,9 +1351,20 @@ def _linear_model(system, tolerances, performance, compensators, step):
 
     from .tolerancing import ToleranceAnalysis
 
+    # cached for the operands of one evaluation: tolerance_sensitivity(),
+    # its per_tolerance form and as_built() of the same tolerances share
+    # one linear model (2 (tolerances + compensators) + 1 traces)
+    cache = system.__dict__.setdefault("_operand_cache", {})
+    key = ("linear model", id(tolerances), id(performance), tuple(id(c) for c in compensators),
+           float(step))
+    state = system._state_key()
+    hit = cache.get(key)
+    if hit is not None and hit[0] == state:
+        return hit[1]
     ta = ToleranceAnalysis(system, tolerances, performance, compensators)
     lm = ta.linear_model(step)
     sigma = np.array([t.sigma for t in ta.tolerances])
+    cache[key] = (state, (lm, sigma, len(ta.blocks)))
 
     return lm, sigma, len(ta.blocks)
 
@@ -1359,7 +1403,9 @@ def tolerance_sensitivity(tolerances, performance, compensators=(), per_toleranc
     -------
     Quantity
         In the unit of the performance (length or waves). Each evaluation
-        traces the performance 2 (tolerances + compensators) + 1 times; no
+        traces the performance 2 (tolerances + compensators) + 1 times
+        (shared with `as_built()` and the per_tolerance form of the same
+        tolerances, performance and compensators on the same system); no
         analytic Jacobian.
 
     Notes

@@ -5,6 +5,15 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Faster merit operands: `merit.real_ray()` traces all fields in one
+  trace, cached on the system so that `real_ray()` quantities with the
+  same rays on other surfaces or of other kinds share it (10 such
+  quantities on the phone lens: 118 to 25 ms per evaluation);
+  `angle_of_incidence()` uses the same trace; `tolerance_sensitivity()`,
+  its per_tolerance form and `as_built()` share one linear model per
+  system (all three: 229 to 103 ms); `min_thickness()` quantities share
+  the clear apertures. The caches hold the state of the system, so a
+  change in place is seen
 * Release review: all modules and notebooks transform with the
   multithreaded wrappers of `pyoptics.fft` instead of `numpy.fft` and
   `scipy.fft` (new wrappers `rfft`, `irfft`, `rfftn`, `irfftn`, `dct`,
