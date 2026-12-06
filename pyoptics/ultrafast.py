@@ -63,6 +63,7 @@ from scipy.special import j0
 from .glasses import Glass
 from .utils import fwhm as _fwhm
 from .geometry import refract
+from .utils import trapezoid as _trapezoid
 
 C_NM_PER_FS = 299.792458                  # speed of light in nm/fs
 C_MM_PER_FS = C_NM_PER_FS*1e-6            # in mm/fs
@@ -496,7 +497,7 @@ def bor_axis_spectrum(omega, spectrum, delay, dgdd=0.0, omega0=None, n_s=2001):
     w0 = omega[len(omega)//2] if omega0 is None else omega0
     W = (omega - w0)[None, :]
     s = np.linspace(0.0, 1.0, n_s)[:, None]
-    avg = np.trapezoid(np.exp(-1j*W*delay*s + 0.5j*W**2*dgdd*s), s[:, 0], axis=0)
+    avg = _trapezoid(np.exp(-1j*W*delay*s + 0.5j*W**2*dgdd*s), s[:, 0], axis=0)
 
     return omega*np.asarray(spectrum)*avg
 

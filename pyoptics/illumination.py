@@ -105,6 +105,7 @@ import numpy as np
 
 from .raytrace import Rays
 from . import _illumination_numba
+from . import fft as _fft
 
 
 # Trace CPCs with the compiled kernel if numba is installed
@@ -1482,12 +1483,12 @@ def fly_eye_field_1d(field, x, wavelength, pitch, f_1, f_2=None, gap=None, focal
         g = f_2 if gap is None else gap
         nu = np.fft.fftfreq(len(x), dx)
         kz = np.sqrt((n*k)**2 - (2*np.pi*nu)**2 + 0j)
-        E = np.fft.ifft(np.fft.fft(E)*np.exp(1j*kz*g))
+        E = _fft.ifft(_fft.fft(E)*np.exp(1j*kz*g))
         E = E*screen(f_2)
     elif gap is not None:
         raise ValueError("gap needs f_2")
     nu = np.fft.fftshift(np.fft.fftfreq(len(x), dx))
-    U = np.fft.fftshift(np.fft.fft(np.fft.ifftshift(E)))*dx
+    U = np.fft.fftshift(_fft.fft(np.fft.ifftshift(E)))*dx
     u = wavelength*focal_length*nu
     du = u[1] - u[0]
     U = U/np.sqrt(np.sum(np.abs(U)**2)*du/(np.sum(np.abs(E)**2)*dx))

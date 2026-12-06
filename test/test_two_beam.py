@@ -47,3 +47,9 @@ def test_speckle_statistics():
     I2 = tb.random_phasor_intensities(2, 200000, rng)
     h, b = np.histogram(I2, bins=50, range=(0.0, 2.0), density=True)
     assert np.allclose(h[5:-5], tb.two_phasor_pdf(0.5*(b[1:] + b[:-1]))[5:-5], rtol=0.05)
+
+
+def test_random_phasor_intensities_seed():
+    a = tb.random_phasor_intensities(3, 100, rng=7)
+    b = tb.random_phasor_intensities(3, 100, rng=np.random.default_rng(7))
+    assert np.allclose(a, b)

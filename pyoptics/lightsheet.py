@@ -51,6 +51,7 @@ Methods 2, 932-940 (2005).
 """
 
 import numpy as np
+from . import fft as _fft
 
 __all__ = ["gaussian_sheet_parameters", "gaussian_sheet", "scanned_beam_profile", "beam_length",
            "two_photon_psf", "ballistic_fraction"]
@@ -124,6 +125,8 @@ def scanned_beam_profile(z, wavelength, NA_outer, NA_inner=0.0, n=1.33, n_grid=1
     wavelength : number
     NA_outer, NA_inner : numbers
     n : number, optional
+        Not used: the NAs already hold the index (kept for the signature
+        of the other functions here).
     n_grid : int, optional
         Size of the square grid for the cross section; its spacing is that
         of z.
@@ -140,7 +143,7 @@ def scanned_beam_profile(z, wavelength, NA_outer, NA_inner=0.0, n=1.33, n_grid=1
     FY, FZ = np.meshgrid(f, f, indexing="ij")
     rho = np.hypot(FY, FZ)*wavelength
     P = ((rho <= NA_outer) & (rho >= NA_inner)).astype(float)
-    E = np.fft.fft2(P)
+    E = _fft.fft2(P)
     I = np.abs(E)**2
     s = np.fft.fftshift(I.sum(axis=0))
     zz = (np.arange(n_grid) - n_grid//2)*dz

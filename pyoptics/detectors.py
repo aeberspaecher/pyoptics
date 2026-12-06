@@ -153,6 +153,7 @@ Trans. Electron Devices 13, 164-168 (1966).
 import numpy as np
 from scipy.special import erf, erfc, erfcinv, gammaln, lambertw
 from scipy.integrate import quad
+from . import fft as _fft
 
 
 __all__ = ["Q_E", "K_B", "H", "C", "EPS0", "MATERIALS", "photon_energy_ev", "responsivity",
@@ -751,7 +752,7 @@ def chaotic_intensity(n, dt, coherence_time, rng=None):
     f = np.fft.fftfreq(n, dt)
     # kernel exp(-t**2/(2 s**2)) with s = tau_c/sqrt(2 pi): spectrum exp(-2 pi**2 s**2 f**2)
     s = coherence_time/np.sqrt(2*np.pi)
-    E = np.fft.ifft(np.fft.fft(w)*np.exp(-2*np.pi**2*s**2*f**2))
+    E = _fft.ifft(_fft.fft(w)*np.exp(-2*np.pi**2*s**2*f**2))
     I = np.abs(E)**2
     return I/np.mean(I)
 

@@ -100,6 +100,7 @@ from scipy.signal import hilbert
 
 from .thin_films import _r_t
 from .oct import gaussian_spectrum, bandwidth_k
+from . import fft as _fft
 
 
 def led_spectrum(k, center_wavelength, fwhm_wavelength):
@@ -498,7 +499,7 @@ def profile_scan(x, height, z, k, spectrum, NA, NA_illumination=None, n_illumina
             q = kx[np.argmin(np.abs(kx - q))]  # on the grid: periodic illumination
             kz_in = np.sqrt(kk**2 - q**2)
             u0 = r*np.exp(1j*q*x)*np.exp(-2j*kz_in*h)
-            img = np.fft.ifft(np.fft.fft(u0)[None, :]*prop, axis=-1)
+            img = _fft.ifft(_fft.fft(u0)[None, :]*prop, axis=-1)
             ref = np.exp(1j*q*x)[None, :]*np.exp(-1j*kz_in*z)[:, None]
             I += s/len(s_ill)*np.abs(ref + img)**2
     return I/np.sum(S)

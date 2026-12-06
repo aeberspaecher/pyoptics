@@ -81,6 +81,7 @@ from scipy.signal import fftconvolve
 
 from pyoptics.ultrafast import prism_angles
 from pyoptics.utils import fwhm as _fwhm
+from . import fft as _fft
 
 
 __all__ = ["Echelle", "GratingCrossDisperser", "PrismCrossDisperser", "order_position",
@@ -380,7 +381,7 @@ def staircase_far_field(echelle, wavelength, n_facets=200, samples=16, pad=8):
     j = np.repeat(np.arange(n_facets), samples)
     field = np.exp(1j*step*j)
     n = field.size*pad
-    F = np.fft.fftshift(np.fft.fft(field, n))
+    F = np.fft.fftshift(_fft.fft(field, n))
     du = b/samples
     freq = np.fft.fftshift(np.fft.fftfreq(n, du))
     # the facet delays are the reflected wavefront: a tilt of the wavefront

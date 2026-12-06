@@ -223,7 +223,7 @@ def render_raw(camera, layers, samples=8, rng=None, neighbours=1, rows=None, chu
     """
 
     c = camera
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     n_tot = c.n_pixels*c.n_lenslets
     q = pixel_pitch(c)
     cell = q*c.n_pixels            # pitch of the microlens images
@@ -553,7 +553,7 @@ def microlens_images(system, field, pitch, microlens_focal_length, n_rays=4000, 
         Ray positions in the image plane (mm).
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     r = margin*np.sqrt(rng.random(n_rays))
     t = 2*np.pi*rng.random(n_rays)
     rays = system.rays(field, r*np.cos(t), r*np.sin(t))

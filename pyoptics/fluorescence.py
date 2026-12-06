@@ -54,6 +54,8 @@ University Press (2019), chapter 13.
 """
 
 import numpy as np
+from . import fft as _fft
+from .utils import trapezoid as _trapezoid
 
 __all__ = ["H", "C", "dye_spectra", "bandpass", "longpass", "shortpass", "overlap", "photon_energy",
            "cross_section", "excitation_rate", "saturation_intensity", "emission_rate",
@@ -101,7 +103,7 @@ def dye_spectra(wavelength, absorption_peak, emission_peak, width=1100.0, should
     absorption = band(1e7/absorption_peak, +1)
     emission = band(1e7/emission_peak, -1)*nu**2           # density per wavenumber -> per wavelength
     absorption = absorption/absorption.max()
-    emission = emission/np.trapezoid(emission, wavelength)
+    emission = emission/_trapezoid(emission, wavelength)
     return absorption, emission
 
 
@@ -140,7 +142,7 @@ def overlap(wavelength, *spectra):
     p = np.ones_like(np.asarray(wavelength, dtype=float))
     for s in spectra:
         p = p*s
-    return float(np.trapezoid(p, wavelength))
+    return float(_trapezoid(p, wavelength))
 
 
 def photon_energy(wavelength_nm):
@@ -208,7 +210,7 @@ def widefield_psf(x, y, wavelength, NA, n=1.0, defocus=0.0):
 
     from .microscopy import pupil
     P = pupil(x, y, wavelength, NA, n=n, defocus=defocus)
-    h = np.fft.fftshift(np.fft.ifft2(np.fft.ifftshift(P)))
+    h = np.fft.fftshift(_fft.ifft2(np.fft.ifftshift(P)))
     I = np.abs(h)**2
     return I/I.sum()
 
@@ -223,7 +225,8 @@ def widefield_image(objects, x, y, wavelength, NA, n=1.0, defoci=(0.0,)):
     x, y : 1d arrays
     wavelength, NA, n : numbers
     defoci : sequence of numbers, optional
-        Distance of each plane from the focal plane (µm).
+        Distance of each plane from the focal plane (µm), one per plane
+        or one for all.
 
     Returns
     -------
@@ -233,9 +236,14 @@ def widefield_image(objects, x, y, wavelength, NA, n=1.0, defoci=(0.0,)):
     """
 
     objects = [objects] if np.ndim(objects) == 2 else list(objects)
+    defoci = np.atleast_1d(np.asarray(defoci, dtype=float))
+    if defoci.size == 1:
+        defoci = np.repeat(defoci, len(objects))
+    if len(defoci) != len(objects):
+        raise ValueError("Give one defocus per plane (or one for all).")
     image = np.zeros(np.shape(objects[0]))
     for obj, dz in zip(objects, defoci):
         psf = widefield_psf(x, y, wavelength, NA, n=n, defocus=dz)
-        otf = np.fft.fft2(np.fft.ifftshift(psf))
-        image += np.real(np.fft.ifft2(np.fft.fft2(obj)*otf))
+        otf = _fft.fft2(np.fft.ifftshift(psf))
+        image += np.real(_fft.ifft2(_fft.fft2(obj)*otf))
     return np.clip(image, 0, None)

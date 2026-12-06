@@ -62,6 +62,7 @@ import numpy as np
 from scipy.special import kv
 
 from .utils import grid2d
+from . import fft as _fft
 
 
 # Fused silica (Corning 7980 / Suprasil class) near room temperature. dn/dT
@@ -172,7 +173,7 @@ def _to_space(F, x, y):
 
     dx, dy = x[1] - x[0], y[1] - y[0]
     # the spectrum refers to the origin; ifft puts the origin at index 0
-    f = np.fft.ifft2(F)/(dx*dy)
+    f = _fft.ifft2(F)/(dx*dy)
     i0, j0 = np.argmin(np.abs(x)), np.argmin(np.abs(y))
     return np.roll(np.roll(f, i0, axis=1), j0, axis=0)
 
@@ -447,7 +448,7 @@ def on_axis_field(E, u, y, d, wavelength, method="auto", tol=1e-7):
     if method != "spectrum":
         raise ValueError("on_axis_field: method must be 'auto', 'direct' or 'spectrum'")
     i0, j0 = np.argmin(np.abs(u)), np.argmin(np.abs(y))
-    F = np.fft.fft2(np.roll(np.roll(E, -i0, axis=1), -j0, axis=0))
+    F = _fft.fft2(np.roll(np.roll(E, -i0, axis=1), -j0, axis=0))
     QX, QY = _q_grid(u, y)
     kz2 = k**2 - QX**2 - QY**2
     prop = np.where(kz2 > 0, np.exp(1j*np.sqrt(np.abs(kz2))*d), 0.0)

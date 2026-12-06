@@ -77,6 +77,7 @@ V. Lucarini, J. J. Saarinen, K.-E. Peiponen and E. M. Vartiainen,
 """
 
 import numpy as np
+from .utils import trapezoid as _trapezoid
 
 __all__ = ["HC_EV_UM", "HBAR_EV_FS", "METALS", "photon_energy", "lorentz_oscillator", "drude",
            "lorentz_drude", "metal_permittivity", "plasma_energy", "electron_density", "sellmeier_resonances",
@@ -357,7 +358,7 @@ def _pv_integral(E, g):
             below = (g[0] - g[i])*np.log(abs((Ei - a)/(Ei + a)))/(2*Ei) if i > 0 else 0.0
         f[i] = dg[i]/(2*Ei)
         full = np.log(abs((b - Ei)/(b + Ei)))/(2*Ei) if Ei != b else np.log(0.5*abs(E[-1] - E[-2])/(2*b))/(2*b)
-        out[i] = np.trapezoid(f, E) + below + g[i]*full
+        out[i] = _trapezoid(f, E) + below + g[i]*full
     return out
 
 

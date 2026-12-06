@@ -78,8 +78,9 @@ Microfabrication", Wiley (2007).
 import heapq
 
 import numpy as np
-from scipy.fft import dct, idct, irfft, rfft
+from ..fft import dct, idct, irfft, rfft
 from scipy.optimize import brentq
+from .. import fft as _fft
 
 
 
@@ -191,8 +192,8 @@ def _diffuse(u, kx2, kz2, s2, periodic_z=False):
     if s2 == 0:
         return u
     if periodic_z:
-        U = np.fft.rfft2(u)*np.exp(-0.5*s2*(kz2[:, None] + kx2[None, :]))
-        return np.fft.irfft2(U, s=u.shape)
+        U = _fft.rfft2(u)*np.exp(-0.5*s2*(kz2[:, None] + kx2[None, :]))
+        return _fft.irfft2(U, s=u.shape)
     U = rfft(dct(u, type=2, axis=0, norm="ortho"), axis=1)
     U = U*np.exp(-0.5*s2*(kz2[:, None] + kx2[None, :]))
 

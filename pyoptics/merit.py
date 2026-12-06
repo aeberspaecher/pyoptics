@@ -1426,7 +1426,7 @@ def seidel(term, surfaces=None, field=None):
     def f(system):
         sd = system.seidel(field)
         M = sd.W if waves else sd.S
-        idx = slice(None) if surfaces is None else list(surfaces)
+        idx = slice(None) if surfaces is None else _surfaces(surfaces)
         return np.nansum(M[idx, k])
 
     return Quantity(f, name=term, paraxial=True)

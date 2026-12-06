@@ -59,3 +59,13 @@ def test_widefield_psf_and_image():
     img = fl.widefield_image([obj, obj], x, x, 0.52, 1.4, n=1.515, defoci=(0.0, 2.0))
     assert img.sum() == pytest.approx(6.0, rel=1e-6)          # each plane keeps its power
     np.testing.assert_allclose(fl.widefield_image(obj, x, x, 0.52, 1.4, n=1.515), 3*psf, atol=1e-12)
+
+
+def test_widefield_image_defoci_per_plane():
+    x = y = (np.arange(64) - 32)*0.05
+    obj = np.zeros((64, 64))
+    obj[32, 32] = 1.0
+    one = fl.widefield_image([obj, obj], x, y, 0.52, 0.8, defoci=0.0)       # one defocus for all
+    assert np.isclose(one.sum(), 2.0)
+    with pytest.raises(ValueError):
+        fl.widefield_image([obj, obj], x, y, 0.52, 0.8, defoci=(0.0, 1.0, 2.0))

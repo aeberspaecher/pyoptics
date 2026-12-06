@@ -269,7 +269,7 @@ def slanted_edge_mtf(image, oversampling=4):
     k0 = (np.arange(L)*np.abs(lsf)).sum()/np.abs(lsf).sum()
     win = np.where(np.abs(np.arange(L) - k0) < L/2,
                    0.54 + 0.46*np.cos(2*np.pi*(np.arange(L) - k0)/L), 0.0)
-    F = np.abs(np.fft.rfft(lsf*win))
+    F = np.abs(_fft.rfft(lsf*win))
     f = np.fft.rfftfreq(L, dlt)
     mtf = F/F[0]/np.sinc(f*dlt)**2
     keep = f <= 2.0
@@ -571,7 +571,7 @@ def trace_pixel(stack, cra, f_number, n_rays=20000, rng=None, azimuth=0.0):
         Where the rays cross the photodiode plane (x, y).
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     p, a, R, n = stack.pitch, stack.lens_radius, stack.R, stack.n
     x = stack.shift + (rng.random(n_rays) - 0.5)*p      # the cell of this pixel's microlens
     y = (rng.random(n_rays) - 0.5)*p

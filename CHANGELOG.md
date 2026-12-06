@@ -5,6 +5,15 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Release review: all modules and notebooks transform with the
+  multithreaded wrappers of `pyoptics.fft` instead of `numpy.fft` and
+  `scipy.fft` (new wrappers `rfft`, `irfft`, `rfftn`, `irfftn`, `dct`,
+  `idct`, `dctn`, `idctn`); fixes: `fluorescence.widefield_image()`
+  silently dropped all planes but the first with the default `defoci`,
+  `merit.seidel()` failed for a single surface index, `colour.adapt()`
+  fell back to von Kries for any unknown method, several functions
+  rejected an integer `rng` seed; `np.trapezoid` replaced by the
+  `utils.trapezoid` helper (NumPy < 2)
 * New module `pulse_measurement` and notebook 118 (measuring ultrashort
   pulses): time-bandwidth product and chirp, the intensity
   autocorrelation and its ambiguities, the interferometric

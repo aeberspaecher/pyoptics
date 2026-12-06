@@ -109,6 +109,7 @@ from scipy.special import gammaln
 
 from .resist import ResistModel
 from .metrics import feature_edges
+from .. import fft as _fft
 
 
 PLANCK = 6.62607015e-34  # J s
@@ -494,7 +495,7 @@ def edge_psd(y, edges):
     N = edges.shape[1]
     dy = y[1] - y[0]
     L = N*dy
-    F = np.fft.rfft(edges - edges.mean(axis=1, keepdims=True), axis=1)*dy
+    F = _fft.rfft(edges - edges.mean(axis=1, keepdims=True), axis=1)*dy
     psd = np.mean(np.abs(F)**2, axis=0)/L
     psd[1:] *= 2
     if N % 2 == 0:
@@ -570,7 +571,7 @@ def random_edges(N, dy, sigma, xi, H=0.5, n_edges=1, rng=None):
     Z = (rng.standard_normal((n_edges, len(f))) + 1j*rng.standard_normal((n_edges, len(f))))/np.sqrt(2)
     if N % 2 == 0:
         Z[:, -1] = np.sqrt(2)*Z[:, -1].real
-    return np.fft.irfft(amp*Z, n=N, axis=1)
+    return _fft.irfft(amp*Z, n=N, axis=1)
 
 
 class ContactStats:

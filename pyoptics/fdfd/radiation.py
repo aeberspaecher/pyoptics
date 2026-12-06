@@ -35,6 +35,7 @@ M. Abramowitz and I. A. Stegun, "Handbook of Mathematical Functions", Dover
 """
 
 import numpy as np
+from .. import fft as _fft
 
 
 class FarField:
@@ -97,7 +98,7 @@ def circle_harmonics(solution, radius, center=(0.0, 0.0), num_orders=60):
     N = 4*num_orders + 4
     t = 2*np.pi*np.arange(N)/N
     u = _sample(solution, center[0] + radius*np.cos(t), center[1] + radius*np.sin(t))
-    c = np.fft.fft(u)/N
+    c = _fft.fft(u)/N
     m = np.fft.fftfreq(N, 1.0/N).astype(int)
     keep = np.abs(m) <= num_orders
     order = np.argsort(m[keep])

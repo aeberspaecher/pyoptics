@@ -55,17 +55,13 @@ E. Hecht, "Optics", 5th ed., Pearson (2017), chapter 11.
 """
 
 import numpy as np
+from . import fft as _fft
 
 __all__ = ["frequencies", "lens_fourier_transform", "four_f", "lowpass", "highpass", "phase_dot",
            "knife_edge", "spiral_phase", "matched_filter", "coherent_cutoff"]
 
 
-def _ft(a):
-    return np.fft.fftshift(np.fft.fft2(np.fft.ifftshift(a)))
-
-
-def _ift(a):
-    return np.fft.fftshift(np.fft.ifft2(np.fft.ifftshift(a)))
+_ft, _ift = _fft.FT, _fft.inv_FT
 
 
 def frequencies(x):

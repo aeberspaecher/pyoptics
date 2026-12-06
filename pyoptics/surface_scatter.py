@@ -66,6 +66,7 @@ incident angles", Opt. Eng. 51, 013402 (2012).
 import numpy as np
 
 from .bsdf import ABg
+from . import fft as _fft
 
 __all__ = ["k_correlation_psd", "k_correlation_rms", "scatter_frequency", "rayleigh_rice_bsdf",
            "tis_from_psd", "abg_from_k_correlation", "kirchhoff_scatter", "radial_average"]
@@ -226,7 +227,7 @@ def kirchhoff_scatter(Z, dx, wavelength, reflectance=1.0):
 
     Z = np.asarray(Z, float)
     ny, nx = Z.shape
-    U = np.fft.fftshift(np.fft.fft2(np.exp(4j*np.pi*Z/wavelength)))/(nx*ny)
+    U = np.fft.fftshift(_fft.fft2(np.exp(4j*np.pi*Z/wavelength)))/(nx*ny)
     P = reflectance*np.abs(U)**2
     fx = np.fft.fftshift(np.fft.fftfreq(nx, dx))
     fy = np.fft.fftshift(np.fft.fftfreq(ny, dx))

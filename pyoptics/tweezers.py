@@ -861,7 +861,7 @@ def brownian_trajectory(force, x0, gamma, temperature, dt, num_steps, rng=None):
         Trajectory.
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     x = np.empty((num_steps + 1,) + np.shape(x0))
     x[0] = x0
     sig = np.sqrt(2*K_B*temperature*dt/gamma)

@@ -701,10 +701,10 @@ def _asm(E, x, y, z, k, pad):
     Px = pad*Nx
     kx = 2*np.pi*np.fft.fftfreq(Px, dx)
     if y is None:
-        F = np.fft.fft(E, Px)
+        F = _fft.fft(E, Px)
         kz = np.sqrt((k**2 - kx**2).astype(complex))
         H = np.exp(1j*kz*z)*_band_limit(kx, z, k, Px*dx)
-        return np.fft.ifft(F*H)[:Nx]
+        return _fft.ifft(F*H)[:Nx]
     dy = _ft._spacing(y)
     Ny = len(y)
     Py = pad*Ny

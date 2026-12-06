@@ -291,7 +291,7 @@ def random_phasor_intensities(n_beams, n_samples, rng=None, amplitudes=None):
     array (n_samples,)
     """
 
-    rng = np.random.default_rng() if rng is None else rng
+    rng = np.random.default_rng(rng)
     a = np.full(n_beams, 1/np.sqrt(n_beams)) if amplitudes is None else np.asarray(amplitudes, dtype=float)
     phi = rng.uniform(0, 2*np.pi, (n_samples, n_beams))
     return np.abs(np.exp(1j*phi) @ a)**2

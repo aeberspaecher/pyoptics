@@ -99,6 +99,7 @@ from scipy.signal import hilbert
 
 from .thin_films import _r_t
 from .utils import fwhm as _fwhm
+from . import fft as _fft
 
 
 __all__ = ["axial_resolution", "bandwidth_k", "gaussian_spectrum", "coherence_envelope",
@@ -330,7 +331,7 @@ def a_scan(interferogram, k, background=None, window=None, norm=None, n_fft=None
     z = depth_axis(k, n_fft)
     if k[1] < k[0]:
         raise ValueError("k must increase.")
-    A = np.fft.fft(x*w, n=n_fft, axis=-1)*np.exp(-2j*k[0]*z)
+    A = _fft.fft(x*w, n=n_fft, axis=-1)*np.exp(-2j*k[0]*z)
     A = A/(np.sum(w) if norm is None else norm)
     return np.fft.fftshift(z), np.fft.fftshift(A, axes=-1)
 
@@ -690,7 +691,7 @@ def optimize_dispersion(interferogram, k, k0, width, order=3, window=None, n_fft
 
     def cost(x):
         phase = sum(c*q**(j + 2)/factorial(j + 2) for j, c in enumerate(x))
-        A = np.fft.fft(X*np.exp(-1j*phase), n=n_fft, axis=-1)
+        A = _fft.fft(X*np.exp(-1j*phase), n=n_fft, axis=-1)
         return -sum(sharpness(a) for a in A)
 
     res = minimize(cost, x0, method="Nelder-Mead",
