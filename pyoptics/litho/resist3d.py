@@ -58,6 +58,7 @@ H.-K. Zhao, "A fast sweeping method for Eikonal equations", Math. Comp. 74,
 
 import numpy as np
 from ..fft import dct, fft, idct, ifft, irfft, rfft
+from .. import _numba
 from scipy.ndimage import label
 from scipy.optimize import brentq
 
@@ -271,6 +272,55 @@ def _upwind(T, slowness, dx, dy, dz):
     return t
 
 
+@_numba.jit(parallel=True)
+def _upwind_kernel(T, slowness, dx, dy, dz, out):  # pragma: no cover - compiled
+    """`_upwind()` cell by cell (the same arithmetic), in parallel over z."""
+
+    N_z, N_y, N_x = T.shape
+    inf = np.inf
+    for k in _numba.prange(N_z):
+        h_above = dz/2 if k == 0 else dz
+        for j in range(N_y):
+            for i in range(N_x):
+                s = slowness[k, j, i]
+                a = min(T[k, j, i - 1], T[k, j, (i + 1) % N_x])
+                b = min(T[k, j - 1, i], T[k, (j + 1) % N_y, i])
+                above = 0.0 if k == 0 else T[k - 1, j, i]
+                below = inf if k == N_z - 1 else T[k + 1, j, i]
+                if above + s*h_above <= below + s*dz:
+                    c, h_c = above, h_above
+                else:
+                    c, h_c = below, dz
+                v0, v1, v2 = a, b, c
+                h0, h1, h2 = dx, dy, h_c
+                if v1 < v0:
+                    v0, v1, h0, h1 = v1, v0, h1, h0
+                if v2 < v1:
+                    v1, v2, h1, h2 = v2, v1, h2, h1
+                if v1 < v0:
+                    v0, v1, h0, h1 = v1, v0, h1, h0
+                w0, w1, w2 = 1/h0**2, 1/h1**2, 1/h2**2
+                f2 = s**2
+                t = v0 + s*h0
+                if t > v1 and np.isfinite(v1):
+                    A = w0 + w1
+                    B = w0*v0 + w1*v1
+                    C = w0*v0**2 + w1*v1**2 - f2
+                    disc = B**2 - A*C
+                    t_k = (B + np.sqrt(max(disc, 0.0)))/A
+                    if disc >= 0 and t_k >= v1:
+                        t = t_k
+                if t > v2 and np.isfinite(v2):
+                    A = w0 + w1 + w2
+                    B = w0*v0 + w1*v1 + w2*v2
+                    C = w0*v0**2 + w1*v1**2 + w2*v2**2 - f2
+                    disc = B**2 - A*C
+                    t_k = (B + np.sqrt(max(disc, 0.0)))/A
+                    if disc >= 0 and t_k >= v2:
+                        t = t_k
+                out[k, j, i] = t
+
+
 def develop_3d(rate, dx, dy, dz, max_sweeps=None):
     """Arrival times T of the development front in 3D.
 
@@ -298,8 +348,13 @@ def develop_3d(rate, dx, dy, dz, max_sweeps=None):
     if max_sweeps is None:
         max_sweeps = 4*(N_x + N_y + N_z)
     T = np.full(slowness.shape, np.inf)
+    U = np.empty_like(T)
     for _ in range(max_sweeps):
-        T_new = np.minimum(T, _upwind(T, slowness, dx, dy, dz))
+        if _numba.available:
+            _upwind_kernel(T, slowness, float(dx), float(dy), float(dz), U)
+        else:
+            U = _upwind(T, slowness, dx, dy, dz)
+        T_new = np.minimum(T, U)
         changed = T_new < T*(1 - 1e-13)
         T = T_new
         if not changed.any():

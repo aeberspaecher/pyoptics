@@ -94,6 +94,7 @@ import numpy as np
 from .hopkins import TCC
 from .imaging import LithoSimulation
 from .mask import MaskLayout
+from .. import _numba
 from .. import fft as _fft
 
 
@@ -349,6 +350,55 @@ history : total cost after each beta of the continuation
 """
 
 
+@_numba.jit(parallel=True)
+def _weighted_intensity_kernel(E, lam, out):  # pragma: no cover - compiled
+    G, F, K, N_y, N_x = E.shape
+    for idx in _numba.prange(G*F*N_y):
+        g, r = idx//(F*N_y), idx % (F*N_y)
+        f, y = r//N_y, r % N_y
+        for x in range(N_x):
+            out[g, f, y, x] = 0.0
+        for k in range(K):
+            lam_k = lam[g, f, k]
+            for x in range(N_x):
+                e = E[g, f, k, y, x]
+                out[g, f, y, x] += lam_k*(e.real*e.real + e.imag*e.imag)
+
+
+@_numba.jit(parallel=True)
+def _scale_fields_kernel(E, s, out):  # pragma: no cover - compiled
+    G, F, K, N_y, N_x = E.shape
+    for idx in _numba.prange(G*F*K*N_y):
+        g, r = idx//(F*K*N_y), idx % (F*K*N_y)
+        f, r = r//(K*N_y), r % (K*N_y)
+        k, y = r//N_y, r % N_y
+        for x in range(N_x):
+            out[g, f, k, y, x] = s[f, y, x]*E[g, f, k, y, x]
+
+
+def _weighted_intensity(E, lam):
+    """sum_k lam[g, f, k] |E[g, f, k]|**2, shape (groups, foci, n_y, n_x)
+    (with numba in parallel and without the temporary arrays)."""
+
+    if not _numba.available:
+        return np.einsum("gfk,gfkyx->gfyx", lam, E.real**2 + E.imag**2)
+    out = np.empty(E.shape[:2] + E.shape[3:])
+    _weighted_intensity_kernel(np.ascontiguousarray(E), np.ascontiguousarray(lam, dtype=float), out)
+
+    return out
+
+
+def _scale_fields(E, s):
+    """s[f, y, x]*E[g, f, k, y, x]."""
+
+    if not _numba.available:
+        return s[None, :, None]*E
+    out = np.empty(E.shape, dtype=complex)
+    _scale_fields_kernel(np.ascontiguousarray(E), np.ascontiguousarray(s, dtype=float), out)
+
+    return out
+
+
 class MaskOptimizer:
     """Inverse lithography: pixel mask (and source) optimization through
     the SOCS kernels.
@@ -502,7 +552,7 @@ class MaskOptimizer:
 
     def _images(self, p, w, groups=slice(None)):
         E = self._fields(p, groups)
-        I_g = np.einsum("gfk,gfkyx->gfyx", self._lam[groups], E.real**2 + E.imag**2)
+        I_g = _weighted_intensity(E, self._lam[groups])
         D = np.einsum("g,gf->f", w, self._open)
         I = np.einsum("g,gfyx->fyx", w[groups], I_g)/D[:, None, None]
 
@@ -558,7 +608,7 @@ class MaskOptimizer:
 
         # mask: dI/dp through the kernels of every group, weights w_g/D_f
         gD = g/D[:, None, None]
-        G = self._W_y.conj().T @ (gD[None, :, None]*E) @ self._W_x.conj()
+        G = self._W_y.conj().T @ _scale_fields(E, gD) @ self._W_x.conj()
         lam = self._lam[groups]*w[groups, None, None]
         X = np.einsum("gfk,gfknm->nm", lam, self._psi[groups].conj()*G)
         grad_p = 2*(self._A_y.conj().T @ X @ self._A_x.conj()).real

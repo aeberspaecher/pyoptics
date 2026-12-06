@@ -18,6 +18,14 @@ here, with the module and the notebook (number and name) that shows it.
   arithmetic (with numba a parallel kernel) and no fftshifts on even
   grids (`rayleigh_sommerfeld_I_TF` on 2048**2: 350 to 98 ms); all
   propagators built on `_transfer_function()` gain
+* Faster litho: 3D resist development (`resist3d.develop_3d()`) with a
+  compiled upwind sweep (numba; 30x48x40 cells: 512 to 19 ms, identical
+  arrival times); ILT cost and gradient without temporary field arrays
+  (256**2 pixels, 2 foci: 140 to 98 ms); RCWA solves the modes of equal
+  layers once (slices of one profile, repeated layers: 4 equal layers
+  87 to 41 ms)
+* Q-type aspheres memoize the derivative series of their Chebyshev sums
+  (analytic DLS iterations on the phone lens about 20 % faster)
 * Release review: all modules and notebooks transform with the
   multithreaded wrappers of `pyoptics.fft` instead of `numpy.fft` and
   `scipy.fft` (new wrappers `rfft`, `irfft`, `rfftn`, `irfftn`, `dct`,
