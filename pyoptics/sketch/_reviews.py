@@ -1563,23 +1563,43 @@ def spectrometer_layout(ax, kind="czerny_turner", title=None):
     label(ax, s[0], -0.35, "entrance\nslit", fontsize=9, va="top")
     _sawtooth(ax, ga, gb, n=8, depth=0.06)
     label(ax, (ga[0] + gb[0])/2, -0.35, "plane grating", fontsize=9, va="top")
-    # dispersed collimated beams to the camera mirror and the foci
+    # dispersed collimated beams to the camera mirror and the foci: the
+    # mirror is an arc spanning the beams, and every beam edge ends on it
     w0 = np.array([2.6, 2.75])
     foci = [np.array([5.45, 0.15]), np.array([4.95, 0.15]), np.array([4.45, 0.15])]
-    m2 = []
-    for k, (c, f) in enumerate(zip(cols, foci)):
+    dirs = []
+    for k in range(len(cols)):
         ang = np.radians((k - 1)*6.0)
         rot = np.array([[np.cos(ang), -np.sin(ang)], [np.sin(ang), np.cos(ang)]])
-        w = rot @ w0
-        a2, b2 = ga + w, gb + w
-        m2 += [a2, b2]
+        dirs.append(rot @ w0)
+    ends = np.array([p + w for w in dirs for p in (ga, gb)])
+    lo, hi = ends[np.argmin(ends[:, 0])], ends[np.argmax(ends[:, 0])]
+    p0, p1 = lo - np.array([0.05, 0.0]), hi + np.array([0.05, 0.0])
+    t = np.linspace(0.0, 1.0, 201)
+    chord = p1 - p0
+    nrm = np.array([-chord[1], chord[0]])/np.hypot(*chord)
+    arc = p0[None] + t[:, None]*chord[None] + (4*(-0.15)*t*(1 - t))[:, None]*nrm[None]
+
+    def on_mirror(p, d):
+        """First crossing of the ray p + s d (s > 0) with the arc polyline."""
+        best = None
+        for q0, q1 in zip(arc[:-1], arc[1:]):
+            e = q1 - q0
+            m = np.array([[d[0], -e[0]], [d[1], -e[1]]])
+            if abs(np.linalg.det(m)) < 1e-12:
+                continue
+            sv, uv = np.linalg.solve(m, q0 - p)
+            if sv > 0 and -1e-9 <= uv <= 1 + 1e-9 and (best is None or sv < best):
+                best = sv
+        return p + best*d
+
+    for c, f, w in zip(cols, foci, dirs):
+        a2, b2 = on_mirror(ga, w), on_mirror(gb, w)
         band(ax, [ga[0], a2[0]], [ga[1], a2[1]], [gb[0], b2[0]], [gb[1], b2[1]], color=c,
              alpha=0.10, lw=0.6)
         band(ax, [a2[0], f[0]], [a2[1], f[1]], [b2[0], f[0]], [b2[1], f[1]], color=c, alpha=0.15,
              lw=0.6)
-    m2 = np.array(m2)
-    lo, hi = m2[np.argmin(m2[:, 0])], m2[np.argmax(m2[:, 0])]
-    _arc_through(ax, lo - np.array([0.05, 0.0]), hi + np.array([0.05, 0.0]), -0.15)
+    ax.plot(arc[:, 0], arc[:, 1], color="0.25", lw=3.0, zorder=4, solid_capstyle="butt")
     label(ax, hi[0] + 0.35, hi[1] + 0.25, "camera\nmirror", fontsize=9, va="bottom")
     ax.add_patch(mpatches.Rectangle((4.2, 0.0), 1.5, 0.1, facecolor="0.35", edgecolor="none",
                                     zorder=4))
