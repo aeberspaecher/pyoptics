@@ -655,6 +655,17 @@ class Surface:
     def displaced(self):
         return any(self.decenter) or any(self.tilt)
 
+    @property
+    def is_aspheric(self):
+        """True for an asphere: a conic, aspheric terms or (in the subclasses)
+        a Zernike or Q polynomial departure. `System.draw()` marks such
+        surfaces with a pair of strokes. Not for an `Axicon`, whose cone
+        shows in the drawing as it is."""
+
+        if any(self.aspheric):
+            return True
+        return bool(self.conic) and np.isfinite(self.R) and self.R != 0
+
     def __repr__(self):
         kind = "Mirror" if self.mirror else "Surface"
         return ("{}(R={}, thickness={}, n_after={}, material={}, conic={}, aspheric={}, "
@@ -1170,6 +1181,10 @@ class ZernikeSurface(Surface):
 
         return zxx, zxy, (gyp - gym)/(2*h)
 
+    @property
+    def is_aspheric(self):
+        return super().is_aspheric or self._has_departure()
+
     def _has_departure(self):
         return bool(self.zernike)
 
@@ -1513,6 +1528,11 @@ class BiconicSurface(_AnamorphicSurface):
         self.R_x = R_x
         self.conic_x = conic_x
         self.aspheric_x = tuple(aspheric_x)
+
+    @property
+    def is_aspheric(self):
+        return (super().is_aspheric or any(self.aspheric_x)
+                or (bool(self.conic_x) and np.isfinite(self.R_x) and self.R_x != 0))
 
     def __repr__(self):
         return ("BiconicSurface(R={}, thickness={}, R_x={}, conic={}, conic_x={}, aspheric={}, "
@@ -2200,6 +2220,10 @@ class _SweattSurface(Surface):
         self.extra = tuple(extra)
         self.conic = base.conic
 
+    @property
+    def is_aspheric(self):
+        return super().is_aspheric or any(self.extra[1:])
+
     def _delta(self, r2):
         D = np.zeros_like(np.asarray(r2, dtype=float))
         dD = np.zeros_like(D)  # (dDelta/dr)/r
@@ -2758,6 +2782,44 @@ def _hull_area(Q):
     x, y = H[:, 0], H[:, 1]
 
     return 0.5*abs(np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
+
+
+def asphere_strokes(ax, curve, at, size=7.0, color="k", lw=1.0):
+    """Mark an aspheric surface in a drawn section: at each position in `at`
+    a pair of short strokes across the surface line (the mark of the Zeiss
+    lens sections, used by `System.draw()` and `off_axis.draw_layout()`).
+
+    The strokes are a marker: their size is in points, the same at any scale
+    of the drawing. Their direction is the normal of the drawn line for an
+    equal aspect ratio of the axes.
+
+    Parameters
+    ----------
+    ax : matplotlib axis
+    curve : callable
+        curve(t) -> (z, y), the drawn point of the surface at the parameter
+        t (a length along the section, e.g. the height).
+    at : sequence of numbers
+        Parameters t of the marks.
+    size : number, optional
+        Length of the strokes in points; they are size/3 apart.
+    color, lw : optional
+    """
+
+    from matplotlib.markers import MarkerStyle
+    from matplotlib.path import Path
+    from matplotlib.transforms import Affine2D
+
+    pair = Path([(-0.5, -1/6), (0.5, -1/6), (-0.5, 1/6), (0.5, 1/6)],
+                [Path.MOVETO, Path.LINETO, Path.MOVETO, Path.LINETO])
+    for t0 in at:
+        eps = 1e-4*max(abs(t0), 1e-9)
+        p = np.asarray(curve(t0), float)
+        dz, dy = np.asarray(curve(t0 + eps), float) - np.asarray(curve(t0 - eps), float)
+        angle = np.arctan2(dz, -dy)  # direction of the normal of the drawn line
+        marker = MarkerStyle(pair, transform=Affine2D().rotate(angle))
+        ax.plot([p[0]], [p[1]], linestyle="none", marker=marker, markersize=size,
+                markeredgewidth=lw, color=color)
 
 
 class System:
@@ -5107,7 +5169,8 @@ class System:
         return RayFan(p, tan[:, 1] - chief[1], sag[:, 0] - chief[0])
 
     # plots:
-    def draw(self, ax=None, fields=None, n_rays=7, colors=None, lw=0.8, plane="yz"):
+    def draw(self, ax=None, fields=None, n_rays=7, colors=None, lw=0.8, plane="yz",
+             mark_aspheres=True):
         """Draw the meridional (or sagittal) section of the system with ray fans.
 
         Parameters
@@ -5126,6 +5189,11 @@ class System:
             Section to draw: the y-z plane (default) with fans of rays across
             P_y, or the x-z plane with fans across P_x (seen from +y, x up),
             e.g. for decentres, tilts or fields in x.
+        mark_aspheres : bool, optional
+            Mark every surface whose `Surface.is_aspheric` is true with a
+            pair of short strokes across the surface line, on both sides of
+            the axis at 62% of its height: the mark of aspheres in the lens
+            sections of the Zeiss lithography patents (e.g. US 6,646,718).
 
         Returns
         -------
@@ -5194,6 +5262,19 @@ class System:
                     corner = (z2, y1) if h1 > h2 else (z1, y2)
                     ax.plot([z1[0], corner[0][0], z2[0]], [y1[0], corner[1][0], y2[0]], color="k",
                             lw=1.2)
+        if mark_aspheres:
+            for i, s in enumerate(self.surfaces):
+                h = heights[i]
+                if (isinstance(s, CoordinateBreak) or not getattr(s, "is_aspheric", False)
+                        or hasattr(s, "section")
+                        or is_open_stop(i) or h is None or not np.isfinite(h) or h <= 0):
+                    continue
+
+                def curve(y, i=i, s=s):
+                    yy = np.array([y])
+                    return np.ravel(to_global(i, yy, section(s, yy)))
+
+                asphere_strokes(ax, curve, (-0.62*h, 0.62*h))
         i = self.stop_index
         if is_open_stop(i):
             h = heights[i]

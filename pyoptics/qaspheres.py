@@ -411,6 +411,10 @@ class _QSurface(_SharedCoefficients, Surface):
 
         return abcd.refraction(sigma*R, n1, n2)
 
+    @property
+    def is_aspheric(self):
+        return bool(self.conic) or any(self.q)
+
     def departure(self, r):
         """Sag minus the base sphere (Q-bfs) or base conic (Q-con) at the radii r."""
 
@@ -892,6 +896,10 @@ class Q2DSurface(_SharedCoefficients, Surface):
         self.cos = tuple(sorted(((int(m), int(n)), float(v)) for (m, n), v in (cos or {}).items()))
         self.sin = tuple(sorted(((int(m), int(n)), float(v)) for (m, n), v in (sin or {}).items()
                                 if m > 0))
+
+    @property
+    def is_aspheric(self):
+        return any(v for _, v in self.cos + self.sin)
 
     def __repr__(self):
         return "Q2DSurface(R={}, thickness={}, cos={}, sin={}, norm_radius={})".format(
