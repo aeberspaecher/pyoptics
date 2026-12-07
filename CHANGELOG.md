@@ -5,6 +5,9 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* `sketch.spectrometer_layout` (Czerny-Turner): the dispersed beams end on
+  the camera mirror instead of on its chord (notebook 910, grating and prism
+  spectrometers).
 * `raytrace.System.draw` and `off_axis.draw_layout` mark aspheric
   surfaces with a pair of short strokes across the surface line, the mark
   of the Zeiss lens sections (`mark_aspheres=False` turns it off); the new
