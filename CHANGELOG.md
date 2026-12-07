@@ -5,6 +5,11 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* `raytrace.System.draw` and `off_axis.draw_layout` mark aspheric
+  surfaces with a pair of short strokes across the surface line, the mark
+  of the Zeiss lens sections (`mark_aspheres=False` turns it off); the new
+  property `Surface.is_aspheric` says which surfaces get it (the aspheric
+  Caldwell lens in notebook 406, Delano diagrams).
 * `raytrace.System.draw` draws a flat dummy aperture stop as the two
   blades of a diaphragm outside its aperture, and no longer closes a lens
   rim through it (the iris of the eye in notebook 455, the eye and visual

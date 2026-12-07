@@ -1011,3 +1011,40 @@ def test_cylinder_and_toric_lenses_focus_each_section():
         P, d = b.points[-2][0], b.directions[-1][0]
         z_focus = P[2] - P[0 if rx else 1]*d[2]/d[0 if rx else 1]
         assert np.isclose(z_focus, 3.0 + fs/(n - 1) - 3.0/n, rtol=1e-3)
+
+
+def test_is_aspheric_and_asphere_marks():
+    from pyoptics import qaspheres
+
+    assert not rt.Surface(50.0).is_aspheric
+    assert not rt.Surface(np.inf, conic=-1.0).is_aspheric  # a plane stays a plane
+    assert rt.Surface(50.0, conic=-1.0).is_aspheric
+    assert rt.Surface(50.0, aspheric=(1e-6,)).is_aspheric
+    assert not rt.Surface(50.0, aspheric=(0.0, 0.0)).is_aspheric
+    assert not rt.Axicon(0.1).is_aspheric  # drawn as its cone, unmarked
+    assert not rt.ZernikeSurface(50.0).is_aspheric
+    assert rt.ZernikeSurface(50.0, zernike={9: 1e-3}, norm_radius=5.0).is_aspheric
+    assert rt.BiconicSurface(50.0, R_x=40.0, conic_x=-0.5).is_aspheric
+    assert not rt.ToroidalSurface(50.0, R_x=40.0).is_aspheric
+    assert not qaspheres.QbfsSurface(50.0, norm_radius=5.0).is_aspheric
+    assert qaspheres.QconSurface(50.0, q=(1e-4,), norm_radius=5.0).is_aspheric
+    assert qaspheres.Q2DSurface(50.0, cos={(2, 0): 1e-4}, norm_radius=5.0).is_aspheric
+
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    def n_lines(system, **kwargs):
+        fig, ax = plt.subplots()
+        system.draw(ax, n_rays=3, **kwargs)
+        n = len(ax.lines)
+        plt.close(fig)
+        return n
+
+    def singlet(aspheric):
+        return rt.System([rt.Surface(50.0, 4.0, n_after=1.5, semi_diameter=10.0, aspheric=aspheric),
+                          rt.Surface(-50.0, 45.0, n_after=1.0, semi_diameter=10.0)], 0, 550e-6)
+
+    # a pair of strokes on each side of the axis per asphere, none on spheres or when switched off
+    assert n_lines(singlet((1e-5,))) == n_lines(singlet(())) + 2
+    assert n_lines(singlet((1e-5,)), mark_aspheres=False) == n_lines(singlet(()))

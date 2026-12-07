@@ -1089,7 +1089,7 @@ def _circle(xy, r, color):
 
 
 def draw_layout(system, fields, ax=None, n_rays=5, colors=None, lw=0.6, rim=0.0,
-                mirror_lw=2.5, plane="yz", image_half_width=None):
+                mirror_lw=2.5, plane="yz", image_half_width=None, mark_aspheres=True):
     """Meridional section of an off-axis system with the mirrors drawn over
     their footprints only.
 
@@ -1111,6 +1111,10 @@ def draw_layout(system, fields, ax=None, n_rays=5, colors=None, lw=0.6, rim=0.0,
     plane : {"yz", "xz"}, optional
     image_half_width : number, optional
         Half width of the drawn image plane (default: its footprint).
+    mark_aspheres : bool, optional
+        Mark the drawn mirrors whose `raytrace.Surface.is_aspheric` is true
+        with a pair of short strokes across the mirror line at the centre of
+        the footprint (see `raytrace.asphere_strokes()`).
 
     Returns
     -------
@@ -1138,24 +1142,31 @@ def draw_layout(system, fields, ax=None, n_rays=5, colors=None, lw=0.6, rim=0.0,
         ax.plot(np.stack([start[:, 2], b.points[1, :, 2]]),
                 np.stack([start[:, a], b.points[1, :, a]]), color=color, lw=lw)
     frames, (o_img, R_img) = system.frames()
-    for i, s in enumerate(system.surfaces):
-        if isinstance(s, rt.CoordinateBreak):
-            continue
-        q = fp[i].points[:, a]
-        t = np.linspace(q.min() - rim, q.max() + rim, 101)
-        c = np.zeros((len(t), 2))
-        c[:, 1 - a] = fp[i].centre[1 - a]
+
+    def section(i, s, t):  # the drawn points of surface i at the coordinates t along the section
         loc = np.zeros((len(t), 3))
         loc[:, a] = t
-        loc[:, 1 - a] = c[:, 1 - a]
+        loc[:, 1 - a] = fp[i].centre[1 - a]
         if isinstance(s, rt.ZernikeSurface):
             loc[:, 2] = s.sag_xy(loc[:, 0], loc[:, 1])
         else:
             loc[:, 2] = s.sag(loc[:, 0]**2 + loc[:, 1]**2)
         o, R = frames[i]
-        g = loc @ R.T + o
+        return loc @ R.T + o
+
+    for i, s in enumerate(system.surfaces):
+        if isinstance(s, rt.CoordinateBreak):
+            continue
+        q = fp[i].points[:, a]
+        g = section(i, s, np.linspace(q.min() - rim, q.max() + rim, 101))
         if s.mirror:
             ax.plot(g[:, 2], g[:, a], color="0.2", lw=mirror_lw, solid_capstyle="butt")
+            if mark_aspheres and s.is_aspheric and np.ptp(q) > 0:
+                def curve(t, i=i, s=s):
+                    p = section(i, s, np.array([t]))[0]
+                    return p[2], p[a]
+
+                rt.asphere_strokes(ax, curve, ((q.min() + q.max())/2,), size=9.0)
         elif s.semi_diameter is not None and i == system.stop_index:
             ax.plot(g[:, 2], g[:, a], color="0.5", lw=1.0, ls="--")
     hits = []
