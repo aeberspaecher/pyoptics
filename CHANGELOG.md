@@ -5,6 +5,13 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Notebook 513 (measuring asphere decentre): the one centring error of a
+  lens with a spherical and an aspheric surface, why the centre of
+  curvature test cannot see it, and a transmission test on a rotating
+  spindle modelled with field tracing (`fieldtrace.Trace`, `Propagate`,
+  the focal field Fourier transformed by an aplanatic collimator onto a
+  `shack_hartmann.ShackHartmann` sensor) that measures it from the coma
+  and the runout of the transmitted wavefront.
 * `sketch.spectrometer_layout` (Czerny-Turner): the dispersed beams end on
   the camera mirror instead of on its chord (notebook 910, grating and prism
   spectrometers).
