@@ -11,7 +11,8 @@ colours, ready to be placed in a mount design ::
     cad.export_step(model, "doublet.step")
 
 Needs the optional dependency build123d (``pip install pyoptics[cad]``),
-which brings OpenCascade (OCP); it is imported when a function is called.
+which brings OpenCascade (through nanocct from build123d 0.15 on, OCP
+before); it is imported when a function is called.
 
 Geometry
 --------
@@ -958,6 +959,34 @@ def _outline_face(kind, a, b, scale):
     return bd.Face(bd.Wire([edge]))
 
 
+def _occ(module):
+    """The OpenCascade module of the bindings build123d uses: nanocct from
+    build123d 0.15 on, OCP (cadquery-ocp) before."""
+
+    import importlib
+    try:
+        return importlib.import_module("nanocct." + module)
+    except ImportError:
+        return importlib.import_module("OCP." + module)
+
+
+def _occ_array2_double():
+    """The class of a 2D array of doubles (NCollection_Array2<double>) in
+    the OpenCascade bindings of build123d."""
+
+    try:
+        from nanocct.NCollection import NCollection_Array2
+        return NCollection_Array2[float]
+    except ImportError:
+        pass
+    try:
+        from OCP.collections import Array2_double
+        return Array2_double
+    except ImportError:  # older OCP
+        from OCP.TColStd import TColStd_Array2OfReal
+        return TColStd_Array2OfReal
+
+
 def _patch_face(s, P0, Rm, rim, scale, tolerance, grids=(17, 33, 65, 129)):
     """B-spline face of the surface s over the outline rim (K, 2) in the
     mechanical frame (origin P0 and axes Rm in the local frame of s): a
@@ -972,12 +1001,9 @@ def _patch_face(s, P0, Rm, rim, scale, tolerance, grids=(17, 33, 65, 129)):
     not need it. Mechanical frame, mm."""
 
     import build123d as bd
-    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace
-    from OCP.GeomAPI import GeomAPI_PointsToBSplineSurface
-    try:
-        from OCP.collections import Array2_double as Array2
-    except ImportError:  # older OCP
-        from OCP.TColStd import TColStd_Array2OfReal as Array2
+    BRepBuilderAPI_MakeFace = _occ("BRepBuilderAPI").BRepBuilderAPI_MakeFace
+    GeomAPI_PointsToBSplineSurface = _occ("GeomAPI").GeomAPI_PointsToBSplineSurface
+    Array2 = _occ_array2_double()
 
     lo, hi = rim.min(axis=0), rim.max(axis=0)
     c, d = (lo + hi)/2, 0.05*(hi - lo).max()
@@ -1320,8 +1346,9 @@ def _section_curves(shape, a, n=60):
     x = 0 (a = 1) or y = 0 (a = 0)."""
 
     import build123d as bd
-    from OCP.BRepAlgoAPI import BRepAlgoAPI_Section
-    from OCP.gp import gp_Dir, gp_Pln, gp_Pnt
+    BRepAlgoAPI_Section = _occ("BRepAlgoAPI").BRepAlgoAPI_Section
+    gp = _occ("gp")
+    gp_Dir, gp_Pln, gp_Pnt = gp.gp_Dir, gp.gp_Pln, gp.gp_Pnt
 
     normal = gp_Dir(1, 0, 0) if a == 1 else gp_Dir(0, 1, 0)
     section = BRepAlgoAPI_Section(shape.wrapped, gp_Pln(gp_Pnt(0, 0, 0), normal), False)
