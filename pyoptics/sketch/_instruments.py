@@ -1149,6 +1149,91 @@ def krf_illuminator(ax, title=None):
     _finish(ax, (z_src - 1.5, z_ret + 1.0), (-2.05, 1.3), title)
 
 
+def mla_illuminator(ax, title=None):
+    """Sketch of a laser illuminator with a microlens array integrator
+    (notebook 826, microlens homogenizers and étendue), unfolded and not to
+    scale.
+
+    The laser beam is narrow and nearly parallel: its étendue is tiny. An
+    angle generator (a diffractive element or a microlens array) spreads
+    its directions, and the Fourier (zoom) lens turns them into positions
+    in the pupil plane, where the integrator sits: two lenslet arrays one
+    focal length apart. Every lenslet channel is imaged by the condenser
+    onto the same field (the masking blades), and the REMA objective images
+    that onto the reticle. Each colour is a bundle of directions behind the
+    angle generator: it lights one lenslet of the pupil and fills the whole
+    field. Pupil planes (P) and field planes (F) are marked; the rays
+    are paraxial, every group drawn as thin lenses.
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    title : str, optional
+    """
+
+    f_1 = 1.6                    # Fourier (zoom) lens
+    z_gen, z_f = 0.0, 1.6
+    z_a1 = z_f + f_1             # first lenslet array in the pupil plane
+    f_l = 0.35                   # lenslet focal length
+    z_a2 = z_a1 + f_l
+    F = 1.0
+    z_c = z_a2 + F               # condenser, the pupil in its front focal plane (telecentric)
+    z_fld = z_c + F              # field plane with the masking blades
+    f_r = 0.5                    # REMA, drawn as a 4f relay
+    z_r1, z_rs, z_r2 = z_fld + f_r, z_fld + 2*f_r, z_fld + 3*f_r
+    z_ret = z_fld + 4*f_r
+    UV = "#7b3fa0"
+    # laser and the narrow beam
+    ax.add_patch(_patches().Rectangle((z_gen - 1.5, -0.2), 0.9, 0.4, facecolor="0.3", zorder=4))
+    label(ax, z_gen - 1.05, 0.0, "ArF\nlaser", color="white", fontsize=8, zorder=5)
+    ax.add_patch(_patches().Rectangle((z_gen - 0.6, -0.1), 0.6, 0.2, facecolor=UV, alpha=0.25,
+                                      lw=0, zorder=1))
+    lenslet_array(ax, z_gen, 0.16, 4)
+    label(ax, z_gen, -0.28, "angle generator\n(DOE or MLA):\nétendue up", va="top", fontsize=8)
+    lens(ax, z_f, 0.75, text="Fourier\n(zoom) lens", text_y=-0.85, fontsize=8)
+    centres = lenslet_array(ax, z_a1, 0.6, 6)
+    lenslet_array(ax, z_a2, 0.6, 6)
+    label(ax, (z_a1 + z_a2)/2, -0.7, "integrator:\ntwo lenslet\narrays", va="top", fontsize=8)
+    lens(ax, z_c, 0.85, text="condenser", text_y=-0.95, fontsize=8)
+    for sgn in (1, -1):
+        ax.add_patch(_patches().Rectangle((z_fld - 0.025, sgn*0.6 - (0.25 if sgn < 0 else 0)),
+                                          0.05, 0.25, facecolor=METAL, zorder=4))
+    label(ax, z_fld, 0.9, "masking\nblades", fontsize=8, va="bottom")
+    lens(ax, z_r1, 0.95)
+    stop(ax, z_rs, 0.95, openings=((0, 0.36),), width=0.04)
+    lens(ax, z_r2, 0.95)
+    label(ax, z_rs, -1.05, "REMA objective", va="top", fontsize=8)
+    ax.plot([z_ret, z_ret], [-0.75, 0.75], color="0.2", lw=2, ls=(0, (2, 1.5)), zorder=4)
+    label(ax, z_ret, -0.82, "reticle", va="top", fontsize=8)
+    # rays: three bundles of directions behind the generator, each filling one lenslet of the
+    # first array, from two heights of the beam
+    colors = (UV, "#c51b7d", "#2a7ab9")
+    p_l = centres[1] - centres[0]
+    for c0, col in zip(centres[[1, 3, 4]], colors):
+        for u0, y0 in [(u, y) for u in (c0 + p_l*np.linspace(-0.42, 0.42, 4))/f_1
+                       for y in (-0.06, 0.06)]:
+            y1 = y0 + (z_f - z_gen)*u0
+            u1 = u0 - y1/f_1
+            y2 = y1 + (z_a1 - z_f)*u1
+            c = centres[np.argmin(np.abs(centres - y2))]
+            u2 = u1 - (y2 - c)/f_l
+            y3 = y2 + f_l*u2
+            u3 = u2 - (y3 - c)/f_l
+            y4 = y3 + (z_c - z_a2)*u3
+            u4 = u3 - y4/F
+            y5 = y4 + F*u4
+            ax.plot([z_gen, z_f, z_a1, z_a2, z_c, z_fld], [y0, y1, y2, y3, y4, y5], color=col,
+                    lw=0.8, alpha=0.85, zorder=2)
+            z6, y6 = paraxial_ray([(z_r1, f_r), (z_r2, f_r)], z_fld, y5, u4, z_ret)
+            ax.plot(z6, y6, color=col, lw=0.8, alpha=0.85, zorder=2)
+    for z_, txt in [(z_a1, "P"), (z_rs, "P"), (z_fld, "F"), (z_ret, "F")]:
+        label(ax, z_, -1.45, txt, fontsize=10, color="#b35900" if txt == "P" else "#1f5f8b",
+              weight="bold")
+    label(ax, (z_gen + z_ret)/2, -1.75, "P: pupil planes (positions = directions on the"
+          " reticle, σ)    F: field planes (conjugate to the reticle)", fontsize=8, color="0.3")
+    _finish(ax, (z_gen - 1.6, z_ret + 0.3), (-1.9, 1.25), title)
+
+
 def spatial_filter(ax, pinhole=True, title=None):
     """Sketch of a spatial filter: a 3x beam expander with a pinhole in the
     common focus (the setup of notebook 452, Gaussian beam decomposition).

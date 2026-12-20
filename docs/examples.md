@@ -580,9 +580,9 @@ Rigorous mask diffraction with RCWA (1D and 2D) and FDTD, compared with thin mas
 - {doc}`815 Quasi-rigorous mask model <notebooks/815_litho_quasi_rigorous_mask>`
 - {doc}`816 Mask making effects <notebooks/816_litho_mask_making>`
 
-### Projection lens and illuminator (820–825)
+### Projection lens and illuminator (820–826)
 
-The ray traced projection lens across the slit, Jones pupils, telecentricity, the illuminator, lens tolerances and lens heating.
+The ray traced projection lens across the slit, Jones pupils, telecentricity, the illuminator, lens tolerances, lens heating, and the étendue budget of microlens array illuminators for DUV and EUV.
 
 - {doc}`820 Lens aberrations across the slit <notebooks/820_litho_lens_aberrations>`
 - {doc}`821 Jones pupils <notebooks/821_litho_jones_pupil>`
@@ -590,6 +590,7 @@ The ray traced projection lens across the slit, Jones pupils, telecentricity, th
 - {doc}`823 KrF illuminator <notebooks/823_litho_illuminator>`
 - {doc}`824 Lens tolerances and wafer yield <notebooks/824_lens_tolerances_wafer_yield>`
 - {doc}`825 Lens heating <notebooks/825_litho_lens_heating>`
+- {doc}`826 Microlens homogenizers and étendue <notebooks/826_litho_mla_homogenizer_etendue>`
 
 ### Optimization and stochastics (830–834)
 
@@ -636,6 +637,7 @@ notebooks/822_litho_telecentricity
 notebooks/823_litho_illuminator
 notebooks/824_lens_tolerances_wafer_yield
 notebooks/825_litho_lens_heating
+notebooks/826_litho_mla_homogenizer_etendue
 notebooks/830_litho_source_optimization
 notebooks/831_litho_opc
 notebooks/832_litho_stochastics_flare_focus_blur
