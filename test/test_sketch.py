@@ -78,6 +78,7 @@ def test_paraxial_ray_imaging():
     lambda ax: sketch.holography_setup(ax, microscope=True),
     sketch.fold_mirror,
     sketch.krf_illuminator,
+    sketch.mla_illuminator,
     sketch.spatial_filter,
     lambda ax: sketch.spatial_filter(ax, pinhole=False),
     sketch.axicon_bessel,

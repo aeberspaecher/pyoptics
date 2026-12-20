@@ -12,6 +12,15 @@ here, with the module and the notebook (number and name) that shows it.
   the focal field Fourier transformed by an aplanatic collimator onto a
   `shack_hartmann.ShackHartmann` sensor) that measures it from the coma
   and the runout of the transmitted wavefront.
+* New notebook 826 (microlens homogenizers and étendue): the étendue
+  budget of an ArF scanner against its laser (a factor of about a million
+  to create) and of an EUV scanner against its plasma (only to
+  rearrange); phase space through a microlens integrator and the angular
+  spread that fills its acceptance; why a static phase plate adds étendue
+  but no modes, and the speckle that the coherence times and pulses of an
+  exposure average; hot spots on the lenslets; switchable field and pupil
+  facets against masking for small EUV pupil fills. New sketch
+  `sketch.mla_illuminator`.
 * `sketch.spectrometer_layout` (Czerny-Turner): the dispersed beams end on
   the camera mirror instead of on its chord (notebook 910, grating and prism
   spectrometers).
