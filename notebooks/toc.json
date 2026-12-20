@@ -259,11 +259,12 @@
     },
     {
      "title": "Wavefront and slope sensing",
-     "intro": "Shack-Hartmann, phase diversity, Schlieren and deflectometry.",
+     "intro": "Shack-Hartmann, phase diversity, Schlieren and deflectometry, and the decentre of an asphere measured in transmission.",
      "notebooks": [
       "510_shack_hartmann_vs_phase_diversity",
       "511_schlieren_knife_edge",
-      "512_deflectometry"
+      "512_deflectometry",
+      "513_measuring_asphere_decentre"
      ]
     },
     {

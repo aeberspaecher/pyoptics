@@ -5,6 +5,13 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Notebook 513 (measuring asphere decentre): the one centring error of a
+  lens with a spherical and an aspheric surface, why the centre of
+  curvature test cannot see it, and a transmission test on a rotating
+  spindle modelled with field tracing (`fieldtrace.Trace`, `Propagate`,
+  the focal field Fourier transformed by an aplanatic collimator onto a
+  `shack_hartmann.ShackHartmann` sensor) that measures it from the coma
+  and the runout of the transmitted wavefront.
 * New notebook 826 (microlens homogenizers and étendue): the étendue
   budget of an ArF scanner against its laser (a factor of about a million
   to create) and of an EUV scanner against its plasma (only to
