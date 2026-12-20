@@ -58,6 +58,9 @@ Setup sketches for the other example notebooks:
   microscope (notebooks 530 (digital holography) and 531 (holographic microscopy)).
 - krf_illuminator(): the KrF illuminator with its pupil and field planes
   (notebook 823, KrF illuminator).
+- mla_illuminator(): a laser illuminator with an angle generator and a
+  microlens array integrator (notebook 826, microlens homogenizers and
+  étendue).
 - spatial_filter(): beam expander with a pinhole that removes a ghost
   (notebook 452, Gaussian beam decomposition).
 - vortex_interferometer(): Mach-Zehnder with a spiral phase plate, with a
@@ -474,7 +477,7 @@ __all__ = ["lens", "stop", "plane", "prism", "mirror", "detector", "point_source
            "confocal_microscope", "fpm_microscope", "rotated_lens", "rotated_detector",
            "beam_splitter", "laser", "sphere", "lenslet_array", "band", "arrow", "wavefront",
            "twyman_green", "fizeau_interferometer", "fizeau_flat_test", "ripple_in_cavity", "photothermal_cpi", "shack_hartmann_sensor",
-           "phase_diversity_setup", "holography_setup", "fold_mirror", "krf_illuminator",
+           "phase_diversity_setup", "holography_setup", "fold_mirror", "krf_illuminator", "mla_illuminator",
            "spatial_filter", "vortex_interferometer", "mode_converter",
            "axicon_bessel", "cubic_phase_airy", "young_extended_source", "vcz_setup",
            "stellar_interferometer", "michelson_interferometer", "hbt_interferometer",
@@ -583,6 +586,7 @@ from ._instruments import (
     fold_mirror,
     _fold,
     krf_illuminator,
+    mla_illuminator,
     spatial_filter,
     _spiral_plate,
     _profile_image,
