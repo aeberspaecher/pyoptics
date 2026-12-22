@@ -22,7 +22,8 @@ sun; columns give the tangent arcs.
 
 `trace_crystals()` traces rays through hexagonal prisms in any of these
 orientations by Monte Carlo: each ray enters a face (chosen in proportion
-to its projected area), and at every face it is reflected or transmitted
+to its projected area; a crystal is hit in proportion to its whole
+projected area), and at every face it is reflected or transmitted
 at random with the Fresnel probabilities (unpolarized), until it leaves
 the crystal. `sky_coordinates()` turns the outgoing directions into the
 positions on the sky where an observer sees the light.
@@ -126,6 +127,19 @@ class HexPrism:
         hexagon = 1.5*np.sqrt(3)*self.radius**2
         self.areas = np.array([self.radius*2*self.half_length]*6 + [hexagon]*2)
 
+    def projected_area(self, d):
+        """Area of the shadow of the prism for light along the unit
+        directions d (n, 3) in the crystal frame."""
+
+        return np.clip(-(np.asarray(d) @ self.normals.T), 0, None) @ self.areas
+
+    @property
+    def max_projected_area(self):
+        """Upper bound of `projected_area()`: the basal face and the
+        largest side view (diameter times length) under the best angle."""
+
+        return np.hypot(self.areas[6], 4*self.radius*self.half_length)
+
     def sample_face(self, face, rng):
         """Random points, uniform on the faces given by the index array
         `face`."""
@@ -227,6 +241,20 @@ def _refract(d, normal, cos_i, cos_t, eta):
     return eta*d + (eta*cos_i - cos_t)[:, None]*normal
 
 
+def _hit_rotations(crystal, d_world, n, orientation, tilt, rng):
+    """Rotations of n crystals that a ray has hit: the orientations of
+    `crystal_rotations()`, accepted in proportion to the projected area."""
+
+    kept, missing, batch = [], n, n
+    while missing > 0:
+        R = crystal_rotations(batch, orientation, tilt, rng)
+        area = crystal.projected_area(np.einsum("nji,j->ni", R, d_world))
+        R = R[rng.random(batch)*crystal.max_projected_area < area][:missing]
+        kept.append(R)
+        missing -= len(R)
+    return np.concatenate(kept) if kept else np.zeros((0, 3, 3))
+
+
 def trace_crystals(sun_elevation, n, n_rays, orientation="random", tilt=0.0, aspect=1.0,
                    rng=None, max_events=30):
     """Monte Carlo ray trace of sunlight through hexagonal ice prisms.
@@ -238,7 +266,10 @@ def trace_crystals(sun_elevation, n, n_rays, orientation="random", tilt=0.0, asp
     n : number
         Refractive index of ice.
     n_rays : int
-        One ray per crystal.
+        One ray per crystal. The sunlight is uniform, so a crystal is hit
+        with a probability proportional to its projected area: the
+        orientations are those of `crystal_rotations()` weighted with it,
+        and every ray carries the same power.
     orientation, tilt : optional
         See `crystal_rotations()`.
     aspect : number, optional
@@ -261,7 +292,7 @@ def trace_crystals(sun_elevation, n, n_rays, orientation="random", tilt=0.0, asp
     crystal = HexPrism(aspect)
     e = np.radians(sun_elevation)
     d_world = np.array([-np.cos(e), 0.0, -np.sin(e)])
-    R = crystal_rotations(n_rays, orientation, tilt, rng)
+    R = _hit_rotations(crystal, d_world, n_rays, orientation, tilt, rng)
     d = np.einsum("nji,j->ni", R, d_world)            # R^T d: into the crystal frame
     # entry face, in proportion to the projected area
     proj = np.clip(-(d @ crystal.normals.T), 0, None)*crystal.areas

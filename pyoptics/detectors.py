@@ -151,7 +151,7 @@ Trans. Electron Devices 13, 164-168 (1966).
 """
 
 import numpy as np
-from scipy.special import erf, erfc, erfcinv, gammaln, lambertw
+from scipy.special import erf, erfc, erfcinv, gammaln, lambertw, xlogy
 from scipy.integrate import quad
 from . import fft as _fft
 
@@ -661,8 +661,7 @@ def poisson_pmf(n, mean):
     """Poisson distribution exp(-<n>) <n>**n/n! (coherent light)."""
     n = np.asarray(n, dtype=float)
     mean = np.asarray(mean, dtype=float)
-    with np.errstate(divide="ignore"):
-        return np.exp(n*np.log(mean) - mean - gammaln(n + 1))
+    return np.exp(xlogy(n, mean) - mean - gammaln(n + 1))
 
 
 def thermal_pmf(n, mean, modes=1):
@@ -671,7 +670,7 @@ def thermal_pmf(n, mean, modes=1):
     <n>**n/(1 + <n>)**(n + 1). Variance <n> + <n>**2/M."""
     n = np.asarray(n, dtype=float)
     p = mean/(mean + modes)
-    return np.exp(gammaln(n + modes) - gammaln(n + 1) - gammaln(modes) + n*np.log(p)
+    return np.exp(gammaln(n + modes) - gammaln(n + 1) - gammaln(modes) + xlogy(n, p)
                   + modes*np.log1p(-p))
 
 

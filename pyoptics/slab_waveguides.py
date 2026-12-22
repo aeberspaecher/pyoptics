@@ -468,7 +468,9 @@ def effective_index_method(width, height, slab_height, n_f, n_s, n_c, wavelength
     Returns
     -------
     number
-        Effective index, or nan if the mode is not guided.
+        Effective index, or nan if the mode is not guided (also if its
+        index lies below that of the substrate or the cover, into which it
+        would leak).
     """
 
     v_pol, h_pol = {"TE": ("TE", "TM"), "TM": ("TM", "TE"), "scalar": ("TE", "TE")}[pol]
@@ -483,7 +485,7 @@ def effective_index_method(width, height, slab_height, n_f, n_s, n_c, wavelength
     else:                       # ridge: beside it only the cover above the substrate
         N_out = n_c
     N = slab_modes(width, N_rib, N_out, N_out, wavelength, h_pol)
-    return N[mx] if len(N) > mx else np.nan
+    return N[mx] if len(N) > mx and N[mx] > max(n_s, n_c) else np.nan
 
 
 def scalar_modes_2d(n, x, y, wavelength, num_modes=1):

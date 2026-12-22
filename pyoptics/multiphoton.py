@@ -13,7 +13,7 @@ elements U_kj (rows: output modes repeated t_k times, columns: input modes
 repeated s_j times),
 
     P_indistinguishable = abs(perm M)**2/(prod s_j! prod t_k!),
-    P_distinguishable   = perm(abs(M)**2)/(prod s_j! prod t_k!)
+    P_distinguishable   = perm(abs(M)**2)/prod t_k!
 
 (`output_probability()`). The permanent is the determinant without the
 signs; Ryser's formula takes 2**n n steps (`permanent()`), and no
@@ -31,9 +31,11 @@ phi_j of the input photons and their Gram matrix S_ij = <phi_i|phi_j>, the
 probability of an output is (Tichy 2015, Shchesnovich 2015)
 
     P = sum over permutations sigma of prod_j S_(j, sigma(j))
-        perm(M * conj(M)[:, sigma])/(prod t_k!)
+        perm(M * conj(M)[:, sigma])/(prod_j perm(S_j) prod t_k!)
 
-(`output_probability()` with `gram`). For two photons on a 50:50 beam
+(`output_probability()` with `gram`), with S_j the block of S of the s_j
+photons that share the input mode j; its permanent normalizes the input
+state and goes from 1 (distinguishable photons) to s_j! (identical ones). For two photons on a 50:50 beam
 splitter the coincidence probability is (1 - abs(S_12)**2)/2, the
 Hong-Ou-Mandel dip. For three or more photons the probabilities also
 depend on the collective phases of products such as S_12 S_23 S_31, not
@@ -220,12 +222,16 @@ def output_probability(U, inputs, outputs, gram=None, distinguishable=False):
     cols = _occupation_to_modes(inputs)
     rows = _occupation_to_modes(outputs)
     M = np.asarray(U)[np.ix_(rows, cols)]
-    norm = np.prod([factorial(int(k)) for k in inputs])*np.prod([factorial(int(k)) for k in outputs])
+    norm = np.prod([factorial(int(k)) for k in outputs])
     if gram is None and not distinguishable:
-        return float(abs(permanent(M))**2/norm)
+        return float(abs(permanent(M))**2/(norm*np.prod([factorial(int(k)) for k in inputs])))
     if distinguishable:
         return float(np.real(permanent(np.abs(M)**2))/norm)
     S = np.asarray(gram)
+    # norm of the input state: photons in the same input mode are bosons
+    for j in np.unique(cols):
+        same = np.flatnonzero(cols == j)
+        norm = norm*np.real(permanent(S[np.ix_(same, same)]))
     total = 0.0
     for sigma in permutations(range(n)):
         w = np.prod(S[np.arange(n), sigma])
@@ -283,7 +289,8 @@ def gaussian_jsa(ws, wi, pump_bandwidth, tau_s, tau_i, chirp=0.0):
     f = exp(-(ws + wi)**2/(2 sigma_p**2)) exp(-0.193 ((tau_s ws + tau_i wi)/2)**2),
     with the frequency detunings ws, wi from the centre frequencies and the
     group delay mismatches tau = (k_p' - k')L of signal and idler against the
-    pump; the factor 0.193 matches the Gaussian to the width of sinc**2.
+    pump; the factor 0.193 matches the Gaussian to the width of sinc(x)
+    = sin(x)/x, the amplitude.
     `chirp` adds a spectral phase chirp (ws + wi)**2/2 of the pump.
 
     Parameters

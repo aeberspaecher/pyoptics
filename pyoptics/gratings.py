@@ -141,7 +141,10 @@ def rayleigh_wavelengths(period, angle_in=0.0, n_in=1.0, n_out=1.0, max_order=5)
     -------
     dict
         {m: wavelength} for the orders up to max_order with a positive
-        wavelength.
+        wavelength. For n_in sin(theta_i) > n_out (beyond total internal
+        reflection of the zero order) a negative order grazes at two
+        wavelengths and propagates between them; its value is then the
+        array of both, ascending.
     """
 
     a = n_in*np.sin(angle_in)
@@ -149,10 +152,10 @@ def rayleigh_wavelengths(period, angle_in=0.0, n_in=1.0, n_out=1.0, max_order=5)
     for m in range(-max_order, max_order + 1):
         if m == 0:
             continue
-        for sgn in (1, -1):
-            lam = (sgn*n_out - a)*period/m
-            if lam > 0:
-                out[m] = lam
+        lam = np.sort([(sgn*n_out - a)*period/m for sgn in (1, -1)])
+        lam = lam[lam > 0]
+        if len(lam):
+            out[m] = lam[0] if len(lam) == 1 else lam
     return out
 
 

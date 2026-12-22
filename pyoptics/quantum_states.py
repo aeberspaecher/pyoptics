@@ -264,7 +264,7 @@ def _fock_wavefunctions(N, x):
 def quadrature_distribution(state, x, theta=0.0):
     """Probability density of the quadrature X_theta, what a balanced
     homodyne detector at the local oscillator phase theta records:
-    ``<x|U(theta)+ rho U(theta)|x>`` with U(theta) = exp(-i theta a+ a).
+    ``<x|U(theta) rho U(theta)+|x>`` with U(theta) = exp(-i theta a+ a).
 
     Parameters
     ----------
@@ -282,7 +282,7 @@ def quadrature_distribution(state, x, theta=0.0):
     N = rho.shape[0]
     n = np.arange(N)
     ph = np.exp(-1j*theta*n)
-    rho = (ph.conj()[:, None]*rho)*ph[None, :]     # e^{i theta n} rho e^{-i theta n}: X_theta -> x
+    rho = (ph[:, None]*rho)*ph.conj()[None, :]     # U rho U+, since U+ x U = X_theta
     psi = _fock_wavefunctions(N, x)
     return np.real(np.einsum("mx,mn,nx->x", psi, rho, psi))
 

@@ -49,7 +49,7 @@ Two replicas of the pulse, delayed by tau, are upconverted with two
 different quasi-monochromatic slices of a strongly chirped copy, so that
 they are sheared in frequency by Omega. Their interference spectrum
 S(w) = abs(E(w))**2 + abs(E(w - Omega))**2 + 2 abs(E(w) E(w - Omega))
-cos(phi(w) - phi(w - Omega) + w tau) (`spider_interferogram()`) contains
+cos(phi(w) - phi(w - Omega) - w tau) (`spider_interferogram()`) contains
 the phase difference, which the Fourier filter method of Takeda extracts;
 concatenating the differences gives phi(w) (`spider_reconstruct()`).
 

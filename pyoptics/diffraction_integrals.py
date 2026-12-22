@@ -229,8 +229,9 @@ def fresnel_validity_distance(a, wavelength, max_phase_error=np.pi/2):
     """Distance beyond which the Fresnel approximation is good everywhere
     across an aperture of half width a, for observation points within it:
     the first neglected term of the distance, k (2a)**4/(8 z**3), stays
-    below max_phase_error (with pi/2 this is z**3 = pi (2a)**4/(8 lambda),
-    the sufficient condition of Goodman without its margin; in practice
+    below max_phase_error (with pi/2 this is z**3 = (2a)**4/(2 lambda);
+    Goodman's sufficient condition z**3 >> pi (2a)**4/(4 lambda) asks for much
+    less than 1 rad; in practice
     Fresnel holds much closer, see Southwell 1981).
 
     Parameters

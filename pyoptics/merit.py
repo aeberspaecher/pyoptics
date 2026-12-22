@@ -1359,12 +1359,15 @@ def _linear_model(system, tolerances, performance, compensators, step, jac="2-po
            float(step), jac)
     state = system._state_key()
     hit = cache.get(key)
-    if hit is not None and hit[0] == state:
+    # the entry holds the objects themselves: an id() is only unique as long
+    # as its object lives, and a copied system must not use the old ids
+    objects = (tolerances, performance, *compensators)
+    if hit is not None and hit[0] == state and all(a is b for a, b in zip(hit[2], objects)):
         return hit[1]
     ta = ToleranceAnalysis(system, tolerances, performance, compensators, jac=jac)
     lm = ta.linear_model(step)
     sigma = np.array([t.sigma for t in ta.tolerances])
-    cache[key] = (state, (lm, sigma, len(ta.blocks)))
+    cache[key] = (state, (lm, sigma, len(ta.blocks)), objects)
 
     return lm, sigma, len(ta.blocks)
 
