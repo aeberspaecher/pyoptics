@@ -302,7 +302,8 @@ def microscope_system(M_objective, NA, M_eyepiece=10.0, field_number=22.0, tube_
     M_objective, NA : numbers
     M_eyepiece : number, optional
     field_number : number, optional
-    tube_lens : number, optional
+    tube_lens : number or str, optional
+        Focal length (mm) or a maker from TUBE_LENSES.
     tube_gap : number, optional
         Distance from the back focal plane of the objective to the tube
         lens.
@@ -316,6 +317,8 @@ def microscope_system(M_objective, NA, M_eyepiece=10.0, field_number=22.0, tube_
 
     from . import stops as st
 
+    if isinstance(tube_lens, str):
+        tube_lens = TUBE_LENSES[tube_lens]
     f_o = objective_focal_length(M_objective, tube_lens)
     f_e = NEAR_POINT/M_eyepiece
     z_o = f_o

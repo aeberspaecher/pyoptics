@@ -5,6 +5,15 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Physical optional parameters that no test had set, checked against
+  independent calculations (`test/test_optional_parameters.py`). Fixed:
+  `detectors.sensitivity` and `optimum_apd_gain` (and their wrappers in
+  `fibrecomm`), whose shot noise term was too large by the APD gain M: the
+  optimum gain at 10 Gb/s is 21, not 6, and the sensitivity 4 dB better;
+  the ultraviolet absorption in `fibres.attenuation_components`, 100 times
+  too small (0.19 dB/km instead of 0.18 at 1550 nm, 0.34 instead of 0.31 at
+  1310 nm); both change notebook 726 (fibre link).
+  `microscope_optics.microscope_system` takes the maker of the tube lens.
 * Fixes from a review of physics and numerics, each with a test:
   `displacement.heydemann_fit` for offsets larger than the amplitude (the
   quadrature error had the wrong sign), `quantum_states.quadrature_distribution`

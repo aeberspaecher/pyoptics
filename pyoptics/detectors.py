@@ -560,16 +560,19 @@ def q_from_ber(ber_value):
 def sensitivity(Q, bandwidth, responsivity=1.0, gain=1.0, k_A=0.7, load_ohm=50.0,
                 noise_figure_db=3.0, temperature=300.0):
     """Average received power (W) for the Q factor Q with on-off keying
-    (ideal extinction, no dark current), (Q/R)(q F M B Q + sigma_T/M),
-    Agrawal's eq. 4.5.10, for the noise bandwidth B (Hz)."""
+    (ideal extinction, no dark current), (Q/R)(q F B Q + sigma_T/M),
+    Agrawal's eq. 4.5.10, for the noise bandwidth B (Hz). It is the power at
+    which `noise_currents()` gives the Q factor Q: the ones carry 2 P, their
+    shot noise is 2 q M**2 F R (2 P) B."""
     F = 1.0 if np.all(np.asarray(gain) == 1) else excess_noise(gain, k_A)
     s_T = thermal_noise(bandwidth, load_ohm, temperature, noise_figure_db)
-    return np.asarray(Q)/responsivity*(Q_E*F*np.asarray(gain)*bandwidth*Q + s_T/gain)
+    return np.asarray(Q)/responsivity*(Q_E*F*bandwidth*Q + s_T/np.asarray(gain))
 
 
 def optimum_apd_gain(Q, bandwidth, responsivity=1.0, k_A=0.7, **kwargs):
     """APD gain with the lowest `sensitivity()` (numerical minimum over M in
-    [1, 1000]); returns (M_opt, P_rec in W)."""
+    [1, 1000]); returns (M_opt, P_rec in W). Analytically
+    M_opt**2 = (sigma_T/(q B Q) + k_A - 1)/k_A."""
     M = np.logspace(0, 3, 3001)
     P = sensitivity(Q, bandwidth, responsivity, M, k_A, **kwargs)
     i = np.argmin(P)

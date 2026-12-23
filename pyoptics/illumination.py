@@ -725,7 +725,9 @@ def diffuse(directions, spread, n=1.0, kind="gaussian", rng=None):
         deviation per axis (kind "gaussian") or the radius of a disk (kind
         "disk", a top hat diffuser).
     n : number, optional
-        Refractive index of the medium.
+        Refractive index of the medium. It has no effect, since the spread is
+        given in direction sines of the medium itself; for a spread in
+        optical direction cosines pass spread/n.
     kind : {"gaussian", "disk"}, optional
         Scattering distribution.
     rng : None, int or numpy.random.Generator, optional

@@ -139,7 +139,9 @@ def spectrum(t, A, shift=True):
         Angular frequency offsets from the carrier.
     S : complex array
         Spectrum; abs(S)**2 is the energy spectral density (energy per
-        unit angular frequency is abs(S)**2/(2 pi)).
+        unit angular frequency is abs(S)**2/(2 pi)). Its phase refers to
+        the first sample, t[0]; multiply by exp(1j*Omega*t[0]) for the
+        integral with the phase origin at t = 0.
     """
 
     t = np.asarray(t, dtype=float)

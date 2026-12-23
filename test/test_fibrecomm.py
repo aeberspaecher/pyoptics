@@ -53,7 +53,7 @@ def test_sensitivity_and_apd():
     P_pin = fc.sensitivity(6, 7.5)
     M, P_apd = fc.optimum_apd_gain(6, 7.5)
     assert -21 < fc.dbm(P_pin) < -17
-    assert 2 < M < 20 and P_apd < P_pin
+    assert 15 < M < 25 and P_apd < P_pin/5
     # thermal limited PIN: Q sigma_T/R
     s_shot, s_T = fc.receiver_noise(P_pin, 7.5)
     assert s_shot < 0.2*s_T
