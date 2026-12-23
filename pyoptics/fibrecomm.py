@@ -198,11 +198,12 @@ def gaussian_pulse(t, T0, C=0.0, p0=1.0):
 def gaussian_width(z, T0, beta2, C=0.0, beta3=0.0):
     """Half width T1 (1/e of the power, ps) of a chirped Gaussian pulse after
     z km: T0 sqrt((1 + C beta2 z/T0**2)**2 + (beta2 z/T0**2)**2) (for beta3 =
-    0; with beta3 the rms based width of Agrawal's eq. 2.4.17 times
-    sqrt(2))."""
+    0). With beta3 the term (1 + C**2)**2 (beta3 z/T0**3)**2/4 is added
+    under the root and T1 is sqrt(2) times the rms width, since the pulse is
+    no longer Gaussian (Agrawal's eq. 2.4.17 with sigma_0 = T0/sqrt(2))."""
     z = np.asarray(z, dtype=float)
     a = (1 + C*beta2*z/T0**2)**2 + (beta2*z/T0**2)**2
-    b = (1 + C**2)**2/2*(beta3*z/(4*T0**3))**2
+    b = (1 + C**2)**2/4*(beta3*z/T0**3)**2
     return T0*np.sqrt(a + b)
 
 

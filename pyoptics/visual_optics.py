@@ -184,7 +184,33 @@ def focus_vergence(eye):
 def eye_for_vergence(vergence, **kwargs):
     """The Navarro eye (`navarro_eye()`) accommodated such that it
     focuses the vergence (dioptres) on the retina; the object is placed at
-    that distance. Returns the system and A."""
+    that distance (at infinity for a vergence <= 0).
+
+    An eye can only accommodate to vergences above that of its relaxed
+    state: a hyperopic eye accommodates for distant objects as well, a
+    myopic eye sees everything beyond its far point blurred. For such a
+    vergence the relaxed eye (A = 0) is returned, the best it can do;
+    `focus_vergence()` tells what it focuses.
+
+    Parameters
+    ----------
+    vergence : number
+        Vergence of the object in dioptres (0: infinity).
+    **kwargs
+        For `navarro_eye()`.
+
+    Returns
+    -------
+    eye : System
+    A : float
+        Accommodation parameter.
+
+    Raises
+    ------
+    ValueError
+        If the object is too near for the largest accommodation of the
+        model, A = 15.
+    """
 
     from scipy.optimize import brentq
 
@@ -193,7 +219,13 @@ def eye_for_vergence(vergence, **kwargs):
     def err(A):
         return focus_vergence(navarro_eye(accommodation=A, **kw)) - vergence
 
-    A = brentq(err, 0.0, 15.0) if vergence > 0 else 0.0
+    if err(0.0) >= 0:
+        A = 0.0
+    elif err(15.0) < 0:
+        raise ValueError("The eye cannot focus {:.4g} D: at A = 15 it focuses {:.4g} D.".format(
+            vergence, err(15.0) + vergence))
+    else:
+        A = brentq(err, 0.0, 15.0)
     d = 1000/vergence if vergence > 0 else np.inf
     return navarro_eye(accommodation=A, object_distance=d, **kw), A
 

@@ -663,8 +663,8 @@ def mode_locked_field(t, n_modes, fsr, phases="locked", amplitudes=None, rng=Non
 
 def time_bandwidth_product(shape="gaussian"):
     """FWHM duration times FWHM bandwidth of a transform limited pulse:
-    0.441 (Gaussian), 0.315 (sech²), 0.142 (Lorentzian... single sided
-    exponential: 0.110)."""
+    0.441 (Gaussian), 0.315 (sech²), 0.110 (single sided exponential decay
+    of the power), 0.142 (Lorentzian field, 1/(1 + t²))."""
     return {"gaussian": 2*np.log(2)/np.pi, "sech2": 0.3148, "exponential": 0.1103,
             "lorentzian": 0.1420}[shape]
 

@@ -5,6 +5,23 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Fixes from a review of physics and numerics, each with a test:
+  `displacement.heydemann_fit` for offsets larger than the amplitude (the
+  quadrature error had the wrong sign), `quantum_states.quadrature_distribution`
+  and `homodyne_samples` (the sign of the homodyne phase),
+  `fibrecomm.gaussian_width` with beta3 (the term was 8 times too small),
+  `multiphoton.output_probability` for distinguishable photons that share an
+  input mode (the probabilities did not sum to 1), `halos.trace_crystals`
+  (crystals are hit in proportion to their projected area; notebook 907, ice
+  crystal halos), `visual_optics.eye_for_vergence` for ametropic eyes and
+  `slab_waveguides.effective_index_method` (nan below the substrate index).
+  Smaller ones: `detectors.poisson_pmf` and `thermal_pmf` at mean 0, both
+  grazing wavelengths of an order in `gratings.rayleigh_wavelengths`, the
+  cache key of the tolerance operands in `merit`, and docstrings.
+* `test/test_invariants.py`: sums of probabilities, moments against operator
+  expectation values, closed formulas against propagation, fits and mode
+  bounds, at inconvenient parameters. `scripts/untested_parameters.py` lists
+  the optional parameters that no test sets.
 * Notebook 513 (measuring asphere decentre): the one centring error of a
   lens with a spherical and an aspheric surface, why the centre of
   curvature test cannot see it, and a transmission test on a rotating

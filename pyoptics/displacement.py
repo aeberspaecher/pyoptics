@@ -204,7 +204,9 @@ def heydemann_fit(I, Q):
 
     The conic A I^2 + B Q^2 + C I Q + D I + E Q = 1 is fitted by linear
     least squares, and its coefficients are turned into the offsets, the
-    gain ratio and the quadrature error of `quadrature_signals()`.
+    gain ratio and the quadrature error of `quadrature_signals()`. The
+    samples are centred and scaled for the fit, so the offsets may be of
+    any size (raw photodiode signals never change sign).
 
     Parameters
     ----------
@@ -219,13 +221,18 @@ def heydemann_fit(I, Q):
 
     I = np.ravel(np.asarray(I, float))
     Q = np.ravel(np.asarray(Q, float))
+    # the mean lies inside the ellipse; with the origin outside it the
+    # conic normalized to 1 has A, B < 0, with the origin on it none exists
+    I_m, Q_m = np.mean(I), np.mean(Q)
+    scale = np.sqrt(np.var(I) + np.var(Q))
+    I, Q = (I - I_m)/scale, (Q - Q_m)/scale
     M = np.column_stack([I**2, Q**2, I*Q, I, Q])
     A, B, C, D, E = np.linalg.lstsq(M, np.ones_like(I), rcond=None)[0]
     alpha = np.arcsin(-C/(2*np.sqrt(A*B)))
     r = np.sqrt(A/B)
     p = (2*B*D - E*C)/(C**2 - 4*A*B)
     q = (2*A*E - D*C)/(C**2 - 4*A*B)
-    return {"offsets": (p, q), "gain": r, "quadrature_error": alpha}
+    return {"offsets": (I_m + scale*p, Q_m + scale*q), "gain": r, "quadrature_error": alpha}
 
 
 def heydemann_correct(I, Q, params):

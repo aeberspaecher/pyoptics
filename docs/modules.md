@@ -1389,7 +1389,8 @@ been around; the tier says what to build on.
   (`parhelion_azimuth()`, `circumzenithal_elevation()`), and a Monte Carlo
   ray trace with Fresnel reflection through hexagonal prisms in random,
   plate or column orientation (`HexPrism`, `crystal_rotations()`,
-  `trace_crystals()`, `sky_coordinates()`); checked against the 22 and 46
+  `trace_crystals()`, `sky_coordinates()`, crystals hit in proportion to
+  their projected area); checked against the 22 and 46
   degree halos, the sundog and the arc formulas (notebook 907, ice crystal
   halos)
 - `photothermal`: new, tested: photothermal common-path interferometry
