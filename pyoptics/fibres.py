@@ -110,7 +110,8 @@ attenuation() is the usual model of a silica fibre in dB/km: Rayleigh
 scattering A/lambda**4, the infrared absorption tail
 7.81E11 exp(-48.48/lambda) of the Si-O vibrations (Pinnow et al.), the
 ultraviolet Urbach tail of GeO2-doped silica
-154.2 x/(46.6 x + 60) 1E-4 exp(4.63/lambda) (Keiser), and OH overtone
+154.2 x/(46.6 x + 60) 1E-2 exp(4.63/lambda) (Keiser; x is the mole
+fraction of GeO2, lambda in µm), and OH overtone
 peaks at 1383, 1240 and 950 nm (Gaussian bands of adjustable height; 0 for
 "zero water peak" fibres).
 
@@ -939,7 +940,7 @@ def attenuation_components(wavelength, rayleigh=0.90, x_ge=0.036, oh_peak=0.0):
 
     wl = np.asarray(wavelength, dtype=float)
     out = {"rayleigh": rayleigh/wl**4,
-           "uv": 154.2*x_ge/(46.6*x_ge + 60)*1E-4*np.exp(4.63/wl),
+           "uv": 154.2*x_ge/(46.6*x_ge + 60)*1E-2*np.exp(4.63/wl),
            "ir": 7.81E11*np.exp(-48.48/wl),
            "oh": sum(oh_peak*h*np.exp(-0.5*((wl - c)/w)**2) for c, w, h in _OH_BANDS)}
     out["total"] = out["rayleigh"] + out["uv"] + out["ir"] + out["oh"]

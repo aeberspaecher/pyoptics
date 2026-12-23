@@ -58,7 +58,7 @@ with the optimal threshold, BER = erfc(Q/sqrt(2))/2 (ber()); Q = 6 is
 1E-9, Q = 7 about 1E-12. sensitivity() is the average received power
 needed for a given Q, ::
 
-    P_rec = (Q/R) (q F(M) M Delta f Q + sigma_T/M),
+    P_rec = (Q/R) (q F(M) Delta f Q + sigma_T/M),
 
 for an ideal extinction ratio (Agrawal, eq. 4.5.10), and optimum_apd_gain()
 the gain that minimizes it.
