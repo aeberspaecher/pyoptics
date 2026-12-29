@@ -164,6 +164,7 @@ Lithography
    pyoptics.litho.topography
    pyoptics.litho.mask_making
    pyoptics.litho.multipatterning
+   pyoptics.litho.proximity
    pyoptics.litho.euv
    pyoptics.litho.jones_pupil
    pyoptics.litho.source_opt
