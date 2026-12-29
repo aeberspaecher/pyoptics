@@ -310,7 +310,7 @@ def proximity_field(mask, x, gap, wavelength, y=None, direction=(0.0, 0.0), n_ga
     -------
     ndarray
         The field without the carrier exp(i k s.x), same shape as the mask;
-        a clear mask gives |E| = 1.
+        a clear mask gives a field of modulus 1.
     """
     mask = np.asarray(mask, dtype=complex)
     FX, FY = _grid_frequencies(mask, x, y)
