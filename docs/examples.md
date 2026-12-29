@@ -554,7 +554,7 @@ notebooks/742_quantum_key_distribution
 
 ## 8xx Lithography
 
-Projection lithography from the mask to the resist: imaging and resist models, rigorous masks, the projection lens and the illuminator, source and mask optimization, stochastics, and EUV.
+Projection lithography from the mask to the resist: imaging and resist models, rigorous masks, the projection lens and the illuminator, source and mask optimization, stochastics, and EUV; and printing without a lens in a mask aligner.
 
 ### Imaging and resist (800–808)
 
@@ -613,6 +613,13 @@ Multilayer mirrors, reflective masks, anamorphic pupils and EUV stochastics.
 - {doc}`842 EUV stochastics and flare <notebooks/842_euv_stochastics_flare>`
 - {doc}`843 Six-mirror EUV projector <notebooks/843_six_mirror_euv_projector>`
 
+### Proximity printing (850–851)
+
+Lensless printing in a mask aligner: Fresnel diffraction over the gap, illumination angles and filter plates, Talbot and displacement Talbot lithography, and masks corrected for the gap, up to phase-only holograms.
+
+- {doc}`850 Proximity and Talbot lithography <notebooks/850_proximity_talbot_lithography>`
+- {doc}`851 Mask correction for proximity printing <notebooks/851_proximity_mask_correction>`
+
 ```{toctree}
 :hidden:
 :caption: 8xx Lithography
@@ -649,6 +656,8 @@ notebooks/840_euv_multilayers_reflective_masks
 notebooks/841_euv_projector_pupil
 notebooks/842_euv_stochastics_flare
 notebooks/843_six_mirror_euv_projector
+notebooks/850_proximity_talbot_lithography
+notebooks/851_proximity_mask_correction
 ```
 
 ## 9xx Instruments

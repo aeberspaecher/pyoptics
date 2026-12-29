@@ -5,6 +5,22 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `litho.proximity` and two notebooks on printing without a
+  lens. Notebook 850 (proximity and Talbot lithography): the mask's field
+  propagated over the gap of a mask aligner (exact angular spectrum, thin
+  mask, incoherent sum over a `Source` of filter plate shapes), the
+  square-root law of the smallest printable width (k of 2.2 to 2.6 for
+  collimated light, about 1.2 at the best source angle of about
+  0.4 sqrt(lambda/g)), filter plates for a 10 um square at 100 um, Talbot
+  carpets with the exact Talbot length, and displacement Talbot lithography
+  (`displacement_talbot_image`: gap independent dose, p/2 lines, square
+  arrays at p/sqrt(2), the collimation it needs). Notebook 851 (mask
+  correction for proximity printing): serifs and bias, pixel masks from
+  `optimize_mask` for one gap or a range of gaps (binary with a minimum
+  feature size, alternating 0/pi, phase-only), alternating phase shifters
+  against the Talbot contrast reversal of dense lines, and a phase-only
+  Fresnel hologram mask (`fresnel_hologram`) that prints 4 um lines at a
+  200 um gap.
 * Physical optional parameters that no test had set, checked against
   independent calculations (`test/test_optional_parameters.py`). Fixed:
   `detectors.sensitivity` and `optimum_apd_gain` (and their wrappers in

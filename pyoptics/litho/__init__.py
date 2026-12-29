@@ -130,7 +130,13 @@ exchangeable:
   with overlay, self-aligned double and quadruple patterning (spacers on
   mandrels) on 1D line patterns: CDs, spaces and the pitch walk from CD,
   film thickness and overlay errors,
-- `plot`: source, mask, pupil fill, images, Bossung plots, process windows.
+- `plot`: source, mask, pupil fill, images, Bossung plots, process windows,
+- `proximity`: lensless proximity and contact printing in a mask aligner
+  (the mask's field propagated over the gap, angular spectra of filter
+  plates, `Source`), Talbot and displacement Talbot lithography, mask
+  correction for a gap or a range of gaps (binary, alternating, phase-only)
+  and Fresnel hologram masks; it works at 1x with its own grid, not with
+  `LithoSimulation`.
 
 All lengths are image-side (wafer scale) values; mask dimensions are given
 at wafer scale as well (1x), the reduction ratio of the projector is only
@@ -187,3 +193,4 @@ from .multilevel import (LevelLayout, LevelStack, ThinLevelMask, FilmLevelMask, 
 from .quasi_rigorous import QuasiRigorousMask
 from . import mask_making
 from .mask_making import EBeamWriter, MaskCDErrorMap
+from . import proximity
