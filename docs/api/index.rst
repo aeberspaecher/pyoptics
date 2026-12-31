@@ -242,6 +242,17 @@ Measurement and phase retrieval
    pyoptics.lidar
    pyoptics.structured_light
 
+Metrology of glass, lenses and systems
+--------------------------------------
+
+.. autosummary::
+   :toctree: generated
+
+   pyoptics.glass_testing
+   pyoptics.centring
+   pyoptics.mtf_bench
+   pyoptics.uncertainty
+
 Surface and thin-film metrology
 -------------------------------
 
@@ -249,6 +260,11 @@ Surface and thin-film metrology
    :toctree: generated
 
    pyoptics.csi
+   pyoptics.lci
+   pyoptics.chromatic_confocal
+   pyoptics.absolute_testing
+   pyoptics.profilometry
+   pyoptics.surface_defects
    pyoptics.photothermal
    pyoptics.ellipsometry
    pyoptics.spectrophotometry

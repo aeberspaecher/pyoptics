@@ -90,3 +90,72 @@ def test_film_bottom_appears_below_the_top():
     env = csi.envelope(I)
     lower = z < -2.0
     assert z[lower][np.argmax(env[lower])] == pytest.approx(-3.0*1.46, abs=0.25)
+
+
+def test_scan_positions():
+    z = np.linspace(-2.0, 2.0, 101)
+    assert np.allclose(csi.scan_positions(z), z)
+    za = csi.scan_positions(z, gain=0.01, bow=0.03)
+    assert za[0] == pytest.approx(z[0]) and za[-1] == pytest.approx(z[-1] + 0.04)
+    assert za[50] - z[50] == pytest.approx(0.03 + 0.02)
+    zv = csi.scan_positions(z, vibration=[(0.005, 25.0, 0.0)], frame_rate=100.0)
+    assert zv[1] - z[1] == pytest.approx(0.005)          # a quarter period after the first frame
+
+
+def test_scan_errors_and_monitored_scan():
+    h = np.linspace(-1.0, 1.0, 21)
+    z_act = csi.scan_positions(Z, gain=0.01)
+    I = csi.correlogram(z_act, K, S, h, reflectance=-0.2)
+    band = (2*K.min()*0.9, 2*K.max()*1.05)
+    _, hp_nominal, _ = csi.fda(Z, I, band, phase_gap=np.pi)
+    _, hp_measured, _ = csi.fda(z_act, I, band, phase_gap=np.pi)
+    # a scan 1 % too long makes heights 1 % too small (relative to the scan start)
+    assert hp_nominal - Z[0] == pytest.approx((h - Z[0])/1.01, abs=2e-4)
+    assert hp_measured == pytest.approx(h, abs=2e-4)
+
+
+def test_groove_depth():
+    x = np.linspace(-40.0, 40.0, 801)
+    profile = np.where(np.abs(x) < 10, -0.7, 0.0) + 0.003*x + 0.2
+    assert csi.groove_depth(x, profile, 0.0, 20.0) == pytest.approx(0.7)
+    assert csi.groove_depth(x, np.stack([profile, -profile]), 0.0, 20.0) == pytest.approx([0.7, -0.7])
+
+
+def test_tilt_return():
+    assert csi.tilt_return(0.3, 0.0) == pytest.approx(1.0)
+    assert csi.tilt_return(0.3, np.arcsin(0.3)*1.02) == 0.0
+    # half the light where the incident and returned cones overlap by half
+    t = np.radians(np.linspace(0, 20, 401))
+    f = csi.tilt_return(0.3, t)
+    assert np.all(np.diff(f) <= 1e-12)
+    assert t[np.argmin(abs(f - 0.5))] == pytest.approx(0.404*0.3, rel=0.05)
+
+
+def test_pixel_fringe_contrast():
+    K0 = 2*2*np.pi/0.57
+    assert csi.pixel_fringe_contrast(0.0, 1.0, K0) == 1.0
+    assert csi.pixel_fringe_contrast(np.arctan(2*np.pi/K0/1.0), 1.0, K0) == pytest.approx(0.0, abs=1e-12)
+    # against a direct average of the fringes within the pixel
+    slope, p = 0.2, 0.8
+    hh = np.linspace(-0.5, 0.5, 20001)*p*np.tan(slope)
+    assert csi.pixel_fringe_contrast(slope, p, K0) == pytest.approx(np.mean(np.cos(K0*hh)), abs=1e-4)
+
+
+def test_stitch_recovers_piston_and_tilt():
+    rng = np.random.default_rng(2)
+    rows, cols = np.mgrid[0:40, 0:150]
+    surface = np.sin(cols/7.0) + 0.3*np.cos(rows/5.0 + cols/11.0)
+    tiles, offsets = [], []
+    for c in range(0, 120, 30):
+        r, q = np.mgrid[0:40, 0:50]
+        tiles.append(surface[:, c:c + 50] + rng.normal() + 0.01*rng.normal()*r + 0.01*rng.normal()*q)
+        offsets.append((0, c))
+    tiles[2][5:9, 10:14] = np.nan
+    mosaic, coeffs = csi.stitch(tiles, offsets)
+    assert coeffs.shape == (4, 3) and np.all(coeffs[0] == 0)
+    d = (mosaic - surface[:, :mosaic.shape[1]])
+    A = np.stack([np.ones(d.size), rows[:, :mosaic.shape[1]].ravel(), cols[:, :mosaic.shape[1]].ravel()], axis=1)
+    resid = d.ravel() - A @ np.linalg.lstsq(A, d.ravel(), rcond=None)[0]
+    assert np.max(np.abs(resid)) < 1e-9
+    mosaic_p, coeffs_p = csi.stitch(tiles, offsets, terms="piston")
+    assert coeffs_p.shape == (4, 1)
