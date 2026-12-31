@@ -1002,6 +1002,15 @@ been around; the tier says what to build on.
   the linear model (exact quadratic merit), compensator choice, inverse
   sensitivity and tolerance allocation from a budget (notebooks 413,
   Monte Carlo tolerancing, and 824, lens tolerances and wafer yield)
+- `manipulators`: new, tested: small rigid body motions of lens elements
+  from actuator strokes (`StrutMechanism`: tripod, lateral stage, hexapod,
+  bipods), parasitic motion of leaf spring guides, Fringe Zernikes per
+  element motion over the field, Alvarez and rotating astigmatic plates,
+  elastic deformation of an element with tetrahedral finite elements
+  (scikit-fem, checked against plate theory for the saddle and the sag
+  under its own weight) put into the ray trace, a greedy choice of
+  manipulators by cost, and schematic CAD mounts
+  (notebook 419, lens manipulators)
 - `thermal`: new, tested: lenses at another temperature and pressure: the
   SCHOTT dn/dT model of the glass catalogues with the conversions between
   catalogue air, system air and vacuum (the index at the catalogue's

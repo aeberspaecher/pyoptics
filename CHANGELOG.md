@@ -5,6 +5,13 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `manipulators` and notebook 419 (lens manipulators): the
+  kinematics of tripods, lateral stages, hexapods and bipods, the parasitic
+  motion of leaf spring guides, Zernikes per element motion over the field,
+  elements bent by rim forces or sagging on three points (finite elements
+  with the new optional dependency scikit-fem, `pip install pyoptics[fem]`),
+  schematic CAD mounts, and the choice of manipulators for a KrF lens by the
+  number of actuators. New sketch `manipulator_layout()`.
 * Metrology for optics production, seven new modules with a notebook each:
   `glass_testing` and notebook 550 (testing glass blanks: refractometers,
   the dispersion of a melt, stress birefringence); `absolute_testing` and
