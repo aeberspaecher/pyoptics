@@ -6,7 +6,8 @@ tolerance. The ingredients:
 
 - **Tolerances** (`Radius`, `Power`, `Thickness`, `AxialShift`, `Index`,
   `Abbe`, `Decenter`, `ImagePlane`; `Tilt` of an element as a rigid body
-  about a pivot, `Wedge` of a surface, `Irregularity` in fringes of a
+  about a pivot, `Wedge` of a surface, `InnerCentration` of an asphere
+  against the other surface of its element, `Irregularity` in fringes of a
   Fringe Zernike shape, `Inhomogeneity` of the index of a blank): one
   scalar error each, with a limit and a statistical distribution
   (`"normal"`: Gaussian with sigma = limit/2, cut at the limit;
@@ -529,6 +530,40 @@ class Wedge(Tolerance):
         s.tilt = tuple(t)
 
 
+class InnerCentration(Tolerance):
+    """Lateral shift of one surface of an element against the other one, the
+    inner centration of an asphere (Zemax TSDX/TSDY).
+
+    A sphere of radius R shifted by d is, to first order, the same sphere
+    tilted by d/R about its vertex: its `Wedge` covers the shift. An asphere
+    has an axis of its own, whose tilt and shift against the other surface
+    are two separate errors.
+
+    Parameters
+    ----------
+    surface : int
+    limit : number
+    axis : {"x", "y"}, optional
+    **kwargs
+        See `Tolerance`.
+    """
+
+    group = "inner centration"
+
+    def __init__(self, surface, limit, axis="y", **kwargs):
+        if axis not in ("x", "y"):
+            raise ValueError("axis must be 'x' or 'y'")
+        self.surface, self.axis = surface, axis
+        self.name = "c{}{}".format(axis, surface + 1)
+        super().__init__(limit, **kwargs)
+
+    def apply(self, system, value):
+        s = system.surfaces[self.surface]
+        d = list(s.decenter)
+        d[0 if self.axis == "x" else 1] += value
+        s.decenter = tuple(d)
+
+
 _PV_CACHE = {}
 
 
@@ -704,7 +739,8 @@ class Inhomogeneity(Tolerance):
 def element_tolerances(system, elements=None, fringes=None, radius=None, thickness=None,
                        index=None, abbe=None, decenter=None, air=None, shift=None, tilt=None,
                        wedge=None, irregularity=None, irregularity_terms=(5, 6, 9),
-                       inhomogeneity=None, inhomogeneity_terms=(2, 3, 4), distribution="normal"):
+                       inhomogeneity=None, inhomogeneity_terms=(2, 3, 4), distribution="normal",
+                       inner_centration=None):
     """The usual tolerances of a list of elements.
 
     Parameters
@@ -746,6 +782,10 @@ def element_tolerances(system, elements=None, fringes=None, radius=None, thickne
         Shapes of the inhomogeneity (default linear gradients Z2, Z3 and
         radial Z4).
     distribution : str, optional
+    inner_centration : number, optional
+        Lateral shift along x and y of the asphere of each element against
+        its other surface (both aspheric: of the last surface). Elements
+        with spheres only are left out, their wedge covers the shift.
 
     Returns
     -------
@@ -789,6 +829,13 @@ def element_tolerances(system, elements=None, fringes=None, radius=None, thickne
     if wedge is not None:
         for _, b in elements:
             out += [Wedge(b, wedge, axis, **kw) for axis in ("x", "y")]
+    if inner_centration is not None:
+        for a, b in elements:
+            asph = [i for i in range(a, b + 1)
+                    if getattr(system.surfaces[i], "is_aspheric", False)]
+            if asph:
+                out += [InnerCentration(asph[-1], inner_centration, axis, **kw)
+                        for axis in ("x", "y")]
 
     def rim(i):
         s = system.surfaces[i]

@@ -985,8 +985,9 @@ been around; the tier says what to build on.
 - `tolerancing`: Monte Carlo tolerancing, tested: tolerances (power in
   fringes, radius, thickness and air space, axial position of an element,
   image plane, index, Abbe number, element decentre, element tilt about a
-  pivot, wedge, surface irregularity in fringes of a Zernike shape, index
-  inhomogeneity of the blank) with Gaussian, uniform
+  pivot, wedge, inner centration of an asphere, surface irregularity in
+  fringes of a Zernike shape, index inhomogeneity of the blank) with
+  Gaussian, uniform
   or end point distributions, applied before or after the compensators;
   performance vectors of the polychromatic RMS spot and the RMS wavefront per
   field (full pupil, valid for decentred lenses); compensators from
