@@ -5,6 +5,21 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `path_derivatives` and `tolerancing.ToleranceAnalysis(jac="paths")`:
+  the wavefront changes by all errors of a lens from one trace of the nominal
+  lens (Fermat's principle), over a hundred times faster than a differential
+  trace of 300 errors of a lithography lens.
+* `tolerancing.SurfaceFigure`: a Zernike term polished into a surface as a
+  compensator, for correction aspheres.
+* Notebook 418 (elements or aspheres): KrF lenses of 15 and 21 elements with
+  8 and 10 Q-bfs aspheres under the same rules, as designed, as built, with
+  manipulators and with correction aspheres (how many, where, how deep), and
+  NA 0.8 with and without a bi-asphere. The six lenses
+  are `raytrace.aspheric_krf_lens(elements, aspheres, NA, bi_aspheres)`.
+* Fixed: an asphere with a Zernike irregularity (`tolerancing.Irregularity`),
+  and a `ToleranceAnalysis` with such errors, could not be passed back from
+  another process. The ray aiming cache of a `raytrace.System` is no longer
+  pickled.
 * New module `manipulators` and notebook 419 (lens manipulators): the
   kinematics of tripods, lateral stages, hexapods and bipods, the parasitic
   motion of leaf spring guides, Zernikes per element motion over the field,
