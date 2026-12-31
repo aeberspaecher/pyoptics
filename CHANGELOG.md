@@ -5,6 +5,9 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Learning paths: metrology along the production of a lens, from the blank
+  to the finished lens. The metrology notebooks that share a method now link
+  to each other.
 * New module `chromatic_confocal` and notebook 553 (chromatic confocal
   sensors): a hyperchromatic N-SF66 probe with 1.3 mm range, the confocal
   axial response, distance from the peak wavelength with a calibration

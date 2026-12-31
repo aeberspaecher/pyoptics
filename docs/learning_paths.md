@@ -179,7 +179,7 @@ For readers who build laser heads, fibre couplings or beam shapers.
 ## Metrology, microscopy and computational imaging
 
 For readers who measure wavefronts or build imaging systems that rely on
-computation. Three shorter paths share this section.
+computation. Several shorter paths share this section.
 
 **Measuring wavefronts and surfaces**
 
@@ -197,6 +197,26 @@ computation. Three shorter paths share this section.
 | 10 | {doc}`531 Holographic microscopy <notebooks/531_holographic_microscopy>` | Holographic microscopy, combining notebooks 501 (phase unwrapping), 530 (digital holography) and 533 (TIE). |
 | 11 | {doc}`511 Schlieren and knife-edge <notebooks/511_schlieren_knife_edge>` | The knife-edge test. |
 | 12 | {doc}`505 OCT <notebooks/505_optical_coherence_tomography>` | Depth from coherence: OCT. |
+
+**Metrology along the production of a lens**, from the blank to the finished lens
+
+| Step | Notebook | Why |
+|---|---|---|
+| 1 | {doc}`552 Plane-parallel plates <notebooks/552_plane_parallel_plates>` | The blank and the plate: index homogeneity, and both faces of a plate from one scan. |
+| 2 | {doc}`414 Polishing errors <notebooks/414_polishing_errors>` | What polishing leaves on a surface: figure, ripple and turned-down edge. |
+| 3 | {doc}`506 Measuring polishing errors <notebooks/506_fizeau_polishing_errors>` | Flats and spheres in a Fizeau interferometer, and the spatial frequencies it passes. |
+| 4 | {doc}`502 Radius interferometer <notebooks/502_radius_interferometer>` | The radius of curvature. |
+| 5 | {doc}`503 CGH null testing of aspheres <notebooks/503_cgh_null_testing_aspheres>` | Aspheres against a computer-generated hologram. |
+| 6 | {doc}`512 Deflectometry <notebooks/512_deflectometry>` | Aspheres and freeforms from their slopes. |
+| 7 | {doc}`504 Coherence scanning interferometry <notebooks/504_coherence_scanning_interferometry>` | How a white light interferometer measures heights. |
+| 8 | {doc}`550 CSI in practice <notebooks/550_csi_in_practice>` | The same instrument in daily use: calibration, steep slopes and stitching. |
+| 9 | {doc}`514 Roughness metrology <notebooks/514_roughness_metrology>` | Roughness, and why instruments disagree about it. |
+| 10 | {doc}`553 Chromatic confocal sensors <notebooks/553_chromatic_confocal_sensors>` | Fast point sensors for distance and thickness. |
+| 11 | {doc}`523 Coating reflectance and transmittance <notebooks/523_coating_reflectance_transmittance>` | The coating: reflectance, transmittance and losses. |
+| 12 | {doc}`551 Lens thickness and air gaps <notebooks/551_lens_thickness_air_gaps>` | Centre thicknesses and air gaps, up to the assembled objective. |
+| 13 | {doc}`513 Measuring asphere decentre <notebooks/513_measuring_asphere_decentre>` | Centring of an asphere on its lens. |
+| 14 | {doc}`510 Shack-Hartmann vs phase diversity <notebooks/510_shack_hartmann_vs_phase_diversity>` | The wavefront of the finished lens. |
+| 15 | {doc}`413 Monte Carlo tolerancing <notebooks/413_monte_carlo_tolerancing>` | What the measured errors cost: tolerances and yield. |
 
 **Microscopy:** {doc}`300 Abbe image formation <notebooks/300_abbe_image_formation>`, {doc}`310 Phase contrast and DIC <notebooks/310_phase_contrast_dic>`, {doc}`312 Confocal microscopy <notebooks/312_confocal_microscopy>`, {doc}`605 Köhler and critical illumination <notebooks/605_koehler_critical_illumination>`, {doc}`314 Super-resolution microscopy <notebooks/314_super_resolution_microscopy>`, {doc}`315 Fourier ptychography <notebooks/315_fourier_ptychography>`.
 
