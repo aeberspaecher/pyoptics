@@ -17,7 +17,9 @@ here, with the module and the notebook (number and name) that shows it.
   areal PSDs and the ISO 16610 Gaussian filters (`psd_profile()`,
   `iso_filter()`); the PSD from angle resolved scatter and the RMS from TIS
   (`psd_from_bsdf()`, `rms_from_tis()`); all instruments combined into one
-  PSD and fitted (`combine_psds()`, `fit_k_correlation()`).
+  PSD and fitted (`combine_psds()`, `fit_k_correlation()`). New sketches
+  `sketch.roughness_instruments`, `bandlimited_roughness`,
+  `tip_dilation_geometry` and `profile_across_map`.
 * New module `litho.proximity` and two notebooks on printing without a
   lens. Notebook 850 (proximity and Talbot lithography): the mask's field
   propagated over the gap of a mask aligner (exact angular spectrum, thin
