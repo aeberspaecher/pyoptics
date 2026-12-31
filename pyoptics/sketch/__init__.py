@@ -394,6 +394,11 @@ Setup sketches for the other example notebooks:
   orders (notebook 522, diffraction-based overlay).
 - surface_scatter_geometry(): rough surface, one grating component and
   the shape of the BSDF (notebook 442, surface scatter and BSDF).
+- roughness_instruments(), bandlimited_roughness(),
+  tip_dilation_geometry(), profile_across_map(): four instruments that
+  measure roughness and the band each sees, one surface in two bands, the
+  image of a scanning probe as the dilation by its tip, and a profile
+  across an areal map (notebook 514, roughness metrology).
 - light_sheet_layout(): a light sheet with its detection objective, and
   one- against two-photon excitation of a focus (notebook 313, light-sheet
   and two-photon microscopy).
@@ -520,7 +525,7 @@ __all__ = ["lens", "stop", "plane", "prism", "mirror", "detector", "point_source
            "hybrid_lens_layout", "litho_stochastics_layout", "mask_making_layout", "mode_decomposition",
            "multimode_fibre", "led_behind_collimator", "young_broadband", "fox_li_unfolded",
            "aperture_selection", "thermal_lens_resonator", "unstable_resonator", "eyepiece_layout",
-           "binocular_layout", "text_scale", "image_placement", "energetic_telecentricity", "edge_library_mask", "carpet_cloak_map", "pancake_states", "twisted_beam", "tolerance_chain", "unrolled_solver", "stage_metrology", "dbo_target", "surface_scatter_geometry", "light_sheet_layout", "ice_crystal_paths", "oscillator_models", "aperture_diffraction", "grating_orders", "two_beam_setups", "four_f_system", "stops_and_pupils",
+           "binocular_layout", "text_scale", "image_placement", "energetic_telecentricity", "edge_library_mask", "carpet_cloak_map", "pancake_states", "twisted_beam", "tolerance_chain", "unrolled_solver", "stage_metrology", "dbo_target", "surface_scatter_geometry", "roughness_instruments", "bandlimited_roughness", "tip_dilation_geometry", "profile_across_map", "light_sheet_layout", "ice_crystal_paths", "oscillator_models", "aperture_diffraction", "grating_orders", "two_beam_setups", "four_f_system", "stops_and_pupils",
            "rib_waveguide", "mie_geometry", "achromat_doublet", "hbt_and_homodyne",
            "multiphoton_interference", "bb84_setup",
            "pulse_measurement_setups", "metalens_pillars",
@@ -910,6 +915,13 @@ from ._concepts import (
     surface_scatter_geometry,
     light_sheet_layout,
     ice_crystal_paths,
+)
+
+from ._roughness import (
+    roughness_instruments,
+    bandlimited_roughness,
+    tip_dilation_geometry,
+    profile_across_map,
 )
 
 from ._basics import (

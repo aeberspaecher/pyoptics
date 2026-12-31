@@ -20,6 +20,21 @@ here, with the module and the notebook (number and name) that shows it.
   BSDF), reverse engineering of 34 layer thicknesses (`fit_spectrum()`,
   why a second angle is needed, index against thickness), and turning
   point monitoring of a narrow band filter against a crystal monitor.
+* New module `roughness` and notebook 514 (roughness metrology): why a
+  white light interferometer, an AFM, a stylus and a scatterometer report
+  different RMS values for the same polished surface, each correct for its
+  band of spatial frequencies. The WLI's transfer function for small
+  heights (`csi_itf()`, the spectrum-averaged incoherent OTF, checked with
+  `csi.profile_scan()`), four objectives with pixels and noise
+  (`measure_map()`), PSDs corrected by the ITF and the noise floor, noise
+  removed from Sq by two maps; AFM and stylus as tip dilation
+  (`tip_dilation()`) on polished and ground surfaces; profile against
+  areal PSDs and the ISO 16610 Gaussian filters (`psd_profile()`,
+  `iso_filter()`); the PSD from angle resolved scatter and the RMS from TIS
+  (`psd_from_bsdf()`, `rms_from_tis()`); all instruments combined into one
+  PSD and fitted (`combine_psds()`, `fit_k_correlation()`). New sketches
+  `sketch.roughness_instruments`, `bandlimited_roughness`,
+  `tip_dilation_geometry` and `profile_across_map`.
 * New module `litho.proximity` and two notebooks on printing without a
   lens. Notebook 850 (proximity and Talbot lithography): the mask's field
   propagated over the gap of a mask aligner (exact angular spectrum, thin
