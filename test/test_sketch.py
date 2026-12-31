@@ -426,6 +426,7 @@ def test_prism_sketch_bends_blue_most():
     (sketch.volume_grating_layout, ("transmission", "reflection")),
     (sketch.hud_layout, ("layout", "double_image")),
     (sketch.manipulator_layout, ("freedoms", "centre", "leaf_spring", "bending", "plates", "alvarez")),
+    (sketch.lens_mount_layout, ("bipods", "blades", "elastomer", "seats")),
 ])
 def test_arvr_sketches(draw, kinds):
     for kind in kinds:

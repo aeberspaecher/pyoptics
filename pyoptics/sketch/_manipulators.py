@@ -37,7 +37,7 @@ def _outline(ax, P, ghost=False):
 
 def manipulator_layout(ax, kind="freedoms", title=None):
     """Sketch of a lens manipulator principle (notebook 419, lens
-    manipulators).
+    mounts and manipulators).
 
     Parameters
     ----------
@@ -129,3 +129,57 @@ def manipulator_layout(ax, kind="freedoms", title=None):
         _finish(ax, (-2.3, 2.3), (-2.6, 1.8), title)
     else:
         raise ValueError("unknown kind: {!r}".format(kind))
+
+
+def lens_mount_layout(ax, kind="bipods", title=None):
+    """Section through the rim of a lens in a low-stress mount: what is soft,
+    what is stiff (notebook 419, lens mounts and manipulators).
+
+    Parameters
+    ----------
+    ax : matplotlib Axes
+    kind : {"bipods", "blades", "elastomer", "seats"}, optional
+        The light goes down; the axis of the lens is on the left.
+    title : str, optional
+    """
+
+    mp = _patches()
+
+    def box(x, y, w, h, color, **kw):
+        ax.add_patch(mp.Rectangle((x, y), w, h, facecolor=color, edgecolor="0.35", lw=1.0, zorder=3, **kw))
+
+    x = np.linspace(-2.6, 0.0, 40)
+    top, bottom = 0.5 - 0.05*(x + 2.6)**2, -0.5 + 0.03*(x + 2.6)**2
+    ax.add_patch(mp.Polygon(np.vstack([np.column_stack([x, top]), np.column_stack([x, bottom])[::-1]]),
+                            facecolor=GLASS, edgecolor=EDGE, zorder=3))
+    ax.plot([-2.6, -2.6], [-1.9, 1.1], "-.", color="0.6", lw=0.8)
+    soft = "soft along the radius"
+    if kind == "bipods":
+        box(0.0, -0.22, 0.25, 0.34, _FRAME)
+        ax.plot([0.12, 0.12], [-0.22, -1.5], color=_SPRING, lw=3)
+        box(-0.4, -1.75, 1.6, 0.25, _FRAME)
+        label(ax, 0.35, -0.9, "strut pair, 3 times", ha="left")
+        note = soft + ", six constraints"
+    elif kind == "blades":
+        ax.plot([0.07, 0.07], [0.12, -1.5], color=_SPRING, lw=3)
+        box(-0.1, -1.75, 1.3, 0.25, _FRAME)
+        label(ax, 0.3, -0.7, "thin blade,\n24 times", ha="left")
+        note = soft + ", stiff along the axis"
+    elif kind == "elastomer":
+        box(0.0, -0.35, 0.4, 0.55, "#e8c9a0")
+        box(0.4, -1.0, 0.7, 1.5, _FRAME)
+        ax.annotate("silicone, gap h", (0.2, 0.2), (0.1, 0.8), fontsize=9, ha="center",
+                    arrowprops=dict(arrowstyle="-", color="0.4"))
+        note = "the gap makes up for the expansion of the cell"
+    elif kind == "seats":
+        box(-0.35, -1.3, 0.3, 1.0, "0.6")
+        zz = np.linspace(-1.3, -0.33, 60)
+        ax.plot(-0.85 + 0.09*np.sin(np.linspace(0, 12*np.pi, 60)), zz, color=_SPRING, lw=1.5)
+        box(-1.4, -1.55, 2.5, 0.25, _FRAME)
+        label(ax, 0.1, -0.8, "3 seats\nset the position", ha="left")
+        label(ax, -1.1, -0.85, "24 springs\ncarry the weight", ha="right")
+        note = "position and weight are separated"
+    else:
+        raise ValueError("unknown kind: {!r}".format(kind))
+    label(ax, -0.7, -2.1, note, color=_ACT)
+    _finish(ax, (-2.9, 1.9), (-2.35, 1.2), title)

@@ -259,8 +259,9 @@ Setup sketches for the other example notebooks:
   (notebook 435, zoom lenses).
 - manipulator_layout(): the motions of a lens that matter, a surface turning
   about its centre of curvature, a leaf spring guide, a bent element,
-  rotating astigmatic plates and an Alvarez pair
-  (notebook 419, lens manipulators).
+  rotating astigmatic plates and an Alvarez pair; lens_mount_layout(): the
+  rim of a lens on bipods, blades, silicone or seats and springs
+  (notebook 419, lens mounts and manipulators).
 - qbfs_geometry(): an asphere, its best fit sphere through vertex and rim
   and the departure measured along the normal of the sphere
   (notebook 420, Forbes Q aspheres).
@@ -480,7 +481,7 @@ strongly scattering media", Opt. Lett. 32, 2309-2311 (2007).
 G. S. Settles, "Schlieren and Shadowgraph Techniques", Springer (2001).
 """
 
-__all__ = ["manipulator_layout", "lens", "stop", "plane", "prism", "mirror", "detector", "point_source",
+__all__ = ["manipulator_layout", "lens_mount_layout", "lens", "stop", "plane", "prism", "mirror", "detector", "point_source",
            "polarizer", "label", "paraxial_ray", "draw_ray", "koehler_microscope",
            "abbe_4f", "phase_contrast_microscope", "dic_microscope",
            "confocal_microscope", "fpm_microscope", "rotated_lens", "rotated_detector",
@@ -929,6 +930,7 @@ from ._roughness import (
 )
 
 from ._manipulators import (
+    lens_mount_layout,
     manipulator_layout,
 )
 

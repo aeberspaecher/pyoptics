@@ -1008,6 +1008,13 @@ been around; the tier says what to build on.
   `tolerancing.ToleranceAnalysis(jac="paths")`; all kinds of errors within
   0.2 % of full traces for a lithography lens, without the products of errors
   and nominal aberrations (notebook 418, elements or aspheres)
+- `lens_mounts`: new, tested: low-stress mounts as elastic pads around a
+  finite element model of the lens (three bipods, blade ring, athermal
+  silicone ring, seats with soft springs, clamped ring), loads by weight,
+  temperature, uneven seats and the distorted cell ring under actuator
+  forces, eigenfrequencies, stress birefringence, schematic CAD models
+  (checked for equilibrium, against the ring under diametral load and the
+  disk under line load; notebook 419, lens mounts and manipulators)
 - `manipulators`: new, tested: small rigid body motions of lens elements
   from actuator strokes (`StrutMechanism`: tripod, lateral stage, hexapod,
   bipods), parasitic motion of leaf spring guides, Fringe Zernikes per
@@ -1016,7 +1023,7 @@ been around; the tier says what to build on.
   (scikit-fem, checked against plate theory for the saddle and the sag
   under its own weight) put into the ray trace, a greedy choice of
   manipulators by cost, and schematic CAD mounts
-  (notebook 419, lens manipulators)
+  (notebook 419, lens mounts and manipulators)
 - `thermal`: new, tested: lenses at another temperature and pressure: the
   SCHOTT dn/dT model of the glass catalogues with the conversions between
   catalogue air, system air and vacuum (the index at the catalogue's

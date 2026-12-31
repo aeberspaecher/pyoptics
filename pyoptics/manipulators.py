@@ -45,7 +45,7 @@ Choosing manipulators from the tolerances of a lens is done with
 `tolerancing.ToleranceAnalysis` (compensators `lens_optimization.AirSpace`,
 `tolerancing.LateralShift`, `tolerancing.ElementTilt`);
 `greedy_selection()` adds manipulators one by one under a cost (e.g. the
-number of actuators). Notebook 419 (lens manipulators) uses all of it.
+number of actuators). Notebook 419 (lens mounts and manipulators) uses all of it.
 
 Units: lengths in the units of the lens (mm), angles in radians, forces
 in N, moduli in N/mm^2 (MPa), densities in t/mm^3 (so that
@@ -80,6 +80,7 @@ DOFS = ("x", "y", "z", "rx", "ry", "rz")
 FUSED_SILICA_E = 73.0e3       # Young's modulus [N/mm^2]
 FUSED_SILICA_NU = 0.17        # Poisson's ratio
 FUSED_SILICA_RHO = 2.20e-9    # density [t/mm^3]
+FUSED_SILICA_STRESS_OPTIC = 3.5e-6   # stress-optical coefficient, visible light [mm^2/N]
 GRAVITY = 9810.0              # [mm/s^2]
 
 
@@ -744,16 +745,24 @@ def lens_mesh(R1, R2, thickness, rim, rings=8, layers=2):
         nodes of the disk).
     """
 
-    from skfem import MeshTet
-
     xy, tris = _disk_mesh(rings)
     xy = xy*rim
-    nv = xy.shape[1]
     r = np.hypot(*xy)
     z1 = _sag_function(R1)(r)
     z2 = thickness + _sag_function(R2)(r)
     if np.any(z2 - z1 <= 0):
         raise ValueError("The surfaces cross inside the rim (negative edge thickness).")
+
+    return _extrude(xy, tris, z1, z2, layers)
+
+
+def _extrude(xy, tris, z1, z2, layers):
+    """Tetrahedra between two height fields over a triangulated area, see
+    `lens_mesh()`."""
+
+    from skfem import MeshTet
+
+    nv = xy.shape[1]
     P = []
     for k in range(layers + 1):
         P.append(np.vstack([xy, z1 + (z2 - z1)*k/layers]))
@@ -806,12 +815,15 @@ class ElementFEM:
 
     def __init__(self, R1, R2, thickness, rim, E=FUSED_SILICA_E, nu=FUSED_SILICA_NU,
                  rho=FUSED_SILICA_RHO, rings=8, layers=2):
+        self.R1, self.R2, self.thickness = R1, R2, thickness
+        self._setup(*lens_mesh(R1, R2, thickness, rim, rings, layers), rim=rim, E=E, nu=nu, rho=rho)
+
+    def _setup(self, mesh, front, back, rim, E, nu, rho):
         from skfem import Basis, ElementTetP2, ElementVector, asm
         from skfem.models.elasticity import lame_parameters, linear_elasticity
 
-        self.R1, self.R2, self.thickness, self.rim = R1, R2, thickness, rim
+        self.mesh, self.front, self.back, self.rim = mesh, front, back, rim
         self.E, self.nu, self.rho = E, nu, rho
-        self.mesh, self.front, self.back = lens_mesh(R1, R2, thickness, rim, rings, layers)
         self.basis = Basis(self.mesh, ElementVector(ElementTetP2()))
         self.K = asm(linear_elasticity(*lame_parameters(E, nu)), self.basis)
         p = self.mesh.p
@@ -858,7 +870,7 @@ class ElementFEM:
 
         return idx
 
-    def solve(self, forces=(), supports=(), gravity=None):
+    def solve(self, forces=(), supports=(), gravity=None, springs=()):
         """Displacement under rim forces and gravity.
 
         Parameters
@@ -878,6 +890,12 @@ class ElementFEM:
         gravity : 3 numbers, optional
             Direction of gravity (scaled by `GRAVITY`), e.g. (0, 0, 1) for a
             lens with its axis vertical and the light going down.
+        springs : sequence of (angle, stiffness, displacement, width, face)
+            Elastic supports: the mean displacement of a rim pad is tied to
+            a base point by three springs, stiffness (k_r, k_t, k_z) along
+            the radial, tangential and axial direction [N/length], whose
+            other ends move by displacement (d_r, d_t, d_z). They must hold
+            the element unless supports do. See `lens_mounts`.
 
         Returns
         -------
@@ -906,7 +924,28 @@ class ElementFEM:
             f += asm(body, self.basis)
         fixed = []
         p = self.mesh.p
-        if any(set(item[1]) != {"z"} for item in supports) and supports:
+        K_all = self.K.tocsr()
+        if springs:
+            from scipy.sparse import coo_matrix, diags
+
+            rows, cols, vals, ks = [], [], [], []
+            for item in springs:
+                angle = item[0]
+                idx = self.rim_pad(angle, item[3] if len(item) > 3 else np.deg2rad(4.0),
+                                   item[4] if len(item) > 4 else None)
+                c, s = np.cos(angle), np.sin(angle)
+                for e, k, d in zip(((c, s, 0.0), (-s, c, 0.0), (0.0, 0.0, 1.0)), item[1], item[2]):
+                    b = np.concatenate([np.full(len(idx), e[q]/len(idx)) for q in range(3)])
+                    dof = np.concatenate([nd[q, idx] for q in range(3)])
+                    rows.append(dof)
+                    cols.append(np.full(len(dof), len(ks)))
+                    vals.append(b)
+                    ks.append(k)
+                    f[dof] += k*d*b
+            B = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+                           shape=(self.basis.N, len(ks))).tocsr()
+            K_all = (K_all + B @ diags(ks) @ B.T).tocsr()
+        if springs or (any(set(item[1]) != {"z"} for item in supports) and supports):
             pins = ()
         else:
             rim = self.back[self._r[self.back] > self.rim*(1 - 1e-6)]
@@ -933,21 +972,21 @@ class ElementFEM:
             idx = self.rim_pad(angle, width, face)
             for c in comps:
                 fixed.append(nd["xyz".index(c), idx])
-        D = np.unique(np.concatenate(fixed))
+        D = np.unique(np.concatenate(fixed)) if fixed else np.zeros(0, dtype=int)
         free = np.setdiff1d(np.arange(self.basis.N), D)
-        K = self.K.tocsr()[free][:, free].tocsc()
+        K = K_all[free][:, free].tocsc()
         lu = splu(K, permc_spec="MMD_AT_PLUS_A", diag_pivot_thresh=0.0,
                   options={"SymmetricMode": True})
         u = np.zeros(self.basis.N)
         u[free] = lu.solve(f[free])
         U = np.vstack([u[nd[k, :self.mesh.p.shape[1]]] for k in range(3)])
-        if not supports:    # the pins leave an arbitrary rigid body motion
+        if not supports and not springs:    # the pins leave an arbitrary rigid body motion
             G = np.vstack([np.tile(row, (p.shape[1], 1)).ravel() for row in np.eye(3)]
                           + [np.cross(row, p.T).ravel() for row in np.eye(3)]).T
             m = np.linalg.lstsq(G, U.T.ravel(), rcond=None)[0]
             U = U - (G @ m).reshape(-1, 3).T
 
-        return ElementDeformation(self, U)
+        return ElementDeformation(self, U, u)
 
 
 class ElementDeformation:
@@ -960,8 +999,84 @@ class ElementDeformation:
     fem : ElementFEM
     """
 
-    def __init__(self, fem, U):
-        self.fem, self.U = fem, U
+    def __init__(self, fem, U, u=None):
+        self.fem, self.U, self.u = fem, U, u
+
+    def scaled(self, factor):
+        """The deformation multiplied by a factor (the elasticity is linear).
+
+        Parameters
+        ----------
+        factor : number
+
+        Returns
+        -------
+        ElementDeformation
+        """
+
+        return ElementDeformation(self.fem, factor*self.U, None if self.u is None else factor*self.u)
+
+    def figure(self, which="front", radius=None, remove_power=False):
+        """Surface figure: the axial displacement over a disk without its
+        rigid part (piston and tilt).
+
+        Parameters
+        ----------
+        which : {"front", "back"}
+        radius : number, optional
+            Radius of the disk (default: the rim).
+        remove_power : bool, optional
+            Remove the best r^2 term too.
+
+        Returns
+        -------
+        x, y, w : arrays
+            Vertices in the disk and the figure error there; its RMS is
+            sqrt(mean(w^2)).
+        """
+
+        radius = self.fem.rim if radius is None else radius
+        x, y, dz = self.surface(which)
+        ok = np.hypot(x, y) <= radius*(1 + 1e-9)
+        x, y, dz = x[ok], y[ok], dz[ok]
+        A = [np.ones_like(x), x, y] + ([x**2 + y**2] if remove_power else [])
+        A = np.column_stack(A)
+
+        return x, y, dz - A @ np.linalg.lstsq(A, dz, rcond=None)[0]
+
+    def retardance(self, stress_optic=FUSED_SILICA_STRESS_OPTIC):
+        """Stress birefringence seen along the axis: the retardance
+        C |integral of (s_xx - s_yy, 2 s_xy) dz| at the disk nodes.
+
+        Parameters
+        ----------
+        stress_optic : number, optional
+            Stress-optical coefficient C [mm^2/N].
+
+        Returns
+        -------
+        x, y, retardance : arrays
+            In length units.
+        """
+
+        fem = self.fem
+        mu = fem.E/(2*(1 + fem.nu))
+        G = fem.basis.interpolate(self.u).grad     # (3, 3, elements, points)
+        w = fem.basis.dx
+        d1 = 2*mu*np.sum((G[0, 0] - G[1, 1])*w, axis=1)/w.sum(axis=1)
+        d2 = 2*mu*np.sum((G[0, 1] + G[1, 0])*w, axis=1)/w.sum(axis=1)
+        # element means -> mean at the vertices, then along each column
+        t = fem.mesh.t
+        n = fem.mesh.p.shape[1]
+        vol = w.sum(axis=1)
+        W = np.bincount(t.ravel(), np.tile(vol, 4), n)
+        s1, s2 = (np.bincount(t.ravel(), np.tile(vol*d, 4), n)/W for d in (d1, d2))
+        nv = len(fem.front)
+        z = fem.mesh.p[2].reshape(-1, nv)
+        I1, I2 = (np.sum(0.5*(s.reshape(-1, nv)[1:] + s.reshape(-1, nv)[:-1])*np.diff(z, axis=0), axis=0)
+                  for s in (s1, s2))
+
+        return fem.mesh.p[0, fem.front], fem.mesh.p[1, fem.front], stress_optic*np.hypot(I1, I2)
 
     def surface(self, which="front"):
         """Coordinates and axial displacement of the vertices of a surface.
