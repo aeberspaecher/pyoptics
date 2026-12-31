@@ -467,7 +467,7 @@ def test_3d_sensing_sketches(draw, kinds):
 
 
 def test_metrology_sketches():
-    for kind in ("csi", "ellipsometer", "scatterometry", "deflectometry"):
+    for kind in ("csi", "ellipsometer", "scatterometry", "deflectometry", "pupil_polarimeter", "shearing"):
         fig, ax = plt.subplots()
         sketch.metrology_layout(ax, kind, title=kind)
         assert ax.get_title() == kind and (ax.lines or ax.patches)

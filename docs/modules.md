@@ -1183,6 +1183,14 @@ been around; the tier says what to build on.
   optional reference image, intensity weighted model slopes, modal
   reconstruction (least squares fit of Fringe Zernike gradients) and zonal
   reconstruction (Southwell); sensitivity and dynamic range of the design
+- `shearing`: new, tested: grating lateral shearing interferometry; the
+  shear lambda/(p NA), camera frames with all grating orders and the
+  coherence of a pinhole or a source grating (scalar or Jones vector
+  fields), N-step phase stepping to central differences, modal
+  (Zernike differences) and zonal (sparse least squares) reconstruction,
+  the transfer function and its lost frequencies, the exact defocus
+  wavefront of a grating out of focus (notebook 541, lateral shearing
+  interferometry)
 - `turbulence`: new, tested: atmospheric turbulence; von Kármán phase
   spectrum, random phase screens (FFT method with subharmonics and cell
   averaged low frequencies), measured and theoretical structure functions,
@@ -1425,6 +1433,13 @@ been around; the tier says what to build on.
   (`zernike_fit()`); checked against the grating equation, exact nulls of
   traced double passes, focusing and retroreflection, Parseval and a known
   form error (notebook 503, CGH null testing of aspheres)
+- `polarimetry`: new, tested: imaging Mueller polarimetry with a
+  polarizer-retarder generator and analyzer (condition numbers, Mueller
+  from intensities, Jones from Mueller by the coherency matrix, the scalar
+  phase from an interferometer), the eigenvalue calibration (ECM) of
+  generator and analyzer, and pupil measurements of a lens: the emission of
+  a pinhole lit by a partially coherent illuminator, sensors turned about
+  the axis and their polar mean (notebook 540, measuring the Jones pupil)
 - `ellipsometry`: new, tested: Psi and Delta of layered samples with
   `thin_films`, in the Nebraska conventions (`rho()`, `psi_delta()`,
   `rho_from_coefficients()`), the pseudo-dielectric function, Brewster

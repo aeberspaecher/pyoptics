@@ -392,6 +392,13 @@ Recovering phase from intensities, shaping intensities with phase, focusing thro
 - {doc}`535 Wavefront shaping <notebooks/535_wavefront_shaping>`
 - {doc}`536 Lensless imaging <notebooks/536_lensless_coded_aperture_imaging>`
 
+### System metrology (540–541)
+
+Measuring a finished projection lens in the scanner: its apodization and Jones pupil by pupil imaging polarimetry, and its wavefront, focus and image position by lateral shearing interferometry.
+
+- {doc}`540 Measuring the Jones pupil <notebooks/540_measuring_jones_pupil>`
+- {doc}`541 Lateral shearing interferometry <notebooks/541_lateral_shearing_interferometry>`
+
 ```{toctree}
 :hidden:
 :caption: 5xx Metrology and computational imaging
@@ -419,6 +426,8 @@ notebooks/533_tie
 notebooks/534_ifta_beam_shaping
 notebooks/535_wavefront_shaping
 notebooks/536_lensless_coded_aperture_imaging
+notebooks/540_measuring_jones_pupil
+notebooks/541_lateral_shearing_interferometry
 ```
 
 ## 6xx Illumination, radiometry and cameras

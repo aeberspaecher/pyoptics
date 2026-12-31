@@ -122,6 +122,8 @@
   "534": "IFTA beam shaping",
   "535": "wavefront shaping",
   "536": "lensless imaging",
+  "540": "measuring the Jones pupil",
+  "541": "lateral shearing interferometry",
   "600": "radiometry and photometry",
   "601": "colour and colorimetry",
   "602": "radiometry of images",
