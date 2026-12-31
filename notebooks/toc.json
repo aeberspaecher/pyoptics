@@ -258,13 +258,14 @@
      ]
     },
     {
-     "title": "Wavefront and slope sensing",
-     "intro": "Shack-Hartmann, phase diversity, Schlieren and deflectometry, and the decentre of an asphere measured in transmission.",
+     "title": "Wavefront, slope and roughness sensing",
+     "intro": "Shack-Hartmann, phase diversity, Schlieren and deflectometry, the decentre of an asphere measured in transmission, and the roughness of polished surfaces measured with interferometers, AFMs and scatter.",
      "notebooks": [
       "510_shack_hartmann_vs_phase_diversity",
       "511_schlieren_knife_edge",
       "512_deflectometry",
-      "513_measuring_asphere_decentre"
+      "513_measuring_asphere_decentre",
+      "514_roughness_metrology"
      ]
     },
     {
