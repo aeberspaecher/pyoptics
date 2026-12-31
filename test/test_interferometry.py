@@ -9,6 +9,8 @@ import warnings
 import numpy as np
 import pytest
 
+from pyoptics import interferometry as itf
+
 from pyoptics.interferometry import (find_carrier, fourier_fringe_analysis,
                                      interfere, interferogram, phase_shifts,
                                      psi_4_step, psi_carre, psi_hariharan,
@@ -350,3 +352,58 @@ def test_instrument_transfer_function_matches_propagation():
     phi = np.angle(E_z*np.exp(-1j*np.angle(E_z.mean())))
     measured = 2*np.mean(phi*np.cos(2*np.pi*x/p))/(2*k)
     assert np.isclose(measured/a, instrument_transfer_function(1/p, wl, defocus=z), atol=2e-3)
+
+
+# multiple surfaces, wavelength shifting
+
+def _plate_frames(L1=40.0, nT=14.57, n_px=24, N=256, dlambda=0.2e-6, wl=633e-6):
+    x = np.linspace(-1, 1, n_px)
+    X, Y = np.meshgrid(x, x)
+    front = 20e-6*(X**2 + Y**2)
+    back = 15e-6*X*Y
+    k0 = 2*np.pi/wl
+    dk = 2*np.pi*dlambda/wl**2
+    k = k0 + np.linspace(-dk/2, dk/2, N)
+    paths = [0.0, L1 + front, L1 + front + nT + back - front]
+    amps = [0.2, 0.19, 0.18]
+    return itf.multi_surface_frames(paths, amps, k), k, front, back
+
+
+def test_multi_surface_frames_two_beams():
+    k = np.array([2*np.pi/0.5e-3])
+    I = itf.multi_surface_frames([0.0, 0.125e-3], [1.0, 0.5], k)
+    # path difference lambda/4 single pass: round trip phase pi
+    assert I[0] == pytest.approx(0.25)
+
+
+def test_ftpsi_separates_the_pairs():
+    frames, k, front, back = _plate_frames()
+    d, a = itf.ftpsi(frames, k, 40.0)
+    assert np.max(np.abs(d - front)) < 1e-8          # 0.01 nm
+    assert a.mean() == pytest.approx(0.2*0.19, rel=1e-3)
+    d, _ = itf.ftpsi(frames, k, 14.57)
+    assert np.max(np.abs(d - (back - front))) < 1e-8
+    d, _ = itf.ftpsi(frames, k, 54.57, window="blackman")
+    assert np.max(np.abs(d - back)) < 1e-8
+
+
+def test_cavity_spectrum_peaks():
+    frames, k, _, _ = _plate_frames(n_px=2)
+    L = np.linspace(0, 70, 1401)
+    F = np.abs(itf.cavity_spectrum(frames[0, 0], k, L))
+    peaks = L[(F > np.roll(F, 1)) & (F > np.roll(F, -1)) & (F > 0.5*F.max())]
+    assert peaks == pytest.approx([14.57, 40.0, 54.57], abs=0.05)
+
+
+def test_ftpsi_fails_when_pairs_overlap():
+    frames, k, front, _ = _plate_frames(L1=14.8)
+    d, _ = itf.ftpsi(frames, k, 14.8)
+    assert np.max(np.abs(d - front)) > 1e-6
+
+
+def test_ftpsi_window():
+    for kind in ("rect", "hann", "blackman"):
+        w = itf.ftpsi_window(64, kind)
+        assert len(w) == 64 and np.all(w > 0) and w == pytest.approx(w[::-1])
+    with pytest.raises(ValueError):
+        itf.ftpsi_window(8, "gauss")

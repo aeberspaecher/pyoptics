@@ -5,6 +5,64 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Metrology for optics production, seven new modules with a notebook each:
+  `glass_testing` and notebook 550 (testing glass blanks: refractometers,
+  the dispersion of a melt, stress birefringence); `absolute_testing` and
+  notebook 509 (absolute testing: three flats, two spheres, averaging,
+  subaperture stitching and the power it cannot see); `profilometry` and
+  notebook 554 (asphere profilometry: ball correction, fit of the
+  position, spindle errors); `centring` and notebook 556 (centring lenses
+  and assemblies with an autocollimator); `mtf_bench` and notebook 542 (MTF
+  bench: MTF, focal length and distortion); `surface_defects` and notebook
+  558 (surface defects: dark field inspection and ISO 10110-7);
+  `uncertainty` and notebook 559 (measurement uncertainty: budgets, gauge
+  studies, guard bands).
+* The chapter on metrology in optics production follows a lens through the
+  shop. Notebook 557 (measuring asphere decentre) moved there and had the
+  number 513 before.
+* Learning paths: metrology along the production of a lens, from the blank
+  to the finished lens. The metrology notebooks that share a method now link
+  to each other.
+* New module `chromatic_confocal` and notebook 553 (chromatic confocal
+  sensors): a hyperchromatic N-SF66 probe with 1.3 mm range, the confocal
+  axial response, distance from the peak wavelength with a calibration
+  curve and its precision against noise and pixels, the thickness of a
+  plate and how a large NA smears the back face peak (with the median ray
+  rule for moderate NAs), the thinnest separable film, immunity to the
+  phase on reflection against the offsets of a white light interferometer
+  on metals, and spectral interferometry with the same light, several
+  hundred times more precise with a quarter of the range.
+* Wavelength-shifting interferometry of plates: `interferometry` gains
+  `multi_surface_frames()`, `cavity_spectrum()`, `ftpsi()` and
+  `ftpsi_window()`. Notebook 551 (plane-parallel plates): the three-beam
+  interferogram of a fused silica plate in a Fizeau, why phase shifting
+  with a moving reference measures a mixture of front and back, Fourier
+  transform phase shifting with the cavity spectrum and clean maps of
+  front, back and optical thickness, the cavity design (air gap against
+  nT) and the window, and index homogeneity from a return flat and an
+  empty cavity.
+* New module `lci` and notebook 555 (lens thickness and air gaps):
+  centre thicknesses and air gaps of an assembled doublet and singlet from
+  the bursts of a low-coherence interferometer at 1310 nm, the cemented
+  surface at -27 dB, the group index against the phase index (a per cent)
+  and the melt tolerance, group index and thickness of an unknown glass
+  from the shift of a surface behind it, the coupling of each surface back
+  into the fibre against the probe focus (centre of curvature and cat's
+  eye through the lens) and a low-NA probe that sees all surfaces at once,
+  and the widening of the bursts by dispersion at 840 and 1310 nm.
+* White light interferometry in practice, in a new chapter on metrology in
+  optics production. `csi` gains scan errors (`scan_positions()`: gain,
+  bow, vibration, jitter), groove standards after ISO 5436-1
+  (`groove_depth()`), the slope limit (`tilt_return()`,
+  `pixel_fringe_contrast()`) and stitching (`stitch()`). Notebook 552 (CSI
+  in practice): the signatures of scan errors and the vibration
+  sensitivity of envelope and FDA phase heights against frequency, a
+  monitored scan, the amplification coefficient from a groove standard and
+  the linearity of the scale (ISO 25178-604), the reference mirror
+  calibrated by averaging a flat, the slope limits of the usual
+  objectives, a microlens measured with a 10x and a 50x objective, and
+  stitching, where a reference error bends a strip and errors grow as
+  N^(3/2) (random) and N^2 (systematic).
 * Lens tolerancing: `tolerancing.InnerCentration`, the lateral shift of an
   asphere against the other surface of its element (a wedge covers it for
   spheres only), also as `element_tolerances(inner_centration=...)`.
@@ -142,7 +200,7 @@ here, with the module and the notebook (number and name) that shows it.
   expectation values, closed formulas against propagation, fits and mode
   bounds, at inconvenient parameters. `scripts/untested_parameters.py` lists
   the optional parameters that no test sets.
-* Notebook 513 (measuring asphere decentre): the one centring error of a
+* Notebook 557 (measuring asphere decentre): the one centring error of a
   lens with a spherical and an aspheric surface, why the centre of
   curvature test cannot see it, and a transmission test on a rotating
   spindle modelled with field tracing (`fieldtrace.Trace`, `Propagate`,
