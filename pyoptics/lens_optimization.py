@@ -3055,7 +3055,7 @@ GlassSubstitution = namedtuple("GlassSubstitution", ["glasses", "start_merit", "
 GlassSubstitution.__doc__ = """Result of DampedLeastSquares.substitute_glasses():
 the chosen glasses (surface -> name), the merit function (with the
 constraint penalty) before and after, the accepted changes (one dict per
-change with pass_, surface, old, new, merit) and the number of candidates
+change with ``pass_``, ``surface``, ``old``, ``new``, ``merit``) and the number of candidates
 tried (one short optimization each)."""
 
 
