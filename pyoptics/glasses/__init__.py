@@ -8,7 +8,11 @@ vendors' Zemax catalogues; `scripts/build_glass_catalog.py` rebuilds them.
 Every glass keeps the vendor's dispersion formula (Sellmeier or the
 Schott/Laurent power series) with its wavelength range, and the nominal
 n_d, V_d, the deviation dP_gF of the partial dispersion from the normal line
-(where the vendor gives it) and the production status.
+(where the vendor gives it) and the production status, and for thermal
+analysis (`pyoptics.thermal`) the SCHOTT dn/dT constants, the reference
+temperature of the data and the coefficient of thermal expansion
+(`Glass.dndT`, `Glass.T0`, `Glass.cte`; `Glass.at()` gives the glass at
+another temperature and pressure).
 
 A `Glass` is a callable n(wavelength_nm), so it can be used directly as the
 material of a `raytrace.Surface`::
@@ -103,10 +107,18 @@ class Glass:
         Production status ("standard", "preferred", "special", ...).
     code : str, optional
         Glass code.
+    dndT : sequence, optional
+        SCHOTT dn/dT constants (D0, D1, D2, E0, E1, lambda_TK in um) of
+        `pyoptics.thermal`.
+    T0 : number, optional
+        Reference temperature (deg C) of the catalogue data (indices
+        relative to air at T0 and 1 atm).
+    cte : number, optional
+        Coefficient of thermal expansion (1/K, -30 to +70 deg C).
     """
 
     def __init__(self, name, vendor, formula, coefficients, range_um=(0.0, np.inf), nd=None,
-                 Vd=None, dPgF=None, status=None, code=None):
+                 Vd=None, dPgF=None, status=None, code=None, dndT=None, T0=None, cte=None):
         if formula not in ("sellmeier", "sellmeier2", "polynomial"):
             raise ValueError("Unknown formula {!r}.".format(formula))
         self.name, self.vendor = name, vendor
@@ -117,6 +129,9 @@ class Glass:
         self.dPgF_catalog = dPgF
         self.status = status
         self.code = code
+        self.dndT = None if dndT is None else tuple(float(c) for c in dndT)
+        self.T0 = T0
+        self.cte = cte
 
     def __repr__(self):
         return "Glass({!r}, {}, n_d={:.5f}, V_d={:.2f})".format(self.name, self.vendor, self.n_d,
@@ -211,6 +226,14 @@ class Glass:
         formula)."""
 
         return self.partial_dispersion("g", "F") - (NORMAL_LINE[0] + NORMAL_LINE[1]*self.V_d)
+
+    def at(self, temperature, pressure=1.0):
+        """The glass at a temperature (deg C) and pressure (atm) as a
+        material, `thermal.ThermalGlass` (needs dn/dT data)."""
+
+        from ..thermal import ThermalGlass
+
+        return ThermalGlass(self, temperature, pressure)
 
     @property
     def model(self):
@@ -351,7 +374,7 @@ def load(vendor):
             doc = json.load(f)
         _cache[v] = Catalog((name, Glass(name, doc["vendor"], d["formula"], d["coefficients"],
                                          d["range_um"], d["nd"], d["Vd"], d["dPgF"], d["status"],
-                                         d["code"]))
+                                         d["code"], d.get("dndT"), d.get("T0"), d.get("cte")))
                             for name, d in sorted(doc["glasses"].items()))
 
     return Catalog(_cache[v])

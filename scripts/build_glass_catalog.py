@@ -7,7 +7,12 @@ Usage::
     python scripts/build_glass_catalog.py PATH/TO/refractiveindex.info-database
 
 writes pyoptics/glasses/data/<vendor>.json with the dispersion formula of
-every optical glass of the vendors below (needs PyYAML).
+every optical glass of the vendors below (needs PyYAML): the dispersion
+formula, n_d, V_d, dP_gF, status and code, and for the thermal model of
+`pyoptics.thermal` the SCHOTT dn/dT coefficients (D0, D1, D2, E0, E1,
+lambda_TK in um, "formula A" of the database) with the reference temperature
+of the data (deg C) and the coefficient of thermal expansion of -30 to
++70 deg C (1/K).
 """
 
 import glob
@@ -39,6 +44,25 @@ def convert(root, vendor):
                      "range_um": [lo, hi], "nd": p.get("nd"), "Vd": p.get("Vd"),
                      "dPgF": p.get("dPgF"), "status": p.get("glass_status"),
                      "code": str(p["glass_code"]) if p.get("glass_code") is not None else None}
+        out[name].update(_thermal(d, p))
+
+    return out
+
+
+def _thermal(d, p):
+    """dn/dT coefficients, reference temperature (deg C) and CTE of a glass."""
+
+    out = {"dndT": None, "T0": None, "cte": None}
+    for x in p.get("thermal_dispersion") or []:
+        if x.get("type") == "formula A":
+            out["dndT"] = [float(c) for c in str(x["coefficients"]).split()]
+    T = (d.get("CONDITIONS") or {}).get("temperature")
+    if T is not None:
+        out["T0"] = float(round(float(T) - 273.15))
+    for x in p.get("thermal_expansion") or []:
+        lo, hi = (float(t) for t in str(x.get("temperature_range", "243 343")).split())
+        if (lo, hi) == (243.0, 343.0) or out["cte"] is None:
+            out["cte"] = float(x["value"])
 
     return out
 
