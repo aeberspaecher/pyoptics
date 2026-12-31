@@ -925,6 +925,19 @@ been around; the tier says what to build on.
   `tolerancing`, with compensators; Jacobians checked against
   differences of complete traces (notebook 410, lens optimization,
   section 7)
+- `predesign`: new, tested: third-order predesign with thin lenses in
+  air: `ThinLenses` (powers, spaces, stop, glasses, shapes, object and
+  aperture; from a Delano diagram or from a system of singlets) with its
+  paraxial rays and its Seidel and primary colour sums lens by lens,
+  identical to those of `raytrace` for the zero thickness system, each
+  sum a quadratic in the shape factor of its lens
+  (`seidel_quadratics()`); thick systems with the principal planes at the
+  thin lenses (`system()`, scaled to a length with `for_length()`);
+  `solve()` for targets of the sums, the colour, the focal length, the
+  Petzval sum and the track by least squares from many starts (shapes,
+  powers, spaces, model glasses), `thick_corrected()` for the thickness of
+  the lenses; Welford's singlet formulas (notebook 417, thin-lens
+  predesign)
 - `lens_landscape`: the merit function landscape beyond one local
   minimum, tested on an analytic double well and on real lenses: random
   starts that trace, damped least squares from each and clustering into

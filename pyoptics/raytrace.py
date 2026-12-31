@@ -5217,7 +5217,9 @@ class System:
             pts = b.points
             color = colors[j] if colors is not None else "C{}".format(j)
             ax.plot(pts[:, :, 2], pts[:, :, a], color=color, lw=lw)
-            r_max = np.fmax(r_max, np.nanmax(np.abs(pts[1:-1, :, a]), axis=1))
+            heights = np.abs(pts[1:-1, :, a])
+            # surfaces that no drawn ray reaches give -inf, which fmax ignores:
+            r_max = np.fmax(r_max, np.max(np.where(np.isnan(heights), -np.inf, heights), axis=1))
 
         n = self.n
         frames, (o_img, R_img) = self.frames()

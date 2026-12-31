@@ -121,6 +121,7 @@ Imaging and ray tracing
    pyoptics.lightfield
    pyoptics.delano
    pyoptics.achromats
+   pyoptics.predesign
    pyoptics.sms
    pyoptics.lens_optimization
    pyoptics.merit

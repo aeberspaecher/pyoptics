@@ -235,9 +235,9 @@ Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Hersch
 - {doc}`408 Polarization ray tracing <notebooks/408_polarization_raytrace>`
 - {doc}`409 GRIN optics <notebooks/409_grin_optics>`
 
-### Optimization and tolerancing (410–416)
+### Optimization and tolerancing (410–417)
 
-Damped least squares, several configurations, the landscape of local minima, Monte Carlo tolerancing, polishing errors, CAD export, and lens specifications with glass substitution and thermal analysis.
+Damped least squares, several configurations, the landscape of local minima, Monte Carlo tolerancing, polishing errors, CAD export, and lens specifications with glass substitution and thermal analysis; starting points from the third-order sums of thin lenses.
 
 - {doc}`410 Lens optimization <notebooks/410_lens_optimization>`
 - {doc}`411 Multi-configuration optimization <notebooks/411_multiconfig_optimization>`
@@ -246,6 +246,7 @@ Damped least squares, several configurations, the landscape of local minima, Mon
 - {doc}`414 Polishing errors <notebooks/414_polishing_errors>`
 - {doc}`415 CAD export of lens systems <notebooks/415_cad_export_lens_systems>`
 - {doc}`416 Athermal lens design <notebooks/416_athermal_lens_design>`
+- {doc}`417 Thin-lens predesign <notebooks/417_thin_lens_predesign>`
 
 ### Aspheres and special surfaces (420–422)
 
@@ -319,6 +320,7 @@ notebooks/413_monte_carlo_tolerancing
 notebooks/414_polishing_errors
 notebooks/415_cad_export_lens_systems
 notebooks/416_athermal_lens_design
+notebooks/417_thin_lens_predesign
 notebooks/420_forbes_q_aspheres
 notebooks/421_fresnel_lenses
 notebooks/422_hybrid_diffractive_lenses
