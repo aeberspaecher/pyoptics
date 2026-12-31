@@ -363,14 +363,15 @@ Phase from fringes, unwrapping, optical testing of spheres and aspheres, white l
 - {doc}`507 Photothermal common-path interferometry <notebooks/507_photothermal_common_path_interferometry>`
 - {doc}`508 Displacement interferometry and encoders <notebooks/508_displacement_interferometry_encoders>`
 
-### Wavefront and slope sensing (510–513)
+### Wavefront, slope and roughness sensing (510–514)
 
-Shack-Hartmann, phase diversity, Schlieren and deflectometry, and the decentre of an asphere measured in transmission.
+Shack-Hartmann, phase diversity, Schlieren and deflectometry, the decentre of an asphere measured in transmission, and the roughness of polished surfaces measured with interferometers, AFMs and scatter.
 
 - {doc}`510 Shack-Hartmann vs phase diversity <notebooks/510_shack_hartmann_vs_phase_diversity>`
 - {doc}`511 Schlieren and knife-edge <notebooks/511_schlieren_knife_edge>`
 - {doc}`512 Deflectometry <notebooks/512_deflectometry>`
 - {doc}`513 Measuring asphere decentre <notebooks/513_measuring_asphere_decentre>`
+- {doc}`514 Roughness metrology <notebooks/514_roughness_metrology>`
 
 ### Polarimetric metrology (520–522)
 
@@ -416,6 +417,7 @@ notebooks/510_shack_hartmann_vs_phase_diversity
 notebooks/511_schlieren_knife_edge
 notebooks/512_deflectometry
 notebooks/513_measuring_asphere_decentre
+notebooks/514_roughness_metrology
 notebooks/520_ellipsometry
 notebooks/521_scatterometry
 notebooks/522_diffraction_based_overlay

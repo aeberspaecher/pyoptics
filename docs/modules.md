@@ -15,7 +15,7 @@ to one of four tiers:
 |---|---|---|
 | Core | API unlikely to change; broad tests against analytic results; used by most notebooks | `propagators`, `fft`, `utils`, `masks`, `geometry`, `analytical`, `bases`, `beams`, `abcd`, `interfaces`, `thin_films`, `polarization.jones`, `polarization.mueller`, `imaging`, `raytrace` |
 | Tested | Numerics checked against analytic or published results; the API may still change | all modules not listed in another tier |
-| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `photothermal`, `displacement`, `overlay`, `surface_scatter`, `lightsheet`, `halos`, `sketch` |
+| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `photothermal`, `displacement`, `overlay`, `surface_scatter`, `roughness`, `lightsheet`, `halos`, `sketch` |
 | Unfinished | Stubs or known gaps | the functions in `polarization._polarization` |
 
 The labels "new" and "mature" in the list below say how long a module has
@@ -1381,6 +1381,21 @@ been around; the tier says what to build on.
   (`kirchhoff_scatter()`, `radial_average()`); checked against
   Davies-Bennett, the orders of a sinusoidal grating and the specular
   decay of random surfaces (notebook 442, surface scatter and BSDF)
+- `roughness`: new, tested: roughness measured by different instruments.
+  The RMS of an isotropic PSD in a band (`psd_band_rms()`), the profile PSD
+  of an isotropic surface, random profiles and profile PSDs of data
+  (`psd_profile()`, `random_profile()`, `profile_psd()`), the Gaussian
+  filters of ISO 16610 (`gaussian_filter_transmission()`, `iso_filter()`),
+  the transfer function of a white light interferometer for small heights
+  (`csi_itf()`, checked against `csi.profile_scan()`) and maps through a
+  transfer function, camera pixels and noise (`measure_map()`,
+  `noise_floor_psd()`), AFM and stylus images as tip dilation
+  (`tip_dilation()`, `tip_limit_frequency()`), the inverse Rayleigh-Rice
+  formula and TIS (`psd_from_bsdf()`, `rms_from_tis()`, `tis_band()`), PSDs
+  of several instruments combined and fitted (`combine_psds()`,
+  `fit_k_correlation()`); checked against Parseval, the analytic band RMS
+  of the K-correlation PSD, a sphere in a V groove and the forward
+  Rayleigh-Rice formula (notebook 514, roughness metrology)
 - `lightsheet`: new, tested: light-sheet and two-photon microscopy.
   Waist, thickness and field of view of a Gaussian sheet and its intensity
   (`gaussian_sheet_parameters()`, `gaussian_sheet()`), the profile of a
