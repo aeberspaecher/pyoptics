@@ -1000,8 +1000,14 @@ been around; the tier says what to build on.
   (damped least squares); sensitivity tables, variance budgets, full Monte
   Carlo runs (optionally keeping the performance vectors) and
   the linear model (exact quadratic merit), compensator choice, inverse
-  sensitivity and tolerance allocation from a budget (notebooks 413,
-  Monte Carlo tolerancing, and 824, lens tolerances and wafer yield)
+  sensitivity and tolerance allocation from a budget; correction aspheres
+  (`SurfaceFigure`) (notebooks 413, Monte Carlo tolerancing, 418, elements
+  or aspheres, and 824, lens tolerances and wafer yield)
+- `path_derivatives`: new, tested: the change of the wavefront by small
+  errors from the optical paths along the rays of the nominal lens, for
+  `tolerancing.ToleranceAnalysis(jac="paths")`; all kinds of errors within
+  0.2 % of full traces for a lithography lens, without the products of errors
+  and nominal aberrations (notebook 418, elements or aspheres)
 - `thermal`: new, tested: lenses at another temperature and pressure: the
   SCHOTT dn/dT model of the glass catalogues with the conversions between
   catalogue air, system air and vacuum (the index at the catalogue's
