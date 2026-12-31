@@ -303,9 +303,10 @@
     },
     {
      "title": "Metrology in optics production",
-     "intro": "White light interferometry in practice: scan errors, calibration against standards, slopes and curved surfaces, and stitching.",
+     "intro": "White light interferometry in practice (scan errors, calibration against standards, slopes and stitching), and the centre thicknesses and air gaps of assembled lenses by low-coherence interferometry.",
      "notebooks": [
-      "550_csi_in_practice"
+      "550_csi_in_practice",
+      "551_lens_thickness_air_gaps"
      ]
     }
    ]

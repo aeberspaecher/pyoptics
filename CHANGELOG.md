@@ -5,6 +5,15 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `lci` and notebook 551 (lens thickness and air gaps):
+  centre thicknesses and air gaps of an assembled doublet and singlet from
+  the bursts of a low-coherence interferometer at 1310 nm, the cemented
+  surface at -27 dB, the group index against the phase index (a per cent)
+  and the melt tolerance, group index and thickness of an unknown glass
+  from the shift of a surface behind it, the coupling of each surface back
+  into the fibre against the probe focus (centre of curvature and cat's
+  eye through the lens) and a low-NA probe that sees all surfaces at once,
+  and the widening of the bursts by dispersion at 840 and 1310 nm.
 * White light interferometry in practice, in a new chapter on metrology in
   optics production. `csi` gains scan errors (`scan_positions()`: gain,
   bow, vibration, jitter), groove standards after ISO 5436-1

@@ -1393,6 +1393,21 @@ been around; the tier says what to build on.
   piston and tilt per tile (`stitch()`); checked against exact piston and
   tilt recovery, a directly averaged pixel and the slope limit
   (notebook 550, CSI in practice)
+- `lci`: new, tested: low-coherence interferometry of lenses, centre
+  thicknesses and air gaps along the axis. The reflected field of a lens
+  system with Fresnel coefficients, transmissions and fibre coupling
+  (`stack_response()`, `surface_amplitudes()`), the envelope against the
+  reference delay by FFT (`a_scan()`) and the fringes of a short range
+  (`fringes()`, from `oct`), bursts with sub-sample positions
+  (`burst_positions()`), thicknesses with the group index (`group_index()`,
+  `thicknesses()`, `as_index()` for catalogue glasses), group index and
+  thickness of an unknown glass from the shift of a surface behind it
+  (`index_and_thickness()`), and the coupling of each reflection back into
+  the single-mode fibre for a focused Gaussian probe with the ABCD law
+  (`fibre_coupling()`, `focus_for_surface()` for the centre of curvature
+  and cat's eye positions); checked against the catalogue group paths, the
+  Fresnel amplitudes, a Cauchy group index and full coupling at both focus
+  positions (notebook 551, lens thickness and air gaps)
 - `displacement`: new, tested: displacement interferometers and grating
   encoders. Phase and displacement for any number of passes and the air
   index (`phase_from_displacement()`, `encoder_phase()` and inverses);
