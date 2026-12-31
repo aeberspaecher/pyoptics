@@ -75,6 +75,24 @@ here, with the module and the notebook (number and name) that shows it.
   PSD and fitted (`combine_psds()`, `fit_k_correlation()`). New sketches
   `sketch.roughness_instruments`, `bandlimited_roughness`,
   `tip_dilation_geometry` and `profile_across_map`.
+* New module `predesign` and notebook 417 (thin-lens predesign): starting
+  points from the third-order sums of thin lenses. `ThinLenses` holds a
+  layout of thin lenses in air (from powers and spaces, a Delano diagram
+  or a system of singlets) with its paraxial rays and its Seidel and
+  primary colour sums lens by lens, identical to those of `raytrace` for
+  the zero thickness system, each a quadratic in the shape factor of its
+  lens; `system()` builds thick lenses with their principal planes at the
+  thin lenses. `solve()` solves shapes, powers, spaces and model glasses
+  for targets of the sums, the colour, the focal length, the Petzval sum
+  and the track from many starts, `thick_corrected()` corrects for the
+  thickness of the lenses. The notebook solves the Cooke triplet from
+  eight conditions (two solutions; both lead damped least squares in
+  about 130 evaluations into a minimum that 40 random starts did not
+  find) and bends the twenty lenses of the KrF lens of notebook 406
+  (Delano diagrams) together: zeroing all third-order sums gives a start
+  that fails at NA 0.7, zeroing only the field aberrations one that works
+  about as well as the unbent layout. `System.draw()` no longer warns when no
+  drawn ray reaches a surface.
 * New module `litho.proximity` and two notebooks on printing without a
   lens. Notebook 850 (proximity and Talbot lithography): the mask's field
   propagated over the gap of a mask aligner (exact angular spectrum, thin
