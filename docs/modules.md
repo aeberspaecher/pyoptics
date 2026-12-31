@@ -467,7 +467,7 @@ been around; the tier says what to build on.
   cavities of several surfaces (`multi_surface_frames()`,
   `cavity_spectrum()`, `ftpsi()`, `ftpsi_window()`), checked by separating
   front, back and thickness of a plate to 0.01 nm and by its failure when
-  two pairs overlap (notebook 552, plane-parallel plates)
+  two pairs overlap (notebook 551, plane-parallel plates)
 - `coherence`: new, tested: spatial and temporal coherence and intensity
   interferometry; the van Cittert-Zernike theorem for any incoherent source
   (chirp-z transform of its intensity), the degree of coherence of uniform
@@ -1397,7 +1397,7 @@ been around; the tier says what to build on.
   (`pixel_fringe_contrast()`), and stitching of overlapping maps with a
   piston and tilt per tile (`stitch()`); checked against exact piston and
   tilt recovery, a directly averaged pixel and the slope limit
-  (notebook 550, CSI in practice)
+  (notebook 552, CSI in practice)
 - `lci`: new, tested: low-coherence interferometry of lenses, centre
   thicknesses and air gaps along the axis. The reflected field of a lens
   system with Fresnel coefficients, transmissions and fibre coupling
@@ -1412,7 +1412,7 @@ been around; the tier says what to build on.
   (`fibre_coupling()`, `focus_for_surface()` for the centre of curvature
   and cat's eye positions); checked against the catalogue group paths, the
   Fresnel amplitudes, a Cauchy group index and full coupling at both focus
-  positions (notebook 551, lens thickness and air gaps)
+  positions (notebook 555, lens thickness and air gaps)
 - `chromatic_confocal`: new, tested: chromatic confocal point sensors.
   The focus of a hyperchromatic thin lens against the wavelength
   (`thin_lens_focus()`), the confocal axial response to a mirror and its
@@ -1425,6 +1425,45 @@ been around; the tier says what to build on.
   `thickness_from_apparent()`); checked against the FWHM, the paraxial
   apparent depth, the plate response without a plate and a calibration
   round trip (notebook 553, chromatic confocal sensors)
+- `glass_testing`: new, tested: tests of glass blanks. The prism at minimum
+  deviation with its uncertainty (`minimum_deviation()`,
+  `index_from_minimum_deviation()`, `minimum_deviation_uncertainty()`), the
+  V-block refractometer (`vblock_angle()`, `index_from_vblock()`), the
+  dispersion of a melt (`fit_melt_dispersion()`); the stress of a squeezed
+  disk and of a badly annealed blank, its birefringence (`stress_opd()`) and
+  a circular polariscope (`polariscope_frames()`, `polariscope_evaluate()`);
+  checked against a ray trace of the V-block and the equilibrium of the
+  stresses (notebook 550, testing glass blanks)
+- `absolute_testing`: new, tested: flats and spheres without a perfect
+  reference. Any set of flat pairs and rotations as one linear system
+  (`absolute_flats()`) with its null space (`unobservable()`), the
+  two-sphere test (`two_sphere_test()`), and stitching of subapertures with
+  self-calibration of the reference (`stitch_subapertures()`); checked
+  against exact recovery (notebook 509, absolute testing)
+- `profilometry`: new, tested: aspheres measured with a scanning probe. The
+  path of a ball tip and its correction (`ball_path()`,
+  `ball_correction()`), the fit of the position of the part
+  (`fit_position()`), spiral scans and spindle errors; checked against
+  spheres and rigid motions (notebook 554, asphere profilometry)
+- `centring`: new, tested: autocollimator on a rotary table. The images of
+  all centres of curvature through the surfaces in front
+  (`centre_images()`), the real centres from the measured circles
+  (`fit_circle()`, `solve_centres()`), decentre and tilt of the elements;
+  checked against an exact ray trace (notebook 556, centring lenses and
+  assemblies)
+- `mtf_bench`: new, tested: MTF from slit and knife edge scans with the
+  corrections of the bench (`mtf_from_lsf()`, `mtf_from_edge()`,
+  `slit_mtf()`, `relay_mtf()`), focal length and distortion
+  (`focal_length_and_distortion()`), nodal slide and through-focus curves
+  (notebook 542, MTF bench)
+- `surface_defects`: new, tested: scattering of scratches and digs, dark
+  field images and their evaluation (`darkfield_response()`,
+  `render_darkfield()`, `detect()`), and the check against ISO 10110-7
+  (`iso10110_7()`) (notebook 558, surface defects)
+- `uncertainty`: new, tested: uncertainty budgets after the GUM with a Monte
+  Carlo check (`Budget`, `Input`), gauge studies (`gauge_rr()`) and the
+  risks of accepting parts by measurement (`acceptance_risk()`) (notebook
+  559, measurement uncertainty)
 - `displacement`: new, tested: displacement interferometers and grating
   encoders. Phase and displacement for any number of passes and the air
   index (`phase_from_displacement()`, `encoder_phase()` and inverses);

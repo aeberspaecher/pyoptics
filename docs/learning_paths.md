@@ -202,21 +202,28 @@ computation. Several shorter paths share this section.
 
 | Step | Notebook | Why |
 |---|---|---|
-| 1 | {doc}`552 Plane-parallel plates <notebooks/552_plane_parallel_plates>` | The blank and the plate: index homogeneity, and both faces of a plate from one scan. |
-| 2 | {doc}`414 Polishing errors <notebooks/414_polishing_errors>` | What polishing leaves on a surface: figure, ripple and turned-down edge. |
-| 3 | {doc}`506 Measuring polishing errors <notebooks/506_fizeau_polishing_errors>` | Flats and spheres in a Fizeau interferometer, and the spatial frequencies it passes. |
-| 4 | {doc}`502 Radius interferometer <notebooks/502_radius_interferometer>` | The radius of curvature. |
-| 5 | {doc}`503 CGH null testing of aspheres <notebooks/503_cgh_null_testing_aspheres>` | Aspheres against a computer-generated hologram. |
-| 6 | {doc}`512 Deflectometry <notebooks/512_deflectometry>` | Aspheres and freeforms from their slopes. |
-| 7 | {doc}`504 Coherence scanning interferometry <notebooks/504_coherence_scanning_interferometry>` | How a white light interferometer measures heights. |
-| 8 | {doc}`550 CSI in practice <notebooks/550_csi_in_practice>` | The same instrument in daily use: calibration, steep slopes and stitching. |
-| 9 | {doc}`514 Roughness metrology <notebooks/514_roughness_metrology>` | Roughness, and why instruments disagree about it. |
-| 10 | {doc}`553 Chromatic confocal sensors <notebooks/553_chromatic_confocal_sensors>` | Fast point sensors for distance and thickness. |
-| 11 | {doc}`523 Coating reflectance and transmittance <notebooks/523_coating_reflectance_transmittance>` | The coating: reflectance, transmittance and losses. |
-| 12 | {doc}`551 Lens thickness and air gaps <notebooks/551_lens_thickness_air_gaps>` | Centre thicknesses and air gaps, up to the assembled objective. |
-| 13 | {doc}`513 Measuring asphere decentre <notebooks/513_measuring_asphere_decentre>` | Centring of an asphere on its lens. |
-| 14 | {doc}`510 Shack-Hartmann vs phase diversity <notebooks/510_shack_hartmann_vs_phase_diversity>` | The wavefront of the finished lens. |
-| 15 | {doc}`413 Monte Carlo tolerancing <notebooks/413_monte_carlo_tolerancing>` | What the measured errors cost: tolerances and yield. |
+| 1 | {doc}`550 Testing glass blanks <notebooks/550_testing_glass_blanks>` | The blank: index, dispersion and stress birefringence. |
+| 2 | {doc}`551 Plane-parallel plates <notebooks/551_plane_parallel_plates>` | The plate: both faces from one scan, and the homogeneity of the index. |
+| 3 | {doc}`414 Polishing errors <notebooks/414_polishing_errors>` | What polishing leaves on a surface: figure, ripple and turned-down edge. |
+| 4 | {doc}`506 Measuring polishing errors <notebooks/506_fizeau_polishing_errors>` | Flats and spheres in a Fizeau interferometer, and the spatial frequencies it passes. |
+| 5 | {doc}`509 Absolute testing <notebooks/509_absolute_testing>` | Separating the part from the reference, and surfaces larger than the interferometer. |
+| 6 | {doc}`502 Radius interferometer <notebooks/502_radius_interferometer>` | The radius of curvature. |
+| 7 | {doc}`554 Asphere profilometry <notebooks/554_asphere_profilometry>` | Aspheres with a scanning probe, for the first polishing steps. |
+| 8 | {doc}`503 CGH null testing of aspheres <notebooks/503_cgh_null_testing_aspheres>` | Aspheres against a computer-generated hologram, for the last ones. |
+| 9 | {doc}`512 Deflectometry <notebooks/512_deflectometry>` | Aspheres and freeforms from their slopes. |
+| 10 | {doc}`504 Coherence scanning interferometry <notebooks/504_coherence_scanning_interferometry>` | How a white light interferometer measures heights. |
+| 11 | {doc}`552 CSI in practice <notebooks/552_csi_in_practice>` | The same instrument in daily use: calibration, steep slopes and stitching. |
+| 12 | {doc}`514 Roughness metrology <notebooks/514_roughness_metrology>` | Roughness, and why instruments disagree about it. |
+| 13 | {doc}`558 Surface defects <notebooks/558_surface_defects>` | Scratches and digs. |
+| 14 | {doc}`553 Chromatic confocal sensors <notebooks/553_chromatic_confocal_sensors>` | Fast point sensors for distance and thickness. |
+| 15 | {doc}`523 Coating reflectance and transmittance <notebooks/523_coating_reflectance_transmittance>` | The coating: reflectance, transmittance and losses. |
+| 16 | {doc}`555 Lens thickness and air gaps <notebooks/555_lens_thickness_air_gaps>` | Centre thicknesses and air gaps, up to the assembled objective. |
+| 17 | {doc}`556 Centring lenses and assemblies <notebooks/556_centring_lenses_assemblies>` | Centring of lenses, cemented groups and assemblies. |
+| 18 | {doc}`557 Measuring asphere decentre <notebooks/557_measuring_asphere_decentre>` | Centring of an asphere on its lens. |
+| 19 | {doc}`542 MTF bench <notebooks/542_mtf_bench>` | The finished lens: MTF, focal length and distortion. |
+| 20 | {doc}`510 Shack-Hartmann vs phase diversity <notebooks/510_shack_hartmann_vs_phase_diversity>` | The wavefront of the finished lens. |
+| 21 | {doc}`559 Measurement uncertainty <notebooks/559_measurement_uncertainty>` | Whether a measured part is accepted. |
+| 22 | {doc}`413 Monte Carlo tolerancing <notebooks/413_monte_carlo_tolerancing>` | What the errors cost: tolerances and yield. |
 
 **Microscopy:** {doc}`300 Abbe image formation <notebooks/300_abbe_image_formation>`, {doc}`310 Phase contrast and DIC <notebooks/310_phase_contrast_dic>`, {doc}`312 Confocal microscopy <notebooks/312_confocal_microscopy>`, {doc}`605 Köhler and critical illumination <notebooks/605_koehler_critical_illumination>`, {doc}`314 Super-resolution microscopy <notebooks/314_super_resolution_microscopy>`, {doc}`315 Fourier ptychography <notebooks/315_fourier_ptychography>`.
 
@@ -265,7 +272,7 @@ afterwards.
 | Fibre optics (720–726) | {doc}`113 Mode analysis <notebooks/113_mode_analysis>` (LP modes and fibre coupling) | {doc}`200 Interfaces and thin films <notebooks/200_interfaces_thin_films>` (total internal reflection and its phase), {doc}`409 GRIN optics <notebooks/409_grin_optics>`, {doc}`223 FDTD photonic circuits <notebooks/223_fdtd_photonic_circuits>` (waveguides on a chip), {doc}`117 Ultrashort pulses <notebooks/117_ultrashort_pulses_lenses>`, {doc}`203 Coated laser mirror <notebooks/203_coated_laser_mirror>` (Bragg mirrors), {doc}`463 Field tracing applications <notebooks/463_field_tracing_applications>` (coupling into a single-mode fibre) |
 | Detectors (730) | {doc}`600 Radiometry and photometry <notebooks/600_radiometry_photometry>`, {doc}`726 Fibre link <notebooks/726_fibre_link>` (receiver noise) | {doc}`911 Fourier transform spectroscopy <notebooks/911_fourier_transform_spectroscopy>` (the multiplex advantage), {doc}`121 Coherence and stellar interferometry <notebooks/121_coherence_stellar_interferometry>` (intensity interferometry after Hanbury Brown and Twiss), {doc}`711 Parametric amplification and OPOs <notebooks/711_parametric_amplification_opo>` (photon pairs), {doc}`930 Time-of-flight LiDAR <notebooks/930_time_of_flight_lidar>`, {doc}`306 Image processing <notebooks/306_image_processing>` |
 | Polarization, crystals and modulators (210–214) | {doc}`200 Interfaces and thin films <notebooks/200_interfaces_thin_films>` | {doc}`726 Fibre link <notebooks/726_fibre_link>` (the modulator in a 10 Gb/s link), {doc}`915 Imaging spectroscopy <notebooks/915_imaging_spectroscopy>` (LC tunable filter and AOTF), {doc}`922 Pancake lenses <notebooks/922_pancake_lenses>` (real retarders in a VR lens), {doc}`408 Polarization ray tracing <notebooks/408_polarization_raytrace>` (crystals in a sequential ray trace), {doc}`912 Fabry–Perot and filters <notebooks/912_fabry_perot_filters>` (birefringent filters) |
-| Interferometry (500–505) and polarimetric metrology (520–521) | {doc}`200 Interfaces and thin films <notebooks/200_interfaces_thin_films>`, {doc}`306 Image processing <notebooks/306_image_processing>` | {doc}`810 Rigorous mask <notebooks/810_litho_rigorous_mask>` (the RCWA behind scatterometry), {doc}`512 Deflectometry <notebooks/512_deflectometry>` and {doc}`933 Triangulation and structured light <notebooks/933_triangulation_structured_light>` (surface slopes and fringe projection), {doc}`420 Forbes Q aspheres <notebooks/420_forbes_q_aspheres>` (the polynomials deflectometry measures) |
+| Interferometry (500–509) and polarimetric metrology (520–521) | {doc}`200 Interfaces and thin films <notebooks/200_interfaces_thin_films>`, {doc}`306 Image processing <notebooks/306_image_processing>` | {doc}`810 Rigorous mask <notebooks/810_litho_rigorous_mask>` (the RCWA behind scatterometry), {doc}`512 Deflectometry <notebooks/512_deflectometry>` and {doc}`933 Triangulation and structured light <notebooks/933_triangulation_structured_light>` (surface slopes and fringe projection), {doc}`420 Forbes Q aspheres <notebooks/420_forbes_q_aspheres>` (the polynomials deflectometry measures) |
 | AR/VR and head-up displays (920–923) | {doc}`200 Interfaces and thin films <notebooks/200_interfaces_thin_films>`, {doc}`210 Jones and Mueller calculus <notebooks/210_jones_mueller_calculus>` | {doc}`810 Rigorous mask <notebooks/810_litho_rigorous_mask>` (the method behind the grating efficiencies), {doc}`910 Grating and prism spectrometers <notebooks/910_grating_prism_spectrometers>` (Coddington astigmatism in a Czerny–Turner), {doc}`421 Fresnel lenses <notebooks/421_fresnel_lenses>` (the VR lens before pancakes), {doc}`603 Étendue <notebooks/603_etendue_brightness_theorem>` (why a small projector cannot fill a large eye box) |
 | 3D sensing and LiDAR (930–933) | {doc}`600 Radiometry and photometry <notebooks/600_radiometry_photometry>`, {doc}`730 Detectors and photon statistics <notebooks/730_detectors_photon_statistics>` | {doc}`726 Fibre link <notebooks/726_fibre_link>` (APD noise and Q factors), {doc}`603 Étendue <notebooks/603_etendue_brightness_theorem>` (why a single mode receiver sees no sunlight), {doc}`607 Speckle reduction <notebooks/607_speckle_reduction>`, {doc}`500 Interferometry <notebooks/500_interferometry>` and {doc}`501 Phase unwrapping <notebooks/501_phase_unwrapping>` (behind fringe projection), {doc}`534 IFTA beam shaping <notebooks/534_ifta_beam_shaping>` (the fan-out grating) |
 

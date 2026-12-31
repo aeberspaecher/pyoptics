@@ -36,4 +36,7 @@ A branch started before the renumbering to three digits converts its own
 references after merging master with
 `python scripts/renumber_notebooks.py --no-move` (and moves its new
 notebooks by hand to their slot); one started before the 1.0.0 reordering
-runs it again with `--map scripts/notebook_renumbering_1.0.json`.
+runs it again with `--map scripts/notebook_renumbering_1.0.json`. Before
+1.1.0 one notebook moved, 513 to 557 (measuring asphere decentre); a branch
+that still uses the old number runs the script with
+`--map scripts/notebook_renumbering_1.1.json`.

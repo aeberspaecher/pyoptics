@@ -353,9 +353,9 @@ notebooks/463_field_tracing_applications
 
 Measuring phase, surfaces and films: interferometers, wavefront sensors, ellipsometry and scatterometry, holography, phase retrieval and imaging without lenses.
 
-### Interferometry (500–508)
+### Interferometry (500–509)
 
-Phase from fringes, unwrapping, optical testing of spheres and aspheres, white light interferometry and OCT.
+Phase from fringes, unwrapping, optical testing of spheres and aspheres, white light interferometry and OCT, and absolute tests that separate the part from the reference.
 
 - {doc}`500 Interferometry <notebooks/500_interferometry>`
 - {doc}`501 Phase unwrapping <notebooks/501_phase_unwrapping>`
@@ -366,15 +366,15 @@ Phase from fringes, unwrapping, optical testing of spheres and aspheres, white l
 - {doc}`506 Measuring polishing errors <notebooks/506_fizeau_polishing_errors>`
 - {doc}`507 Photothermal common-path interferometry <notebooks/507_photothermal_common_path_interferometry>`
 - {doc}`508 Displacement interferometry and encoders <notebooks/508_displacement_interferometry_encoders>`
+- {doc}`509 Absolute testing <notebooks/509_absolute_testing>`
 
 ### Wavefront, slope and roughness sensing (510–514)
 
-Shack-Hartmann, phase diversity, Schlieren and deflectometry, the decentre of an asphere measured in transmission, and the roughness of polished surfaces measured with interferometers, AFMs and scatter.
+Shack-Hartmann, phase diversity, Schlieren and deflectometry, and the roughness of polished surfaces measured with interferometers, AFMs and scatter.
 
 - {doc}`510 Shack-Hartmann vs phase diversity <notebooks/510_shack_hartmann_vs_phase_diversity>`
 - {doc}`511 Schlieren and knife-edge <notebooks/511_schlieren_knife_edge>`
 - {doc}`512 Deflectometry <notebooks/512_deflectometry>`
-- {doc}`513 Measuring asphere decentre <notebooks/513_measuring_asphere_decentre>`
 - {doc}`514 Roughness metrology <notebooks/514_roughness_metrology>`
 
 ### Polarimetric and coating metrology (520–523)
@@ -398,21 +398,28 @@ Recovering phase from intensities, shaping intensities with phase, focusing thro
 - {doc}`535 Wavefront shaping <notebooks/535_wavefront_shaping>`
 - {doc}`536 Lensless imaging <notebooks/536_lensless_coded_aperture_imaging>`
 
-### System metrology (540–541)
+### System metrology (540–542)
 
-Measuring a finished projection lens in the scanner: its apodization and Jones pupil by pupil imaging polarimetry, and its wavefront, focus and image position by lateral shearing interferometry.
+Measuring a finished lens: the apodization, Jones pupil and wavefront of a projection lens in the scanner, and the MTF, focal length and distortion of a lens on the MTF bench.
 
 - {doc}`540 Measuring the Jones pupil <notebooks/540_measuring_jones_pupil>`
 - {doc}`541 Lateral shearing interferometry <notebooks/541_lateral_shearing_interferometry>`
+- {doc}`542 MTF bench <notebooks/542_mtf_bench>`
 
-### Metrology in optics production (550–553)
+### Metrology in optics production (550–559)
 
-White light interferometry in practice (scan errors, calibration against standards, slopes and stitching), the centre thicknesses and air gaps of assembled lenses by low-coherence interferometry, plane-parallel plates in a wavelength-shifting Fizeau interferometer, and chromatic confocal sensors against spectral interferometry.
+Along the production of a lens: the index and the stress of the blank, plates, surfaces measured with white light interferometers, point sensors and profilometers, centre thickness, centring, surface defects, and the uncertainty that decides whether a part is accepted.
 
-- {doc}`550 CSI in practice <notebooks/550_csi_in_practice>`
-- {doc}`551 Lens thickness and air gaps <notebooks/551_lens_thickness_air_gaps>`
-- {doc}`552 Plane-parallel plates <notebooks/552_plane_parallel_plates>`
+- {doc}`550 Testing glass blanks <notebooks/550_testing_glass_blanks>`
+- {doc}`551 Plane-parallel plates <notebooks/551_plane_parallel_plates>`
+- {doc}`552 CSI in practice <notebooks/552_csi_in_practice>`
 - {doc}`553 Chromatic confocal sensors <notebooks/553_chromatic_confocal_sensors>`
+- {doc}`554 Asphere profilometry <notebooks/554_asphere_profilometry>`
+- {doc}`555 Lens thickness and air gaps <notebooks/555_lens_thickness_air_gaps>`
+- {doc}`556 Centring lenses and assemblies <notebooks/556_centring_lenses_assemblies>`
+- {doc}`557 Measuring asphere decentre <notebooks/557_measuring_asphere_decentre>`
+- {doc}`558 Surface defects <notebooks/558_surface_defects>`
+- {doc}`559 Measurement uncertainty <notebooks/559_measurement_uncertainty>`
 
 ```{toctree}
 :hidden:
@@ -427,10 +434,10 @@ notebooks/505_optical_coherence_tomography
 notebooks/506_fizeau_polishing_errors
 notebooks/507_photothermal_common_path_interferometry
 notebooks/508_displacement_interferometry_encoders
+notebooks/509_absolute_testing
 notebooks/510_shack_hartmann_vs_phase_diversity
 notebooks/511_schlieren_knife_edge
 notebooks/512_deflectometry
-notebooks/513_measuring_asphere_decentre
 notebooks/514_roughness_metrology
 notebooks/520_ellipsometry
 notebooks/521_scatterometry
@@ -445,10 +452,17 @@ notebooks/535_wavefront_shaping
 notebooks/536_lensless_coded_aperture_imaging
 notebooks/540_measuring_jones_pupil
 notebooks/541_lateral_shearing_interferometry
-notebooks/550_csi_in_practice
-notebooks/551_lens_thickness_air_gaps
-notebooks/552_plane_parallel_plates
+notebooks/542_mtf_bench
+notebooks/550_testing_glass_blanks
+notebooks/551_plane_parallel_plates
+notebooks/552_csi_in_practice
 notebooks/553_chromatic_confocal_sensors
+notebooks/554_asphere_profilometry
+notebooks/555_lens_thickness_air_gaps
+notebooks/556_centring_lenses_assemblies
+notebooks/557_measuring_asphere_decentre
+notebooks/558_surface_defects
+notebooks/559_measurement_uncertainty
 ```
 
 ## 6xx Illumination, radiometry and cameras

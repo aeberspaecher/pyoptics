@@ -68,7 +68,7 @@ overshoots, and the lateral resolution of the objective.
 
 In practice
 -----------
-Notebook 550 (CSI in practice) uses the functions below for the errors
+Notebook 552 (CSI in practice) uses the functions below for the errors
 of a real instrument and its calibration (ISO 25178-604).
 
 - Scan errors: `scan_positions()` gives the actual positions of a scan
