@@ -5,6 +5,26 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Thermal analysis, lens specifications and glass substitution, after a
+  review of Optiland (ideas only, no code taken). The glass catalogues of
+  all six vendors carry the SCHOTT dn/dT constants, the reference
+  temperature of the data and the CTE (`Glass.dndT`, `Glass.T0`,
+  `Glass.cte`, `Glass.at()`; `scripts/build_glass_catalog.py` reads them
+  from refractiveindex.info). New module `thermal`: glass and air indices
+  at any temperature and pressure (relative to the air around the lens, or
+  absolute in vacuum), `system_at()` (a lens at another temperature: glasses,
+  surfaces, thicknesses and the mount), `thermal_focus_shift()`, the thermal
+  glass constant and the thin athermal achromat. New module `specs`:
+  `LensSpec` of `Requirement` objects, checked with margins and pass/fail
+  (`check()`), turned into constraints, penalty operands and a
+  `DampedLeastSquares` (`optimizer()`), with the quantities `spot_rms()`,
+  `rms_wavefront()` and `mtf()` (MTF at a frequency from the autocorrelation
+  of the traced pupil). `DampedLeastSquares.substitute_glasses()` tries
+  catalogue glasses element by element, each with a short re-optimization
+  (after CODE V's Glass Expert). Notebook 416 (athermal lens design) designs
+  a doublet that keeps its focus from -20 to +60 deg C in an aluminium
+  barrel.
+
 * New module `spectrophotometry` and notebook 523 (coating reflectance and
   transmittance), metrology of finished coatings: the photometric ratio
   of a spectrophotometer and why a low reflectance must be measured as a

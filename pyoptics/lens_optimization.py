@@ -22,7 +22,12 @@ Two optimizers:
   `chromatic()`, `focal_shift()`) and `Constraint` objects held with
   Lagrange multipliers; a small glass catalogue `GLASSES` with
   `nearest_glass()` and the glass map outline `GLASS_MAP`
-  (`glass_map_constraint()`). Notebook 410 (lens optimization).
+  (`glass_map_constraint()`); real glasses either by snapping model
+  glasses to the nearest catalogue glass (`DampedLeastSquares.snap_glasses()`)
+  or by trying catalogue glasses element by element with a short
+  re-optimization each (`DampedLeastSquares.substitute_glasses()`, after
+  CODE V's Glass Expert; notebook 416, athermal lens design). Notebook 410
+  (lens optimization).
   Several configurations of one lens (zoom positions, object distances,
   wavelength bands) are optimized together with a `MultiConfiguration`
   in place of the system: `Shared` and `ConfigVariable` variables
@@ -3045,6 +3050,29 @@ class in_configs:
 
 # --- the optimizer -----------------------------------------------------------
 
+GlassSubstitution = namedtuple("GlassSubstitution", ["glasses", "start_merit", "merit", "history",
+                                                     "tried"])
+GlassSubstitution.__doc__ = """Result of DampedLeastSquares.substitute_glasses():
+the chosen glasses (surface -> name), the merit function (with the
+constraint penalty) before and after, the accepted changes (one dict per
+change with ``pass_``, ``surface``, ``old``, ``new``, ``merit``) and the number of candidates
+tried (one short optimization each)."""
+
+
+def _farthest_points(P, k, start):
+    """Indices of k rows of P spread by farthest point sampling, starting
+    from the point farthest from nothing but `start`."""
+
+    d = np.sum((P - start)**2, axis=1)
+    out = []
+    for _ in range(min(k, len(P))):
+        j = int(np.argmax(d))
+        out.append(j)
+        d = np.minimum(d, np.sum((P - P[j])**2, axis=1))
+
+    return out
+
+
 DLSResult = namedtuple("DLSResult", ["system", "x", "merit", "history", "success", "message",
                                      "multipliers"])
 DLSResult.__doc__ = """Result of DampedLeastSquares.run(): the optimized
@@ -3689,3 +3717,137 @@ class DampedLeastSquares:
         self._scale = np.array([v.typical(self.system) for v in self.variables])
 
         return chosen
+
+    def substitute_glasses(self, catalog, surfaces=None, broad=24, neighbours=6, passes=2,
+                           iterations=8, constraint_weight=1e4, verbose=False):
+        """Choose catalogue glasses by trying them: a greedy search over the
+        glass of each element, after the Glass Expert of CODE V.
+
+        For every glass surface in turn, each candidate glass is put in, the
+        other variables are re-optimized for a few iterations and the
+        candidate with the lowest merit function (plus the penalty of the
+        constraints) is kept if it beats the current glass. The first pass
+        tries ``broad`` glasses spread over the whole glass map (farthest
+        point sampling from the current glass, so that very different
+        glasses get a chance), the following passes the ``neighbours``
+        glasses nearest to the current one on the map. Unlike
+        `snap_glasses()`, which takes the nearest glass to a model glass,
+        this sees the whole effect of a glass (its partial dispersion, its
+        index at every wavelength) on the corrected lens; the price is one
+        short optimization per candidate. The glasses that a candidate
+        replaces need not be model glasses; glass variables
+        (`GlassIndex`, `GlassAbbe`) of the surfaces are dropped first.
+
+        Parameters
+        ----------
+        catalog : glasses.Catalog or dict
+            Candidate glasses, name -> Glass (or model glass (n_d, V_d)).
+            Glasses whose formula does not cover the wavelengths of the
+            system are left out.
+        surfaces : sequence of int, optional
+            Surfaces behind which the glasses start. Default: every
+            surface with a catalogue glass or a glass variable.
+        broad : int, optional
+            Candidates of the first pass (0: start with the neighbours).
+        neighbours : int, optional
+            Candidates of the following passes.
+        passes : int, optional
+        iterations : int, optional
+            Damped least squares iterations per candidate.
+        constraint_weight : number, optional
+            Weight of the squared constraint violations in the comparison.
+        verbose : bool, optional
+            Print each accepted glass.
+
+        Returns
+        -------
+        GlassSubstitution
+        """
+
+        systems = self.system.configs if self.multi else [self.system]
+        if surfaces is None:
+            surfaces = sorted({i for i, srf in enumerate(systems[0].surfaces)
+                               if isinstance(srf.material, Glass)}
+                              | {_unwrap(v).surface for v in self.variables
+                                 if isinstance(_unwrap(v), (GlassIndex, GlassAbbe))})
+        surfaces = list(surfaces)
+        for i in surfaces:
+            if isinstance(systems[0].surfaces[i].material, tuple):
+                name, g = nearest_glass(*_model_glass(systems[0].surfaces[i]), catalog)
+                self._put_glass(i, name, g)
+        self.variables = [v for v in self.variables
+                          if not (isinstance(_unwrap(v), (GlassIndex, GlassAbbe))
+                                  and _unwrap(v).surface in surfaces)]
+        self.constraints = [c for c in self.constraints
+                            if not any(c.name == "glass_map{}".format(i) for i in surfaces)]
+        self._scale = np.array([v.typical(self.system) for v in self.variables])
+        waves = [srf.wavelength_nm for srf in systems]
+        catalog = {k: g for k, g in catalog.items()
+                   if not isinstance(g, Glass) or all(g.in_range(w) for w in waves)}
+        names = list(catalog)
+        P = np.array([_glass_coordinates(*_nd_Vd(catalog[k])) for k in names])
+
+        def score(opt):
+            viol = opt.constraint_values()[1]
+            return opt.merit() + constraint_weight*float(np.sum(viol**2))
+
+        def label(i):
+            srf = (self.system.configs[0] if self.multi else self.system).surfaces[i]
+            return srf.label if srf.label else getattr(srf.material, "name", str(srf.material))
+
+        self.constraint_weight = constraint_weight
+        best = score(self)
+        start = best
+        history = []
+        tried = 0
+        for p in range(passes):
+            changed = False
+            for i in surfaces:
+                current = label(i)
+                here = _glass_coordinates(*_model_glass(
+                    (self.system.configs[0] if self.multi else self.system).surfaces[i]))
+                if p == 0 and broad:
+                    pick = _farthest_points(P, broad, here)
+                else:
+                    pick = np.argsort(np.sum((P - here)**2, axis=1), kind="stable")[:neighbours + 1]
+                state = (self.system, self._scale)
+                winner = None
+                for k in pick:
+                    if names[k] == current:
+                        continue
+                    trial = copy.copy(self)
+                    trial.system = _uncached(self.system)
+                    trial._put_glass(i, names[k], catalog[names[k]])
+                    trial.system = trial._solve(trial.system)
+                    trial._scale = np.array([v.typical(trial.system) for v in trial.variables])
+                    try:
+                        trial.run(max_iterations=iterations, constraint_weight=constraint_weight)
+                        m = score(trial)
+                    except (ValueError, FloatingPointError, np.linalg.LinAlgError):
+                        m = np.inf
+                    tried += 1
+                    if np.isfinite(m) and m < best*(1 - 1e-9):
+                        best, winner = m, (names[k], trial.system)
+                if winner is not None:
+                    self.system = winner[1]
+                    self._scale = np.array([v.typical(self.system) for v in self.variables])
+                    history.append(dict(pass_=p, surface=i, old=current, new=winner[0],
+                                        merit=best))
+                    changed = True
+                    if verbose:
+                        print("pass {} surface {}: {} -> {}, merit {:.6g}".format(
+                            p, i, current, winner[0], best))
+                else:
+                    self.system, self._scale = state
+            if not changed and p > 0:
+                break
+
+        return GlassSubstitution({i: label(i) for i in surfaces}, start, best, history, tried)
+
+    def _put_glass(self, i, name, glass):
+        systems = self.system.configs if self.multi else [self.system]
+        for srf in systems:
+            srf.surfaces[i].material = glass if isinstance(glass, Glass) else tuple(glass)
+            srf.surfaces[i].n_after = None
+            srf.surfaces[i].label = name
+        _drop_cache(self.system)

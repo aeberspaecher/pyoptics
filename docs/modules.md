@@ -228,7 +228,9 @@ been around; the tier says what to build on.
   numbers and relative partial dispersions for any lines, the normal line
   and dP_gF, catalogue search by n_d/V_d (and dP_gF), filters by status,
   index and Abbe number, secondary spectrum of thin achromats; real glasses
-  for `lens_optimization.DampedLeastSquares.snap_glasses()` (notebook 407, glass catalogues)
+  for `lens_optimization.DampedLeastSquares.snap_glasses()` (notebook 407, glass catalogues);
+  the SCHOTT dn/dT constants, reference temperature and CTE of every glass
+  for `thermal` (notebook 416, athermal lens design)
 - `polarization.mueller`, `polarization.jones`: Mueller calculus and basic
   Jones vectors and matrices, tested
 - `vectorial_imaging`: vectorial, partially coherent imaging (Abbe's method)
@@ -899,7 +901,10 @@ been around; the tier says what to build on.
   `configure()` for overrides and `from_zoom()`/`to_zoom()` for
   `zoom.ZoomLens`; analytic Jacobians with `jac="analytic"`, each
   configuration linearized on its own; `LensOptimizer(configurations=...)`
-  with shared variables (notebook 411, multi-configuration optimization)
+  with shared variables (notebook 411, multi-configuration optimization);
+  `substitute_glasses()`, catalogue glasses tried element by element with a
+  short re-optimization each (finds a flint for a two-crown doublet; an
+  athermal pair in notebook 416, athermal lens design)
 - `merit`: new, tested: composable merit function operands, `Quantity`
   objects (functions system -> values in physical units) that become
   operands (`target()`) or `lens_optimization.Constraint` objects
@@ -979,6 +984,23 @@ been around; the tier says what to build on.
   the linear model (exact quadratic merit), compensator choice, inverse
   sensitivity and tolerance allocation from a budget (notebooks 413,
   Monte Carlo tolerancing, and 824, lens tolerances and wafer yield)
+- `thermal`: new, tested: lenses at another temperature and pressure: the
+  SCHOTT dn/dT model of the glass catalogues with the conversions between
+  catalogue air, system air and vacuum (the index at the catalogue's
+  conditions is the catalogue index; absolute and relative dn/dT checked
+  against TIE-19 by hand), the index of air (Kohlrausch, Edlen),
+  `system_at()` with surfaces, glass thicknesses and air spaces expanding
+  with the CTE of their glass or the mount (a uniform expansion scales the
+  focal length exactly; scaled aspheres and Q surfaces have scaled sags),
+  `thermal_focus_shift()`, the thermal glass constant (checked against the
+  traced focal length drift of singlets) and the thin athermal achromat
+  (checked against a traced doublet) (notebook 416, athermal lens design)
+- `specs`: new, tested: lens specifications, `Requirement` objects (a
+  `merit.Quantity` between limits) in a `LensSpec`, checked with margins and
+  pass/fail, turned into constraints, penalty operands and a
+  `DampedLeastSquares` that meets the spec; the quantities `spot_rms()`,
+  `rms_wavefront()` and `mtf()` (checked against the diffraction limited
+  MTF of an ideal lens) (notebook 416, athermal lens design)
 - `qaspheres`: new, tested: Forbes' Q-type aspheres; the Q-bfs
   polynomials (orthonormal in slope, built by Gram–Schmidt with
   Gauss–Chebyshev quadrature) and the Q-con polynomials (Jacobi
