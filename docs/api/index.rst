@@ -250,6 +250,7 @@ Surface and thin-film metrology
 
    pyoptics.csi
    pyoptics.lci
+   pyoptics.chromatic_confocal
    pyoptics.photothermal
    pyoptics.ellipsometry
    pyoptics.spectrophotometry

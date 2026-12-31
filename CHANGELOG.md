@@ -5,6 +5,15 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `chromatic_confocal` and notebook 553 (chromatic confocal
+  sensors): a hyperchromatic N-SF66 probe with 1.3 mm range, the confocal
+  axial response, distance from the peak wavelength with a calibration
+  curve and its precision against noise and pixels, the thickness of a
+  plate and how a large NA smears the back face peak (with the median ray
+  rule for moderate NAs), the thinnest separable film, immunity to the
+  phase on reflection against the offsets of a white light interferometer
+  on metals, and spectral interferometry with the same light, several
+  hundred times more precise with a quarter of the range.
 * Wavelength-shifting interferometry of plates: `interferometry` gains
   `multi_surface_frames()`, `cavity_spectrum()`, `ftpsi()` and
   `ftpsi_window()`. Notebook 552 (plane-parallel plates): the three-beam

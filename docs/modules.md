@@ -1412,6 +1412,18 @@ been around; the tier says what to build on.
   and cat's eye positions); checked against the catalogue group paths, the
   Fresnel amplitudes, a Cauchy group index and full coupling at both focus
   positions (notebook 551, lens thickness and air gaps)
+- `chromatic_confocal`: new, tested: chromatic confocal point sensors.
+  The focus of a hyperchromatic thin lens against the wavelength
+  (`thin_lens_focus()`), the confocal axial response to a mirror and its
+  width (`axial_response()`, `axial_fwhm()`), the response to the back
+  face of a plate ring by ring with its spherical aberration
+  (`plate_response()`), detector spectra of one or several surfaces
+  (`detector_spectrum()`), peak wavelengths and the calibration curve
+  (`peak_wavelength()`, `calibrate()`), and the apparent thickness of a
+  plate for a ray in the pupil (`apparent_depth()`,
+  `thickness_from_apparent()`); checked against the FWHM, the paraxial
+  apparent depth, the plate response without a plate and a calibration
+  round trip (notebook 553, chromatic confocal sensors)
 - `displacement`: new, tested: displacement interferometers and grating
   encoders. Phase and displacement for any number of passes and the air
   index (`phase_from_displacement()`, `encoder_phase()` and inverses);
