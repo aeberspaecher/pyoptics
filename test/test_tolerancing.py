@@ -203,6 +203,34 @@ def test_tilt_of_one_surface_about_its_vertex_is_a_wedge():
     assert np.allclose(image_points(a, 1.0), image_points(b, 1.0), atol=1e-12)
 
 
+def test_inner_centration_of_a_sphere_is_a_wedge_and_of_an_asphere_is_not():
+    shift = 1e-3
+    s = doublet()
+    a, b = s.copy(), s.copy()
+    tol.InnerCentration(1, shift, "x").apply(a, shift)
+    tol.Wedge(1, 1.0, "y").apply(b, shift/s.surfaces[1].R)
+    moved = np.abs(image_points(a, 1.0) - image_points(s, 1.0)).max()
+    assert moved > 1e-5
+    assert np.abs(image_points(a, 1.0) - image_points(b, 1.0)).max() < 1e-3*moved
+    s.surfaces[1].aspheric = (1e-5,)
+    a, b = s.copy(), s.copy()
+    tol.InnerCentration(1, shift, "x").apply(a, shift)
+    tol.Wedge(1, 1.0, "y").apply(b, shift/s.surfaces[1].R)
+    assert np.abs(image_points(a, 1.0) - image_points(b, 1.0)).max() > 1e-2*moved
+
+
+def test_element_tolerances_inner_centration():
+    s = doublet()
+    els = [(0, 1), (2, 3)]
+    assert tol.element_tolerances(s, els, inner_centration=1e-3) == []
+    s.surfaces[2].aspheric = (1e-7,)
+    tols = tol.element_tolerances(s, els, inner_centration=1e-3)
+    assert [(t.surface, t.axis, t.group) for t in tols] \
+        == [(2, "x", "inner centration"), (2, "y", "inner centration")]
+    s.surfaces[3].conic = -1.0   # a bi-asphere: the last surface
+    assert {t.surface for t in tol.element_tolerances(s, els, inner_centration=1e-3)} == {3}
+
+
 def test_element_tilt_compensator_matches_tilt_tolerance():
     s = doublet()
     v = tol.ElementTilt(0, 3, "x", typical=1e-3)

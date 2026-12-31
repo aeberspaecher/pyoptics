@@ -864,14 +864,18 @@ class Linearization:
         Tw = TI - TIc[:, None, :]
         wd = np.sum(w*D, axis=-1)
         Twd = _vdot(Tw, D) + _vdot(TD, w)
+        # as `raytrace.System._opd()`: root - Rr = a/(root + Rr), without the
+        # difference of two large numbers for an exit pupil near infinity
+        a = wd**2 - np.sum(w*w, axis=-1)
+        Ta = 2*(wd*Twd - _vdot(Tw, w))
         with np.errstate(invalid="ignore"):
-            root = np.sqrt(wd**2 - np.sum(w*w, axis=-1) + Rr**2)
-            Troot = (wd*Twd - _vdot(Tw, w) + Rr*TR[:, None])/root
-        s = wd + side*root
-        Ts = Twd + side*Troot
-        W = (opl - n_img*s) - (opl[0] - n_img*side*Rr)
-        TW = (Topl - n_img*Ts - Tn[:, None]*s) \
-            - (Topl[:, :1] - n_img*side*TR[:, None] - Tn[:, None]*side*Rr)
+            root = np.sqrt(a + Rr**2)
+            Troot = (0.5*Ta + Rr*TR[:, None])/root
+        total = root + Rr
+        ds = wd + side*a/total
+        Tds = Twd + side*(Ta/total - a*(Troot + TR[:, None])/total**2)
+        W = opl - n_img*ds - opl[0]
+        TW = Topl - n_img*Tds - Tn[:, None]*ds - Topl[:, :1]
 
         return W, TW
 

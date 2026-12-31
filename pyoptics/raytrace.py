@@ -4731,10 +4731,13 @@ class System:
         (I, d), opl = self._image_hits(bundle), bundle.opl[-1]
         w = I - Ic
         wd = _dot(w, d)
+        # sqrt(R**2 + a) - R as a/(sqrt(R**2 + a) + R): the direct difference
+        # loses the OPD to rounding for an exit pupil near infinity
+        a = wd**2 - _dot(w, w)
         with np.errstate(invalid="ignore"):
-            s = wd + side*np.sqrt(wd**2 - _dot(w, w) + R**2)
+            ds = wd + side*a/(np.sqrt(R**2 + a) + R)
 
-        return (opl - n_img*s) - (chief.opl[-1, 0] - n_img*side*R)
+        return opl - n_img*ds - chief.opl[-1, 0]
 
     @staticmethod
     def _pupil_grid(N):

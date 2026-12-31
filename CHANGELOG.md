@@ -45,6 +45,12 @@ here, with the module and the notebook (number and name) that shows it.
   objectives, a microlens measured with a 10x and a 50x objective, and
   stitching, where a reference error bends a strip and errors grow as
   N^(3/2) (random) and N^2 (systematic).
+* Lens tolerancing: `tolerancing.InnerCentration`, the lateral shift of an
+  asphere against the other surface of its element (a wedge covers it for
+  spheres only), also as `element_tolerances(inner_centration=...)`.
+* Fixed: the OPD (`raytrace.System`) and its derivatives
+  (`ray_derivatives`) lost digits for lenses that are telecentric in image
+  space almost exactly, 0.002 waves at an exit pupil 1e10 mm away.
 
 * Thermal analysis, lens specifications and glass substitution, after a
   review of Optiland (ideas only, no code taken). The glass catalogues of

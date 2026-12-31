@@ -508,3 +508,43 @@ def test_toroidal_and_biconic_trace_derivatives(aim):
                        f(dls.system), rtol=0, atol=1e-9)
     err = rel_errors(stacked(rd), lin.finite_difference(f))
     assert np.all(err < 1e-5), dict(zip([v.name for v in TORIC_VARIABLES], err))
+
+
+def near_telecentric(shift):
+    """A lens behind a stop at its front focus, moved by shift: the exit
+    pupil is f**2/shift away. On axis the rays do not depend on shift."""
+
+    def lens(gap):
+        S = [rt.Surface(np.inf, gap, n_after=1.0, semi_diameter=10.0),
+             rt.Surface(60.0, 5.0, material=(1.5168, 64.17), aspheric=(1e-7,)),
+             rt.Surface(-45.0, 2.5, material=(1.62005, 36.43)),
+             rt.Surface(-250.0, 95.0, n_after=1.0)]
+        return rt.System(S, 0, 0.5e-3, field_angle=np.deg2rad(2.0))
+
+    # slope of the paraxial chief ray in image space: linear in the gap
+    u = [lens(g)._paraxial_trace(0.0, 1.0, 0)[1][-1] for g in (0.0, 100.0)]
+    front_focus = 100.0*u[0]/(u[0] - u[1])
+
+    return lens(front_focus + shift).at_paraxial_focus()
+
+
+def test_opd_of_a_nearly_telecentric_lens():
+    # the direct difference of the reference sphere distances rounds the OPD
+    # to about 1e-16 of the exit pupil distance: 0.002 waves at 1e10 mm
+    far, near = near_telecentric(2e-6), near_telecentric(2e-2)
+    R = [s._reference(s.trace(s.rays(0.0, 0.0, 0.0)))[1] for s in (far, near)]
+    assert R[0] > 1e9 and R[1] < 1e6
+    p = np.linspace(-1, 1, 41)
+    W = []
+    for s in (far, near):
+        chief = s.trace(s.rays(0.0, 0.0, 0.0))
+        W.append(s._opd(s.trace(s.rays(0.0, 0.0*p, p)), chief)/s.wavelength)
+    assert np.ptp(W[1]) > 0.1
+    assert np.abs(W[0] - W[1]).max() < 2e-5
+
+    # and so do its derivatives
+    op = lo.wavefront(fields=(0.0,), tolerance=1.0)
+    J = [lo.DampedLeastSquares(s, [lo.Curvature(1), lo.Curvature(3), lo.Thickness(1),
+                                   lo.Aspheric(1, 4, 10.0)], [op], jac="analytic").jacobian()[0]
+         for s in (far, near)]
+    assert np.all(rel_errors(J[0], J[1]) < 1e-5)
