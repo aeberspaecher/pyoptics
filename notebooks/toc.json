@@ -289,6 +289,14 @@
       "535_wavefront_shaping",
       "536_lensless_coded_aperture_imaging"
      ]
+    },
+    {
+     "title": "System metrology",
+     "intro": "Measuring a finished projection lens in the scanner: its apodization and Jones pupil by pupil imaging polarimetry, and its wavefront, focus and image position by lateral shearing interferometry.",
+     "notebooks": [
+      "540_measuring_jones_pupil",
+      "541_lateral_shearing_interferometry"
+     ]
     }
    ]
   },

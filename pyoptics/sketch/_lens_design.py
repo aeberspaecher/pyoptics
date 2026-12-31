@@ -656,14 +656,15 @@ def _beam_element(ax, z, y, angle, size, color, text=None, text_offset=(0.0, 0.0
 
 
 def metrology_layout(ax, kind="csi", title=None):
-    """Sketch of a surface or thin film metrology instrument (notebooks
-    504, coherence scanning interferometry, 520, ellipsometry, 521,
-    scatterometry, and 512, deflectometry).
+    """Sketch of a surface, thin film or lens metrology instrument
+    (notebooks 504, coherence scanning interferometry, 520, ellipsometry,
+    521, scatterometry, 512, deflectometry, 540, measuring the Jones pupil,
+    and 541, lateral shearing interferometry).
 
     Parameters
     ----------
     ax : matplotlib Axes
-    kind : {"csi", "ellipsometer", "scatterometry", "deflectometry"}, optional
+    kind : {"csi", "ellipsometer", "scatterometry", "deflectometry", "pupil_polarimeter", "shearing"}, optional
         "csi": a microscope with a Mirau objective, an LED and a camera,
         scanned along its axis over a surface with a step. "ellipsometer":
         a light source, polarizer, rotating compensator, the sample under
@@ -672,7 +673,15 @@ def metrology_layout(ax, kind="csi", title=None):
         angle on a film, lit obliquely; only the zero order leaves.
         "deflectometry": a camera sees a fringe screen reflected in a
         specular surface; the normal bisects the line of sight and the ray
-        to the screen.
+        to the screen. "pupil_polarimeter": a pinhole in the object plane
+        of a projection lens lit through a polarization state generator,
+        and a sensor in the image plane (high NA collimator, analyzer,
+        camera in a pupil plane) that can be turned about the axis
+        (notebook 540, measuring the Jones pupil). "shearing": a lateral
+        shearing interferometer: a source grating in the object plane, a
+        shearing grating in the image plane that is stepped sideways, and a
+        camera in the far field where the sheared copies of the pupil
+        overlap (notebook 541, lateral shearing interferometry).
     title : str, optional
     """
 
@@ -820,6 +829,66 @@ def metrology_layout(ax, kind="csi", title=None):
         label(ax, -3.5, 0.9, "P anywhere on the line of sight:\nheight-slope ambiguity",
               fontsize=7, color="0.4", ha="left")
         _finish(ax, (-3.6, 5.6), (-0.7, 5.8), title)
+    elif kind in ("pupil_polarimeter", "shearing"):
+        polar = kind == "pupil_polarimeter"
+        z_obj, z_lens, z_img, z_col, z_cam = 2.6, 5.4, 8.2, 9.2, 11.4
+        _lidar_box(ax, -0.4, 0.0, 1.3, 0.8, "illuminator", "#fde9b8")
+        if polar:
+            _beam_element(ax, 1.3, 0.0, 0.0, 1.0, "#8c6d1f", "P", (0.0, 0.75))
+            _beam_element(ax, 1.85, 0.0, 0.0, 1.0, "#5aa469", "R", (0.0, 0.75), rotating=True)
+            label(ax, 1.6, -0.95, "generator", fontsize=7)
+            stop(ax, z_obj, 1.4, openings=((0.0, 0.05),), width=0.08)
+            label(ax, z_obj, 1.75, "pinhole", fontsize=8)
+        else:
+            for y in np.arange(-1.3, 1.31, 0.2):
+                ax.plot([z_obj, z_obj], [y - 0.05, y + 0.05], color="0.25", lw=3, solid_capstyle="butt")
+            label(ax, z_obj, 1.75, "source grating", fontsize=8)
+        ax.plot([0.9, z_obj], [0.0, 0.0], color=ILLUMINATION, lw=1.0)
+        ax.add_patch(_patches().FancyBboxPatch((z_lens - 1.2, -1.6), 2.4, 3.2, boxstyle="round,pad=0.08",
+                                               facecolor="#e6eef6", edgecolor="0.35", lw=0.9, zorder=2))
+        for dz in (-0.7, 0.0, 0.7):
+            lens(ax, z_lens + dz, 1.35, zorder=3)
+        label(ax, z_lens, -2.0, "projection lens J_L(P)", fontsize=8)
+        for y in (-1.25, 1.25):
+            ax.plot([z_obj, z_lens - 1.2], [0.0, y], color=IMAGING, lw=0.9)
+            ax.plot([z_lens + 1.2, z_img], [y, 0.0], color=IMAGING, lw=0.9)
+        ax.plot([z_obj, z_img], [0.0, 0.0], color=IMAGING, lw=0.6, ls=":")
+        if polar:
+            plane(ax, z_img, 1.4, text="image plane", fontsize=7)
+            lens(ax, z_col, 1.2, thickness=0.5, text="high NA\ncollimator", fontsize=7, text_y=-1.5)
+            for y in (-1.0, 1.0):
+                ax.plot([z_img, z_col], [0.0, y], color=IMAGING, lw=0.9)
+                ax.plot([z_col, z_cam], [y, y], color=IMAGING, lw=0.9)
+            _beam_element(ax, 10.0, 0.0, 0.0, 2.3, "#5aa469", "R", (0.0, 1.4))
+            _beam_element(ax, 10.6, 0.0, 0.0, 2.3, "#8c6d1f", "P", (0.0, 1.4))
+            label(ax, 10.3, -1.5, "analyzer", fontsize=7)
+            detector(ax, z_cam, 1.2, text="camera in a\npupil plane", fontsize=7, text_y=-1.5)
+            ax.add_patch(_patches().FancyBboxPatch((z_img + 0.2, -2.35), z_cam - z_img + 0.3, 4.6,
+                                                   boxstyle="round,pad=0.05", facecolor="none",
+                                                   edgecolor="0.5", lw=0.8, ls="--", zorder=1))
+            label(ax, (z_img + z_cam)/2 + 0.4, 2.55, "sensor on the wafer stage, turned about the axis",
+                  fontsize=7)
+            ax.annotate("", xy=(12.3, 0.9), xytext=(12.3, -0.9),
+                        arrowprops=dict(arrowstyle="<->", color="0.3", connectionstyle="arc3,rad=0.6"))
+            label(ax, 6.0, -2.75, "I = S(P) R(P) |a · J_S(P) J_L(P) E|²", fontsize=9)
+            _finish(ax, (-0.6, 12.9), (-3.0, 2.9), title)
+        else:
+            for y in np.arange(-1.3, 1.31, 0.2):
+                ax.plot([z_img, z_img], [y - 0.05, y + 0.05], color="0.25", lw=3, solid_capstyle="butt")
+            label(ax, z_img, 1.75, "shearing grating", fontsize=8)
+            ax.annotate("", xy=(z_img + 0.35, -1.75), xytext=(z_img - 0.35, -1.75),
+                        arrowprops=dict(arrowstyle="<->", color="0.3"))
+            label(ax, z_img, -2.05, "stepped by Δx", fontsize=7)
+            for m, color in ((-1, "#5aa469"), (0, IMAGING), (1, "#c05050")):
+                for y in (-1.1, 1.1):
+                    ax.plot([z_img, z_cam], [0.0, y + 0.45*m], color=color, lw=0.8, alpha=0.9)
+            detector(ax, z_cam, 1.7, text="camera", fontsize=7, text_y=-1.95)
+            for m, color in ((-1, "#5aa469"), (0, IMAGING), (1, "#c05050")):
+                ax.add_patch(_patches().Circle((13.6 + 0.35*m, 0.0), 1.1, facecolor="none",
+                                               edgecolor=color, lw=1.2))
+            label(ax, 13.6, 1.5, "sheared pupils\n(orders −1, 0, +1)", fontsize=7)
+            label(ax, 6.0, -2.75, "phase of order m stepped by 2π m Δx/p; shear s = λ/(p NA)", fontsize=8)
+            _finish(ax, (-0.6, 15.0), (-3.0, 2.4), title)
     else:
         raise ValueError("kind must be 'csi', 'ellipsometer', 'scatterometry' or 'deflectometry'")
 

@@ -5,6 +5,26 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New modules `polarimetry` and `shearing` and a chapter on system
+  metrology. Notebook 540 (measuring the Jones pupil): a pinhole imaged
+  through the ArF immersion lens of notebook 821 (Jones pupils) onto a
+  pupil camera with a polarization state generator and analyzer; the
+  apodization separated from the pinhole's emission
+  (`pinhole_emission()`, with the illuminator's fill) and the sensor's
+  response by turning the sensor; an optimal 132° retarder polarimeter
+  against quarter wave plates; Jones from Mueller (`jones_from_mueller()`)
+  with the wavefront from an interferometer (`attach_phase()`); eigenvalue
+  calibration of imperfect wave plates (`eigenvalue_calibration()`); the
+  sensor's own Jones pupil, of which turning leaves the rotationally
+  symmetric part; and the CD and pattern shift errors of raw and
+  calibrated measurements at NA 1.35. Notebook 541 (lateral shearing
+  interferometry): the grating shear, frames with all orders and a
+  pinhole or source grating, the first harmonic as an exact central
+  difference, harmonics against the number of phase steps, modal and zonal
+  reconstruction, noise and edge loss against the shear, the frequencies a
+  shear cannot see and a second shear that recovers them, focus from the
+  same sensor, and the polarization dependence of the measured wavefront.
+  `sketch.metrology_layout()` draws both setups.
 * New module `roughness` and notebook 514 (roughness metrology): why a
   white light interferometer, an AFM, a stylus and a scatterometer report
   different RMS values for the same polished surface, each correct for its
