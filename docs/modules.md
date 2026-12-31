@@ -1425,6 +1425,21 @@ been around; the tier says what to build on.
   (`zernike_fit()`); checked against the grating equation, exact nulls of
   traced double passes, focusing and retroreflection, Parseval and a known
   form error (notebook 503, CGH null testing of aspheres)
+- `spectrophotometry`: new, tested: measuring the reflectance and
+  transmittance of coatings. The photometric ratio of a spectrophotometer
+  and its noise (`photometric_ratio()`, `photometric_noise()`), the
+  instrument's effect on a spectrum: triangular slit function, wavelength
+  offset, the cone of a converging beam with the plane of incidence of
+  every ray, partial polarization and stray light
+  (`instrument_spectrum()`); coated plates with the substrate added in
+  intensity (`coated_plate()`, checked against `thin_films.R_T_A_coeffs`)
+  and the single surface reflectance from a plate measurement
+  (`front_reflectance()`); reflectance against a reference and Strong's VW
+  method; cavity ring-down: decay time, losses, simulated transients and
+  their fit (`ringdown_time()`, `cavity_loss()`, `mirror_loss()`,
+  `ringdown_signal()`, `fit_ringdown()`); weighted least squares fits of
+  layer thicknesses to measured spectra with uncertainties and correlations
+  (`fit_spectrum()`) (notebook 523, coating reflectance and transmittance)
 - `ellipsometry`: new, tested: Psi and Delta of layered samples with
   `thin_films`, in the Nebraska conventions (`rho()`, `psi_delta()`,
   `rho_from_coefficients()`), the pseudo-dielectric function, Brewster

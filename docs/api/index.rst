@@ -245,6 +245,7 @@ Surface and thin-film metrology
    pyoptics.csi
    pyoptics.photothermal
    pyoptics.ellipsometry
+   pyoptics.spectrophotometry
    pyoptics.scatterometry
    pyoptics.deflectometry
 

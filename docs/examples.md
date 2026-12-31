@@ -372,13 +372,14 @@ Shack-Hartmann, phase diversity, Schlieren and deflectometry, and the decentre o
 - {doc}`512 Deflectometry <notebooks/512_deflectometry>`
 - {doc}`513 Measuring asphere decentre <notebooks/513_measuring_asphere_decentre>`
 
-### Polarimetric metrology (520–522)
+### Polarimetric and coating metrology (520–523)
 
-Ellipsometry and scatterometry of films and gratings, and overlay from stacked gratings.
+Ellipsometry and scatterometry of films and gratings, overlay from stacked gratings, and the reflectance and transmittance of finished coatings, from spectrophotometry to cavity ring-down.
 
 - {doc}`520 Ellipsometry <notebooks/520_ellipsometry>`
 - {doc}`521 Scatterometry <notebooks/521_scatterometry>`
 - {doc}`522 Diffraction-based overlay <notebooks/522_diffraction_based_overlay>`
+- {doc}`523 Coating reflectance and transmittance <notebooks/523_coating_reflectance_transmittance>`
 
 ### Holography, phase retrieval and computational imaging (530–536)
 
@@ -412,6 +413,7 @@ notebooks/513_measuring_asphere_decentre
 notebooks/520_ellipsometry
 notebooks/521_scatterometry
 notebooks/522_diffraction_based_overlay
+notebooks/523_coating_reflectance_transmittance
 notebooks/530_digital_holography
 notebooks/531_holographic_microscopy
 notebooks/532_phase_retrieval
