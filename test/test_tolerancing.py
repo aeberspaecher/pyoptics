@@ -277,7 +277,7 @@ def test_power_in_fringes_on_a_qbfs_asphere():
     assert other.surfaces[5].q == s.surfaces[5].q
 
 
-def test_irregularity_on_a_qbfs_asphere():
+def test_irregularity_on_a_qbfs_asphere(monkeypatch):
     from pyoptics import phone_lens as pl
     from pyoptics import qaspheres as qa
 
@@ -311,7 +311,21 @@ def test_irregularity_on_a_qbfs_asphere():
     assert np.isfinite(other.rms_opd(0.7*other.max_field, N=16))
     import pickle
     assert pickle.loads(pickle.dumps(other)).surfaces[4].zernike == S1.zernike
+    # also into a process that has not made such a surface yet
+    data = pickle.dumps(other)
+    monkeypatch.delattr(tol, type(S1).__name__)
+    assert pickle.loads(data).surfaces[4].zernike == S1.zernike
     assert type(s.surfaces[4]) is qa.QbfsSurface
+    # the ray aiming cache, shared with the copies, does not travel along
+    s.ray_aiming = True
+    s.rms_opd(0.7*s.max_field, N=8)
+    other = s.copy()
+    tol.Irregularity(4, 1.0, rim, 9).apply(other, 1.0)
+    w = other.rms_opd(0.7*other.max_field, N=8)
+    assert s._aim_cache is other._aim_cache and len(s._aim_cache)
+    copy = pickle.loads(pickle.dumps(other))
+    assert not copy._aim_cache
+    assert copy.rms_opd(0.7*copy.max_field, N=8) == pytest.approx(w, abs=1e-9)
 
 
 def plate():

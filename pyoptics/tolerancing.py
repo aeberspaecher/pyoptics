@@ -598,14 +598,25 @@ class _ZernikeDeparture(ZernikeSurface):
 
         return gx*k, gy*k
 
+    def __reduce__(self):
+        return _new_departure, (type(self).__bases__[1],), self.__dict__
+
     def __repr__(self):
         return "{} + Zernike{} on r = {}".format(type(self).__bases__[1].__name__,
                                                   dict(self.zernike), self.zernike_radius)
 
 
+def _new_departure(base):
+    """An empty instance of the departure class of `base` (for `pickle`: the
+    class may not exist yet in the process that loads the surface)."""
+
+    cls = _departure_class(base)
+
+    return cls.__new__(cls)
+
+
 def _departure_class(base):
-    """The class `_ZernikeDeparture` + base (one per base class, kept in
-    this module so that its instances pickle)."""
+    """The class `_ZernikeDeparture` + base (one per base class)."""
 
     name = "_ZernikeOn" + base.__name__
     cls = globals().get(name)

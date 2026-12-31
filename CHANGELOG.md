@@ -5,6 +5,14 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Notebook 418 (elements or aspheres): KrF lenses of 15 and 21 elements with
+  8 and 10 Q-bfs aspheres under the same rules, as designed, as built and
+  with manipulators, and NA 0.8 with and without a bi-asphere. The six lenses
+  are `raytrace.aspheric_krf_lens(elements, aspheres, NA, bi_aspheres)`.
+* Fixed: an asphere with a Zernike irregularity (`tolerancing.Irregularity`),
+  and a `ToleranceAnalysis` with such errors, could not be passed back from
+  another process. The ray aiming cache of a `raytrace.System` is no longer
+  pickled.
 * Lens tolerancing: `tolerancing.InnerCentration`, the lateral shift of an
   asphere against the other surface of its element (a wedge covers it for
   spheres only), also as `element_tolerances(inner_centration=...)`.

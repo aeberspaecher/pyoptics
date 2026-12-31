@@ -243,10 +243,14 @@ def _frame(origin, R, decenter=(0.0, 0.0), tilt=(0.0, 0.0, 0.0)):
 
 
 class _SharedCache(dict):
-    """A dict that copies of its owner share (deepcopy returns it)."""
+    """A dict that copies of its owner share (deepcopy returns it) and that
+    is pickled empty."""
 
     def __deepcopy__(self, memo):
         return self
+
+    def __reduce__(self):
+        return _SharedCache, ()
 
 
 class _RayFields:
@@ -5438,7 +5442,7 @@ def double_pass(surfaces, image_distance=0.0, n_object=None):
 
 # The example designs moved to pyoptics.lens_catalog; they stay reachable
 # here (rt.caldwell_krf_lens(), ...) without importing them at start-up.
-_LENS_CATALOG = {'fused_silica', 'hyperbolic_lens', 'caldwell_krf_lens', 'fused_silica_arf', 'zeiss_arfi_lens', 'zeiss_krf_rema', '_fk5', 'zeiss_zoom_axicon', 'delano_krf_lens', '_CALDWELL_KRF', '_ZEISS_ARFI', '_ZEISS_ARFI_ASPHERES', 'ARF_WAVELENGTH_NM', 'SIO2_ARF', 'HELIUM_ARF', 'WATER_ARF', '_ZEISS_KRF_REMA', 'KRF_REMA_WAVELENGTH_NM', 'KRF_REMA_MAGNIFICATION', '_ZEISS_ZOOM_AXICON', 'ZOOM_AXICON_CONE_ANGLE', '_DELANO_KRF'}
+_LENS_CATALOG = {'fused_silica', 'hyperbolic_lens', 'caldwell_krf_lens', 'fused_silica_arf', 'zeiss_arfi_lens', 'zeiss_krf_rema', '_fk5', 'zeiss_zoom_axicon', 'delano_krf_lens', 'aspheric_krf_lens', '_ASPHERIC_KRF', '_CALDWELL_KRF', '_ZEISS_ARFI', '_ZEISS_ARFI_ASPHERES', 'ARF_WAVELENGTH_NM', 'SIO2_ARF', 'HELIUM_ARF', 'WATER_ARF', '_ZEISS_KRF_REMA', 'KRF_REMA_WAVELENGTH_NM', 'KRF_REMA_MAGNIFICATION', '_ZEISS_ZOOM_AXICON', 'ZOOM_AXICON_CONE_ANGLE', '_DELANO_KRF'}
 
 
 def __getattr__(name):
