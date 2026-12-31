@@ -5,6 +5,21 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `spectrophotometry` and notebook 523 (coating reflectance and
+  transmittance), metrology of finished coatings: the photometric ratio
+  of a spectrophotometer and why a low reflectance must be measured as a
+  reflectance, the back face of a witness plate and its correction
+  (`front_reflectance()`), absolute reflectance against a metal or glass
+  reference and with Strong's VW method, the instrument on a filter edge
+  (slit, wavelength offset, beam cone, instrument polarization at 45°,
+  stray light against OD 5 blocking; `instrument_spectrum()`), cavity
+  ring-down of a 1064 nm HR mirror with reference mirror systematics and a
+  loss scan over the stop band, the energy balance R + T + A + S = 1 with
+  the absorption from notebook 507 (photothermal common-path
+  interferometry) and the scatter from notebook 442 (surface scatter and
+  BSDF), reverse engineering of 34 layer thicknesses (`fit_spectrum()`,
+  why a second angle is needed, index against thickness), and turning
+  point monitoring of a narrow band filter against a crystal monitor.
 * New modules `polarimetry` and `shearing` and a chapter on system
   metrology. Notebook 540 (measuring the Jones pupil): a pinhole imaged
   through the ArF immersion lens of notebook 821 (Jones pupils) onto a

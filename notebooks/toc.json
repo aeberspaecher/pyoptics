@@ -269,12 +269,13 @@
      ]
     },
     {
-     "title": "Polarimetric metrology",
-     "intro": "Ellipsometry and scatterometry of films and gratings, and overlay from stacked gratings.",
+     "title": "Polarimetric and coating metrology",
+     "intro": "Ellipsometry and scatterometry of films and gratings, overlay from stacked gratings, and the reflectance and transmittance of finished coatings, from spectrophotometry to cavity ring-down.",
      "notebooks": [
       "520_ellipsometry",
       "521_scatterometry",
-      "522_diffraction_based_overlay"
+      "522_diffraction_based_overlay",
+      "523_coating_reflectance_transmittance"
      ]
     },
     {
