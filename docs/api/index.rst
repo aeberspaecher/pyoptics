@@ -223,6 +223,8 @@ Measurement and phase retrieval
    pyoptics.unwrap
    pyoptics.phase_retrieval
    pyoptics.shack_hartmann
+   pyoptics.shearing
+   pyoptics.polarimetry
    pyoptics.TIE
    pyoptics.ifta
    pyoptics.wavefront_shaping
