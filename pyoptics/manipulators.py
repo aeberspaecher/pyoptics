@@ -1045,8 +1045,9 @@ class ElementDeformation:
         return x, y, dz - A @ np.linalg.lstsq(A, dz, rcond=None)[0]
 
     def retardance(self, stress_optic=FUSED_SILICA_STRESS_OPTIC):
-        """Stress birefringence seen along the axis: the retardance
-        C |integral of (s_xx - s_yy, 2 s_xy) dz| at the disk nodes.
+        """Stress birefringence seen along the axis: C times the
+        length of the vector integral of (s_xx - s_yy, 2 s_xy) dz, at the
+        disk nodes.
 
         Parameters
         ----------
