@@ -259,22 +259,24 @@
      ]
     },
     {
-     "title": "Wavefront and slope sensing",
-     "intro": "Shack-Hartmann, phase diversity, Schlieren and deflectometry, and the decentre of an asphere measured in transmission.",
+     "title": "Wavefront, slope and roughness sensing",
+     "intro": "Shack-Hartmann, phase diversity, Schlieren and deflectometry, the decentre of an asphere measured in transmission, and the roughness of polished surfaces measured with interferometers, AFMs and scatter.",
      "notebooks": [
       "510_shack_hartmann_vs_phase_diversity",
       "511_schlieren_knife_edge",
       "512_deflectometry",
-      "513_measuring_asphere_decentre"
+      "513_measuring_asphere_decentre",
+      "514_roughness_metrology"
      ]
     },
     {
-     "title": "Polarimetric metrology",
-     "intro": "Ellipsometry and scatterometry of films and gratings, and overlay from stacked gratings.",
+     "title": "Polarimetric and coating metrology",
+     "intro": "Ellipsometry and scatterometry of films and gratings, overlay from stacked gratings, and the reflectance and transmittance of finished coatings, from spectrophotometry to cavity ring-down.",
      "notebooks": [
       "520_ellipsometry",
       "521_scatterometry",
-      "522_diffraction_based_overlay"
+      "522_diffraction_based_overlay",
+      "523_coating_reflectance_transmittance"
      ]
     },
     {
@@ -288,6 +290,14 @@
       "534_ifta_beam_shaping",
       "535_wavefront_shaping",
       "536_lensless_coded_aperture_imaging"
+     ]
+    },
+    {
+     "title": "System metrology",
+     "intro": "Measuring a finished projection lens in the scanner: its apodization and Jones pupil by pupil imaging polarimetry, and its wavefront, focus and image position by lateral shearing interferometry.",
+     "notebooks": [
+      "540_measuring_jones_pupil",
+      "541_lateral_shearing_interferometry"
      ]
     }
    ]

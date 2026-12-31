@@ -55,6 +55,10 @@ def test_paraxial_ray_imaging():
     sketch.stage_metrology,
     sketch.dbo_target,
     sketch.surface_scatter_geometry,
+    sketch.roughness_instruments,
+    sketch.bandlimited_roughness,
+    sketch.tip_dilation_geometry,
+    sketch.profile_across_map,
     sketch.light_sheet_layout,
     sketch.ice_crystal_paths,
     sketch.abbe_4f,
@@ -467,7 +471,7 @@ def test_3d_sensing_sketches(draw, kinds):
 
 
 def test_metrology_sketches():
-    for kind in ("csi", "ellipsometer", "scatterometry", "deflectometry"):
+    for kind in ("csi", "ellipsometer", "scatterometry", "deflectometry", "pupil_polarimeter", "shearing"):
         fig, ax = plt.subplots()
         sketch.metrology_layout(ax, kind, title=kind)
         assert ax.get_title() == kind and (ax.lines or ax.patches)

@@ -365,22 +365,24 @@ Phase from fringes, unwrapping, optical testing of spheres and aspheres, white l
 - {doc}`507 Photothermal common-path interferometry <notebooks/507_photothermal_common_path_interferometry>`
 - {doc}`508 Displacement interferometry and encoders <notebooks/508_displacement_interferometry_encoders>`
 
-### Wavefront and slope sensing (510–513)
+### Wavefront, slope and roughness sensing (510–514)
 
-Shack-Hartmann, phase diversity, Schlieren and deflectometry, and the decentre of an asphere measured in transmission.
+Shack-Hartmann, phase diversity, Schlieren and deflectometry, the decentre of an asphere measured in transmission, and the roughness of polished surfaces measured with interferometers, AFMs and scatter.
 
 - {doc}`510 Shack-Hartmann vs phase diversity <notebooks/510_shack_hartmann_vs_phase_diversity>`
 - {doc}`511 Schlieren and knife-edge <notebooks/511_schlieren_knife_edge>`
 - {doc}`512 Deflectometry <notebooks/512_deflectometry>`
 - {doc}`513 Measuring asphere decentre <notebooks/513_measuring_asphere_decentre>`
+- {doc}`514 Roughness metrology <notebooks/514_roughness_metrology>`
 
-### Polarimetric metrology (520–522)
+### Polarimetric and coating metrology (520–523)
 
-Ellipsometry and scatterometry of films and gratings, and overlay from stacked gratings.
+Ellipsometry and scatterometry of films and gratings, overlay from stacked gratings, and the reflectance and transmittance of finished coatings, from spectrophotometry to cavity ring-down.
 
 - {doc}`520 Ellipsometry <notebooks/520_ellipsometry>`
 - {doc}`521 Scatterometry <notebooks/521_scatterometry>`
 - {doc}`522 Diffraction-based overlay <notebooks/522_diffraction_based_overlay>`
+- {doc}`523 Coating reflectance and transmittance <notebooks/523_coating_reflectance_transmittance>`
 
 ### Holography, phase retrieval and computational imaging (530–536)
 
@@ -393,6 +395,13 @@ Recovering phase from intensities, shaping intensities with phase, focusing thro
 - {doc}`534 IFTA beam shaping <notebooks/534_ifta_beam_shaping>`
 - {doc}`535 Wavefront shaping <notebooks/535_wavefront_shaping>`
 - {doc}`536 Lensless imaging <notebooks/536_lensless_coded_aperture_imaging>`
+
+### System metrology (540–541)
+
+Measuring a finished projection lens in the scanner: its apodization and Jones pupil by pupil imaging polarimetry, and its wavefront, focus and image position by lateral shearing interferometry.
+
+- {doc}`540 Measuring the Jones pupil <notebooks/540_measuring_jones_pupil>`
+- {doc}`541 Lateral shearing interferometry <notebooks/541_lateral_shearing_interferometry>`
 
 ```{toctree}
 :hidden:
@@ -411,9 +420,11 @@ notebooks/510_shack_hartmann_vs_phase_diversity
 notebooks/511_schlieren_knife_edge
 notebooks/512_deflectometry
 notebooks/513_measuring_asphere_decentre
+notebooks/514_roughness_metrology
 notebooks/520_ellipsometry
 notebooks/521_scatterometry
 notebooks/522_diffraction_based_overlay
+notebooks/523_coating_reflectance_transmittance
 notebooks/530_digital_holography
 notebooks/531_holographic_microscopy
 notebooks/532_phase_retrieval
@@ -421,6 +432,8 @@ notebooks/533_tie
 notebooks/534_ifta_beam_shaping
 notebooks/535_wavefront_shaping
 notebooks/536_lensless_coded_aperture_imaging
+notebooks/540_measuring_jones_pupil
+notebooks/541_lateral_shearing_interferometry
 ```
 
 ## 6xx Illumination, radiometry and cameras

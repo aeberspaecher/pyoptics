@@ -25,6 +25,56 @@ here, with the module and the notebook (number and name) that shows it.
   a doublet that keeps its focus from -20 to +60 deg C in an aluminium
   barrel.
 
+* New module `spectrophotometry` and notebook 523 (coating reflectance and
+  transmittance), metrology of finished coatings: the photometric ratio
+  of a spectrophotometer and why a low reflectance must be measured as a
+  reflectance, the back face of a witness plate and its correction
+  (`front_reflectance()`), absolute reflectance against a metal or glass
+  reference and with Strong's VW method, the instrument on a filter edge
+  (slit, wavelength offset, beam cone, instrument polarization at 45°,
+  stray light against OD 5 blocking; `instrument_spectrum()`), cavity
+  ring-down of a 1064 nm HR mirror with reference mirror systematics and a
+  loss scan over the stop band, the energy balance R + T + A + S = 1 with
+  the absorption from notebook 507 (photothermal common-path
+  interferometry) and the scatter from notebook 442 (surface scatter and
+  BSDF), reverse engineering of 34 layer thicknesses (`fit_spectrum()`,
+  why a second angle is needed, index against thickness), and turning
+  point monitoring of a narrow band filter against a crystal monitor.
+* New modules `polarimetry` and `shearing` and a chapter on system
+  metrology. Notebook 540 (measuring the Jones pupil): a pinhole imaged
+  through the ArF immersion lens of notebook 821 (Jones pupils) onto a
+  pupil camera with a polarization state generator and analyzer; the
+  apodization separated from the pinhole's emission
+  (`pinhole_emission()`, with the illuminator's fill) and the sensor's
+  response by turning the sensor; an optimal 132° retarder polarimeter
+  against quarter wave plates; Jones from Mueller (`jones_from_mueller()`)
+  with the wavefront from an interferometer (`attach_phase()`); eigenvalue
+  calibration of imperfect wave plates (`eigenvalue_calibration()`); the
+  sensor's own Jones pupil, of which turning leaves the rotationally
+  symmetric part; and the CD and pattern shift errors of raw and
+  calibrated measurements at NA 1.35. Notebook 541 (lateral shearing
+  interferometry): the grating shear, frames with all orders and a
+  pinhole or source grating, the first harmonic as an exact central
+  difference, harmonics against the number of phase steps, modal and zonal
+  reconstruction, noise and edge loss against the shear, the frequencies a
+  shear cannot see and a second shear that recovers them, focus from the
+  same sensor, and the polarization dependence of the measured wavefront.
+  `sketch.metrology_layout()` draws both setups.
+* New module `roughness` and notebook 514 (roughness metrology): why a
+  white light interferometer, an AFM, a stylus and a scatterometer report
+  different RMS values for the same polished surface, each correct for its
+  band of spatial frequencies. The WLI's transfer function for small
+  heights (`csi_itf()`, the spectrum-averaged incoherent OTF, checked with
+  `csi.profile_scan()`), four objectives with pixels and noise
+  (`measure_map()`), PSDs corrected by the ITF and the noise floor, noise
+  removed from Sq by two maps; AFM and stylus as tip dilation
+  (`tip_dilation()`) on polished and ground surfaces; profile against
+  areal PSDs and the ISO 16610 Gaussian filters (`psd_profile()`,
+  `iso_filter()`); the PSD from angle resolved scatter and the RMS from TIS
+  (`psd_from_bsdf()`, `rms_from_tis()`); all instruments combined into one
+  PSD and fitted (`combine_psds()`, `fit_k_correlation()`). New sketches
+  `sketch.roughness_instruments`, `bandlimited_roughness`,
+  `tip_dilation_geometry` and `profile_across_map`.
 * New module `litho.proximity` and two notebooks on printing without a
   lens. Notebook 850 (proximity and Talbot lithography): the mask's field
   propagated over the gap of a mask aligner (exact angular spectrum, thin

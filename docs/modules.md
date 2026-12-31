@@ -15,7 +15,7 @@ to one of four tiers:
 |---|---|---|
 | Core | API unlikely to change; broad tests against analytic results; used by most notebooks | `propagators`, `fft`, `utils`, `masks`, `geometry`, `analytical`, `bases`, `beams`, `abcd`, `interfaces`, `thin_films`, `polarization.jones`, `polarization.mueller`, `imaging`, `raytrace` |
 | Tested | Numerics checked against analytic or published results; the API may still change | all modules not listed in another tier |
-| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `photothermal`, `displacement`, `overlay`, `surface_scatter`, `lightsheet`, `halos`, `sketch` |
+| Showcase | Written for one or two notebooks; tested, but narrow and not designed as a general API | `rainbow`, `schlieren`, `billiard`, `cloak`, `tweezers`, `eyepieces`, `prisms`, `phone_lens`, `spectacles`, `polishing`, `sensor`, `lightfield`, `telescopes`, `segmented`, `lensing`, `echelle`, `adc`, `arvr`, `lidar`, `structured_light`, `photothermal`, `displacement`, `overlay`, `surface_scatter`, `roughness`, `lightsheet`, `halos`, `sketch` |
 | Unfinished | Stubs or known gaps | the functions in `polarization._polarization` |
 
 The labels "new" and "mature" in the list below say how long a module has
@@ -1205,6 +1205,14 @@ been around; the tier says what to build on.
   optional reference image, intensity weighted model slopes, modal
   reconstruction (least squares fit of Fringe Zernike gradients) and zonal
   reconstruction (Southwell); sensitivity and dynamic range of the design
+- `shearing`: new, tested: grating lateral shearing interferometry; the
+  shear lambda/(p NA), camera frames with all grating orders and the
+  coherence of a pinhole or a source grating (scalar or Jones vector
+  fields), N-step phase stepping to central differences, modal
+  (Zernike differences) and zonal (sparse least squares) reconstruction,
+  the transfer function and its lost frequencies, the exact defocus
+  wavefront of a grating out of focus (notebook 541, lateral shearing
+  interferometry)
 - `turbulence`: new, tested: atmospheric turbulence; von Kármán phase
   spectrum, random phase screens (FFT method with subharmonics and cell
   averaged low frequencies), measured and theoretical structure functions,
@@ -1395,6 +1403,21 @@ been around; the tier says what to build on.
   (`kirchhoff_scatter()`, `radial_average()`); checked against
   Davies-Bennett, the orders of a sinusoidal grating and the specular
   decay of random surfaces (notebook 442, surface scatter and BSDF)
+- `roughness`: new, tested: roughness measured by different instruments.
+  The RMS of an isotropic PSD in a band (`psd_band_rms()`), the profile PSD
+  of an isotropic surface, random profiles and profile PSDs of data
+  (`psd_profile()`, `random_profile()`, `profile_psd()`), the Gaussian
+  filters of ISO 16610 (`gaussian_filter_transmission()`, `iso_filter()`),
+  the transfer function of a white light interferometer for small heights
+  (`csi_itf()`, checked against `csi.profile_scan()`) and maps through a
+  transfer function, camera pixels and noise (`measure_map()`,
+  `noise_floor_psd()`), AFM and stylus images as tip dilation
+  (`tip_dilation()`, `tip_limit_frequency()`), the inverse Rayleigh-Rice
+  formula and TIS (`psd_from_bsdf()`, `rms_from_tis()`, `tis_band()`), PSDs
+  of several instruments combined and fitted (`combine_psds()`,
+  `fit_k_correlation()`); checked against Parseval, the analytic band RMS
+  of the K-correlation PSD, a sphere in a V groove and the forward
+  Rayleigh-Rice formula (notebook 514, roughness metrology)
 - `lightsheet`: new, tested: light-sheet and two-photon microscopy.
   Waist, thickness and field of view of a Gaussian sheet and its intensity
   (`gaussian_sheet_parameters()`, `gaussian_sheet()`), the profile of a
@@ -1447,6 +1470,28 @@ been around; the tier says what to build on.
   (`zernike_fit()`); checked against the grating equation, exact nulls of
   traced double passes, focusing and retroreflection, Parseval and a known
   form error (notebook 503, CGH null testing of aspheres)
+- `spectrophotometry`: new, tested: measuring the reflectance and
+  transmittance of coatings. The photometric ratio of a spectrophotometer
+  and its noise (`photometric_ratio()`, `photometric_noise()`), the
+  instrument's effect on a spectrum: triangular slit function, wavelength
+  offset, the cone of a converging beam with the plane of incidence of
+  every ray, partial polarization and stray light
+  (`instrument_spectrum()`); coated plates with the substrate added in
+  intensity (`coated_plate()`, checked against `thin_films.R_T_A_coeffs`)
+  and the single surface reflectance from a plate measurement
+  (`front_reflectance()`); reflectance against a reference and Strong's VW
+  method; cavity ring-down: decay time, losses, simulated transients and
+  their fit (`ringdown_time()`, `cavity_loss()`, `mirror_loss()`,
+  `ringdown_signal()`, `fit_ringdown()`); weighted least squares fits of
+  layer thicknesses to measured spectra with uncertainties and correlations
+  (`fit_spectrum()`) (notebook 523, coating reflectance and transmittance)
+- `polarimetry`: new, tested: imaging Mueller polarimetry with a
+  polarizer-retarder generator and analyzer (condition numbers, Mueller
+  from intensities, Jones from Mueller by the coherency matrix, the scalar
+  phase from an interferometer), the eigenvalue calibration (ECM) of
+  generator and analyzer, and pupil measurements of a lens: the emission of
+  a pinhole lit by a partially coherent illuminator, sensors turned about
+  the axis and their polar mean (notebook 540, measuring the Jones pupil)
 - `ellipsometry`: new, tested: Psi and Delta of layered samples with
   `thin_films`, in the Nebraska conventions (`rho()`, `psi_delta()`,
   `rho_from_coefficients()`), the pseudo-dielectric function, Brewster

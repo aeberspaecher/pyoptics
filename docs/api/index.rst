@@ -100,6 +100,7 @@ Imaging and ray tracing
    pyoptics.nsrt
    pyoptics.bsdf
    pyoptics.surface_scatter
+   pyoptics.roughness
    pyoptics.raywave
    pyoptics.billiard
    pyoptics.grin
@@ -224,6 +225,8 @@ Measurement and phase retrieval
    pyoptics.unwrap
    pyoptics.phase_retrieval
    pyoptics.shack_hartmann
+   pyoptics.shearing
+   pyoptics.polarimetry
    pyoptics.TIE
    pyoptics.ifta
    pyoptics.wavefront_shaping
@@ -247,6 +250,7 @@ Surface and thin-film metrology
    pyoptics.csi
    pyoptics.photothermal
    pyoptics.ellipsometry
+   pyoptics.spectrophotometry
    pyoptics.scatterometry
    pyoptics.deflectometry
 
