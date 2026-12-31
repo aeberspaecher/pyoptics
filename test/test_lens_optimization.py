@@ -602,3 +602,54 @@ def test_solve_for_applies_dependent_pickups_while_it_iterates():
     lo.solve_paraxial_focus()(system)
     assert np.isclose(system.surfaces[4].R, -system.surfaces[0].R)
     assert np.isclose(system.paraxial().magnification, -1.0, rtol=1e-9)
+
+
+def _glass_doublet(g1, g2):
+    S = [rt.Surface(61.0, 5.0, material=g1), rt.Surface(-45.0, 2.5, material=g2),
+         rt.Surface(-180.0, 95.0, n_after=1.0)]
+    return rt.System(S, 0, D_LINE, field_angle=np.deg2rad(1.0),
+                     entrance_pupil_radius=10.0).at_paraxial_focus()
+
+
+def _colour_optimizer(system):
+    efl = lo.Constraint(lo.paraxial_value("efl"), 100.0, 100.0, 1e-3, "efl")
+    return lo.DampedLeastSquares(
+        system, lo.curvatures(system),
+        [lo.polychromatic_ray_errors((F_LINE, D_LINE, C_LINE), fields=(0.0, 1.0),
+                                     tolerance=1e-3)],
+        [efl], solves=[lo.solve_paraxial_focus()])
+
+
+def test_substitute_glasses_finds_a_flint():
+    """Two crowns cannot make an achromat: trying glasses must bring in a
+    flint and lower the merit function by orders of magnitude, better than
+    the start and never worse than any glass it tried."""
+
+    from pyoptics import glasses
+
+    names = ["N-BK7", "N-BAK1", "N-SK16", "N-K5", "F2", "N-F2", "N-SF5", "N-SF6", "N-LAK9",
+             "N-BAF10"]
+    cat = glasses.Catalog((n, glasses.get(n)) for n in names)
+    opt = _colour_optimizer(_glass_doublet(glasses.get("N-BK7"), glasses.get("N-BAK1")))
+    opt.run()
+    res = opt.substitute_glasses(cat, surfaces=[1], broad=6, neighbours=3, iterations=6)
+    assert res.merit < 0.05*res.start_merit
+    assert cat[res.glasses[1]].V_d < 45
+    assert opt.system.surfaces[1].material.name == res.glasses[1]
+    assert [h["merit"] for h in res.history] == sorted([h["merit"] for h in res.history],
+                                                       reverse=True)
+    assert abs(opt.system.paraxial().efl - 100.0) < 1e-2
+    assert res.tried >= 6
+
+
+def test_substitute_glasses_starts_from_model_glasses():
+    from pyoptics import glasses
+
+    system = _glass_doublet((1.5168, 64.17), (1.6, 40.0))
+    opt = _colour_optimizer(system)
+    opt.variables = opt.variables + lo.glass(1)
+    cat = glasses.catalog("schott", status=("preferred",))
+    res = opt.substitute_glasses(cat, broad=0, neighbours=2, passes=1, iterations=4)
+    assert set(res.glasses) == {1}       # the model glass of surface 0 is no variable
+    assert isinstance(opt.system.surfaces[1].material, glasses.Glass)
+    assert not any(isinstance(v, (lo.GlassIndex, lo.GlassAbbe)) for v in opt.variables)
