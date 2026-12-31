@@ -303,10 +303,11 @@
     },
     {
      "title": "Metrology in optics production",
-     "intro": "White light interferometry in practice (scan errors, calibration against standards, slopes and stitching), and the centre thicknesses and air gaps of assembled lenses by low-coherence interferometry.",
+     "intro": "White light interferometry in practice (scan errors, calibration against standards, slopes and stitching), the centre thicknesses and air gaps of assembled lenses by low-coherence interferometry, and plane-parallel plates in a wavelength-shifting Fizeau interferometer.",
      "notebooks": [
       "550_csi_in_practice",
-      "551_lens_thickness_air_gaps"
+      "551_lens_thickness_air_gaps",
+      "552_plane_parallel_plates"
      ]
     }
    ]

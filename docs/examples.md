@@ -405,12 +405,13 @@ Measuring a finished projection lens in the scanner: its apodization and Jones p
 - {doc}`540 Measuring the Jones pupil <notebooks/540_measuring_jones_pupil>`
 - {doc}`541 Lateral shearing interferometry <notebooks/541_lateral_shearing_interferometry>`
 
-### Metrology in optics production (550–551)
+### Metrology in optics production (550–552)
 
-White light interferometry in practice (scan errors, calibration against standards, slopes and stitching), and the centre thicknesses and air gaps of assembled lenses by low-coherence interferometry.
+White light interferometry in practice (scan errors, calibration against standards, slopes and stitching), the centre thicknesses and air gaps of assembled lenses by low-coherence interferometry, and plane-parallel plates in a wavelength-shifting Fizeau interferometer.
 
 - {doc}`550 CSI in practice <notebooks/550_csi_in_practice>`
 - {doc}`551 Lens thickness and air gaps <notebooks/551_lens_thickness_air_gaps>`
+- {doc}`552 Plane-parallel plates <notebooks/552_plane_parallel_plates>`
 
 ```{toctree}
 :hidden:
@@ -445,6 +446,7 @@ notebooks/540_measuring_jones_pupil
 notebooks/541_lateral_shearing_interferometry
 notebooks/550_csi_in_practice
 notebooks/551_lens_thickness_air_gaps
+notebooks/552_plane_parallel_plates
 ```
 
 ## 6xx Illumination, radiometry and cameras

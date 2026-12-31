@@ -47,7 +47,7 @@ short names used when referring to a notebook in [`names.json`](names.json).
   - Polarimetric and coating metrology: [520 ellipsometry](520_ellipsometry.ipynb), [521 scatterometry](521_scatterometry.ipynb), [522 diffraction-based overlay](522_diffraction_based_overlay.ipynb), [523 coating reflectance and transmittance](523_coating_reflectance_transmittance.ipynb)
   - Holography, phase retrieval and computational imaging: [530 digital holography](530_digital_holography.ipynb), [531 holographic microscopy](531_holographic_microscopy.ipynb), [532 phase retrieval](532_phase_retrieval.ipynb), [533 TIE](533_tie.ipynb), [534 IFTA beam shaping](534_ifta_beam_shaping.ipynb), [535 wavefront shaping](535_wavefront_shaping.ipynb), [536 lensless imaging](536_lensless_coded_aperture_imaging.ipynb)
   - System metrology: [540 measuring the Jones pupil](540_measuring_jones_pupil.ipynb), [541 lateral shearing interferometry](541_lateral_shearing_interferometry.ipynb)
-  - Metrology in optics production: [550 CSI in practice](550_csi_in_practice.ipynb), [551 lens thickness and air gaps](551_lens_thickness_air_gaps.ipynb)
+  - Metrology in optics production: [550 CSI in practice](550_csi_in_practice.ipynb), [551 lens thickness and air gaps](551_lens_thickness_air_gaps.ipynb), [552 plane-parallel plates](552_plane_parallel_plates.ipynb)
 - **6xx Illumination, radiometry and cameras** (600–699)
   - Radiometry and illumination: [600 radiometry and photometry](600_radiometry_photometry.ipynb), [601 colour and colorimetry](601_colour_colorimetry.ipynb), [602 radiometry of images](602_radiometry_of_images.ipynb), [603 étendue](603_etendue_brightness_theorem.ipynb), [604 nonimaging concentrators](604_nonimaging_concentrators.ipynb), [605 Köhler and critical illumination](605_koehler_critical_illumination.ipynb), [606 homogenizers](606_homogenizers.ipynb), [607 speckle reduction](607_speckle_reduction.ipynb), [608 LED optics](608_led_optics_monte_carlo.ipynb), [609 freeform beam shaping](609_freeform_beam_shaping.ipynb)
   - Cameras and photography: [610 the sensor](610_sensor.ipynb), [611 bokeh](611_bokeh.ipynb), [612 sunstars](612_sunstars.ipynb), [613 flare and ghosts](613_flare_ghosts.ipynb), [614 depth of field and tilt-shift](614_tilt_shift_depth_of_field.ipynb), [615 distortion, lateral colour and lens shading correction](615_distortion_shading_correction.ipynb), [616 light field camera](616_light_field_camera.ipynb)
@@ -242,6 +242,7 @@ microscopy, computational electromagnetics and for developers.
 | [541 lateral shearing interferometry](541_lateral_shearing_interferometry.ipynb) |  |  |
 | [550 CSI in practice](550_csi_in_practice.ipynb) |  |  |
 | [551 lens thickness and air gaps](551_lens_thickness_air_gaps.ipynb) |  |  |
+| [552 plane-parallel plates](552_plane_parallel_plates.ipynb) |  |  |
 
 ### 6xx Illumination, radiometry and cameras
 

@@ -5,6 +5,15 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Wavelength-shifting interferometry of plates: `interferometry` gains
+  `multi_surface_frames()`, `cavity_spectrum()`, `ftpsi()` and
+  `ftpsi_window()`. Notebook 552 (plane-parallel plates): the three-beam
+  interferogram of a fused silica plate in a Fizeau, why phase shifting
+  with a moving reference measures a mixture of front and back, Fourier
+  transform phase shifting with the cavity spectrum and clean maps of
+  front, back and optical thickness, the cavity design (air gap against
+  nT) and the window, and index homogeneity from a return flat and an
+  empty cavity.
 * New module `lci` and notebook 551 (lens thickness and air gaps):
   centre thicknesses and air gaps of an assembled doublet and singlet from
   the bursts of a low-coherence interferometer at 1310 nm, the cemented

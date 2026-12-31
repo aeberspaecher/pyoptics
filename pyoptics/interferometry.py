@@ -69,6 +69,16 @@ Lateral resolution:
 - stop_cutoff(): the cutoff frequency of a stop in the focus of the
   collimator
 
+Multiple surfaces (wavelength-shifting Fourier transform PSI):
+- multi_surface_frames(): frames of a Fizeau cavity with several
+  reflecting surfaces (a reference and both faces of a plate, a return
+  flat) while the wavelength is tuned
+- cavity_spectrum(): Fourier transform of the frames against the optical
+  path difference, one peak per pair of surfaces
+- ftpsi(): the path deviation map of one pair of surfaces from the phase
+  at its peak
+- ftpsi_window(): the window over the frames
+
 Spherical surfaces (radius of curvature tests):
 
 - aplanatic_directions(): ray directions of a converging test wave
@@ -94,6 +104,22 @@ width of a camera pixel projected onto the surface. Ray optics knows only
 the first factor's limit f_c = infinity and the last factor: it transports
 the optical path difference along the rays and sees the full ripple in any
 plane. See de Groot and Colonna de Lega (2006).
+
+A transparent plate in a Fizeau interferometer reflects from both faces,
+and the reference, front and back surfaces interfere in pairs. Phase
+shifting by moving the reference shifts two of the three pairs at once and
+fails. Tuning the wavelength instead, each pair of surfaces with the
+optical path difference L (single pass) changes its phase 2 k L at its own
+rate; with N frames at the wavenumbers k_n, the Fourier sum ::
+
+    F(L) = sum_n w_n (I_n - mean) exp(-2 i k_n L)
+
+peaks at the path difference of every pair (`cavity_spectrum()`), with a
+resolution pi/(k_N - k_1) = lambda**2/(2 delta_lambda) in L, and the phase
+at the peak gives the deviation of that pair from its nominal path,
+arg F/(2 k_mean) (`ftpsi()`; Deck 2003). The window w_n keeps the
+sidelobes of a strong pair from leaking into a weak one; the geometry of
+the cavity must keep the peaks of all pairs apart.
 
 A sphere tested with a converging spherical wave (Fizeau transmission
 sphere, Twyman-Green with a diverger lens) gives a null interferogram in two
@@ -137,6 +163,12 @@ K. Creath, "Phase-measurement interferometry techniques", Prog. Opt. 26,
 349-393 (1988).
 
 D. Malacara (ed.), "Optical Shop Testing", 3rd ed., Wiley (2007).
+
+L. L. Deck, "Fourier-transform phase-shifting interferometry", Appl. Opt.
+42, 2354-2365 (2003).
+
+P. de Groot, "Measurement of transparent plates with wavelength-tuned
+phase-shifting interferometry", Appl. Opt. 39, 2658-2663 (2000).
 
 P. de Groot and X. Colonna de Lega, "Interpreting interferometric height
 measurements using the instrument transfer function", in: W. Osten (ed.),
@@ -1027,3 +1059,124 @@ def instrument_transfer_function(f, wavelength, defocus=0.0, cutoff=np.inf, pixe
     itf = np.cos(pi*wavelength*defocus*f**2)*np.sinc(f*pixel)
 
     return np.where(f <= cutoff, itf, 0.0)
+
+
+# multiple surfaces, wavelength shifting:
+def multi_surface_frames(paths, amplitudes, wavenumbers):
+    """Frames of a cavity of several reflecting surfaces at the wavenumbers
+    of a tuned laser (two-beam terms of all pairs; multiple reflections
+    inside the cavity are neglected, which holds for weakly reflecting
+    surfaces) ::
+
+        I_n = abs(sum_j a_j exp(2 i k_n p_j))**2.
+
+    Parameters
+    ----------
+    paths : sequence of numbers or arrays
+        Optical path p_j from a common plane to surface j (single pass), as
+        maps of a common shape or numbers.
+    amplitudes : sequence of numbers or arrays
+        Amplitude a_j of the light returned by surface j (reflection times
+        the transmissions on the way).
+    wavenumbers : 1d array
+        k_n = 2 pi/lambda_n of the frames.
+
+    Returns
+    -------
+    array, shape (..., len(wavenumbers))
+        Frame index last.
+    """
+
+    k = np.asarray(wavenumbers, dtype=float)
+    shape = np.broadcast(*[np.asarray(p) for p in paths], *[np.asarray(a) for a in amplitudes]).shape
+    E = np.zeros(shape + k.shape, dtype=complex)
+    for p, a in zip(paths, amplitudes):
+        E += np.asarray(a)[..., None]*np.exp(2j*np.asarray(p, dtype=float)[..., None]*k)
+    return np.abs(E)**2
+
+
+def ftpsi_window(N, kind="hann"):
+    """Window over the frames of a wavelength-shifting measurement.
+
+    Parameters
+    ----------
+    N : int
+        Number of frames.
+    kind : {"hann", "blackman", "rect"}, optional
+        Hann (sidelobes -31 dB), Blackman (-58 dB, wider peak) or none.
+
+    Returns
+    -------
+    1d array
+    """
+
+    n = np.arange(N)
+    if kind == "rect":
+        return np.ones(N)
+    if kind == "hann":
+        return 0.5 - 0.5*np.cos(2*pi*(n + 0.5)/N)
+    if kind == "blackman":
+        x = 2*pi*(n + 0.5)/N
+        return 0.42 - 0.5*np.cos(x) + 0.08*np.cos(2*x)
+    raise ValueError("kind must be 'hann', 'blackman' or 'rect'")
+
+
+def cavity_spectrum(frames, wavenumbers, opd, window="hann"):
+    """Fourier transform of wavelength-shifted frames against the optical
+    path difference, F(L) = sum_n w_n (I_n - mean) exp(-2 i k_n L).
+
+    A pair of surfaces with the path difference L0 (single pass) gives a
+    peak at L = L0 of the height a_i a_j sum(w_n), whose phase is
+    2 k_mean (L0 - L) for L near L0.
+
+    Parameters
+    ----------
+    frames : array, shape (..., N)
+    wavenumbers : 1d array, shape (N,)
+    opd : number or 1d array
+        Path differences L at which to evaluate.
+    window : str or array, optional
+        `ftpsi_window()` kind, or the weights themselves.
+
+    Returns
+    -------
+    complex array, shape (..., len(opd)) (or (...) for a number)
+    """
+
+    frames = np.asarray(frames, dtype=float)
+    k = np.asarray(wavenumbers, dtype=float)
+    w = ftpsi_window(len(k), window) if isinstance(window, str) else np.asarray(window, dtype=float)
+    L = np.asarray(opd, dtype=float)
+    d = (frames - frames.mean(axis=-1, keepdims=True))*w
+    F = d @ np.exp(-2j*np.outer(k, np.atleast_1d(L)))
+    return F[..., 0] if L.ndim == 0 else F
+
+
+def ftpsi(frames, wavenumbers, opd, window="hann"):
+    """Path deviation map of one pair of surfaces from wavelength-shifted
+    frames (Fourier-transform phase-shifting interferometry).
+
+    Parameters
+    ----------
+    frames : array, shape (..., N)
+    wavenumbers : 1d array
+    opd : number
+        Nominal path difference of the pair (single pass); must lie within
+        about half the resolution pi/(k_N - k_1) of the true one.
+    window : str or array, optional
+
+    Returns
+    -------
+    deviation : array
+        Path difference minus opd, wrapped to (-lambda/4, lambda/4]
+        (phase/(2 k_mean)); unwrap with pyoptics.unwrap if needed.
+    amplitude : array
+        abs(F)/sum(w), a_i a_j for an isolated pair (the frames hold
+        2 a_i a_j cos(2 k L)).
+    """
+
+    k = np.asarray(wavenumbers, dtype=float)
+    w = ftpsi_window(len(k), window) if isinstance(window, str) else np.asarray(window, dtype=float)
+    F = cavity_spectrum(frames, k, opd, w)
+    k_mean = np.sum(w*k)/np.sum(w)
+    return np.angle(F)/(2*k_mean), np.abs(F)/np.sum(w)

@@ -463,7 +463,11 @@ been around; the tier says what to build on.
   phase and the modulation; Takeda's Fourier-transform method for single
   interferograms with a carrier (sideband window, automatic carrier search,
   masks, apodization, overlap warning); phase error vs. shifter
-  miscalibration
+  miscalibration; wavelength-shifting Fourier transform phase shifting for
+  cavities of several surfaces (`multi_surface_frames()`,
+  `cavity_spectrum()`, `ftpsi()`, `ftpsi_window()`), checked by separating
+  front, back and thickness of a plate to 0.01 nm and by its failure when
+  two pairs overlap (notebook 552, plane-parallel plates)
 - `coherence`: new, tested: spatial and temporal coherence and intensity
   interferometry; the van Cittert-Zernike theorem for any incoherent source
   (chirp-z transform of its intensity), the degree of coherence of uniform
