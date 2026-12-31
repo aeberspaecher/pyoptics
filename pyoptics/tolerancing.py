@@ -22,7 +22,8 @@ tolerance. The ingredients:
 - **Compensators**: `lens_optimization.Variable` objects (the image
   distance `Thickness(-1)` for refocusing, `AirSpace` for axial element
   manipulators; here `LateralShift` for lateral ones, `ElementTilt`,
-  `ImageTilt` for the levelling of a wafer or detector and `Wavelength`)
+  `ImageTilt` for the levelling of a wafer or detector, `SurfaceFigure`
+  for a surface polished into a correction asphere and `Wavelength`)
   that are adjusted after assembly to minimize the merit, optionally with
   soft ranges (`ranges=`: damped least squares, for manipulators with a
   limited stroke).
@@ -935,6 +936,42 @@ class ElementTilt(Variable):
         return self._typical
 
 
+class SurfaceFigure(Variable):
+    """Compensator: one Fringe Zernike term of the figure of a surface, as
+    it is polished into a correction asphere after the assembled lens has
+    been measured. The value is the coefficient in length units.
+
+    Parameters
+    ----------
+    surface : int
+    rim : number
+        Normalization radius of the Zernikes.
+    term : int
+        Fringe index (at least 2).
+    typical : number, optional
+        Typical change (finite difference step 1e-4 of it).
+    """
+
+    def __init__(self, surface, rim, term, typical=1e-2):
+        super().__init__()
+        if term < 2:
+            raise ValueError("term must be at least 2 (Z1 is piston)")
+        self.surface, self.rim, self.term = surface, float(rim), int(term)
+        self._typical = typical
+        self.name = "figure {}Z{}".format(surface + 1, term)
+
+    def get(self, system):
+        s = system.surfaces[self.surface]
+
+        return float(dict(s.zernike).get(self.term, 0.0)) if isinstance(s, ZernikeSurface) else 0.0
+
+    def set(self, system, value):
+        _add_departure(system, self.surface, self.term, value - self.get(system), self.rim)
+
+    def typical(self, system):
+        return self._typical
+
+
 class ImageTilt(Variable):
     """Compensator: tilt of the image plane about x or y (wafer or detector
     levelling), `System.image_tilt`.
@@ -1233,6 +1270,39 @@ class WavefrontErrors:
 
         return np.concatenate(out), np.concatenate(J)
 
+    def path_derivatives(self, system):
+        """The rays of the nominal lens for the path changes by small errors
+        (`ToleranceAnalysis` with ``jac="paths"``).
+
+        Parameters
+        ----------
+        system : raytrace.System
+
+        Returns
+        -------
+        path_derivatives.PathDerivatives
+        """
+
+        from .path_derivatives import PathDerivatives
+
+        return PathDerivatives(system, _field_points(system, self.fields), self.px, self.py)
+
+    def from_path(self, W, wavelength):
+        """Change of the performance vector by a change of the OPD.
+
+        Parameters
+        ----------
+        W : array (n_fields, n_rays)
+            In length units.
+        wavelength : number
+
+        Returns
+        -------
+        array
+        """
+
+        return (W @ self._proj.T).ravel()/wavelength/np.sqrt(len(self.px))
+
     def blocks(self, size):
         """Slices of the vector per field.
 
@@ -1322,7 +1392,7 @@ class ToleranceAnalysis:
         compensation minimizes ``|y|**2 + sum_c (dc_c/r_c)**2`` instead of
         ``|y|**2`` (damped least squares), so that a compensator moves far only
         where it pays, like a manipulator with a limited stroke.
-    jac : {"2-point", "analytic"}, optional
+    jac : {"2-point", "analytic", "paths"}, optional
         Derivatives of the performance vector in `linear_model()` and
         `compensator_jacobian()`: "2-point" central differences of complete
         traces (default), "analytic" a differential ray trace
@@ -1331,14 +1401,19 @@ class ToleranceAnalysis:
         `WavefrontErrors`). The analytic Jacobian is the tangent at the
         nominal lens, the differences are secants over +-fraction*limit:
         both agree where the performance is linear in the errors.
-        Tolerances that the differential trace does not cover (other
-        surface types, new surfaces) and the metrics get differences.
+        "paths" takes the change of the optical paths along the rays of
+        the nominal lens (`path_derivatives`, for `WavefrontErrors`): one
+        trace for all tolerances and compensators, much faster for lenses
+        with hundreds of errors, but without the products of the errors
+        with the aberrations of the nominal lens.
+        Tolerances that the chosen method does not cover (other surface
+        types, new surfaces) and the metrics get differences.
     """
 
     def __init__(self, system, tolerances, performance, compensators=(), metrics=None, steps=None,
                  iterations=1, ranges=None, jac="2-point"):
-        if jac not in ("2-point", "analytic"):
-            raise ValueError("jac must be '2-point' or 'analytic'.")
+        if jac not in ("2-point", "analytic", "paths"):
+            raise ValueError("jac must be '2-point', 'analytic' or 'paths'.")
         self.system = _uncached(system)
         self.tolerances = list(tolerances)
         self.performance = performance
@@ -1348,6 +1423,7 @@ class ToleranceAnalysis:
         self.jac = jac
         self._steps = steps
         self._lin = None
+        self._paths = None
         self.y0 = performance(self.system)
         self.blocks = performance.blocks(len(self.y0))
         self.m0 = {k: f(self.system) for k, f in self.metrics.items()}
@@ -1375,10 +1451,19 @@ class ToleranceAnalysis:
             steps = [1e-4*v.typical(self.system) for v in compensators]
         analytic = None
         if compensators is self.compensators:
-            analytic = self._analytic()
+            analytic = self._analytic() if self.jac == "analytic" else None
         C, G = [], []
         for c, (v, h) in enumerate(zip(compensators, steps)):
             K = len(self.tolerances)
+            if self.jac == "paths":
+                # 1e-2 of the step of the differences: no curvature
+                y = self._path_column(v.perturbed(self.system, 1e-2*h), 1e-2*h)
+                if y is not None:
+                    C.append(y)
+                    sp, sm = ((v.perturbed(self.system, h), v.perturbed(self.system, -h))
+                              if self.metrics else (None, None))
+                    G.append([(f(sp) - f(sm))/(2*h) for f in self.metrics.values()])
+                    continue
             if analytic is not None and not analytic[1][K + c]:
                 if not self.metrics:
                     C.append(analytic[0][:, K + c])
@@ -1446,7 +1531,8 @@ class ToleranceAnalysis:
         return _block_rms(self._project(self.y0), self.blocks)[0]
 
     def _project(self, y):
-        """Residual of y after the linear compensation."""
+        """Residual of y (or of the columns of a matrix) after the linear
+        compensation."""
 
         if not self.compensators:
             return y
@@ -1590,12 +1676,42 @@ class ToleranceAnalysis:
 
         return s
 
-    def _analytic(self):
-        """With jac="analytic": the Jacobian of the performance vector with
-        respect to the tolerances and the compensators from one
-        differential trace, and which columns it does not cover (None if
-        the performance or the system has no analytic derivatives)."""
+    def _path_column(self, system, h):
+        """Derivative of the performance vector from the path changes of a
+        lens changed by a step h (None if they do not cover it)."""
 
+        if self._paths is None:
+            try:
+                self._paths = self.performance.path_derivatives(self.system)
+            except (AttributeError, NotImplementedError):
+                self._paths = False
+        if self._paths is False or not self._paths.finite:
+            return None
+        W = self._paths.path_change(system)
+
+        return None if W is None else self.performance.from_path(W, self.system.wavelength)/h
+
+    def _analytic(self):
+        """With jac="analytic" or "paths": the Jacobian of the performance vector with
+        respect to the tolerances and the compensators from one
+        differential trace (or of the tolerances alone from the paths), and
+        which columns it does not cover (None if the performance or the
+        system has no analytic derivatives)."""
+
+        if self.jac == "paths":
+            if self._lin is None:
+                J = np.zeros((len(self.y0), len(self.tolerances)))
+                missing = np.zeros(len(self.tolerances), bool)
+                for k, t in enumerate(self.tolerances):
+                    h = 1e-3*t.limit if t.limit > 0 else 1e-9
+                    s = _uncached(self.system)
+                    t.apply(s, h)
+                    y = self._path_column(s, h)
+                    missing[k] = y is None
+                    if y is not None:
+                        J[:, k] = y
+                self._lin = (J, missing)
+            return self._lin
         if self.jac != "analytic" or not hasattr(self.performance, "linearize"):
             return None
         if self._lin is None:
@@ -1734,8 +1850,7 @@ class LinearModel:
         self.J, self.G = J, G
         post = np.array([t.after_compensation for t in analysis.tolerances], bool)
         self.post = post
-        B = np.array([analysis._project(J[:, k]) for k in range(J.shape[1])]).T \
-            if J.shape[1] else np.zeros((len(analysis.y0), 0))
+        B = analysis._project(J).copy() if J.shape[1] else np.zeros((len(analysis.y0), 0))
         B[:, post] = J[:, post]
         self.B = B  # compensated Jacobian
         self.a = analysis._project(analysis.y0)
