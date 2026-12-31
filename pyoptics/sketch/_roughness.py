@@ -269,7 +269,7 @@ def profile_across_map(ax, title=None):
     cross the line of the profile at the angle phi; along the profile the
     component has the longer period Lambda/cos(phi), and a profile filter
     treats it as that longer period. The 1D PSD at f_x collects all
-    components with |f| >= f_x.
+    components with abs(f) >= f_x.
 
     Parameters
     ----------

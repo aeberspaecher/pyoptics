@@ -4,7 +4,7 @@ The RMS roughness of a surface is not a property of the surface alone. It
 is the square root of the integral of the power spectral density (PSD)
 over a band of spatial frequencies,
 
-    sigma**2 = integral over f_low < |f| < f_high of PSD(f) d^2f,
+    sigma**2 = integral over f_low < abs(f) < f_high of PSD(f) d^2f,
 
 and every instrument has its own band: the longest period it sees is set
 by its field of view (and by the form that is removed from the data), the
