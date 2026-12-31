@@ -130,6 +130,8 @@ Imaging and ray tracing
    pyoptics.scan_lenses
    pyoptics.fisheye
    pyoptics.tolerancing
+   pyoptics.specs
+   pyoptics.thermal
    pyoptics.glasses
    pyoptics.qaspheres
    pyoptics.phone_lens

@@ -26,7 +26,8 @@ Two optimizers:
   glasses to the nearest catalogue glass (`DampedLeastSquares.snap_glasses()`)
   or by trying catalogue glasses element by element with a short
   re-optimization each (`DampedLeastSquares.substitute_glasses()`, after
-  CODE V's Glass Expert). Notebook 410 (lens optimization).
+  CODE V's Glass Expert; notebook 416, athermal lens design). Notebook 410
+  (lens optimization).
   Several configurations of one lens (zoom positions, object distances,
   wavelength bands) are optimized together with a `MultiConfiguration`
   in place of the system: `Shared` and `ConfigVariable` variables

@@ -42,7 +42,7 @@ Example ::
     ])
     print(spec.check(system))
 
-Notebook 410 (lens optimization), section "Specifications".
+Notebook 416 (athermal lens design).
 """
 
 from collections import namedtuple
@@ -72,8 +72,8 @@ class Requirement:
         For the report.
     tolerance : number, optional
         Accuracy that counts as met for equalities and the scale of the
-        violation of a penalty operand (default: a tenth of the band, or a
-        thousandth of the limit for one-sided requirements).
+        violation of a penalty operand (default: a tenth of the band, or of
+        the limit for one-sided requirements).
     """
 
     def __init__(self, name, quantity, lower=None, upper=None, unit="", tolerance=None):
@@ -89,7 +89,7 @@ class Requirement:
                 tolerance = (upper - lower)/10
             else:
                 limit = lower if lower is not None else upper
-                tolerance = max(abs(limit)*1e-3, 1e-12)
+                tolerance = max(abs(limit)/10, 1e-12)
         self.tolerance = float(tolerance)
 
     @property

@@ -84,7 +84,7 @@ glasses of an athermal achromat lie on a straight line through
 (0, alpha_h). `athermal_achromat()` gives the powers for a pair of glasses
 from the first two conditions and the residual focus drift of the third.
 
-Notebook 416 (thermal analysis and athermalization).
+Notebook 416 (athermal lens design).
 
 References
 ----------
@@ -101,7 +101,6 @@ P. J. Rogers, "Athermalization of IR optical systems", Proc. SPIE CR38,
 69-94 (1991).
 """
 
-import copy
 import warnings
 from collections import namedtuple
 
@@ -299,6 +298,8 @@ def system_at(system, temperature, pressure=REFERENCE_PRESSURE, mount_cte=MOUNTS
     cte = dict(cte or {})
     dT = temperature - reference_temperature
     out = system.copy()
+    for key in ("_operand_cache", "_constants"):   # results cached for the nominal lens
+        out.__dict__.pop(key, None)
     S = out.surfaces
     no_data = []
 
@@ -343,8 +344,6 @@ def system_at(system, temperature, pressure=REFERENCE_PRESSURE, mount_cte=MOUNTS
     if refocus:
         S[-1].thickness = 0.0
         S[-1].thickness = out.paraxial().image_distance
-    out.__dict__.pop("_constants", None)
-
     return out
 
 

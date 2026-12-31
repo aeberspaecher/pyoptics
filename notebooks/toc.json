@@ -169,14 +169,15 @@
     },
     {
      "title": "Optimization and tolerancing",
-     "intro": "Damped least squares, several configurations, the landscape of local minima, Monte Carlo tolerancing, polishing errors and CAD export.",
+     "intro": "Damped least squares, several configurations, the landscape of local minima, Monte Carlo tolerancing, polishing errors, CAD export, and lens specifications with glass substitution and thermal analysis.",
      "notebooks": [
       "410_lens_optimization",
       "411_multiconfig_optimization",
       "412_global_optimization_saddle_points",
       "413_monte_carlo_tolerancing",
       "414_polishing_errors",
-      "415_cad_export_lens_systems"
+      "415_cad_export_lens_systems",
+      "416_athermal_lens_design"
      ]
     },
     {

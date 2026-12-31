@@ -136,3 +136,13 @@ def test_scaled_surfaces_have_scaled_sags():
         scaled = copy.deepcopy(surface)
         thermal._scale_surface(scaled, s)
         assert np.allclose(scaled.sag((s*r)**2), s*surface.sag(r**2), rtol=1e-12, atol=1e-14)
+
+
+def test_copy_does_not_keep_cached_results():
+    from pyoptics import lens_optimization as lo
+
+    system = singlet(glasses.get("N-BK7"))
+    op = lo.spot_rms(fields=(0.0,), tolerance=1.0)
+    cold = op(system)[0]       # caches traces on the system
+    hot = thermal.system_at(system, 80.0)
+    assert op(hot)[0] > cold + 1e-3
