@@ -5,6 +5,20 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* White light interferometry in practice, in a new chapter on metrology in
+  optics production. `csi` gains scan errors (`scan_positions()`: gain,
+  bow, vibration, jitter), groove standards after ISO 5436-1
+  (`groove_depth()`), the slope limit (`tilt_return()`,
+  `pixel_fringe_contrast()`) and stitching (`stitch()`). Notebook 550 (CSI
+  in practice): the signatures of scan errors and the vibration
+  sensitivity of envelope and FDA phase heights against frequency, a
+  monitored scan, the amplification coefficient from a groove standard and
+  the linearity of the scale (ISO 25178-604), the reference mirror
+  calibrated by averaging a flat, the slope limits of the usual
+  objectives, a microlens measured with a 10x and a 50x objective, and
+  stitching, where a reference error bends a strip and errors grow as
+  N^(3/2) (random) and N^2 (systematic).
+
 * Thermal analysis, lens specifications and glass substitution, after a
   review of Optiland (ideas only, no code taken). The glass catalogues of
   all six vendors carry the SCHOTT dn/dT constants, the reference

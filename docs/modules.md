@@ -1383,7 +1383,16 @@ been around; the tier says what to build on.
   scalar imaging for batwings and lateral resolution
   (`profile_scan()`); checked against the obliquity factor, the phase on
   reflection of metals, thick films at the optical thickness and flat
-  profiles (notebook 504, coherence scanning interferometry)
+  profiles (notebook 504, coherence scanning interferometry). The errors of
+  a real instrument: scans with gain, bow, vibration and jitter
+  (`scan_positions()`; `fda()` evaluates monitored scans at the measured
+  positions), the depth of groove standards after ISO 5436-1
+  (`groove_depth()`), the light a tilted surface returns into the aperture
+  (`tilt_return()`) and the fringe contrast within a pixel on a slope
+  (`pixel_fringe_contrast()`), and stitching of overlapping maps with a
+  piston and tilt per tile (`stitch()`); checked against exact piston and
+  tilt recovery, a directly averaged pixel and the slope limit
+  (notebook 550, CSI in practice)
 - `displacement`: new, tested: displacement interferometers and grating
   encoders. Phase and displacement for any number of passes and the air
   index (`phase_from_displacement()`, `encoder_phase()` and inverses);

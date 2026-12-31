@@ -66,6 +66,32 @@ lower than the coherence length, where the light diffracted by the edge
 interferes with that from both levels and the envelope evaluation
 overshoots, and the lateral resolution of the objective.
 
+In practice
+-----------
+Notebook 550 (CSI in practice) uses the functions below for the errors
+of a real instrument and its calibration (ISO 25178-604).
+
+- Scan errors: `scan_positions()` gives the actual positions of a scan
+  with a gain error, a bow (the nonlinearity of a piezo, zero at both
+  ends), vibration and random jitter. A correlogram computed at the
+  actual positions and evaluated at the nominal ones shows the height
+  errors: a gain error scales all heights, a bow bends them, vibration
+  leaves a ripple that follows the contours of the surface. `fda()` takes
+  any positions, so a scan that is monitored by a displacement
+  interferometer is evaluated at the measured positions.
+- Calibration: `groove_depth()` evaluates the depth of a groove standard
+  as in ISO 5436-1 (type A1): straight lines through the upper surface on
+  both sides and the central third of the groove, a third of the width
+  away from the edges.
+- Slopes: a tilted mirror sends part of the illumination cone past the
+  aperture (`tilt_return()`, the returned fraction of a uniformly filled
+  pupil, half at a tilt of about 0.4 NA, zero beyond asin(NA)), and the heights within a
+  camera pixel of a sloped surface spread over pixel tan(slope), which
+  averages the fringes away (`pixel_fringe_contrast()`).
+- Stitching: `stitch()` joins overlapping maps of a surface larger than
+  the field of view, with a piston and a tilt per map from the least
+  squares mismatch in the overlaps.
+
 Lengths are in any unit (the notebook uses um); k is the vacuum
 wavenumber.
 
@@ -88,6 +114,20 @@ interference fringe spacing", Appl. Opt. 34, 4731-4734 (1995).
 A. Harasaki and J. C. Wyant, "Fringe modulation skewing effect in
 white-light vertical scanning interferometry", Appl. Opt. 39, 2101-2106
 (2000).
+
+P. de Groot, "Principles of interference microscopy for the measurement
+of surface topography", Adv. Opt. Photon. 7, 1-65 (2015).
+
+P. de Groot, "Vibration in phase-shifting interferometry", J. Opt. Soc.
+Am. A 12, 354-365 (1995).
+
+ISO 25178-604:2013, "Geometrical product specifications (GPS) - Surface
+texture: Areal - Part 604: Nominal characteristics of non-contact
+(coherence scanning interferometry) instruments".
+
+ISO 5436-1:2000, "Geometrical Product Specifications (GPS) - Surface
+texture: Profile method; Measurement standards - Part 1: Material
+measures".
 
 S.-W. Kim and G.-H. Kim, "Thickness-profile measurement of transparent
 thin-film layers by white-light scanning interferometry", Appl. Opt. 38,
@@ -503,3 +543,250 @@ def profile_scan(x, height, z, k, spectrum, NA, NA_illumination=None, n_illumina
             ref = np.exp(1j*q*x)[None, :]*np.exp(-1j*kz_in*z)[:, None]
             I += s/len(s_ill)*np.abs(ref + img)**2
     return I/np.sum(S)
+
+
+def scan_positions(z, gain=0.0, bow=0.0, vibration=(), frame_rate=1.0, jitter=0.0, rng=None):
+    """Actual positions of a scan with the nominal positions z.
+
+    ::
+
+        z_actual = z + gain (z - z[0]) + bow (1 - u**2)
+                   + sum_j a_j sin(2 pi f_j t + phi_j) + jitter,
+
+    with u = (z - z_mid)/(half the scan range), so that the bow (the
+    nonlinearity of a piezo) vanishes at both ends of the scan, and the
+    time t = frame index/frame_rate.
+
+    Parameters
+    ----------
+    z : 1d array
+        Nominal scan positions, one per camera frame.
+    gain : number, optional
+        Relative scale error of the scan.
+    bow : number, optional
+        Deviation in the middle of the scan (length).
+    vibration : sequence of (amplitude, frequency, phase), optional
+        Sinusoidal vibrations of the sample against the objective;
+        frequency in the units of frame_rate, phase in radians.
+    frame_rate : number, optional
+        Frames per unit time.
+    jitter : number, optional
+        Standard deviation of independent random errors per frame.
+    rng : numpy Generator, optional
+        For the jitter.
+
+    Returns
+    -------
+    1d array
+    """
+
+    z = np.asarray(z, dtype=float)
+    half = 0.5*(z[-1] - z[0])
+    u = (z - 0.5*(z[0] + z[-1]))/half if half != 0 else np.zeros_like(z)
+    out = z + gain*(z - z[0]) + bow*(1 - u**2)
+    t = np.arange(len(z))/frame_rate
+    for a, f, phi in vibration:
+        out = out + a*np.sin(2*np.pi*f*t + phi)
+    if jitter:
+        rng = np.random.default_rng() if rng is None else rng
+        out = out + jitter*rng.standard_normal(len(z))
+    return out
+
+
+def groove_depth(x, profile, center, width):
+    """Depth of a groove (or the height of a ridge, negative) as in
+    ISO 5436-1, type A1.
+
+    A straight line is fitted to the upper surface on both sides of the
+    groove, over the width of the groove each, starting a third of the
+    width away from the edges; the depth is the mean distance of the
+    central third of the groove floor below that line.
+
+    Parameters
+    ----------
+    x : 1d array
+        Positions along the profile.
+    profile : array, shape (..., len(x))
+        Heights; NaN are left out.
+    center, width : numbers
+        Centre and width of the groove.
+
+    Returns
+    -------
+    number or array
+        Depth, positive for a groove.
+    """
+
+    x = np.asarray(x, dtype=float)
+    p = np.asarray(profile, dtype=float)
+    d = np.abs(x - center)
+    upper = (d >= width/2 + width/3) & (d <= width/2 + width/3 + width)
+    floor = d <= width/6
+    if not upper.any() or not floor.any():
+        raise ValueError("profile too short or groove too narrow for its sampling")
+    flat = p.reshape(-1, len(x))
+    out = np.empty(flat.shape[0])
+    for i, row in enumerate(flat):
+        ok_u = upper & np.isfinite(row)
+        ok_f = floor & np.isfinite(row)
+        a, b = np.polyfit(x[ok_u] - center, row[ok_u], 1)
+        out[i] = np.mean(a*(x[ok_f] - center) + b - row[ok_f])
+    return out.reshape(p.shape[:-1]) if p.ndim > 1 else out[0]
+
+
+def tilt_return(NA, tilt, n=64):
+    """Fraction of the light of a uniformly filled pupil that a tilted
+    mirror reflects back into the aperture.
+
+    The incident directions fill the pupil up to NA uniformly in area; each
+    is reflected at a plane tilted by `tilt` and counted if it comes back
+    within the NA. The fraction is 1 at normal incidence and drops to 0 at
+    a tilt of asin(NA). For a small NA the returned cone is the incident
+    one shifted by twice the tilt, and the overlap of the two circles
+    halves at a tilt of about 0.4 NA (radians).
+
+    Parameters
+    ----------
+    NA : number
+        Numerical aperture of illumination and imaging.
+    tilt : number or array
+        Tilt (slope angle) of the surface, radians.
+    n : int, optional
+        Quadrature nodes per pupil coordinate.
+
+    Returns
+    -------
+    number or array
+    """
+
+    tilt = np.asarray(tilt, dtype=float)
+    # midpoint rule on a square grid, restricted to the pupil disk
+    s = (np.arange(n) + 0.5)/n*2 - 1
+    sx, sy = np.meshgrid(NA*s, NA*s, indexing="ij")
+    inside = sx**2 + sy**2 <= NA**2
+    sx, sy = sx[inside], sy[inside]
+    sz = -np.sqrt(1 - sx**2 - sy**2)               # travelling towards the surface
+    out = np.empty(tilt.shape)
+    for idx, t in np.ndenumerate(tilt):
+        nx, nz = np.sin(t), np.cos(t)
+        dot = sx*nx + sz*nz
+        rx, ry, rz = sx - 2*dot*nx, sy, sz - 2*dot*nz
+        out[idx] = np.mean((rz > 0) & (rx**2 + ry**2 <= NA**2))
+    return out if out.ndim else float(out)
+
+
+def pixel_fringe_contrast(slope, pixel, K0):
+    """Contrast of the fringes of a pixel that sees a sloped surface.
+
+    The heights within a pixel of the width `pixel` spread uniformly over
+    pixel tan(slope), which averages the fringe term exp(i K0 h) to
+    sinc(K0 pixel tan(slope)/2) (in the unnormalized sense sin(x)/x). The
+    contrast vanishes when the pixel spans one fringe, pixel tan(slope) =
+    2 pi/K0, about lambda/2.
+
+    Parameters
+    ----------
+    slope : number or array
+        Surface slope angle, radians.
+    pixel : number
+        Pixel width in object space (camera pixel/magnification).
+    K0 : number
+        Fringe frequency in the scan, 2 k0 <cos theta>.
+
+    Returns
+    -------
+    number or array
+        Signed contrast relative to a flat surface.
+    """
+
+    return np.sinc(K0*pixel*np.tan(np.asarray(slope, dtype=float))/(2*np.pi))
+
+
+def stitch(tiles, offsets, terms="tilt", reference=0):
+    """Join overlapping height maps into one map (subaperture stitching).
+
+    Each tile is corrected by a piston (and a tilt) so that the tiles agree
+    in their overlaps in the least squares sense; the tile `reference`
+    keeps its own.
+
+    Parameters
+    ----------
+    tiles : sequence of 2d arrays
+        Height maps of equal pixel pitch; NaN marks missing data.
+    offsets : sequence of (int, int)
+        Position (row, column) of the first pixel of each tile in the
+        mosaic.
+    terms : {"piston", "tilt"}, optional
+        Piston only, or piston and tilt in both directions.
+    reference : int, optional
+        Tile whose piston and tilt are kept.
+
+    Returns
+    -------
+    mosaic : 2d array
+        Mean of the corrected tiles where they overlap, NaN where no tile
+        has data.
+    coefficients : array, shape (len(tiles), 1 or 3)
+        The corrections added to each tile: piston, and the tilts per
+        pixel along rows and columns (a + b row + c column in mosaic
+        pixels).
+    """
+
+    tiles = [np.asarray(t, dtype=float) for t in tiles]
+    offsets = [(int(r), int(c)) for r, c in offsets]
+    n_t = len(tiles)
+    n_c = 1 if terms == "piston" else 3
+    if terms not in ("piston", "tilt"):
+        raise ValueError("terms must be 'piston' or 'tilt'")
+    shape = (max(r + t.shape[0] for t, (r, c) in zip(tiles, offsets)),
+             max(c + t.shape[1] for t, (r, c) in zip(tiles, offsets)))
+
+    def placed(i):
+        m = np.full(shape, np.nan)
+        r, c = offsets[i]
+        m[r:r + tiles[i].shape[0], c:c + tiles[i].shape[1]] = tiles[i]
+        return m
+
+    maps = [placed(i) for i in range(n_t)]
+    rows, cols = np.indices(shape, dtype=float)
+    scale = max(shape)                         # keeps the normal equations well conditioned
+    basis = [np.ones(shape), rows/scale, cols/scale][:n_c]
+    free = [i for i in range(n_t) if i != reference]
+    col_of = {i: j for j, i in enumerate(free)}
+    N = np.zeros((n_c*len(free),)*2)
+    rhs = np.zeros(n_c*len(free))
+    for i in range(n_t):
+        for j in range(i + 1, n_t):
+            ok = np.isfinite(maps[i]) & np.isfinite(maps[j])
+            if not ok.any():
+                continue
+            d = (maps[i] - maps[j])[ok]
+            B = np.stack([b[ok] for b in basis], axis=1)
+            # residual: d + B a_i - B a_j
+            blocks = {}
+            if i in col_of:
+                blocks[i] = B
+            if j in col_of:
+                blocks[j] = -B
+            for p, Bp in blocks.items():
+                sp = slice(n_c*col_of[p], n_c*col_of[p] + n_c)
+                rhs[sp] -= Bp.T @ d
+                for q, Bq in blocks.items():
+                    sq = slice(n_c*col_of[q], n_c*col_of[q] + n_c)
+                    N[sp, sq] += Bp.T @ Bq
+    a = np.linalg.lstsq(N, rhs, rcond=None)[0] if len(free) else np.zeros(0)
+    coeffs = np.zeros((n_t, n_c))
+    for i in free:
+        coeffs[i] = a[n_c*col_of[i]:n_c*col_of[i] + n_c]
+    total = np.zeros(shape)
+    count = np.zeros(shape)
+    for i in range(n_t):
+        corr = maps[i] + sum(cf*b for cf, b in zip(coeffs[i], basis))
+        ok = np.isfinite(corr)
+        total[ok] += corr[ok]
+        count[ok] += 1
+    mosaic = np.where(count > 0, total/np.maximum(count, 1), np.nan)
+    coeffs_px = coeffs.copy()
+    if n_c == 3:
+        coeffs_px[:, 1:] /= scale
+    return mosaic, coeffs_px

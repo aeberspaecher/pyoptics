@@ -300,6 +300,13 @@
       "540_measuring_jones_pupil",
       "541_lateral_shearing_interferometry"
      ]
+    },
+    {
+     "title": "Metrology in optics production",
+     "intro": "White light interferometry in practice: scan errors, calibration against standards, slopes and curved surfaces, and stitching.",
+     "notebooks": [
+      "550_csi_in_practice"
+     ]
     }
    ]
   },

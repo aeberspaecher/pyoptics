@@ -405,6 +405,12 @@ Measuring a finished projection lens in the scanner: its apodization and Jones p
 - {doc}`540 Measuring the Jones pupil <notebooks/540_measuring_jones_pupil>`
 - {doc}`541 Lateral shearing interferometry <notebooks/541_lateral_shearing_interferometry>`
 
+### Metrology in optics production (550)
+
+White light interferometry in practice: scan errors, calibration against standards, slopes and curved surfaces, and stitching.
+
+- {doc}`550 CSI in practice <notebooks/550_csi_in_practice>`
+
 ```{toctree}
 :hidden:
 :caption: 5xx Metrology and computational imaging
@@ -436,6 +442,7 @@ notebooks/535_wavefront_shaping
 notebooks/536_lensless_coded_aperture_imaging
 notebooks/540_measuring_jones_pupil
 notebooks/541_lateral_shearing_interferometry
+notebooks/550_csi_in_practice
 ```
 
 ## 6xx Illumination, radiometry and cameras
