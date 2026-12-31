@@ -70,13 +70,9 @@ Lateral resolution:
   collimator
 
 Multiple surfaces (wavelength-shifting Fourier transform PSI):
-- multi_surface_frames(): frames of a Fizeau cavity with several
-  reflecting surfaces (a reference and both faces of a plate, a return
-  flat) while the wavelength is tuned
-- cavity_spectrum(): Fourier transform of the frames against the optical
-  path difference, one peak per pair of surfaces
-- ftpsi(): the path deviation map of one pair of surfaces from the phase
-  at its peak
+- multi_surface_frames(): frames of a cavity of several surfaces, tuned
+- cavity_spectrum(): one peak per pair of surfaces over the path difference
+- ftpsi(): the path deviation map of one pair from the phase at its peak
 - ftpsi_window(): the window over the frames
 
 Spherical surfaces (radius of curvature tests):
@@ -1063,10 +1059,11 @@ def instrument_transfer_function(f, wavelength, defocus=0.0, cutoff=np.inf, pixe
 
 # multiple surfaces, wavelength shifting:
 def multi_surface_frames(paths, amplitudes, wavenumbers):
-    """Frames of a cavity of several reflecting surfaces at the wavenumbers
-    of a tuned laser (two-beam terms of all pairs; multiple reflections
-    inside the cavity are neglected, which holds for weakly reflecting
-    surfaces) ::
+    """Frames of a cavity of several reflecting surfaces for a tuned laser.
+
+    The two-beam terms of all pairs are kept, the multiple reflections
+    inside the cavity neglected, which holds for weakly reflecting
+    surfaces ::
 
         I_n = abs(sum_j a_j exp(2 i k_n p_j))**2.
 
