@@ -100,6 +100,7 @@ Imaging and ray tracing
    pyoptics.nsrt
    pyoptics.bsdf
    pyoptics.surface_scatter
+   pyoptics.roughness
    pyoptics.raywave
    pyoptics.billiard
    pyoptics.grin
