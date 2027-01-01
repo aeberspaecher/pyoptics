@@ -261,7 +261,7 @@ Setup sketches for the other example notebooks:
   about its centre of curvature, a leaf spring guide, a bent element,
   rotating astigmatic plates and an Alvarez pair; lens_mount_layout(): the
   rim of a lens on bipods, blades, silicone or seats and springs
-  (notebook 419, lens mounts and manipulators).
+  (notebooks 419, lens mounts, and 470, lens manipulators).
 - qbfs_geometry(): an asphere, its best fit sphere through vertex and rim
   and the departure measured along the normal of the sphere
   (notebook 420, Forbes Q aspheres).

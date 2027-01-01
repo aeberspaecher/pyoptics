@@ -1019,7 +1019,7 @@ been around; the tier says what to build on.
   below a glued pad, expansion of metal pads (shear lag), the lens on its
   cell and actuators, mesh drawings, schematic CAD models (checked for
   equilibrium, against the ring under diametral load, the disk under line
-  load, the free plate modes and the shock spectrum of a half-sine; notebook 419, lens mounts and manipulators)
+  load, the free plate modes and the shock spectrum of a half-sine; notebook 419, lens mounts)
 - `manipulators`: new, tested: small rigid body motions of lens elements
   from actuator strokes (`StrutMechanism`: tripod, lateral stage, hexapod,
   bipods), parasitic motion of leaf spring guides, Fringe Zernikes per
@@ -1029,7 +1029,7 @@ been around; the tier says what to build on.
   under its own weight), eigenmodes, steady heat conduction, thermal stress and
   the index change, put into the ray trace, a greedy choice of
   manipulators by cost, and schematic CAD mounts
-  (notebook 419, lens mounts and manipulators)
+  (notebook 470, lens manipulators)
 - `thermal`: new, tested: lenses at another temperature and pressure: the
   SCHOTT dn/dT model of the glass catalogues with the conversions between
   catalogue air, system air and vacuum (the index at the catalogue's

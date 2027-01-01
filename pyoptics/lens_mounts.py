@@ -37,7 +37,7 @@ The springs act on the mean displacement of a pad, so bending moments at
 the pads and friction in contacts are left out, and linear elasticity has
 no gaps that open.
 
-Notebook 419 (lens mounts and manipulators). Units: mm, N, MPa, t, s.
+Notebooks 419 (lens mounts) and 470 (lens manipulators). Units: mm, N, MPa, t, s.
 
 References
 ----------

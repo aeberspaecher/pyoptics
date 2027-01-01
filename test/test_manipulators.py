@@ -129,6 +129,32 @@ def test_deformed_system_adds_the_sag_change():
     assert abs(out.zernike(0.0, 9, 24) - s.zernike(0.0, 9, 24))[4] > 0
 
 
+def test_rigid_motion_of_an_element_as_a_deformation():
+    # the sag change of curved surfaces needs the in-plane displacements:
+    # a rigidly moved element must act like move_element()
+    pytest.importorskip("skfem")
+    s = _singlet()
+    fem = mp.ElementFEM(80.0, -120.0, 6.0, 14.0, rings=8)
+    base = s.zernike(0.0, 16, 24)
+    for dof, value in (("y", 1e-3), ("rx", 1e-5), ("z", 1e-3)):
+        motion = value*np.eye(6)[mp.DOFS.index(dof)]
+        d = mp.ElementDeformation(fem, mp.rigid_displacement(fem.mesh.p.T, motion).T)
+        assert np.allclose(d.rigid_motion(), motion, atol=1e-12)
+        bent = mp.deformed_system(s, 1, 2, d).zernike(0.0, 16, 24) - base
+        moved = mp.move_element(s.copy(), 1, 2, dof, value, pivot=0.0).zernike(0.0, 16, 24) - base
+        assert np.abs(moved).max() > 1e-4
+        assert np.allclose(bent[1:], moved[1:], atol=0.01*np.abs(moved[1:]).max())
+        still = mp.deformed_system(s, 1, 2, d, rigid=False).zernike(0.0, 16, 24) - base
+        assert np.abs(still).max() < 1e-6*np.abs(moved).max() + 1e-9
+    # a sphere that turns about its centre of curvature keeps its sag
+    turn = mp.rigid_displacement(fem.mesh.p.T - [0, 0, 80.0], (0, 0, 0, 1e-5, 0, 0)).T
+    d = mp.ElementDeformation(fem, turn)
+    assert np.abs(d.surface("front")[2]).max() < 1e-12 < np.abs(d.surface("back")[2]).max()
+    # an index change is a figure, not a motion of the glass
+    d = mp.ElementDeformation(fem, turn, thermal=(lambda x, y, z: 1e-3*x, 0.0)).with_index_change(1.5, 1e-5)
+    assert np.allclose(d.without_rigid_motion().surface("front")[2], d.path_figure, atol=1e-12)
+
+
 def test_cad_models():
     pytest.importorskip("build123d")
     lens = (300.0, -250.0, 14.0, 50.0)

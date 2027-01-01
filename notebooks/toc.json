@@ -180,7 +180,7 @@
       "416_athermal_lens_design",
       "417_thin_lens_predesign",
       "418_elements_or_aspheres",
-      "419_lens_mounts_manipulators"
+      "419_lens_mounts"
      ]
     },
     {
@@ -237,6 +237,13 @@
       "461_source_models_field_tracing",
       "462_local_plane_interface_approximation",
       "463_field_tracing_applications"
+     ]
+    },
+    {
+     "title": "Optomechanics",
+     "intro": "Mechanisms that move and bend lens elements to correct a finished lens; notebook 419 (lens mounts) holds them.",
+     "notebooks": [
+      "470_lens_manipulators"
      ]
     }
    ]
