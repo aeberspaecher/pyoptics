@@ -13,6 +13,16 @@ here, with the module and the notebook (number and name) that shows it.
   New methods `rigid_motion()` and `without_rigid_motion()`. The notebook on
   mounts and manipulators was computed again and split into notebooks 419
   (lens mounts) and 470 (lens manipulators).
+* Fixed: a rough defect scatters twice its area, its shadow and the light it
+  takes out of the beam. `surface_defects.scattered_area()` takes
+  `phase="rough"` for this; notebook 558 (surface defects) is computed again.
+* Corrected statements and numbers in notebooks 212 (electro-optic
+  modulators), 416 (athermal lens design), 437 (phone camera lens with Forbes
+  Q polynomials), 509 (absolute testing), 523 (coating reflectance and
+  transmittance), 540 (measuring the Jones pupil), 541 (lateral shearing
+  interferometry), 552 (CSI in practice) and 559 (measurement uncertainty); current editions of the standards in notebook
+  514 (roughness metrology), `csi` and `roughness`; no stray return values
+  in the output of the notebooks.
 * New module `litho.element_heating` and `litho.heating.LensHeating(fem=...)`:
   lens heating with 3D finite elements of the real lens shapes instead of flat
   plates, with the thermal expansion of the surfaces (scikit-fem). Notebook

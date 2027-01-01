@@ -82,8 +82,8 @@ class Grid:
         self.origin = center - self.size/2
 
     def __repr__(self):
-        return "Grid(shape=%s, spacing=%s, origin=%s)" % (self.shape, tuple(self.spacing),
-                                                          tuple(self.origin))
+        return "Grid(shape=%s, spacing=%s, origin=%s)" % (self.shape, tuple(map(float, self.spacing)),
+                                                          tuple(map(float, self.origin)))
 
     def axis(self, a, offset=0.0):
         """Coordinates of the nodes along axis a, shifted by offset cells."""

@@ -11,7 +11,8 @@ undamaged surface, so a flat-bottomed groove of the depth d scatters ::
 
 out of a beam of the irradiance I, with phi = 4 pi d/lambda in reflection
 and 2 pi (n - 1) d/lambda in transmission (`defect_phase()`,
-`scattered_area()`); an opaque defect scatters its own area once more. The
+`scattered_area()`); an opaque defect scatters its own area (its
+shadow), a completely rough one twice its area on average. The
 light goes into a diffraction pattern of the width lambda/w
 (`collected_fraction()`): narrow scratches scatter wide.
 
@@ -57,10 +58,34 @@ def defect_phase(depth, wavelength, n=None):
 
 
 def scattered_area(area, phase=None):
-    """Scattered power over the irradiance (an area). phase=None: an opaque
-    or completely rough defect, which scatters its own area."""
+    """Scattered power over the irradiance, an area.
 
-    return np.asarray(area, dtype=float)*(1.0 if phase is None else 4*np.sin(np.asarray(phase)/2)**2)
+    Parameters
+    ----------
+    area : number or array
+        Area of the defect.
+    phase : number, array, None or "rough", optional
+        Phase of the light through (or from) the defect [rad] against the
+        undamaged surface. None: an opaque defect, which scatters its own
+        area as the diffraction of its shadow. "rough": a random phase,
+        whose mean over ``|exp(i phase) - 1|**2`` is 2: the light lost from
+        the beam is scattered too, besides the shadow.
+
+    Returns
+    -------
+    number or array
+    """
+
+    if phase is None:
+        factor = 1.0
+    elif isinstance(phase, str):
+        if phase != "rough":
+            raise ValueError("phase must be a number, None or 'rough'")
+        factor = 2.0
+    else:
+        factor = 4*np.sin(np.asarray(phase)/2)**2
+
+    return np.asarray(area, dtype=float)*factor
 
 
 def collected_fraction(width, wavelength, na_min, na_max, shape="scratch", n=4000):
@@ -117,7 +142,7 @@ class Defect:
     angle : number, optional
         Direction of the scratch (rad).
     depth : number, optional
-        None: rough, scatters its own area.
+        None: rough, scatters twice its area (`scattered_area()`).
     """
 
     def __init__(self, x, y, width, length=0.0, angle=0.0, depth=None):
@@ -146,7 +171,7 @@ def render_darkfield(defects, x, y, wavelength, resolution, na_min=0.1, na_max=0
     s = resolution/2.3548
     image = np.full(X.shape, float(background))
     for d in defects:
-        phase = None if d.depth is None else defect_phase(d.depth, wavelength)
+        phase = "rough" if d.depth is None else defect_phase(d.depth, wavelength)
         power = scattered_area(d.area, phase)*collected_fraction(
             d.width, wavelength, na_min, na_max, "scratch" if d.length else "dig")
         c, q = np.cos(d.angle), np.sin(d.angle)

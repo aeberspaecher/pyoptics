@@ -121,8 +121,8 @@ of surface topography", Adv. Opt. Photon. 7, 1-65 (2015).
 P. de Groot, "Vibration in phase-shifting interferometry", J. Opt. Soc.
 Am. A 12, 354-365 (1995).
 
-ISO 25178-604:2013, "Geometrical product specifications (GPS) - Surface
-texture: Areal - Part 604: Nominal characteristics of non-contact
+ISO 25178-604:2025, "Geometrical product specifications (GPS) - Surface
+texture: Areal - Part 604: Design and characteristics of non-contact
 (coherence scanning interferometry) instruments".
 
 ISO 5436-1:2000, "Geometrical Product Specifications (GPS) - Surface

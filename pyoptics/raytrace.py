@@ -674,7 +674,7 @@ class Surface:
         kind = "Mirror" if self.mirror else "Surface"
         return ("{}(R={}, thickness={}, n_after={}, material={}, conic={}, aspheric={}, "
                 "semi_diameter={})".format(kind, self.R, self.thickness, self.n_after,
-                                           self.material, self.conic, self.aspheric,
+                                           self.material, self.conic, tuple(map(float, self.aspheric)),
                                            self.semi_diameter))
 
     @property

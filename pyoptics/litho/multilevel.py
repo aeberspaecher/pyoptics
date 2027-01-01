@@ -336,8 +336,7 @@ class LevelLayout(MaskLayout):
             for x0, w in zip(centers, sizes):
                 if w < pitch:
                     c += [(x0 - w/2) % pitch, (x0 + w/2) % pitch]
-            c = np.unique(np.round(np.array(c) % pitch, 9))
-            return c
+            return np.unique(np.round(np.array(c) % pitch, 9)).tolist()
 
         F = np.array(self.features) if self.features else np.zeros((0, 4))
         xs = cuts(self.pitch_x, F[:, 0], F[:, 2])

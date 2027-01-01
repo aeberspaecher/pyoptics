@@ -35,6 +35,9 @@ def test_dig_collects_the_airy_pattern():
 
 def test_opaque():
     assert sd.scattered_area(2.0) == 2.0
+    # rough: the mean over all phases
+    phases = np.linspace(0, 2*np.pi, 64, endpoint=False)
+    assert np.isclose(sd.scattered_area(2.0, "rough"), sd.scattered_area(2.0, phases).mean())
 
 
 def test_darkfield_response():
@@ -55,7 +58,7 @@ def test_render_and_detect():
     D = [sd.Defect(0.5, -0.3, 0.004, 1.2, np.radians(30)), sd.Defect(-1.0, 0.8, 0.02), sd.Defect(-0.5, -1.2, 0.05)]
     img = sd.render_darkfield(D, g, g, WL, 0.03)
     # the image holds the collected power of all defects
-    p = [sd.scattered_area(d.area)*sd.collected_fraction(d.width, WL, 0.1, 0.5, "scratch" if d.length else "dig") for d in D]
+    p = [sd.scattered_area(d.area, "rough")*sd.collected_fraction(d.width, WL, 0.1, 0.5, "scratch" if d.length else "dig") for d in D]
     assert_allclose(img.sum()*0.01**2, sum(p), rtol=2e-3)
     found = sd.detect(img, g, g, 0.02*img.max())
     assert len(found) == 3
