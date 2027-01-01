@@ -988,6 +988,7 @@ def onion_ring_contrast(opd_amplitude, period, distance, wavelength):
         Propagation distance z of a collimated beam (for a converging beam
         the equivalent distance, see `converging_beam_equivalent()`).
     wavelength : number
+        Vacuum wavelength in mm.
 
     Returns
     -------
@@ -1976,6 +1977,7 @@ def ghost_footprint(system, field, path=None, coatings=None, n_rays=20000, rng=N
     iris_shape : (n_blades, apothem, blade_radius, rotation), optional
         See `trace_flare()`.
     wavelengths_nm : array, optional
+        Vacuum wavelength in nm.
     sensor_index : number, optional
     n_coarse : int, optional
 
@@ -2110,6 +2112,7 @@ def ghost_spectra(system, field, path, coating_sets, wavelengths_nm, n_rays=2000
         As in `ghost_footprint()`.
     coating_sets : list of dict {k: Coating}
     wavelengths_nm : array
+        Vacuum wavelength in nm.
     n_rays, rng, source_radius, iris_shape, sensor_index, n_coarse
         As in `ghost_footprint()`.
 
@@ -2204,6 +2207,7 @@ def defocus_mtf(freq, f_number, defocus, wavelength, n_pupil=128):
     defocus : number
         Axial distance of the sensor from the focus (same unit).
     wavelength : number
+        Vacuum wavelength in mm.
     n_pupil : int, optional
         Samples across the pupil diameter.
 

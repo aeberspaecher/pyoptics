@@ -315,6 +315,7 @@ def speckle_depth_uncertainty(wavelength, sin_u, triangulation_angle, contrast=1
     Parameters
     ----------
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     sin_u : number or array
         Numerical aperture of the observation.
     triangulation_angle : number or array
@@ -559,6 +560,7 @@ def dot_directions(emitters, focal_length, orders, period, wavelength):
     period : number
         Grating period (same unit as the wavelength).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------

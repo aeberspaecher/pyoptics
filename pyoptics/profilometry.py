@@ -51,6 +51,8 @@ class Asphere:
         self.R, self.conic, self.coefficients = R, conic, tuple(coefficients)
 
     def sag(self, r):
+        """Sag at the distance r from the axis."""
+
         r2 = np.asarray(r, dtype=float)**2
         c = 1/self.R
         z = c*r2/(1 + np.sqrt(1 - (1 + self.conic)*c**2*r2))

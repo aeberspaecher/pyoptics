@@ -333,7 +333,7 @@ def proximity_image(mask, x, gap, wavelength, y=None, source=None, n_gap=1.0, de
     gap : float or array_like
         Gap (or gaps) between mask and resist; 0 is contact.
     wavelength : float
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     y : ndarray, optional
         Uniform y coordinates of a 2D mask.
     source : Source, optional
@@ -387,7 +387,7 @@ def displacement_talbot_image(mask, x, gap, wavelength, displacement, y=None, so
     gap : float
         Gap at the start of the exposure.
     wavelength : float
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     displacement : float
         Distance moved during the exposure.
     y : ndarray, optional
@@ -417,7 +417,7 @@ def talbot_length(period, wavelength, n=1.0, paraxial=False):
     period : float
         Grating period.
     wavelength : float
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : float
         Index of the medium behind the grating.
     paraxial : bool
@@ -446,7 +446,7 @@ def fresnel_scale(gap, wavelength, n=1.0):
     gap : float or ndarray
         Gap.
     wavelength : float
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : float
         Index of the gap.
 
@@ -599,7 +599,7 @@ def optimize_mask(target, x, gap, wavelength, y=None, source=None, levels="binar
         Proximity gap; for several gaps the loss is their mean, a
         correction that holds over a range of gaps.
     wavelength : float
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     y : ndarray, optional
         Uniform y coordinates of a 2D pattern.
     source : Source, optional
@@ -723,7 +723,7 @@ def fresnel_hologram(target, x, gap, wavelength, y=None, aperture=None, n_iter=1
     gap : float
         Distance at which the pattern forms.
     wavelength : float
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     y : ndarray, optional
         Uniform y coordinates of a 2D pattern.
     aperture : ndarray, optional

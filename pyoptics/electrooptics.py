@@ -130,6 +130,7 @@ def linbo3_indices(wavelength_nm):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -243,6 +244,7 @@ def transverse_half_wave_voltage(wavelength, n, r, length, gap, overlap=1.0):
     Parameters
     ----------
     wavelength : number
+        Vacuum wavelength in m.
     n : number
         Index for the polarization used (n_e with r33 in LiNbO3).
     r : number

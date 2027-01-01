@@ -10,6 +10,8 @@ exp(-i*omega*t) is implicit. A beam travelling in +z thus carries the phase
 exp(+i*k*z), a diverging wavefront (z > 0 behind a waist) has the phase
 +k*r**2/(2*R(z)) with R(z) > 0, and the Gouy phase enters as exp(-i*psi(z)).
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 A. E. Siegman, "Lasers", University Science Books (1986).
@@ -26,11 +28,12 @@ from math import factorial, pi, sqrt
 import numpy as np
 from scipy.special import eval_genlaguerre, eval_hermite
 
-from .utils import sgn, wavenumber, ensure_meshgrid
+from .utils import sgn, wavenumber, ensure_meshgrid, renamed_arguments
 
 
 # plane waves:
-def plane_wave(A, dir_vec, x, y, z, wl, n=1.0):
+@renamed_arguments(wl="wavelength")
+def plane_wave(A, dir_vec, x, y, z, wavelength, n=1.0):
     """Return plane wave defined by direction vector.
 
     Parameters
@@ -44,8 +47,8 @@ def plane_wave(A, dir_vec, x, y, z, wl, n=1.0):
         x, y coordinate arrays.
     z : number
         z position.
-    wl : number
-        Vacuum wavelength.
+    wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
 
@@ -56,7 +59,7 @@ def plane_wave(A, dir_vec, x, y, z, wl, n=1.0):
     """
 
     XX, YY = ensure_meshgrid(x, y)
-    E = A*np.exp(1j*2*n*pi/wl*(dir_vec[0]*XX + dir_vec[1]*YY + dir_vec[2]*z))
+    E = A*np.exp(1j*2*n*pi/wavelength*(dir_vec[0]*XX + dir_vec[1]*YY + dir_vec[2]*z))
 
     return E
 
@@ -68,9 +71,10 @@ def spherical_wave(x, y, z, wavelength, x0, y0, z0, U0=1.0, n=1.0):
     ----------
     x, y : arrays
     z : number
-    wl : number
+    wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     x0, y0, z0 : numbers
-    U0: number, optional
+    U0 : number, optional
         Complex amplitude factor.
     n : number, optional
         Refractive index of medium.
@@ -93,7 +97,8 @@ def spherical_wave(x, y, z, wavelength, x0, y0, z0, U0=1.0, n=1.0):
 
 
 # Gaussian beams:
-def z_r_from_divergence_angle(w0, theta, n=1.0, wl=None):
+@renamed_arguments(wl="wavelength")
+def z_r_from_divergence_angle(w0, theta, n=1.0, wavelength=None):
     """Rayleigh length from the waist and the far field divergence.
 
     z_r = w0/theta (paraxial).
@@ -104,7 +109,7 @@ def z_r_from_divergence_angle(w0, theta, n=1.0, wl=None):
         Waist radius.
     theta : number
         Far field divergence half angle in the medium (radians).
-    n, wl : optional
+    n, wavelength : optional
         Not needed, only kept for backwards compatibility.
 
     Returns
@@ -115,7 +120,8 @@ def z_r_from_divergence_angle(w0, theta, n=1.0, wl=None):
     return w0/theta
 
 
-def gauss_laguerre(p, l, x, y, z, w_0, z_r, wl):
+@renamed_arguments(wl="wavelength")
+def gauss_laguerre(p, l, x, y, z, w_0, z_r, wavelength):
     """Laguerre-Gaussian beam LG_pl (paraxial, waist at z = 0).
 
     Parameters
@@ -128,9 +134,9 @@ def gauss_laguerre(p, l, x, y, z, w_0, z_r, wl):
     w_0 : number
         Waist radius.
     z_r : number
-        Rayleigh length (pi*w_0**2/wl).
-    wl : number
-        Wavelength.
+        Rayleigh length (pi*w_0**2/wavelength).
+    wavelength : number
+        Wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -144,7 +150,7 @@ def gauss_laguerre(p, l, x, y, z, w_0, z_r, wl):
     X, Y = ensure_meshgrid(x, y)
     r = np.sqrt(X**2 + Y**2)
     phi = np.arctan2(Y, X)
-    k = wavenumber(wl)  # TODO: n dependency
+    k = wavenumber(wavelength)  # TODO: n dependency
 
     mode_number = abs(l) + 2*p
     phi_z = (mode_number + 1)*np.arctan2(z, z_r)  # Gouy phase
@@ -167,7 +173,8 @@ def gauss_laguerre(p, l, x, y, z, w_0, z_r, wl):
     return field
 
 
-def gauss_hermite(l, m, x, y, z, w_0, z_r, wl):
+@renamed_arguments(wl="wavelength")
+def gauss_hermite(l, m, x, y, z, w_0, z_r, wavelength):
     """Hermite-Gaussian beam HG_lm (paraxial, waist at z = 0).
 
     Parameters
@@ -180,9 +187,9 @@ def gauss_hermite(l, m, x, y, z, w_0, z_r, wl):
     w_0 : number
         Waist radius.
     z_r : number
-        Rayleigh length (pi*w_0**2/wl).
-    wl : number
-        Wavelength.
+        Rayleigh length (pi*w_0**2/wavelength).
+    wavelength : number
+        Wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -193,7 +200,7 @@ def gauss_hermite(l, m, x, y, z, w_0, z_r, wl):
 
     X, Y = ensure_meshgrid(x, y)
     r = np.sqrt(X**2 + Y**2)
-    k = wavenumber(wl)  # TODO: n dependency
+    k = wavenumber(wavelength)  # TODO: n dependency
 
     mode_number = l + m
     phi_z = (mode_number + 1)*np.arctan2(z, z_r)  # Gouy phase

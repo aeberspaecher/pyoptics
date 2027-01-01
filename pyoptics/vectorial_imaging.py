@@ -49,6 +49,8 @@ Convention: fields vary as exp(i(k.r - omega*t)), a defocus z > 0 (image
 plane behind the focal plane) multiplies each plane wave by
 exp(+i*k_z*z).
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 B. Richards and E. Wolf, "Electromagnetic diffraction in optical systems II.
@@ -261,7 +263,7 @@ def image_1d(x, pitch, orders, NA, wavelength, source=None, polarization="unpola
     NA : number
         Image-side numerical aperture (NA <= n).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     source : tuple (s_x, s_y, weights), optional
         Source points from source_points(); defaults to coherent, normal
         illumination.

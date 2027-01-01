@@ -12,6 +12,8 @@ The module contains no propagator of its own: to compute defocused images, use
 pyoptics.propagators, e.g. rayleigh_sommerfeld_I_TF(), which follows the same
 convention.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 M. R. Teague, "Deterministic phase retrieval: a Green's function solution", J.
@@ -32,16 +34,27 @@ from numpy import pi
 from numpy.fft import fftfreq, fftshift
 
 from .fft import FT, inv_FT
+from .utils import renamed_arguments
 
 
 
 def RMS(x):
-    """Root mean square of an array."""
+    """Root mean square of an array.
+
+    Parameters
+    ----------
+    x : array
+
+    Returns
+    -------
+    number
+    """
 
     return np.sqrt(np.mean(np.abs(x)**2))
 
 
-def low_pass(img, x, y, sigma_cutoff, NA, lam):
+@renamed_arguments(lam="wavelength")
+def low_pass(img, x, y, sigma_cutoff, NA, wavelength):
     """Remove spatial frequencies that the imaging system cannot transmit.
 
     All frequencies beyond sigma_cutoff times the cut-off k*NA are set to zero
@@ -57,8 +70,8 @@ def low_pass(img, x, y, sigma_cutoff, NA, lam):
         Cut-off in units of the coherent cut-off frequency k*NA.
     NA : number
         Numerical aperture.
-    lam : number
-        Wavelength.
+    wavelength : number
+        Wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -69,7 +82,7 @@ def low_pass(img, x, y, sigma_cutoff, NA, lam):
     energy_orig = get_image_energy(img)
 
     Img = FT(img)
-    k = 2*pi/lam
+    k = 2*pi/wavelength
 
     KX, KY = get_k_grid(x, y)
     k_mesh = np.sqrt(KX**2 + KY**2)
@@ -87,14 +100,15 @@ def low_pass(img, x, y, sigma_cutoff, NA, lam):
     return ret
 
 
-def low_pass_stack(stack, x, y, sigma_cutoff, NA, lam):
+@renamed_arguments(lam="wavelength")
+def low_pass_stack(stack, x, y, sigma_cutoff, NA, wavelength):
     """Apply `low_pass()` to each image of a stack.
 
     Parameters
     ----------
     stack : 3d array
         Image stack of shape (Ny, Nx, N_images).
-    x, y, sigma_cutoff, NA, lam
+    x, y, sigma_cutoff, NA, wavelength
         See `low_pass()`.
 
     Returns
@@ -105,7 +119,7 @@ def low_pass_stack(stack, x, y, sigma_cutoff, NA, lam):
 
     ret_stack = np.zeros_like(stack)
     for i in range(np.size(stack, 2)):
-        ret_stack[:,:,i] = low_pass(stack[:,:,i], x, y, sigma_cutoff, NA, lam)
+        ret_stack[:,:,i] = low_pass(stack[:,:,i], x, y, sigma_cutoff, NA, wavelength)
 
     return ret_stack
 
@@ -263,7 +277,8 @@ def inv_laplacian(f, x, y, alpha=0.0):
     return np.real(inv_FT(F_inv))
 
 
-def solve_tie(I, dI_dz, x, y, lam, alpha):
+@renamed_arguments(lam="wavelength")
+def solve_tie(I, dI_dz, x, y, wavelength, alpha):
     """Solve the transport of intensity equation for the phase.
 
     Inverts k dI/dz = -div(I grad(phase)) with two inverse Laplacians (see
@@ -277,8 +292,8 @@ def solve_tie(I, dI_dz, x, y, lam, alpha):
         Axial derivative of the intensity.
     x, y : 1d arrays
         Equidistant coordinates.
-    lam : number
-        Wavelength.
+    wavelength : number
+        Wavelength in the unit of the other lengths.
     alpha : number
         Regularization parameter, see `inv_laplacian()`.
 
@@ -288,7 +303,7 @@ def solve_tie(I, dI_dz, x, y, lam, alpha):
         Recovered phase in radians (mean free).
     """
 
-    k = 2*pi/lam
+    k = 2*pi/wavelength
 
     iL_flow = inv_laplacian(dI_dz, x, y, alpha)
 
@@ -297,7 +312,8 @@ def solve_tie(I, dI_dz, x, y, lam, alpha):
     return -k*inv_laplacian(tmp, x, y, alpha)
 
 
-def tie(phase, I, x, y, lam):
+@renamed_arguments(lam="wavelength")
+def tie(phase, I, x, y, wavelength):
     """Forward transport of intensity equation.
 
     Compute dI/dz = -div(I grad(phase))/k from I and a phase (see module
@@ -311,8 +327,8 @@ def tie(phase, I, x, y, lam):
         Intensity.
     x, y : 1d arrays
         Equidistant coordinates.
-    lam : number
-        Wavelength.
+    wavelength : number
+        Wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -320,13 +336,14 @@ def tie(phase, I, x, y, lam):
         Axial derivative of the intensity.
     """
 
-    k = 2*pi/lam
+    k = 2*pi/wavelength
     dI_dz = -1.0/k*scaled_laplace_like(phase, I, x, y)
 
     return dI_dz
 
 
-def enhanced_tie_solve(N, I, dI_dz, x, y, lam, alpha, true_phase=None):
+@renamed_arguments(lam="wavelength")
+def enhanced_tie_solve(N, I, dI_dz, x, y, wavelength, alpha, true_phase=None):
     """Solve the TIE iteratively, correcting the residual flux.
 
     Starts with `solve_tie()`, then repeats N times: compute the flux of the
@@ -339,7 +356,7 @@ def enhanced_tie_solve(N, I, dI_dz, x, y, lam, alpha, true_phase=None):
     ----------
     N : int
         Number of refinement iterations.
-    I, dI_dz, x, y, lam, alpha
+    I, dI_dz, x, y, wavelength, alpha
         See `solve_tie()`.
     true_phase : 2d array, optional
         Known phase; if given, the RMS errors are returned as well.
@@ -356,11 +373,11 @@ def enhanced_tie_solve(N, I, dI_dz, x, y, lam, alpha, true_phase=None):
         d = true_phase - phase
         return RMS(d - np.mean(d))
 
-    phase_improved = solve_tie(I, dI_dz, x, y, lam, alpha)
+    phase_improved = solve_tie(I, dI_dz, x, y, wavelength, alpha)
     errors = [] if true_phase is None else [error(phase_improved)]
     for i in range(N):
-        dI_dz_res = dI_dz - tie(phase_improved, I, x, y, lam)
-        phase_res = solve_tie(I, dI_dz_res, x, y, lam, alpha)
+        dI_dz_res = dI_dz - tie(phase_improved, I, x, y, wavelength)
+        phase_res = solve_tie(I, dI_dz_res, x, y, wavelength, alpha)
 
         # the residual phase solves the TIE for the residual flux, so it adds
         # to the current estimate:

@@ -461,7 +461,7 @@ def reflection_coefficients(wavelength, angle, layers, substrate, ambient=1.0):
     Parameters
     ----------
     wavelength : number or array
-        Vacuum wavelength(s).
+        Vacuum wavelength(s) in the unit of the other lengths.
     angle : number or array
         Angle(s) of incidence in the ambient (degrees), broadcast against
         wavelength.
@@ -532,6 +532,7 @@ def film_period(wavelength, n_film, angle, n_ambient=1.0):
     Parameters
     ----------
     wavelength : number or array
+        Vacuum wavelength in the unit of the other lengths.
     n_film : number
     angle : number (degrees)
     n_ambient : number, optional

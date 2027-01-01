@@ -185,6 +185,7 @@ def bbo_indices(wavelength_nm, T=None):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     T : number, optional
         Not used.
 
@@ -208,6 +209,7 @@ def kdp_indices(wavelength_nm, T=None):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     T : number, optional
         Not used.
 
@@ -230,6 +232,7 @@ def mgo_ln_ne(wavelength_nm, T=24.5):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     T : number or array, optional
         Temperature in °C.
 
@@ -285,6 +288,7 @@ def indices(crystal, wavelength_nm, T=None):
     ----------
     crystal : str
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     T : number, optional
         Temperature in °C (where the data have it).
 
@@ -884,6 +888,7 @@ def opo_threshold(length, d, wavelengths, n, r_s, r_i=0.0):
     d : number
         m/V.
     wavelengths : sequence (lambda_s, lambda_i, lambda_p)
+        Vacuum wavelengths in m.
     n : sequence (n_s, n_i, n_p)
     r_s, r_i : numbers
         Round trip amplitude feedback (sqrt of the power fraction kept).
@@ -1055,6 +1060,7 @@ def self_focusing_distance(P, P_cr, w0, wavelength, n0=1.0, R=np.inf):
     P, P_cr : numbers or arrays
     w0 : number
     wavelength : number
+        Vacuum wavelength in m.
     n0 : number, optional
     R : number, optional
         Focal length of a lens before the medium (inf: collimated).
@@ -1140,6 +1146,7 @@ def kerr_lens_loss(cavity, aperture, n2, length, wavelength, P_max, n_powers=200
     aperture : number
         Radius (m).
     n2, length, wavelength : numbers
+        Vacuum wavelength in m.
     P_max : number
         Largest power (W) of the grid; q is constant beyond it.
     n_powers : int, optional

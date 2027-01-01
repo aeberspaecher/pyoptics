@@ -159,6 +159,8 @@ class Prism:
         return "Prism({!r}, {} faces)".format(self.label, len(self.faces))
 
     def index(self, wavelength_nm):
+        """Real index of the glass at a wavelength in nm."""
+
         return complex_index(self.material, wavelength_nm).real
 
     @classmethod

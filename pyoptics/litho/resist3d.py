@@ -79,14 +79,20 @@ class LatentImage3D:
 
     @property
     def dx(self):
+        """Grid step along x."""
+
         return self.pitch_x/len(self.x)
 
     @property
     def dy(self):
+        """Grid step along y."""
+
         return self.pitch_y/len(self.y)
 
     @property
     def dz(self):
+        """Grid step along z."""
+
         return self.thickness/len(self.z)
 
     def center_index(self):
@@ -391,6 +397,8 @@ class Profile3D:
 
     @property
     def cleared(self):
+        """True if the contact is open at the bottom."""
+
         return bool(np.isfinite(self.cd[-1]))
 
     def cd_at(self, z, which="cd"):
@@ -432,6 +440,9 @@ class Profile3D:
 
     @property
     def sidewall_angle(self):
+        """Mean angle of the sidewalls in degrees between 10 and 90 % of the
+        height (90: vertical)."""
+
         rows = (self.z >= 0.1*self.thickness) & (self.z <= 0.9*self.thickness) & np.isfinite(self.cd)
         if rows.sum() < 2:
             return np.nan

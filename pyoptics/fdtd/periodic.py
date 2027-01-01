@@ -40,6 +40,8 @@ ring-down at a few probes analysed with the matrix pencil method
 (analysis.resonances). Sweeping k along the edges of the Brillouin zone
 gives the band diagram.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 A. Taflove and S. C. Hagness, "Computational Electrodynamics: The
@@ -147,6 +149,7 @@ class DiffractionMonitor(Monitor):
     position : float
         Coordinate of the line along `axis`.
     wavelengths : array
+        Vacuum wavelengths in the unit of the other lengths.
     axis : int
         Normal of the line or plane, the direction in which the orders
         leave (the other axes must be periodic or Bloch-periodic); in 3D
@@ -356,7 +359,7 @@ def bloch_modes(grid, structure, k, band, mode="Ez", background=None, time=None,
     region : ((x0, x1), (y0, y1)), optional
         Where the dipoles and probes go (default: the whole cell); in a
         supercell with a defect, the defect region picks out its modes.
-    resonance_options
+    **resonance_options
         Passed to analysis.resonances (e.g. min_q, max_poles).
 
     Returns

@@ -91,6 +91,7 @@ def lens_fourier_transform(field, x, y, wavelength, f):
     x, y : 1D arrays
         Equidistant coordinates, centred (index N/2 at 0).
     wavelength, f : numbers
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -117,7 +118,8 @@ def four_f(field, x, y, wavelength=None, f1=1.0, f2=1.0, H=None):
     x, y : 1D arrays
         Object coordinates.
     wavelength : number, optional
-        Needed only to express H in Fourier plane coordinates (x_f).
+        Needed only to express H in Fourier plane coordinates (x_f). Wavelength
+        in the unit of the other lengths.
     f1, f2 : numbers, optional
         Focal lengths.
     H : callable or 2D array, optional
@@ -278,6 +280,7 @@ def coherent_cutoff(aperture_radius, wavelength, f):
     Parameters
     ----------
     aperture_radius, wavelength, f : numbers
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------

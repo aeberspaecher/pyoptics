@@ -10,6 +10,8 @@ notebook 418 (elements or aspheres) (`aspheric_krf_lens`), with the refractive
 indices of fused silica they use. All are also available from `pyoptics.raytrace` under
 their old names.
 
+Units: lengths and wavelengths in mm, unless a name ends in _nm.
+
 References
 ----------
 J. B. Caldwell, "All-fused-silica 248-nm lithographic projection lens", Optics

@@ -63,6 +63,9 @@ periods of several micrometres, 2D ones need modest orders.
 Convention: fields vary as exp(i(k.r - omega*t)), absorbing media have
 n + i*k with k > 0.
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 T. Matsuzawa, A. Moniwa, N. Hasegawa and H. Sunami, "Two-dimensional
@@ -385,10 +388,14 @@ class TopographyImage:
 
     @property
     def dx(self):
+        """Grid step along x."""
+
         return self.x[1] - self.x[0] if len(self.x) > 1 else self.period_x
 
     @property
     def dz(self):
+        """Grid step along z."""
+
         return self.z[1] - self.z[0] if len(self.z) > 1 else 1.0
 
 

@@ -255,11 +255,15 @@ class PointMass(_Lens):
         self.theta_E, self.center = float(theta_E), tuple(center)
 
     def deflection(self, theta):
+        """Deflection angle alpha(theta), an array (..., 2)."""
+
         t = self._rel(theta)
         r2 = np.sum(t**2, axis=-1, keepdims=True)
         return self.theta_E**2*t/r2
 
     def potential(self, theta):
+        """Lensing potential psi(theta), whose gradient is the deflection."""
+
         t = self._rel(theta)
         return self.theta_E**2*np.log(np.linalg.norm(t, axis=-1))
 
@@ -277,10 +281,14 @@ class SIS(_Lens):
         self.theta_E, self.center = float(theta_E), tuple(center)
 
     def deflection(self, theta):
+        """Deflection angle alpha(theta), an array (..., 2)."""
+
         t = self._rel(theta)
         return self.theta_E*t/np.linalg.norm(t, axis=-1, keepdims=True)
 
     def potential(self, theta):
+        """Lensing potential psi(theta), whose gradient is the deflection."""
+
         return self.theta_E*np.linalg.norm(self._rel(theta), axis=-1)
 
 
@@ -300,12 +308,16 @@ class ExternalShear(_Lens):
         self.center = (0.0, 0.0)
 
     def deflection(self, theta):
+        """Deflection angle alpha(theta), an array (..., 2)."""
+
         t = np.asarray(theta, float)
         c, s = np.cos(2*self.angle), np.sin(2*self.angle)
         x, y = t[..., 0], t[..., 1]
         return self.gamma*np.stack([c*x + s*y, s*x - c*y], axis=-1)
 
     def potential(self, theta):
+        """Lensing potential psi(theta), whose gradient is the deflection."""
+
         t = np.asarray(theta, float)
         c, s = np.cos(2*self.angle), np.sin(2*self.angle)
         x, y = t[..., 0], t[..., 1]
@@ -319,9 +331,13 @@ class Composite(_Lens):
         self.lenses = list(lenses)
 
     def deflection(self, theta):
+        """Deflection angle alpha(theta), an array (..., 2)."""
+
         return sum(L.deflection(theta) for L in self.lenses)
 
     def potential(self, theta):
+        """Lensing potential psi(theta), whose gradient is the deflection."""
+
         return sum(L.potential(theta) for L in self.lenses)
 
 

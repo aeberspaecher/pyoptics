@@ -173,6 +173,7 @@ class Eyepiece:
             Distance of the objective (the entrance pupil of the telescope)
             behind the field stop; np.inf: the eye-side focal point.
         wavelength : number, optional
+            Vacuum wavelength in mm.
 
         Returns
         -------
@@ -206,6 +207,7 @@ class Eyepiece:
         eye_relief : number, optional
             Overrides the eye relief.
         wavelength : number, optional
+            Vacuum wavelength in mm.
 
         Returns
         -------
@@ -376,6 +378,7 @@ def apparent_field(system, field_stop_radius, wavelength=None):
         Reversed eyepiece (`Eyepiece.system()`).
     field_stop_radius : number
     wavelength : number, optional
+        Vacuum wavelength in mm.
 
     Returns
     -------
@@ -466,6 +469,7 @@ def field_curves(system, fields, wavelength=None, delta=0.05):
     fields : array
         Apparent half field angles in degrees.
     wavelength : number, optional
+        Vacuum wavelength in mm.
     delta : number, optional
         Pupil offset of the neighbouring rays (fraction of the pupil).
 
@@ -492,7 +496,7 @@ def angular_blur(system, fields, wavelengths=None, refocus=True, N=15):
     fields : array
         Apparent half field angles in degrees.
     wavelengths : sequence, optional
-        Default F, d, C.
+        In mm. Default F, d, C.
     refocus : bool, optional
         Accommodate: evaluate each field in its best focus (smallest RMS),
         as the eye does when it looks at that part of the field. False: in
@@ -562,6 +566,7 @@ def pupil_aberration(eyepiece, fields, objective_distance=250.0, wavelength=WAVE
         Apparent half field angles in degrees (paraxial: tan(theta) = h/f).
     objective_distance : number, optional
     wavelength : number, optional
+        Vacuum wavelength in mm.
 
     Returns
     -------
@@ -618,6 +623,7 @@ def telescope(eyepiece, objective_focal_length=250.0, objective_diameter=None, f
         Distance from the last eyepiece vertex to the image plane (the eye
         pupil); default: the paraxial eye relief.
     wavelength : number, optional
+        Vacuum wavelength in mm.
     objective : sequence of raytrace.Surface, optional
         A real objective instead of the ideal lens: its surfaces, the first
         one the stop, the thickness of the last one the distance to the
@@ -713,7 +719,7 @@ def afocal_blur(system, fields, wavelengths=None, accommodate=True, N=15):
     fields : array
         Real half field angles in degrees.
     wavelengths : sequence, optional
-        Default F, d, C.
+        In mm. Default F, d, C.
     accommodate : bool, optional
         Remove the best vergence (the eye focuses): the part of the angular
         errors proportional to the ray position in the eye pupil.

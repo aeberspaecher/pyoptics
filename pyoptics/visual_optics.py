@@ -90,6 +90,7 @@ Butterworth-Heinemann (2000).
 
 import numpy as np
 
+from .materials import water_index
 from .raytrace import System, Surface
 
 __all__ = ["INDEX_543", "water_index", "ocular_index", "DISPERSION_FC", "navarro_eye", "focus_vergence", "eye_for_vergence", "retinal_scale", "lca_thibos",
@@ -103,14 +104,6 @@ INDEX_543 = {"cornea": 1.3777, "aqueous": 1.3391, "lens": 1.4222, "vitreous": 1.
 DISPERSION_FC = {"cornea": 1.3807 - 1.37405, "aqueous": 1.3422 - 1.3354, "lens": 1.42625 - 1.4175,
                  "vitreous": 1.3407 - 1.3341}
 """n_F - n_C of the ocular media (Navarro et al. 1985, Table 2)."""
-
-
-def water_index(wavelength_nm):
-    """Refractive index of water at 20 degrees C, a Cauchy fit
-    1.3240 + 3089/wavelength_nm**2 to the tabulated values (within 1e-3
-    from 400 to 700 nm)."""
-
-    return 1.3240 + 3089.0/np.asarray(wavelength_nm, float)**2
 
 
 def ocular_index(medium, wavelength_nm, dn=0.0):
@@ -138,7 +131,7 @@ def navarro_eye(accommodation=0.0, pupil_diameter=4.0, wavelength_nm=555.0, obje
         Diameter of the iris (mm), the aperture stop. The entrance pupil
         seen through the cornea is about 13 % larger.
     wavelength_nm : number, optional
-        Wavelength of the system.
+        Wavelength of the system. Wavelength in nm.
     object_distance : number, optional
         Distance of the object from the cornea (mm), np.inf by default.
     axial_error : number, optional
@@ -329,7 +322,7 @@ def otf(eye, freqs_cpd, defocus=0.0, sce_rho=None, wavelengths_nm=None, weights=
     defocus, sce_rho, N : optional
         See `pupil_function()`.
     wavelengths_nm : array, optional
-        Wavelengths of a polychromatic OTF.
+        Wavelengths of a polychromatic OTF, in nm.
     weights : array, optional
         Spectral weights; default `photopic_v()` (an equal energy source
         seen by the photopic eye).

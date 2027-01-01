@@ -14,6 +14,8 @@ from u by one difference each: Hx = (1/(i omega s_y)) dEz/dy,
 Hy = -(1/(i omega s_x)) dEz/dx; Ex = -(1/(i omega eps_x s_y)) dHz/dy,
 Ey = (1/(i omega eps_y s_x)) dHz/dx.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 W. Shin and S. Fan, "Choice of the perfectly matched layer boundary
@@ -116,6 +118,8 @@ class Solution(DFTFieldData):
 
     @property
     def main(self):
+        """The field along z of the first wavelength (Ez or Hz), a 2D array."""
+
         return self.fields[self.sim.components[0]][0]
 
 
@@ -129,10 +133,14 @@ class Resonance:
 
     @property
     def wavelength(self):
+        """Vacuum wavelength 2 pi/Re(omega) of the resonance."""
+
         return 2*np.pi/self.omega.real
 
     @property
     def Q(self):
+        """Quality factor -Re(omega)/(2 Im(omega)); infinite without loss."""
+
         return self.omega.real/(-2*self.omega.imag) if self.omega.imag < 0 else np.inf
 
     def overlap(self, other):
@@ -218,6 +226,9 @@ class Simulation:
     # geometry
 
     def coords(self, component):
+        """Coordinates (x, y) of the samples of a field component on the Yee
+        grid."""
+
         off = OFFSETS[2][self.mode][component]
         g = self.grid
         return tuple(g.origin[a] + (np.arange(g.shape[a]) + off[a])*g.spacing[a] for a in range(2))
@@ -396,6 +407,7 @@ class Simulation:
         Parameters
         ----------
         wavelength : number
+            Vacuum wavelength in the unit of the other lengths.
         sources : PointSource, PlaneWave or a list of them
 
         Returns
@@ -439,7 +451,8 @@ class Simulation:
         ----------
         wavelength : number or complex
             Guess of the vacuum wavelength (a complex one, 2 pi/omega of a
-            known resonance, shifts closer to a mode with low Q).
+            known resonance, shifts closer to a mode with low Q). Wavelength in
+            the unit of the other lengths.
         n : int, optional
             Number of modes.
         refine : int, optional
@@ -482,7 +495,8 @@ class Simulation:
         Parameters
         ----------
         wavelength : number, optional
-            Guess; default: that of `like`.
+            Guess; default: that of `like`. Wavelength in the unit of the other
+            lengths.
         like : Resonance, optional
         n, refine :
             See resonances().

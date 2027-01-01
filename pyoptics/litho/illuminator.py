@@ -171,6 +171,8 @@ class KrFIlluminator:
 
     @property
     def rema_magnification(self):
+        """Paraxial magnification of the REMA objective."""
+
         return self.rema.paraxial().magnification
 
     def set(self, zoom=None, axicon_gap=None):

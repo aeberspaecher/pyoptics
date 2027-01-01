@@ -431,6 +431,7 @@ def instrument_profile(delta, slit_angle, beam_width, wavelength):
     beam_width : number
         W, in the unit of the wavelength.
     wavelength : number
+        Vacuum wavelength in nm.
 
     Returns
     -------

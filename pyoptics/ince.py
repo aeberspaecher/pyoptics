@@ -60,6 +60,8 @@ The phase conventions follow `pyoptics.beams` (exp(-i*omega*t), a beam in +z
 carries exp(+i*k*z)); the odd modes use sinh(n*xi) for S(i*xi) (i.e. without
 the factor i), so that IG^o is real at the waist.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 M. A. Bandres and J. C. Gutierrez-Vega, "Ince-Gaussian beams", Opt. Lett.
@@ -259,7 +261,7 @@ def ig_mode(p, m, eps, x, y, w0, wavelength, z=0.0, parity="even", x0=0.0, y0=0.
     w0 : number
         Waist radius of the underlying Gaussian beam.
     wavelength : number
-        Wavelength in the medium.
+        Wavelength in the medium, in the unit of the other lengths.
     z : number, optional
         Distance from the waist.
     parity : {"even", "odd"}

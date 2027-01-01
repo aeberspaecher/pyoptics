@@ -220,7 +220,7 @@ class Field:
     y : array or None
         The same for y; None for a field that does not depend on y.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in mm.
     n : number, optional
         Refractive index of the medium.
     alpha, beta, gamma : optional
@@ -277,6 +277,8 @@ class Field:
 
     @property
     def is_vector(self):
+        """True for a field [E_x, E_y], False for a scalar one."""
+
         return self._A.shape[2] == 2
 
     @property
@@ -294,6 +296,8 @@ class Field:
         return a[1] if self.one_d else a
 
     def copy(self):
+        """A copy with its own amplitude array."""
+
         out = Field.__new__(Field)
         out.__dict__.update(self.__dict__)
         out._A = self._A.copy()
@@ -649,6 +653,7 @@ def from_array(field, x, y=None, wavelength=None, n=1.0, R=np.inf, polarization=
         Complete field, shape (Ny, Nx) (scalar, polarized along polarization),
         (Ny, Nx, 2) (E_x, E_y), or (Nx,) / (Nx, 2) with y=None.
     x, y, wavelength, n : see Field
+        Vacuum wavelength in mm.
     R : number or pair, optional
         Radius of curvature that is split off into the analytic phase
         (R > 0 diverging, R < 0 converging, inf: none).
@@ -672,7 +677,7 @@ def gaussian(w0, wavelength, x, y=None, n=1.0, distance=0.0, polarization="x", p
     w0 : number
         Waist radius (1/e**2 of the irradiance).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in mm.
     x, y : arrays
         Coordinates (y=None: a one-dimensional beam, Gaussian in x only).
     n : number, optional
@@ -1209,6 +1214,9 @@ class Step:
     label = "step"
 
     def apply(self, field, ctx):
+        """The field behind this element; `ctx` holds the options of the
+        chain."""
+
         raise NotImplementedError
 
     def __repr__(self):
@@ -2334,26 +2342,38 @@ class FieldSum:
         return len(self.parts)
 
     def copy(self):
+        """A copy with its own amplitude array."""
+
         return FieldSum([p.copy() for p in self.parts])
 
     @property
     def one_d(self):
+        """True if the parts have one row in y."""
+
         return self.parts[0].one_d
 
     @property
     def is_vector(self):
+        """True for a field [E_x, E_y], False for a scalar one."""
+
         return any(p.is_vector for p in self.parts)
 
     @property
     def z(self):
+        """Plane of the parts."""
+
         return self.parts[0].z
 
     @property
     def wavelength(self):
+        """Vacuum wavelength of the parts."""
+
         return self.parts[0].wavelength
 
     @property
     def shape(self):
+        """Shape (N_y, N_x) of the first part."""
+
         return self.parts[0].shape
 
     def default_grid(self, max_N=4096):
@@ -2390,12 +2410,18 @@ class FieldSum:
         return out
 
     def E(self, x=None, y=None):
+        """Complex field of the sum on a common grid, see `combined()`."""
+
         return self.combined(x, y).E()
 
     def irradiance(self, x=None, y=None, include_z=False):
+        """Irradiance of the sum on a common grid, see `combined()`."""
+
         return self.combined(x, y).irradiance(include_z=include_z)
 
     def power(self, x=None, y=None):
+        """Power of the sum, interference of the parts included."""
+
         return self.combined(x, y).power()
 
     def __repr__(self):
@@ -2592,6 +2618,8 @@ class Chain:
         return Chain(self.steps + other)
 
     def append(self, step):
+        """Add a step at the end and return the chain."""
+
         self.steps.append(step)
 
     @classmethod
@@ -2618,7 +2646,7 @@ class Chain:
             the wave optical propagation.
         method, tol : optional
             For the Propagate step.
-        trace_kw : optional
+        **trace_kw : optional
             Passed to Trace (n_rays, clip, coatings, media, max_N, ...).
         """
         import copy

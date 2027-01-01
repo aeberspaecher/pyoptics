@@ -75,6 +75,8 @@ Limits: third order only; displacements of the stop surface and
 coordinate breaks are not supported (move the other surfaces instead); the
 paraxial data are those of the nominal system (`raytrace`).
 
+Units: lengths and wavelengths in mm, unless a name ends in _nm.
+
 References
 ----------
 R. A. Buchroeder, "Tilted component optical systems", PhD thesis,

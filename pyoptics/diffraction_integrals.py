@@ -81,6 +81,7 @@ def circular_aperture_on_axis(z, a, wavelength, kind="rs1"):
     a : number
         Radius of the aperture.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     kind : {"rs1", "rs2", "kirchhoff", "fresnel"}
 
     Returns
@@ -122,6 +123,7 @@ def slit_integral(x, z, x_ap, u_ap, wavelength, kind="rs1", dudz_ap=None):
     u_ap : 1D complex array
         Field at x_ap.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     kind : {"rs1", "rs2", "kirchhoff"}
     dudz_ap : 1D complex array, optional
         Normal derivative at x_ap; default ik u_ap (a normally incident
@@ -166,6 +168,7 @@ def slit_field(x, z, width, wavelength, kind="rs1", samples_per_wavelength=24):
     x, z : arrays
     width : number
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     kind : {"rs1", "rs2", "kirchhoff"}
     samples_per_wavelength : int, optional
 
@@ -189,6 +192,7 @@ def slit_fresnel(x, z, width, wavelength):
     x, z : arrays
     width : number
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -213,6 +217,7 @@ def slit_fraunhofer(x, z, width, wavelength):
     x, z : arrays
     width : number
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -239,6 +244,7 @@ def fresnel_validity_distance(a, wavelength, max_phase_error=np.pi/2):
     a : number
         Half width (radius) of the aperture.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     max_phase_error : number, optional
         Allowed phase error (rad).
 
@@ -267,6 +273,7 @@ def slit_rigorous(width, wavelength=1.0, polarization="E", size=(20.0, 12.0), be
     width : number
         Width of the slit.
     wavelength : number, optional
+        Vacuum wavelength in the unit of the other lengths.
     polarization : {"E", "H"}, optional
         Field along the slit: "E" (E_y, the field vanishes on the screen,
         TE) or "H" (H_y, its normal derivative vanishes, TM).

@@ -124,6 +124,7 @@ def cfa_sensitivity(wavelength_nm, ir_cut=650.0, uv_cut=410.0):
     Parameters
     ----------
     wavelength_nm : array
+        Vacuum wavelength in nm.
     ir_cut, uv_cut : number, optional
         50 % points of the IR cut filter [nm].
 
@@ -287,6 +288,7 @@ def channel_psfs(psfs, wavelength_nm, sensitivity=None, spectrum=None):
     ----------
     psfs : array (..., n_wavelengths, p, p)
     wavelength_nm : array (n_wavelengths,)
+        Vacuum wavelength in nm.
     sensitivity : array (n_channels, n_wavelengths), optional
         Default: `cfa_sensitivity()`.
     spectrum : array (n_wavelengths,), optional

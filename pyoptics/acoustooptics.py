@@ -40,6 +40,8 @@ and the passband FWHM 0.9 lambda**2/(Delta n L sin**2 theta_i)
 
 Units: SI (m, s, Hz, W) unless a name says otherwise.
 
+Units: SI (m, m/s, Hz, W), unless a name ends in _nm.
+
 References
 ----------
 W. R. Klein and B. D. Cook, "Unified approach to ultrasonic light
@@ -87,6 +89,7 @@ def teo2_indices(wavelength_nm):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -107,7 +110,7 @@ def klein_cook_q(wavelength, n, period, length):
     Parameters
     ----------
     wavelength : number or array
-        Vacuum wavelength.
+        Vacuum wavelength in m.
     n : number
     period : number or array
         Acoustic wavelength v/f.
@@ -128,6 +131,7 @@ def raman_nath_parameter(delta_n, length, wavelength):
     Parameters
     ----------
     delta_n, length, wavelength : numbers or arrays
+        Vacuum wavelength in m.
 
     Returns
     -------
@@ -165,6 +169,7 @@ def bragg_angle(wavelength, frequency, v, n=1.0):
     Parameters
     ----------
     wavelength, frequency, v : numbers or arrays
+        Vacuum wavelength in m.
     n : number, optional
 
     Returns
@@ -257,6 +262,7 @@ def aod_deflection(wavelength, frequency, v):
     Parameters
     ----------
     wavelength, frequency, v : numbers or arrays
+        Vacuum wavelength in m.
 
     Returns
     -------
@@ -289,6 +295,7 @@ def aotf_frequency(wavelength, delta_n, v, theta_i):
     Parameters
     ----------
     wavelength : number or array
+        Vacuum wavelength in m.
     delta_n : number or array
         n_e - n_o at the wavelength.
     v : number
@@ -321,6 +328,7 @@ def aotf_passband(wavelength, length, theta_i, delta_n_func):
     Parameters
     ----------
     wavelength : number or array
+        Vacuum wavelength in m.
     length : number
         Interaction length (same unit as the wavelength).
     theta_i : number
@@ -345,6 +353,7 @@ def aotf_transmission(wavelength, wavelength0, length, theta_i, delta_n_func, nu
     Parameters
     ----------
     wavelength : array
+        Vacuum wavelength in m.
     wavelength0 : number
         Tuned wavelength.
     length : number

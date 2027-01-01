@@ -194,7 +194,8 @@ def instrument_spectrum(model, wavelength, bandwidth=0.0, wavelength_offset=0.0,
         true reflectance or transmittance for an array of wavelengths (and
         a scalar angle).
     wavelength : array
-        The wavelengths at which the instrument reports.
+        The wavelengths at which the instrument reports. Wavelength in the unit
+        of the other lengths.
     bandwidth : number, optional
         Spectral bandwidth (FWHM of the triangular slit function).
     wavelength_offset : number, optional

@@ -61,6 +61,7 @@ def thin_lens_focus(wavelength, focal_length, material, wavelength_ref, object_d
     Parameters
     ----------
     wavelength : number or array
+        Vacuum wavelength in the unit of the other lengths.
     focal_length : number
         Focal length at the reference wavelength.
     material : callable
@@ -89,6 +90,7 @@ def axial_response(defocus, wavelength, NA, n=1.0):
     defocus : number or array
         Distance of the mirror from the focus.
     wavelength : number or array
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         n sin(alpha).
     n : number, optional
@@ -123,7 +125,7 @@ def plate_response(defocus, wavelength, NA, thickness, n, n_rings=64):
         Distance of the back face from the focus in air (geometrical
         position of the back face minus the focus without the plate).
     wavelength : number or array
-        Broadcast against defocus.
+        Broadcast against defocus. Wavelength in the unit of the other lengths.
     NA : number
     thickness : number
     n : number or array
@@ -155,6 +157,7 @@ def axial_fwhm(wavelength, NA, n=1.0):
     Parameters
     ----------
     wavelength : number or array
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
     n : number, optional
 
@@ -177,6 +180,7 @@ def detector_spectrum(z, wavelengths, focus, source, NA, reflectance=1.0):
         but one axis is summed incoherently when `reflectance` is a
         sequence of the same length (several surfaces).
     wavelengths : 1d array
+        Vacuum wavelengths in the unit of the other lengths.
     focus : 1d array
         Focus z_f at each wavelength (`thin_lens_focus()`).
     source : 1d array
@@ -209,6 +213,7 @@ def peak_wavelength(wavelengths, spectrum, threshold=0.2, window=None):
     Parameters
     ----------
     wavelengths : 1d array
+        Vacuum wavelengths in the unit of the other lengths.
     spectrum : array, shape (..., len(wavelengths))
     threshold : number, optional
         Relative to the maximum; it must stay above the first sidelobe of

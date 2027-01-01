@@ -1,6 +1,8 @@
 """Utils for pyoptics.
 """
 
+import functools
+import warnings
 from math import pi
 
 import numpy as np
@@ -26,6 +28,60 @@ deg_to_rad = lambda d: d/180.0*pi
 rad_to_deg = lambda r: r/pi*180.0
 sin_cos = lambda phi: (np.sin(phi), np.cos(phi))
 kronecker_delta = lambda n, m : (1.0 if n == m else 0.0)
+
+
+def renamed_arguments(**names):
+    """Decorator for functions whose arguments got a new name.
+
+    The old name still works as a keyword, with a DeprecationWarning.
+
+    Parameters
+    ----------
+    **names : str
+        old="new" for each argument.
+
+    Returns
+    -------
+    decorator : callable
+    """
+
+    def decorator(f):
+
+        @functools.wraps(f)
+        def wrapped(*args, **kwargs):
+            for old, new in names.items():
+                if old in kwargs:
+                    if new in kwargs:
+                        raise TypeError("{}() got both {} and its old name {}".format(f.__name__, new, old))
+                    warnings.warn("the argument {} of {}() is now called {}".format(old, f.__name__, new),
+                                  DeprecationWarning, stacklevel=2)
+                    kwargs[new] = kwargs.pop(old)
+            return f(*args, **kwargs)
+
+        return wrapped
+
+    return decorator
+
+
+def check_unit(value, low, high, message):
+    """Raise a ValueError if any value lies outside [low, high].
+
+    For arguments in a fixed unit, where a number in another unit would give a
+    wrong result without an error.
+
+    Parameters
+    ----------
+    value : number or array
+    low, high : numbers
+        Limits that no sensible value exceeds.
+    message : str
+        What the argument is, with its unit, e.g. "the wavelength in nm".
+    """
+
+    v = np.asarray(value, dtype=float)
+    if np.any((v < low) | (v > high)):
+        raise ValueError("{} is {}, outside {:g} to {:g}; is the unit right?".format(
+            message, np.array2string(v, threshold=5), low, high))
 
 
 def get_dx(x):
@@ -221,7 +277,7 @@ def wavenumber(wavelength, n=1.0):
     Parameters
     ----------
     wavelength : number or array
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index (default: vacuum).
 
@@ -389,7 +445,7 @@ def get_length_scales(wavelength, NA, n=1.0, use_small_NA=False):
     Parameters
     ----------
     wavelength : double
-        The vacuum wavelength.
+        The vacuum wavelength in the unit of the other lengths.
     NA : double
         Numerical aperture n*sin(alpha) (already includes the refractive
         index).
@@ -606,6 +662,7 @@ def local_momentum(field, wavelength):
     ----------
     field : array
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     """
 
     pass
@@ -680,7 +737,8 @@ def weight_grid(func, Nx, Ny):
     return w
 
 
-def Ez(x, y, Ex, Ey, wl, n=1.0):
+@renamed_arguments(wl="wavelength")
+def Ez(x, y, Ex, Ey, wavelength, n=1.0):
     """Compute z-component of electrical field from x&y components.
     Assumes charge-free region.
 
@@ -690,7 +748,7 @@ def Ez(x, y, Ex, Ey, wl, n=1.0):
         x and y coordinates of sampled fields.
     Ex, Ey : arrays
         x and y field components.
-    wl : number
+    wavelength : number
         Wavelength in same units as x and y.
     n : number, optional
         Refractive index of medium.
@@ -705,7 +763,7 @@ def Ez(x, y, Ex, Ey, wl, n=1.0):
     E_tilde_x, E_tilde_y = FT_unitary(Ex), FT_unitary(Ey)
     # FT_unitary() returns a centered spectrum, so use centered frequencies:
     Nu_x, Nu_y = freq_grid(x, y, wavenumbers=False, normal_order=True)
-    Nu_z = k_z(n/wl, Nu_x, Nu_y)
+    Nu_z = k_z(n/wavelength, Nu_x, Nu_y)
 
     E_tilde_z = (-Nu_x*E_tilde_x - Nu_y*E_tilde_y)/Nu_z
 

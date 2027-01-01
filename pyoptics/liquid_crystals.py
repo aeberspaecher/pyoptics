@@ -90,6 +90,7 @@ def e7_indices(wavelength_nm):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -289,6 +290,7 @@ def mauguin_parameter(thickness, delta_n, wavelength):
     Parameters
     ----------
     thickness, delta_n, wavelength : numbers
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------

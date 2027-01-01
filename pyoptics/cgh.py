@@ -708,6 +708,7 @@ def binary_orders_rcwa(period, duty, depth, wavelength, n_substrate, orders=(-1,
     depth : number
         Etch depth.
     wavelength : number
+        Vacuum wavelength in mm.
     n_substrate : number
     orders : sequence of int, optional
     polarization : {"TE", "TM"}, optional

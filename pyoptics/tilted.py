@@ -77,6 +77,8 @@ Functions:
 
 Convention: fields vary as exp(i(k.r - omega*t)), see pyoptics.propagators.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 K. Matsushima, H. Schimmel and F. Wyrowski, "Fast calculation method for
@@ -406,7 +408,7 @@ def tilted_plane(field, x, y, z0, wavelength, n=1.0, R=None, angles=None, method
         Distance of the target plane's origin (0, 0, z0), or its position
         (x0, y0, z0).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index (real) of the medium.
     R : array, optional
@@ -584,6 +586,7 @@ def power_flux(field, x, y, wavelength, n=1.0, k_carrier=(0.0, 0.0)):
     x, y : arrays
         Linear or meshed, equidistant coordinates.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
     k_carrier : tuple, optional
         Carrier removed from the field (see tilted_plane()).
@@ -621,7 +624,7 @@ def tilted_beam_widths(field, x, y, z0, wavelength, n=1.0, iterate=True, window=
         See tilted_plane().
     iterate, window : optional
         See beam_quality.beam_widths().
-    kwargs
+    **kwargs
         Further arguments of tilted_plane() (R, angles, x_out, ...).
 
     Returns

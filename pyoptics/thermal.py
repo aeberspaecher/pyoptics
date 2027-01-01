@@ -107,6 +107,7 @@ from collections import namedtuple
 import numpy as np
 
 from .glasses import Glass, LINES
+from .utils import check_unit
 
 # Mean CTE (1/K) of common mount materials around room temperature.
 MOUNTS = {"aluminium": 23.6e-6, "stainless steel": 17.3e-6, "brass": 19.0e-6,
@@ -135,7 +136,8 @@ def air_index(wavelength_nm, temperature=REFERENCE_TEMPERATURE, pressure=REFEREN
     temperature : number, optional
         Temperature in deg C.
     pressure : number, optional
-        Pressure in atm (101325 Pa); 0 is vacuum (index 1).
+        Pressure in atm (1 atm = 101325 Pa); 0 is vacuum (index 1). Values
+        above 1000 raise an error, they are probably in Pa.
 
     Returns
     -------
@@ -143,6 +145,7 @@ def air_index(wavelength_nm, temperature=REFERENCE_TEMPERATURE, pressure=REFEREN
         1.000272 at 587.6 nm, 20 deg C, 1 atm.
     """
 
+    check_unit(pressure, 0.0, 1000.0, "the pressure in atm")
     l2 = _um(wavelength_nm)**2
     n_ref = 1.0 + 1e-8*(6432.8 + 2949810.0*l2/(146.0*l2 - 1.0) + 25540.0*l2/(41.0*l2 - 1.0))
 
@@ -217,10 +220,14 @@ class ThermalGlass:
 
     @property
     def name(self):
+        """Name of the glass."""
+
         return self.glass.name
 
     @property
     def cte(self):
+        """Thermal expansion coefficient of the glass."""
+
         return self.glass.cte
 
     def __repr__(self):
@@ -401,6 +408,7 @@ def thermal_glass_constant(glass, wavelength_nm="d", temperature=REFERENCE_TEMPE
     ----------
     glass : glasses.Glass
     wavelength_nm : number or str, optional
+        Vacuum wavelength in nm.
     temperature, pressure : number, optional
     dT : number, optional
         Half step of the central difference of n.

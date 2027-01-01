@@ -192,11 +192,15 @@ class ThinLenses:
 
     @property
     def infinite_object(self):
+        """True if the object lies at infinity."""
+
         return np.isinf(self.object_distance)
 
     # glass data:
     @property
     def wavelength_nm(self):
+        """Design wavelength in nm."""
+
         return self.wavelength*raytrace.NM_PER_UNIT[self.units]
 
     def _glass_data(self):

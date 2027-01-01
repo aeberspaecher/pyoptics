@@ -142,6 +142,7 @@ from scipy.special import lambertw, wrightomega
 
 from . import abcd
 from . import fft as _fft
+from .utils import check_unit
 
 
 __all__ = ["H", "C0", "Q_E", "GAIN_MEDIA", "photon_energy", "lorentzian", "gaussian_line",
@@ -162,7 +163,21 @@ Q_E = 1.602176634E-19   # C
 
 
 def photon_energy(wavelength):
-    """h c/lambda (J) for the vacuum wavelength (m)."""
+    """Energy h c/lambda of a photon in J.
+
+    Parameters
+    ----------
+    wavelength : number or array
+        Vacuum wavelength in m. Values above 0.1 raise an error, they are
+        probably in nm or µm.
+
+    Returns
+    -------
+    number or array
+    """
+
+    check_unit(wavelength, 0.0, 0.1, "the wavelength in m")
+
     return H*C0/np.asarray(wavelength, dtype=float)
 
 

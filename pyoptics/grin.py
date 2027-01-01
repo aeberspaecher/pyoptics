@@ -385,6 +385,8 @@ class GRINRays:
 
     @property
     def direction(self):
+        """Unit vectors along the rays."""
+
         return self.T/np.linalg.norm(self.T, axis=-1, keepdims=True)
 
 

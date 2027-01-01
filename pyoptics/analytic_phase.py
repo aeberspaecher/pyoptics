@@ -178,7 +178,7 @@ class QuadraticPhaseField:
         Linear, ascending, equidistant coordinates (need not be centered).
         For a spectrum: the wavenumbers k_x, k_y.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     alpha, beta : pairs of numbers, optional
         Quadratic and linear coefficients of psi in x and y.
     gamma : number, optional
@@ -241,6 +241,8 @@ class QuadraticPhaseField:
         return tuple(np.inf if a == 0 else self.k/(2*a) for a in self.alpha)
 
     def copy(self):
+        """A copy with its own arrays."""
+
         return QuadraticPhaseField(self.amplitude.copy(), self.x.copy(), self.y.copy(),
                                    self.wavelength, self.alpha, self.beta, self.gamma,
                                    self.n, self.domain)
@@ -746,7 +748,7 @@ def geometric_propagation(amplitude, phase, x, y, z, wavelength, n=1.0):
     z : number
         Distance.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
 

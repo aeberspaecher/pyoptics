@@ -126,6 +126,7 @@ def dn_dlambda(n, wavelength_nm, order=1, step_nm=None):
     n : callable
         n(wavelength_nm), e.g. a `glasses.Glass`.
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     order : {1, 2, 3}, optional
         Order of the derivative.
     step_nm : number, optional
@@ -152,6 +153,7 @@ def group_index(n, wavelength_nm, step_nm=None):
     n : callable
         n(wavelength_nm).
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     step_nm : number, optional
         See `dn_dlambda()`.
 
@@ -174,6 +176,7 @@ def gvd(n, wavelength_nm, step_nm=None):
     n : callable
         n(wavelength_nm).
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     step_nm : number, optional
         See `dn_dlambda()`.
 
@@ -196,6 +199,7 @@ def tod(n, wavelength_nm, step_nm=None):
     n : callable
         n(wavelength_nm).
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     step_nm : number, optional
         See `dn_dlambda()`.
 
@@ -317,7 +321,7 @@ def pulse_grid(wavelength_nm, t_window, n):
     Parameters
     ----------
     wavelength_nm : number
-        Centre wavelength.
+        Centre wavelength in nm.
     t_window : number
         Width of the time window (fs); the frequency spacing is 2 pi/t_window.
     n : int
@@ -395,6 +399,7 @@ def bor_delay(r, wavelength_nm, dpower_dlambda):
     r : number or array
         Ray height in the entrance pupil (mm).
     wavelength_nm : number
+        Vacuum wavelength in nm.
     dpower_dlambda : number
         Derivative of the power 1/f in 1/(mm nm).
 
@@ -420,6 +425,7 @@ def thin_lens_power_derivative(f, n, wavelength_nm, step_nm=None):
     n : callable
         n(wavelength_nm) of the glass.
     wavelength_nm : number
+        Vacuum wavelength in nm.
     step_nm : number, optional
         See `dn_dlambda()`.
 
@@ -599,7 +605,7 @@ def focal_spectrum(system, wavelengths_nm, r, z=0.0, n_rho=400, amplitude=None):
         Object at infinity, image plane at the reference focus; the axial
         point of the image plane at the wavelength of the system is F.
     wavelengths_nm : array
-        Vacuum wavelengths.
+        Vacuum wavelengths in nm.
     r : array
         Radii in the focal region (length unit of the system).
     z : number or array, optional
@@ -650,6 +656,7 @@ def tilt_angle(wavelength_nm, dtheta_dlambda):
     Parameters
     ----------
     wavelength_nm : number
+        Vacuum wavelength in nm.
     dtheta_dlambda : number or array
         Angular dispersion in rad/nm.
 
@@ -713,6 +720,7 @@ def prism_dispersion(apex, n, wavelength_nm, theta_in):
     n : callable
         n(wavelength_nm) of the prism.
     wavelength_nm : number
+        Vacuum wavelength in nm.
     theta_in : number
         Angle of incidence (rad).
 
@@ -734,6 +742,7 @@ def grating_angle(period_nm, order, wavelength_nm, theta_in=0.0):
     period_nm : number
     order : int
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     theta_in : number, optional
         Angle of incidence (rad).
 
@@ -753,6 +762,7 @@ def grating_dispersion(period_nm, order, wavelength_nm, theta_in=0.0):
     period_nm : number
     order : int
     wavelength_nm : number
+        Vacuum wavelength in nm.
     theta_in : number, optional
 
     Returns
@@ -795,6 +805,7 @@ def prism_ray_delays(apex, n, wavelength_nm, theta_in, heights, hit=5.0, distanc
     n : callable
         n(wavelength_nm).
     wavelength_nm : number
+        Vacuum wavelength in nm.
     theta_in : number
         Angle of incidence at the first face (rad).
     heights : array
@@ -892,6 +903,7 @@ def beamlet_focus_1d(x, z, wavelength_nm, x_c, w, f):
     z : number
         Distance from the focal plane (mm).
     wavelength_nm : number
+        Vacuum wavelength in nm.
     x_c : number
         Centre of the beamlet on the lens (mm).
     w : number
@@ -946,6 +958,7 @@ def sstf_axis_pulse(z, tau_fwhm, spatial_chirp, w, f, wavelength_nm):
     f : number
         Focal length (mm).
     wavelength_nm : number
+        Vacuum wavelength in nm.
 
     Returns
     -------

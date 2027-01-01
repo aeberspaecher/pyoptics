@@ -46,6 +46,8 @@ any force function), brownian_trajectory() and lorentzian_psd() (Brownian
 motion of a trapped bead and its power spectrum, for the calibration of a
 trap by its corner frequency).
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 A. Ashkin, J. M. Dziedzic, J. E. Bjorkholm and S. Chu, "Observation of a
@@ -336,7 +338,7 @@ def focus_field(points, wavelength, plane_waves, n_medium=1.33, gradient=False):
     points : array (..., 3)
         Positions (same unit as the wavelength).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     plane_waves : tuple
         (directions, fields, amplitudes, solid_angles) from
         focus_plane_waves().
@@ -528,7 +530,7 @@ class MieTrap:
     n_sph : number
         Refractive index of the sphere (real or complex).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Numerical aperture of the objective (in the medium).
     n_medium : number, optional

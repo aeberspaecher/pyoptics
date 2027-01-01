@@ -155,10 +155,14 @@ class Simulation:
 
     @property
     def e_components(self):
+        """Names of the E components that the simulation steps."""
+
         return E_COMPONENTS[(self.ndim, self.mode)]
 
     @property
     def h_components(self):
+        """Names of the H components that the simulation steps."""
+
         return H_COMPONENTS[(self.ndim, self.mode)]
 
     @property
@@ -170,6 +174,8 @@ class Simulation:
 
     @property
     def components(self):
+        """Names of all field components, E first."""
+
         return self.e_components + self.h_components
 
     @property
@@ -179,6 +185,8 @@ class Simulation:
         return self.step_count*self.dt
 
     def coords(self, component):
+        """Coordinates of the samples of a field component on the Yee grid."""
+
         return self.grid.coords(component, self.mode)
 
     def _media(self):

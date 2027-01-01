@@ -269,6 +269,8 @@ class SourceOptimizer:
 
     @property
     def cds(self):
+        """CD of every clip for the current source."""
+
         return np.array([_edge(sim)[2] for sim in self.clips.values()])
 
     def nils(self, W):

@@ -67,6 +67,8 @@ Functions:
   over a two-dimensional field (the wavefront and chief ray operands with
   analytic Jacobians, see `ray_derivatives`).
 
+Units: lengths and wavelengths in mm, unless a name ends in _nm.
+
 References
 ----------
 D. R. Cook, "Three-mirror anastigmat used off-axis in aperture and field",
@@ -295,6 +297,7 @@ def off_axis_parabola(f, offset, diameter, field_angle=0.0, wavelength=550e-6):
     field_angle : number or pair, optional
         Maximum field.
     wavelength : number, optional
+        Vacuum wavelength in mm.
 
     Returns
     -------
@@ -387,6 +390,7 @@ def cook_tma(efl=600.0, f_number=4.0, field_angle=np.radians(4.0), prescription=
         Decentre of the stop in units of its semi-diameter (a plane stop
         at the vertex of the secondary; 0: the secondary is the stop).
     wavelength : number, optional
+        Vacuum wavelength in mm.
 
     Returns
     -------
@@ -1043,6 +1047,8 @@ def plot_full_field(ax, fields, values, kind="astigmatism", scale=None, unit=1.0
     unit : number, optional
         Field unit (e.g. np.radians(1) to plot degrees).
     color, lw : optional
+        Of the lines.
+
     Returns
     -------
     scale : number

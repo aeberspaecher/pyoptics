@@ -291,7 +291,7 @@ def projector_from_system(system, field=(0.0, 0.0), n_terms=36, N=48, NA=None, l
     ----------
     system, field, n_terms, N, NA, length_unit
         As for lens_aberrations().
-    kwargs
+    **kwargs
         Further arguments of Projector (n, vectorial, apodization, ...).
 
     Returns

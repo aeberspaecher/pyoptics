@@ -1,4 +1,6 @@
 """Masks useful for optical applications.
+
+Units: all lengths, the wavelength included, in one unit of your choice.
 """
 
 import warnings
@@ -216,7 +218,7 @@ def thin_lens(x, y, f, wavelength, n=1.0, x0=0.0, y0=0.0):
     f : number
         Focal length. f > 0 for a converging lens.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index of the medium behind the lens.
     x0, y0 : numbers, optional

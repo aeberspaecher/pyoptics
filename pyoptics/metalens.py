@@ -24,6 +24,8 @@ few discrete phase levels (a multilevel diffractive lens), with the
 first-order efficiency sinc(1/N)**2 for N levels. `encircled_power()`
 measures the focusing efficiency.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 M. Khorasaninejad, W. T. Chen, R. C. Devlin, J. Oh, A. Y. Zhu and
@@ -79,7 +81,7 @@ def pillar_library(widths, wavelength, period, height, n_pillar=2.4, n_substrate
     widths : array
         Side lengths of the square pillars (same unit as the wavelength).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     period : number
         Lattice period of the (square) array.
     height : number

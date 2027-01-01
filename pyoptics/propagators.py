@@ -71,6 +71,8 @@ evanescent waves, which backward propagation would amplify exponentially. In
 rayleigh_sommerfeld_I_TF(), absorbing media can be described by a complex
 n = n' + i*kappa with kappa > 0.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 J. W. Goodman, "Introduction to Fourier Optics", 4th ed., W. H. Freeman (2017).
@@ -108,7 +110,7 @@ from . import _numba
 
 from . import fft as _fft
 from .fft import (fft2, ifft2, fftfreq, fftshift, ifftshift, FT, inv_FT, zoom_FT, zoom_inv_FT)
-from .utils import (freq_grid, frequencies, wavenumber, k_z, TWOPI, simpson_weights,
+from .utils import (renamed_arguments, freq_grid, frequencies, wavenumber, k_z, TWOPI, simpson_weights,
                     weight_grid, ensure_meshgrid, get_dx, pad, unpad)
 
 
@@ -158,7 +160,7 @@ def propagate_padded(propagator, field, x_prime, y_prime, z, wavelength, n=1.0,
         As for the propagator.
     pad_factor : number, optional
         Size of the padded window relative to the original one.
-    kwargs
+    **kwargs
         Passed on to propagator.
 
     Returns
@@ -197,7 +199,7 @@ def propagate_1d(propagator, field, x, z, wavelength, n=1.0, **kwargs):
     x : 1d array
     z, wavelength, n
         As for the propagator.
-    kwargs
+    **kwargs
         Passed on to propagator.
 
     Returns
@@ -215,7 +217,8 @@ def propagate_1d(propagator, field, x, z, wavelength, n=1.0, **kwargs):
 # NOTE: wavelength arguments are vacuum wavelengths; inside a medium of
 # refractive index n the propagators use the wavelength wavelength/n.
 
-def suggest_N_critical(L, z, wl):
+@renamed_arguments(wl="wavelength")
+def suggest_N_critical(L, z, wavelength):
     """Suggest number of samples N for "critical sampling" -- for this number
     of samples, both the impulse response and the transfer function for the
     Fresnel propagator are well sampled.
@@ -226,16 +229,16 @@ def suggest_N_critical(L, z, wl):
         Sampling box side length.
     z : number
         Propagation distance.
-    wl : number
-        Wavelength.
+    wavelength : number
+        Wavelength in the unit of the other lengths.
 
     Returns
     -------
     N_crit : integer
     """
 
-    # dx_crit = wl*z/L
-    N_crit = round(L**2/(wl*z)) + 1 
+    # dx_crit = wavelength*z/L
+    N_crit = round(L**2/(wavelength*z)) + 1 
 
     return round(N_crit)
 
@@ -253,6 +256,7 @@ def rayleigh_sommerfeld_I_IR(field, x_prime, y_prime, z, wavelength, n=1.0):
     z : number
         Propagation distance in the same units as x_prime, y_prime and wavelength.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
 
     Returns
@@ -378,6 +382,7 @@ def rayleigh_sommerfeld_I_TF(field, x_prime, y_prime, z, wavelength, n=1.0, band
         Propagation distance in the same units as x_prime, y_prime and wavelength.
         For z < 0 (backwards), evanescent waves are dropped.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
     band_limit : boolean, optional
         If True, remove the frequencies for which the transfer function is
@@ -437,6 +442,7 @@ def rayleigh_sommerfeld_I_TF_planes(field, x_prime, y_prime, zs, wavelength, n=1
         Propagation distances (negative ones propagate backwards, without
         the evanescent waves, as in rayleigh_sommerfeld_I_TF()).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
     band_limit : boolean, optional
         See rayleigh_sommerfeld_I_TF() (applied per distance).
@@ -540,6 +546,7 @@ def rayleigh_sommerfeld_I_DI(field, x_prime, y_prime, z, wavelength, n=1.0, use_
     z : number
         Propagation distance in the same units as x_prime, y_prime and wavelength.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
     use_simpson : boolean, optional
         If True (default), use a Simpson integration; if False, use a midpoint
@@ -597,6 +604,7 @@ def fresnel_IR(field, x_prime, y_prime, z, wavelength, n=1.0):
     z : number
         Propagation distance in the same units as x_prime, y_prime and wavelength.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
 
     Returns
@@ -635,6 +643,7 @@ def fresnel_TF(field, x_prime, y_prime, z, wavelength, n=1.0):
     z : number
         Propagation distance in the same units as x_prime, y_prime and wavelength.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
 
     Returns
@@ -669,6 +678,7 @@ def fresnel_rescaling(field, x_prime, y_prime, z, wavelength, n=1.0):
     z : number
         Propagation distance in the same units as x_prime, y_prime and wavelength.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
 
     Returns
@@ -702,6 +712,7 @@ def fraunhofer(field, x_prime, y_prime, z, wavelength, n=1.0):
     z : number
         Propagation distance in the same units as x_prime, y_prime and wavelength.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
 
     Returns
@@ -821,7 +832,7 @@ def shifted_angular_spectrum(field, x_prime, y_prime, z, wavelength, x_out, y_ou
     z : number
         Propagation distance (negative z propagates backwards).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     x_out, y_out : arrays
         Linear or 2d equidistant coordinates of the output window.
     n : number, optional
@@ -893,7 +904,7 @@ def shifted_angular_spectrum(field, x_prime, y_prime, z, wavelength, x_out, y_ou
 
 def _check_fresnel_sampling(x, y, z, wl_medium, x_out, y_out, chirp, func_name):
     """Warn if the input chirp exp(i*k*r**2/(2z)) is undersampled or if the
-    output window is larger than the period wl*z/dx of the discrete Fresnel
+    output window is larger than the period wl_medium*z/dx of the discrete Fresnel
     transform.
     """
 
@@ -969,7 +980,7 @@ def fresnel_scaled(field, x_prime, y_prime, z, wavelength, x_out, y_out, n=1.0):
     z : number
         Propagation distance (z != 0, negative z propagates backwards).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     x_out, y_out : arrays
         Linear or 2d equidistant output coordinates.
     n : number, optional
@@ -1008,7 +1019,7 @@ def fraunhofer_scaled(field, x_prime, y_prime, z, wavelength, x_out, y_out, n=1.
     z : number
         Propagation distance (z != 0).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     x_out, y_out : arrays
         Linear or 2d equidistant output coordinates.
     n : number, optional
@@ -1049,7 +1060,7 @@ def far_field(field, x_prime, y_prime, wavelength, sigma_x, sigma_y, n=1.0):
         Linear or 2d equidistant coordinates of the field; the phase of f
         refers to x' = y' = 0.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     sigma_x, sigma_y : arrays
         Linear, equidistant direction cosines, sigma_x = sin(theta_x) for a
         direction in the x-z plane at the angle theta_x to the z axis (inside
@@ -1123,7 +1134,7 @@ def longitudinal_component(E_x, E_y, x, y, wavelength, n=1.0):
     x, y : arrays
         Linear or 2d coordinates, centered as pyoptics.fft expects.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
 
@@ -1167,6 +1178,7 @@ def vectorial_rayleigh_sommerfeld_TF(field, x_prime, y_prime, z, wavelength, n=1
     z : number
         Propagation distance in the same units as x_prime, y_prime and wavelength.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
     band_limit : boolean, optional
         See rayleigh_sommerfeld_I_TF().
@@ -1213,7 +1225,7 @@ def propagate_vectorial(propagator, field, x_prime, y_prime, z, wavelength, n=1.
         ignored).
     x_prime, y_prime, z, wavelength, n
         As for the propagator.
-    kwargs
+    **kwargs
         Passed on to propagator.
 
     Returns
@@ -1318,6 +1330,7 @@ def vectorial_mansuripur(field, x_prime, y_prime, z, wavelength, n=1.0, x_out=No
     z : number
         Distance from the focal plane.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index of the image space; sigma = k_perp/(k_0*n).
     x_out, y_out : arrays, optional
@@ -1388,6 +1401,7 @@ def vectorial_fresnel(field, x_prime, y_prime, z, wavelength, n=1.0):
     x_prime, y_prime : arrays
     z : number
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         See `vectorial_mansuripur()`.
 
@@ -1470,7 +1484,8 @@ def z_from_fresnel_number(F, aperture_diameter, wavelength):
     return z
 
 
-def suggest_lateral_sampling(L, n, wl):
+@renamed_arguments(wl="wavelength")
+def suggest_lateral_sampling(L, n, wavelength):
     """Suggest number of samples N such that all propagating frequencies are
     covered.
 
@@ -1480,7 +1495,7 @@ def suggest_lateral_sampling(L, n, wl):
         Lateral extent of one or dimensions.
     n : double
         Refractive index.
-    wl : double
+    wavelength : double
         Wavelength (in same units as L).
 
     Returns
@@ -1491,7 +1506,7 @@ def suggest_lateral_sampling(L, n, wl):
 
     # df = 1/L; question to ask: for which N is N*df >= n/lambda?
     # suggest something like 2N + 1.
-    N = ceil(2.0*n*L/wl) + 1
+    N = ceil(2.0*n*L/wavelength) + 1
 
     # TODO: extend by an optional keyword spatial_extent.
     # use spatial_extent to estimate bandwith using Heisenberg's uncertainty principle.

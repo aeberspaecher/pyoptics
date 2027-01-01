@@ -48,6 +48,9 @@ rigorous model shows it, and it is corrected by undercut (an isotropic
 wet etch under the chrome) or by biasing the shifter openings
 (`LevelLayout.scaled(bias={"shifter": ...})`).
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 M. D. Levenson, N. S. Viswanathan and R. A. Simpson, "Improving resolution
@@ -527,6 +530,7 @@ class LevelStack:
         absorber_thickness : number, optional
         substrate_n : number, optional
         wavelength : number, optional
+            Vacuum wavelength in nm.
         phase : number, optional
             Target phase of the etch in degrees.
         etch_depth : number, optional
@@ -572,6 +576,8 @@ class LevelStack:
 
     @property
     def thickness(self):
+        """Total thickness of the stack."""
+
         return sum(self.slices)
 
     def level_layout(self, layout):
@@ -592,6 +598,7 @@ class LevelStack:
         sin_theta : number or array
             Sine of the angle of incidence in the blank.
         wavelength : number
+            Vacuum wavelength in nm.
 
         Returns
         -------
@@ -704,6 +711,10 @@ class RigorousLevelMask(LevelStack):
         return {"clear": np.broadcast_to(np.eye(2, dtype=complex), np.shape(s_x) + (2, 2))}
 
     def jones(self, s_x, s_y, NA, wavelength, magnification):
+        """Jones matrices (clear, absorber) for the interface of the stacks: 1
+        for the clear field, NaN for the absorber, which has no matrix of its
+        own here; the diffraction comes from `order_jones()`."""
+
         eye = np.broadcast_to(np.eye(2, dtype=complex), np.shape(s_x) + (2, 2))
         return eye, np.full_like(eye, np.nan)
 
@@ -718,7 +729,7 @@ class RigorousLevelMask(LevelStack):
         s_x, s_y : numbers or arrays
             Source point coordinates (sigma).
         NA, wavelength, magnification : numbers
-            Of the projector.
+            Of the projector. Wavelength in nm.
 
         Returns
         -------

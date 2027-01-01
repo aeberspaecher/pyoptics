@@ -144,6 +144,7 @@ class Glass:
         Parameters
         ----------
         wavelength_nm : number, array or str
+            Vacuum wavelength in nm.
 
         Returns
         -------

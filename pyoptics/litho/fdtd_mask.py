@@ -160,7 +160,7 @@ class FDTDMask(RigorousMask):
         NA : number
             Numerical aperture (image side).
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in nm.
         magnification : number
             Reduction ratio of the projector.
 

@@ -6,10 +6,10 @@ touches. Finished work moves to [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Across the package
 
-* **medium**, all modules: Parameters/Returns docstring sections for
-  single-argument functions, methods and properties (see the report-only
-  numpydoc check in the docs workflow); then make the check blocking per
-  module
+* **medium**, all modules: Parameters/Returns docstring sections for the
+  modules in `docs/docstring_todo.txt`, which the docstring check
+  (`scripts/check_docstrings.py`) does not block yet; take a module off the
+  list when it is clean
 * **medium**, docs: weekly re-execution of all notebooks in CI with run
   times, failing on errors; a header cell per notebook (level,
   prerequisites, modules, run time, previous and next); notebooks listed on

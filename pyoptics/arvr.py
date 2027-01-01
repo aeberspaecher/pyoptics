@@ -43,7 +43,7 @@ volume holographic gratings, ::
     eta_T = sin^2(sqrt(nu^2 + xi^2))/(1 + xi^2/nu^2)            (transmission),
     eta_R = 1/(1 + (1 - xi^2/nu^2)/sinh^2(sqrt(nu^2 - xi^2)))  (reflection),
 
-with nu = pi*n1*d/(lambda*sqrt(|c_R c_S|)) and xi = theta_d*d/(2 c_S), is
+with ``nu = pi*n1*d/(lambda*sqrt(|c_R c_S|))`` and ``xi = theta_d*d/(2 c_S)``, is
 `kogelnik()`; `bragg_angle()` gives the Bragg condition.
 
 Pancake lenses
@@ -75,6 +75,8 @@ inverse image distances along the two principal directions (their
 difference is the astigmatism, in diopters for mm), and the direction of
 the aimed ray is where the eye sees the point (the difference between two
 eyes is the binocular disparity).
+
+Units: all lengths, the wavelength included, in one unit of your choice.
 
 References
 ----------
@@ -249,7 +251,7 @@ def guide_angle(k_x, k_y, n):
     Returns
     -------
     theta : array
-        arcsin(|k|/n), NaN if |k| > n.
+        ``arcsin(|k|/n)``, NaN if ``|k| > n``.
     """
 
     with np.errstate(invalid="ignore"):
@@ -288,6 +290,7 @@ def symmetric_period(n, wavelength, max_angle=np.radians(75.0)):
     ----------
     n : number
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     max_angle : number, optional
 
     Returns
@@ -518,7 +521,7 @@ def bragg_angle(period, wavelength, n, slant=0.0):
     period : number
         Fringe spacing Lambda (along the grating vector).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number
         Mean index of the grating.
     slant : number, optional
@@ -550,7 +553,7 @@ def kogelnik(theta, wavelength, period, thickness, n0, n1, slant=np.pi/2, polari
     theta : number or array
         Angle of incidence in the medium (radians from the normal).
     wavelength : number or array
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     period : number
         Fringe spacing Lambda.
     thickness : number
@@ -606,6 +609,7 @@ def quartz_indices(wavelength_nm):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
 
     Returns
     -------

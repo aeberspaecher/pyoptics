@@ -28,6 +28,8 @@ them; the closer the two zeros, the smaller the coma, and where they merge
 is then thickened (`pyoptics.delano.achromat()`) and checked with real
 rays.
 
+Units: lengths and wavelengths in mm, unless a name ends in _nm.
+
 References
 ----------
 W. T. Welford, "Aberrations of Optical Systems", Adam Hilger (1986),

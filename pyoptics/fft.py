@@ -59,66 +59,98 @@ workers = -1  # threads per transform for scipy.fft; -1 uses all CPU cores
 
 
 def fft(x, n=None, axis=-1, norm=None):
+    """1D FFT, `scipy.fft.fft` with `workers` threads."""
+
     return _scipy_fft.fft(x, n, axis, norm, workers=workers)
 
 
 def ifft(x, n=None, axis=-1, norm=None):
+    """Inverse 1D FFT, `scipy.fft.ifft` with `workers` threads."""
+
     return _scipy_fft.ifft(x, n, axis, norm, workers=workers)
 
 
 def fft2(x, s=None, axes=(-2, -1), norm=None):
+    """2D FFT, `scipy.fft.fft2` with `workers` threads."""
+
     return _scipy_fft.fft2(x, s, axes, norm, workers=workers)
 
 
 def ifft2(x, s=None, axes=(-2, -1), norm=None):
+    """Inverse 2D FFT, `scipy.fft.ifft2` with `workers` threads."""
+
     return _scipy_fft.ifft2(x, s, axes, norm, workers=workers)
 
 
 def fftn(x, s=None, axes=None, norm=None):
+    """N-dimensional FFT, `scipy.fft.fftn` with `workers` threads."""
+
     return _scipy_fft.fftn(x, s, axes, norm, workers=workers)
 
 
 def ifftn(x, s=None, axes=None, norm=None):
+    """Inverse N-dimensional FFT, `scipy.fft.ifftn` with `workers` threads."""
+
     return _scipy_fft.ifftn(x, s, axes, norm, workers=workers)
 
 
 def rfft2(x, s=None, axes=(-2, -1), norm=None):
+    """2D FFT of real input, `scipy.fft.rfft2` with `workers` threads."""
+
     return _scipy_fft.rfft2(x, s, axes, norm, workers=workers)
 
 
 def irfft2(x, s=None, axes=(-2, -1), norm=None):
+    """Inverse of `rfft2()`, `scipy.fft.irfft2` with `workers` threads."""
+
     return _scipy_fft.irfft2(x, s, axes, norm, workers=workers)
 
 
 def rfft(x, n=None, axis=-1, norm=None):
+    """1D FFT of real input, `scipy.fft.rfft` with `workers` threads."""
+
     return _scipy_fft.rfft(x, n, axis, norm, workers=workers)
 
 
 def irfft(x, n=None, axis=-1, norm=None):
+    """Inverse of `rfft()`, `scipy.fft.irfft` with `workers` threads."""
+
     return _scipy_fft.irfft(x, n, axis, norm, workers=workers)
 
 
 def rfftn(x, s=None, axes=None, norm=None):
+    """N-dimensional FFT of real input, `scipy.fft.rfftn` with `workers` threads."""
+
     return _scipy_fft.rfftn(x, s, axes, norm, workers=workers)
 
 
 def irfftn(x, s=None, axes=None, norm=None):
+    """Inverse of `rfftn()`, `scipy.fft.irfftn` with `workers` threads."""
+
     return _scipy_fft.irfftn(x, s, axes, norm, workers=workers)
 
 
 def dct(x, type=2, n=None, axis=-1, norm=None):
+    """Discrete cosine transform, `scipy.fft.dct` with `workers` threads."""
+
     return _scipy_fft.dct(x, type, n, axis, norm, workers=workers)
 
 
 def idct(x, type=2, n=None, axis=-1, norm=None):
+    """Inverse of `dct()`, `scipy.fft.idct` with `workers` threads."""
+
     return _scipy_fft.idct(x, type, n, axis, norm, workers=workers)
 
 
 def dctn(x, type=2, s=None, axes=None, norm=None):
+    """N-dimensional discrete cosine transform, `scipy.fft.dctn` with `workers` threads."""
+
     return _scipy_fft.dctn(x, type, s, axes, norm, workers=workers)
 
 
 def idctn(x, type=2, s=None, axes=None, norm=None):
+    """Inverse of `dctn()`, `scipy.fft.idctn` with `workers` threads."""
+
     return _scipy_fft.idctn(x, type, s, axes, norm, workers=workers)
 
 
@@ -161,6 +193,19 @@ def inv_rFT(X, shape=None):
 
 
 def rFT_unitary(x):
+    """Unitary FFT of a real array, rFT() over the square root of its size.
+
+    Parameters
+    ----------
+    x : 2d array
+        Real array.
+
+    Returns
+    -------
+    X : 2d array
+        Half spectrum.
+    """
+
     return rFT(x)/np.sqrt(np.prod(np.shape(x)))
 
 

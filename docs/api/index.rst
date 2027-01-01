@@ -22,8 +22,8 @@ Propagation
    pyoptics.wpm
    pyoptics.fft
 
-Rigorous electromagnetics (FDTD)
---------------------------------
+Rigorous electromagnetics (FDTD and FDFD)
+-----------------------------------------
 
 .. autosummary::
    :toctree: generated
@@ -145,6 +145,7 @@ Imaging and ray tracing
    pyoptics.eyepieces
    pyoptics.visual_optics
    pyoptics.prisms
+   pyoptics.arvr
 
 Lithography
 -----------
@@ -179,6 +180,10 @@ Lithography
    pyoptics.litho.opc
    pyoptics.litho.pvband
    pyoptics.litho.ilt
+   pyoptics.litho.stochastics
+   pyoptics.litho.flare
+   pyoptics.litho.focus_blur
+   pyoptics.litho.fdtd_mask
    pyoptics.litho.illuminator
    pyoptics.litho.plot
 
@@ -197,8 +202,8 @@ Interfaces, thin films and polarization
    pyoptics.polarization.jones
    pyoptics.polarization.mueller
 
-Atmospheric optics, astronomy and colour
-----------------------------------------
+Atmospheric optics, astronomy, spectroscopy and colour
+------------------------------------------------------
 
 .. autosummary::
    :toctree: generated
@@ -213,6 +218,8 @@ Atmospheric optics, astronomy and colour
    pyoptics.segmented
    pyoptics.lensing
    pyoptics.echelle
+   pyoptics.spectrometers
+   pyoptics.spectroscopy
    pyoptics.adc
 
 Measurement and phase retrieval

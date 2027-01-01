@@ -116,7 +116,7 @@ def _notebook_text(path):
 
 def _sources():
     md = [ROOT/"README.md", ROOT/"WIP.md", ROOT/"CHANGELOG.md", ROOT/"CLAUDE.md", ROOT/"notebooks"/"README.md"]
-    md += sorted((ROOT/"docs").glob("*.md"))
+    md += sorted((ROOT/"docs").rglob("*.md"))
     py = sorted((ROOT/"pyoptics").rglob("*.py")) + sorted((ROOT/"pyoptics").glob("*.pyx"))
     py += [p for p in sorted((ROOT/"test").glob("*.py")) if p.name != Path(__file__).name]
     return [p for p in md if p.exists()] + py + NOTEBOOKS

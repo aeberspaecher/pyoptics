@@ -15,6 +15,8 @@ transmission t_p is the ratio of the tangential fields, i.e. the full-field
 t_p of pyoptics.interfaces times cos(theta_substrate)/cos(theta_0). The
 reflectances and transmittances agree.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 A. Zangwill, "Modern Electrodynamics", Cambridge University Press (2013).
@@ -276,7 +278,7 @@ def stack_transfer_functions(x, y, n, k, t, embedding_n, embedding_k, substrate_
     pol : string
         "s"/"TE" or "p"/"TM".
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     normal_order : boolean, optional
         If True (default), the arrays are centered as FT() expects; if False,
         they are in the standard order of numpy.fft.fft2().
@@ -401,8 +403,9 @@ def R_T_A_coeffs(angle, n, k, t, embedding_n, embedding_k, substrate_n,
     pol : string
         "s" or "p" polarization. Also accepted: "TE" or "TM".
     wavelength : number or array
-        Wavelength of incident light; an array (broadcast against angle) for
-        fully coherent stacks evaluates a spectrum in one call.
+        Wavelength of incident light, in the unit of the other lengths; an
+        array (broadcast against angle) for fully coherent stacks evaluates a
+        spectrum in one call.
     incoherent : array, boolean, optional
         Element i is True if the i-th layer is thick (e.g. a glass plate or
         lens between two coatings): its multiple reflections add up in

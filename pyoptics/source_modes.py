@@ -140,6 +140,8 @@ class Ensemble:
 
     @property
     def wavelengths(self):
+        """Vacuum wavelengths of the modes (mm)."""
+
         return np.array([f.wavelength for f in self.fields])
 
     def truncated(self, fraction=0.999):
@@ -195,6 +197,8 @@ class Pulse(Ensemble):
 
     @property
     def omega0(self):
+        """Angular centre frequency in rad/fs."""
+
         return 2*np.pi*C_MM_PER_FS/self.center_wavelength
 
     @classmethod
@@ -553,6 +557,7 @@ def hermite_gauss(l, m, w0, wavelength, x, y=None, n=1.0, distance=0.0, w0_y=Non
     w0 : number
         Waist radius of the fundamental mode (along x).
     wavelength : number
+        Vacuum wavelength in mm.
     x, y : arrays
         Grid (y None: one-dimensional).
     n : number, optional
@@ -688,6 +693,7 @@ def gaussian_schell(sigma_s, sigma_g, wavelength, x, y=None, n=1.0, distance=0.0
     sigma_g : number
         Rms coherence width at the waist (along x; along y: sigma_g_y).
     wavelength : number
+        Vacuum wavelength in mm.
     x, y : arrays
         Grid of the source plane (y None: one-dimensional).
     n : number, optional
@@ -734,6 +740,7 @@ def multimode_laser(W, M2, wavelength, x, y=None, n=1.0, distance=0.0, modes=Non
     M2 : number or pair
         Beam quality (x, y); ignored with explicit modes.
     wavelength : number
+        Vacuum wavelength in mm.
     x, y : arrays
     n, distance, polarization, power : optional
         As in gaussian_schell().
@@ -804,6 +811,7 @@ def point_source(position, distance, wavelength, x, y=None, n=1.0, m=0.0, na=Non
     distance : number
         Distance d > 0 of the plane from the emitter.
     wavelength : number
+        Vacuum wavelength in mm.
     x, y : arrays
     n : number, optional
     m : number, optional
@@ -856,6 +864,7 @@ def extended_source(positions, distance, wavelength, x, y=None, weights=None, n=
     distance : number
         Distance of the field plane from the source plane.
     wavelength : number
+        Vacuum wavelength in mm.
     x, y : arrays
     weights : array, optional
         Power of each emitter (default equal).
@@ -888,6 +897,7 @@ def lambertian_disk(radius, distance, wavelength, x, y=None, n_points=200, n=1.0
     distance : number
         Distance of the field plane.
     wavelength : number
+        Vacuum wavelength in mm.
     x, y : arrays
     n_points : int, optional
     n, m, na, polarization, power : optional
@@ -951,6 +961,7 @@ def polychromatic(make_field, wavelengths, weights=None, power=1.0, label="polyc
     make_field : callable
         make_field(wavelength) returns the Field at that wavelength.
     wavelengths : array
+        Vacuum wavelengths in mm.
     weights : array, optional
         Spectral power weights (default equal).
     power : number, optional

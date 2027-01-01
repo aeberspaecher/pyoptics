@@ -61,9 +61,13 @@ class Pole:
     (per unit filling)."""
 
     def chi(self, omega):
+        """Susceptibility of the pole at the angular frequency omega."""
+
         raise NotImplementedError
 
     def coefficients(self, dt):
+        """Coefficients of the polarization update for the time step dt."""
+
         raise NotImplementedError
 
     def chi_wl(self, wavelength):
@@ -250,6 +254,8 @@ class Medium:
 
     @property
     def dispersive(self):
+        """True if the medium has poles."""
+
         return bool(self.poles)
 
     def complex_eps_omega(self, omega):
