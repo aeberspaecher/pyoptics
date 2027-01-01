@@ -11,6 +11,11 @@ here, with the module and the notebook (number and name) that shows it.
   825 (lens heating) compares the two over two lots and in the scanner's
   correction. `manipulators.lens_mesh()` and `ElementFEM` take `clear`, the
   radii where plane shoulders begin.
+* `electrooptics.CoplanarElectrodes`, `DiffusedWaveguide` and `overlap()`:
+  the field of waveguide electrodes, the guided mode and their overlap by
+  finite elements (scikit-fem). Notebook 212 (electro-optic modulators)
+  now calculates the overlap it assumed to be 0.6: 0.55 without a buffer
+  layer, 0.25 for a velocity matched line, which doubles the voltage.
 * New module `path_derivatives` and `tolerancing.ToleranceAnalysis(jac="paths")`:
   the wavefront changes by all errors of a lens from one trace of the nominal
   lens (Fermat's principle), over a hundred times faster than a differential

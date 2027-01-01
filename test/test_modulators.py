@@ -5,8 +5,10 @@ pyoptics.acoustooptics."""
 
 import numpy as np
 import pytest
+from scipy import sparse
 from scipy.optimize import check_grad
-from scipy.special import jv
+from scipy.sparse.linalg import eigsh
+from scipy.special import ellipk, erf, jv
 
 from pyoptics import acoustooptics as ao
 from pyoptics import crystals as cr
@@ -92,6 +94,85 @@ def test_travelling_wave_bandwidth():
     assert f3 == pytest.approx(1.392*eo.C0/(np.pi*L*(4.2 - 2.18))/1e9, rel=2e-3)
     assert eo.bandwidth_3db(L, n_m=2.18) == np.inf
     assert eo.bandwidth_3db(L, alpha0_db=0.5) < f3
+
+
+# --------------------------------------------------------------------------
+# electrodes and waveguide by finite elements (scikit-fem)
+
+def _line(gap=15e-6, **kwargs):
+    s, w = 4e-6, 100e-6
+    return eo.CoplanarElectrodes([(-s - gap - w, -s - gap, 0.0), (-s, s, 1.0), (s + gap, s + gap + w, 0.0)], **kwargs)
+
+
+@pytest.mark.parametrize("kwargs, eps", [({}, np.sqrt(43*28)), ({"cut": "z"}, np.sqrt(43*28)),
+                                         ({"eps_substrate": (3.9, 3.9), "eps_buffer": 3.9, "buffer": 1e-7}, 3.9)])
+def test_coplanar_line_against_conformal_mapping(kwargs, eps):
+    pytest.importorskip("skfem")
+    a, b, c = 4e-6, 19e-6, 119e-6
+    m = (a/b)**2*(1 - (b/c)**2)/(1 - (a/c)**2)
+    C0 = 4*eo.EPS0*ellipk(m)/ellipk(1 - m)
+    line = _line(cell=1e-6, **kwargs)
+    assert line.capacitance_vacuum == pytest.approx(C0, rel=0.015)
+    # a buffer with the permittivity of the substrate is a half space again
+    assert line.n_microwave == pytest.approx(np.sqrt((1 + eps)/2), rel=2e-3)
+
+
+def test_electrode_field_between_half_planes():
+    # two wide electrodes: E = V/(pi sqrt(g**2/4 - x**2)) on the surface, in the gap
+    pytest.importorskip("skfem")
+    g = 10e-6
+    el = eo.CoplanarElectrodes([(-g/2 - 5e-3, -g/2, 1.0), (g/2, g/2 + 5e-3, 0.0)], cell=0.25e-6, size=20e-3)
+    x = np.array([0.0, 1e-6, 2.5e-6])
+    Ex, Ey = el.field(x, -1e-9)
+    assert Ex == pytest.approx(1/(np.pi*np.sqrt(g**2/4 - x**2)), rel=0.01)
+    assert np.all(np.abs(Ey) < 0.02*Ex)
+    h = 1e-9
+    num = -(el.potential(x + 3e-7 + h, -3.1e-6) - el.potential(x + 3e-7 - h, -3.1e-6))/(2*h)
+    assert el.field(x + 3e-7, -3.1e-6)[0] == pytest.approx(num, rel=1e-5)
+
+
+def test_thin_buffer_is_resolved_by_a_coarse_grid():
+    pytest.importorskip("skfem")
+    coarse, fine = (_line(buffer=1e-7, cell=c) for c in (1e-6, 4e-7))
+    assert {0.0, 1e-7} <= set(coarse.mesh.p[1])
+    assert coarse.n_microwave == pytest.approx(fine.n_microwave, rel=0.01)
+
+
+def test_diffused_waveguide_against_finite_differences():
+    pytest.importorskip("skfem")
+    lam, strip, d, dn, ns = 1.55, 7.0, 5.0, 0.012, 2.138    # µm
+    mode = eo.DiffusedWaveguide(_line(), lam*1e-6, x0=11.5e-6)
+    h = 0.25
+    x, y = np.arange(-30, 30 + h/2, h), np.arange(-30 + h/2, 3, h)
+    X, Y = np.meshgrid(x, y, indexing="ij")
+    n = np.where(Y < 0, ns + dn*0.5*(erf((strip/2 + X)/d) + erf((strip/2 - X)/d))*np.exp(-Y**2/d**2), 1.0)
+    k = 2*np.pi/lam
+
+    def second(N):
+        return sparse.diags([1.0, -2.0, 1.0], [-1, 0, 1], shape=(N, N))/h**2
+
+    H = (sparse.kron(second(len(x)), sparse.eye(len(y))) + sparse.kron(sparse.eye(len(x)), second(len(y)))
+         + sparse.diags(k**2*n.ravel()**2))
+    b2 = eigsh(H.tocsc(), k=1, sigma=(k*(ns + dn))**2, v0=np.ones(H.shape[0]))[0][0]
+    assert mode.n_eff - ns == pytest.approx(np.sqrt(b2)/k - ns, rel=0.05)
+    assert mode.n_eff > ns
+
+
+def test_overlap():
+    pytest.importorskip("skfem")
+    g = 15e-6
+    line = _line(cell=1e-6)
+    right, left = (eo.DiffusedWaveguide(line, 1.55e-6, x0=s*11.5e-6) for s in (1, -1))
+    G = eo.overlap(line, right, g)
+    assert G == pytest.approx(0.547, abs=0.005)             # the field points away from the signal strip
+    assert eo.overlap(line, left, g) == pytest.approx(-G, rel=0.01)       # push-pull
+    # the sum over points of the field and the intensity
+    x, y = np.meshgrid(np.linspace(-9, 32, 165)*1e-6, -np.linspace(0.1, 24.9, 125)*1e-6)
+    I = right.intensity(x, y)
+    assert g*np.sum(line.field(x, y)[0]*I)/I.sum() == pytest.approx(G, rel=0.005)
+    # a buffer layer takes voltage from the crystal
+    line_b = _line(cell=1e-6, buffer=1e-6, thickness=17e-6)
+    assert 0.2 < eo.overlap(line_b, eo.DiffusedWaveguide(line_b, 1.55e-6, x0=11.5e-6), g) < 0.3
 
 
 # --------------------------------------------------------------------------
