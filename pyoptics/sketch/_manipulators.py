@@ -36,8 +36,8 @@ def _outline(ax, P, ghost=False):
 
 
 def manipulator_layout(ax, kind="freedoms", title=None):
-    """Sketch of a lens manipulator principle (notebook 419, lens
-    mounts and manipulators).
+    """Sketch of a lens manipulator principle (notebook 470, lens
+    manipulators).
 
     Parameters
     ----------
@@ -133,7 +133,7 @@ def manipulator_layout(ax, kind="freedoms", title=None):
 
 def lens_mount_layout(ax, kind="bipods", title=None):
     """Section through the rim of a lens in a low-stress mount: what is soft,
-    what is stiff (notebook 419, lens mounts and manipulators).
+    what is stiff (notebook 419, lens mounts).
 
     Parameters
     ----------

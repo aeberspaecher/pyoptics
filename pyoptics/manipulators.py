@@ -45,7 +45,7 @@ Choosing manipulators from the tolerances of a lens is done with
 `tolerancing.ToleranceAnalysis` (compensators `lens_optimization.AirSpace`,
 `tolerancing.LateralShift`, `tolerancing.ElementTilt`);
 `greedy_selection()` adds manipulators one by one under a cost (e.g. the
-number of actuators). Notebook 419 (lens mounts and manipulators) uses all of it.
+number of actuators). Notebook 470 (lens manipulators) uses all of it.
 
 Units: lengths in the units of the lens (mm), angles in radians, forces
 in N, moduli in N/mm^2 (MPa), densities in t/mm^3 (so that
@@ -699,6 +699,14 @@ def _sag_function(R, conic=0.0):
     return sag
 
 
+def _sag_slope(R):
+    """dz/dr of the sphere of `_sag_function()`."""
+
+    c = 0.0 if R is None or np.isinf(R) or R == 0 else 1.0/R
+
+    return lambda r: c*r/np.sqrt(1 - c**2*r**2)
+
+
 def _disk_mesh(rings):
     """Points (2, n) and triangles (3, m) of a unit disk: 6 k equally spaced
     points on ring k, so that the mesh keeps the symmetry of loads at
@@ -759,8 +767,8 @@ def lens_mesh(R1, R2, thickness, rim, rings=8, layers=2, clear=None):
     c1, c2 = (rim, rim) if clear is None else clear
     z1 = _sag_function(R1)(np.minimum(r, c1))
     z2 = thickness + _sag_function(R2)(np.minimum(r, c2))
-    if np.any(z2 - z1 <= 0):
-        raise ValueError("The surfaces cross inside the rim (negative edge thickness).")
+    if not np.all(z2 - z1 > 0):      # (also nan: a sphere that ends inside the rim)
+        raise ValueError("The surfaces cross or end inside the rim.")
 
     return _extrude(xy, tris, z1, z2, layers)
 
@@ -802,9 +810,9 @@ class ElementFEM:
     quadratic tetrahedra (`lens_mesh()`, scikit-fem's `ElementTetP2`).
     Loads are forces on pads of the rim (point loads spread over the rim
     nodes within an angular window) and gravity; supports fix chosen
-    displacement components on rim pads. The deformation of the two
-    surfaces is returned as Fringe Zernike fits of the axial displacement,
-    ready for `deformed_system()`.
+    displacement components on rim pads. The result gives the change of the
+    sag of the two surfaces (`ElementDeformation.surface()`) and its
+    Fringe Zernike fits, ready for `deformed_system()`.
 
     Parameters
     ----------
@@ -828,6 +836,10 @@ class ElementFEM:
                  rho=FUSED_SILICA_RHO, rings=8, layers=2, clear=None):
         self.R1, self.R2, self.thickness = R1, R2, thickness
         self._setup(*lens_mesh(R1, R2, thickness, rim, rings, layers, clear), rim=rim, E=E, nu=nu, rho=rho)
+        # slopes dz/dr of the spheres at the vertices (0 on a plane shoulder)
+        ends = (rim, rim) if clear is None else clear
+        self._slopes = [np.where(r <= c*(1 + 1e-9), _sag_slope(R)(np.minimum(r, c)), 0.0)
+                        for R, c, r in zip((R1, R2), ends, (self._r[self.front], self._r[self.back]))]
 
     def _setup(self, mesh, front, back, rim, E, nu, rho):
         from skfem import Basis, ElementTetP2, ElementVector, asm
@@ -840,6 +852,7 @@ class ElementFEM:
         p = self.mesh.p
         self._r = np.hypot(p[0], p[1])
         self._phi = np.arctan2(p[1], p[0])
+        self._slopes = [np.zeros(len(front)), np.zeros(len(back))]      # dz/dr of the two faces
 
     @property
     def mass(self):
@@ -1175,10 +1188,14 @@ class ElementDeformation:
     U : array (3, n_vertices)
         Displacement of the mesh vertices.
     fem : ElementFEM
+    path_figure : array (n_front,) or None
+        Extra figure of the front surface that stands for a change of the
+        index (`with_index_change()`); not a motion of the glass.
     """
 
-    def __init__(self, fem, U, u=None, thermal=None):
+    def __init__(self, fem, U, u=None, thermal=None, path_figure=None):
         self.fem, self.U, self.u, self.thermal = fem, U, u, thermal
+        self.path_figure = path_figure
 
     def scaled(self, factor):
         """The deformation multiplied by a factor (the elasticity is linear).
@@ -1196,11 +1213,56 @@ class ElementDeformation:
         if T is not None:
             T = (lambda x, y, z: factor*self.thermal[0](x, y, z), T[1])
 
-        return ElementDeformation(self.fem, factor*self.U, None if self.u is None else factor*self.u, T)
+        return ElementDeformation(self.fem, factor*self.U, None if self.u is None else factor*self.u, T,
+                                  None if self.path_figure is None else factor*self.path_figure)
+
+    def rigid_motion(self, radii=None):
+        """Best fitting rigid body motion of the two optical surfaces.
+
+        Parameters
+        ----------
+        radii : pair of numbers, optional
+            Radii of the disks on the front and the back surface whose
+            vertices enter the fit (default: the rim).
+
+        Returns
+        -------
+        array (6,)
+            (x, y, z, rx, ry, rz) as in `rigid_displacement()`, rotations
+            about the axes through the origin (the front vertex).
+        """
+
+        fem = self.fem
+        radii = (fem.rim, fem.rim) if radii is None else radii
+        idx = np.concatenate([q[fem._r[q] <= rad*(1 + 1e-9)] for q, rad in zip((fem.front, fem.back), radii)])
+        p = fem.mesh.p[:, idx].T
+        A = np.stack([rigid_displacement(p, m) for m in np.eye(6)], axis=-1)
+
+        return np.linalg.lstsq(A.reshape(-1, 6), self.U[:, idx].T.ravel(), rcond=None)[0]
+
+    def without_rigid_motion(self, radii=None):
+        """The deformation without the best fitting rigid body motion: what
+        is left when the element is aligned again.
+
+        Parameters
+        ----------
+        radii : pair of numbers, optional
+            See `rigid_motion()`.
+
+        Returns
+        -------
+        ElementDeformation
+        """
+
+        m = self.rigid_motion(radii)
+        U = self.U - rigid_displacement(self.fem.mesh.p.T, m).T
+        u = None if self.u is None else self.u - self.fem.rigid_motions @ m
+
+        return ElementDeformation(self.fem, U, u, self.thermal, self.path_figure)
 
     def rms(self, which="front", radius=None):
-        """RMS surface figure over a disk, without piston and tilt, every
-        part of the area with the same weight.
+        """RMS surface figure over a disk (see `figure()`), every part of
+        the area with the same weight.
 
         Parameters
         ----------
@@ -1213,13 +1275,14 @@ class ElementDeformation:
         number
         """
 
-        u, v, w = self._on_disk(which, self.fem.rim if radius is None else radius)
+        radius = self.fem.rim if radius is None else radius
+        u, v, w = self.without_rigid_motion((radius, radius))._on_disk(which, radius)
         A = np.column_stack([np.ones_like(u), u, v])
 
         return np.sqrt(np.mean((w - A @ np.linalg.lstsq(A, w, rcond=None)[0])**2))
 
     def _on_disk(self, which, radius):
-        """Axial displacement on equal area rings of a disk, in units of the
+        """Change of the sag on equal area rings of a disk, in units of the
         radius: independent of how many mesh nodes lie in it."""
 
         from scipy.interpolate import CloughTocher2DInterpolator
@@ -1255,10 +1318,9 @@ class ElementDeformation:
         z2 = self.fem.mesh.p[2, self.fem.back]
         g, w = np.polynomial.legendre.leggauss(6)
         path = sum(0.5*(z2 - z1)*wi*self.thermal[0](x, y, 0.5*(z1 + z2) + 0.5*(z2 - z1)*gi) for gi, wi in zip(g, w))
-        U = self.U.copy()
-        U[2, self.fem.front] -= dndT/(n - 1)*path
+        figure = -dndT/(n - 1)*path + (0.0 if self.path_figure is None else self.path_figure)
 
-        return ElementDeformation(self.fem, U, self.u, self.thermal)
+        return ElementDeformation(self.fem, self.U, self.u, self.thermal, figure)
 
     def stress(self):
         """Mean stress of every finite element.
@@ -1288,8 +1350,9 @@ class ElementDeformation:
         return fem.mesh.p[:, fem.mesh.t].mean(axis=1), s.transpose(2, 0, 1)
 
     def figure(self, which="front", radius=None, remove_power=False):
-        """Surface figure: the axial displacement over a disk without its
-        rigid part (piston and tilt).
+        """Surface figure: the change of the sag over a disk without the
+        rigid motion of the element (`without_rigid_motion()`) and without
+        piston and tilt. A lens that only moves has no figure error.
 
         Parameters
         ----------
@@ -1307,7 +1370,7 @@ class ElementDeformation:
         """
 
         radius = self.fem.rim if radius is None else radius
-        x, y, dz = self.surface(which)
+        x, y, dz = self.without_rigid_motion((radius, radius)).surface(which)
         ok = np.hypot(x, y) <= radius*(1 + 1e-9)
         x, y, dz = x[ok], y[ok], dz[ok]
         A = [np.ones_like(x), x, y] + ([x**2 + y**2] if remove_power else [])
@@ -1351,7 +1414,13 @@ class ElementDeformation:
         return fem.mesh.p[0, fem.front], fem.mesh.p[1, fem.front], stress_optic*np.hypot(I1, I2)
 
     def surface(self, which="front"):
-        """Coordinates and axial displacement of the vertices of a surface.
+        """Change of the sag of a surface at the positions of its vertices.
+
+        A point of the surface z(x, y) that moves by (u_x, u_y, u_z)
+        changes the sag at a fixed position by
+        ``u_z - dz/dx u_x - dz/dy u_y`` (first order). On a curved surface
+        the in-plane terms are as large as the axial one: a sphere that
+        turns about its centre of curvature moves, but keeps its sag.
 
         Parameters
         ----------
@@ -1362,14 +1431,20 @@ class ElementDeformation:
         x, y, dz : arrays
         """
 
-        idx = self.fem.front if which == "front" else self.fem.back
-        p = self.fem.mesh.p
+        fem = self.fem
+        front = which == "front"
+        idx, slope = (fem.front, fem._slopes[0]) if front else (fem.back, fem._slopes[1])
+        x, y = fem.mesh.p[:2, idx]
+        u_r = np.cos(fem._phi[idx])*self.U[0, idx] + np.sin(fem._phi[idx])*self.U[1, idx]
+        dz = self.U[2, idx] - slope*u_r
+        if front and self.path_figure is not None:
+            dz = dz + self.path_figure
 
-        return p[0, idx], p[1, idx], self.U[2, idx]
+        return x, y, dz
 
     def zernike(self, which="front", radius=None, n_terms=25):
-        """Fringe Zernike fit of the axial displacement of a surface (the
-        change of its sag) over a disk.
+        """Fringe Zernike fit of the change of the sag of a surface
+        (`surface()`) over a disk.
 
         Parameters
         ----------
@@ -1396,9 +1471,9 @@ def deformed_system(system, first, last, deformation, n_terms=25, rigid=True):
     surfaces as Fringe Zernike departures (normalized to each surface's
     semi-diameter, the fits over the clear apertures).
 
-    The axial displacements of the surface points are added to the sags;
-    the in-plane displacements and the change of the index by stress
-    (stress birefringence) are left out.
+    The change of the sag includes the displacement along the surface
+    (`ElementDeformation.surface()`). The change of the index by stress is
+    left out.
 
     Parameters
     ----------
@@ -1408,9 +1483,9 @@ def deformed_system(system, first, last, deformation, n_terms=25, rigid=True):
     deformation : ElementDeformation
     n_terms : int, optional
     rigid : bool, optional
-        Keep piston and tilt of the surfaces (the rigid body part: an axial
-        shift and a tilt of the element). False removes Z1-Z3 of both
-        surfaces, leaving the bending alone.
+        Keep the rigid body motion of the element. False removes the best
+        fitting one (`ElementDeformation.without_rigid_motion()`, over the
+        clear apertures), leaving the bending alone.
 
     Returns
     -------
@@ -1422,10 +1497,12 @@ def deformed_system(system, first, last, deformation, n_terms=25, rigid=True):
     if last != first + 1:
         raise ValueError("an element of two surfaces")
     out = system.copy()
+    if not rigid:
+        deformation = deformation.without_rigid_motion([out.surfaces[s].semi_diameter for s in (first, last)])
     for s, which in ((first, "front"), (last, "back")):
         rad = out.surfaces[s].semi_diameter
         c = deformation.zernike(which, rad, n_terms)
-        for j in range(1 if rigid else 4, n_terms + 1):
+        for j in range(1, n_terms + 1):
             if c[j - 1] != 0.0:
                 _add_departure(out, s, j, c[j - 1], rad)
 

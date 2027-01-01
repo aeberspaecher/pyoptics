@@ -248,7 +248,7 @@ Damped least squares, several configurations, the landscape of local minima, Mon
 - {doc}`416 Athermal lens design <notebooks/416_athermal_lens_design>`
 - {doc}`417 Thin-lens predesign <notebooks/417_thin_lens_predesign>`
 - {doc}`418 Elements or aspheres <notebooks/418_elements_or_aspheres>`
-- {doc}`419 Lens mounts and manipulators <notebooks/419_lens_mounts_manipulators>`
+- {doc}`419 Lens mounts <notebooks/419_lens_mounts>`
 
 ### Aspheres and special surfaces (420–422)
 
@@ -301,6 +301,12 @@ Rays through the lenses, waves where diffraction matters: chains of propagation 
 - {doc}`462 Local plane interface approximation <notebooks/462_local_plane_interface_approximation>`
 - {doc}`463 Field tracing applications <notebooks/463_field_tracing_applications>`
 
+### Optomechanics (470)
+
+Mechanisms that move and bend lens elements to correct a finished lens; notebook 419 (lens mounts) holds them.
+
+- {doc}`470 Lens manipulators <notebooks/470_lens_manipulators>`
+
 ```{toctree}
 :hidden:
 :caption: 4xx Ray tracing and lens design
@@ -324,7 +330,7 @@ notebooks/415_cad_export_lens_systems
 notebooks/416_athermal_lens_design
 notebooks/417_thin_lens_predesign
 notebooks/418_elements_or_aspheres
-notebooks/419_lens_mounts_manipulators
+notebooks/419_lens_mounts
 notebooks/420_forbes_q_aspheres
 notebooks/421_fresnel_lenses
 notebooks/422_hybrid_diffractive_lenses
@@ -351,6 +357,7 @@ notebooks/460_field_tracing
 notebooks/461_source_models_field_tracing
 notebooks/462_local_plane_interface_approximation
 notebooks/463_field_tracing_applications
+notebooks/470_lens_manipulators
 ```
 
 ## 5xx Metrology and computational imaging

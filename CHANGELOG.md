@@ -5,6 +5,14 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Fixed: `manipulators.ElementDeformation` now includes the sideways
+  displacement of the curved surfaces in the change of the sag, u_z - z'(r)
+  u_r instead of u_z alone. A deformation that only moves the element now
+  gives the same wavefront as `raytrace.System.move_element()`. Most
+  wavefronts of bent and mounted lenses were too large by a factor of 2 to 6.
+  New methods `rigid_motion()` and `without_rigid_motion()`. The notebook on
+  mounts and manipulators was computed again and split into notebooks 419
+  (lens mounts) and 470 (lens manipulators).
 * New module `litho.element_heating` and `litho.heating.LensHeating(fem=...)`:
   lens heating with 3D finite elements of the real lens shapes instead of flat
   plates, with the thermal expansion of the surfaces (scikit-fem). Notebook
@@ -31,8 +39,8 @@ here, with the module and the notebook (number and name) that shows it.
   and a `ToleranceAnalysis` with such errors, could not be passed back from
   another process. The ray aiming cache of a `raytrace.System` is no longer
   pickled.
-* New modules `lens_mounts` and `manipulators` and notebook 419 (lens mounts
-  and manipulators): bipods, blade rings, silicone rings and seats with soft
+* New modules `lens_mounts` and `manipulators` and notebooks 419 (lens
+  mounts) and 470 (lens manipulators): bipods, blade rings, silicone rings and seats with soft
   springs as elastic supports of a finite element model of the lens (figure,
   wavefront and stress birefringence under weight, heat, uneven seats and
   actuator forces), eigenmodes with their energy in the springs, the softest
