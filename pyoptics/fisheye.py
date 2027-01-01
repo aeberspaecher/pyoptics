@@ -60,7 +60,7 @@ performance", Proc. SPIE 4093, 360-369 (2000).
 
 import numpy as np
 
-from .raytrace import Rays
+from .scan_lenses import chief_ray_heights
 
 __all__ = ["PROJECTIONS", "image_height", "field_angle", "local_scales", "chief_ray_heights",
            "projection_error", "projection_distortion", "relative_illumination",
@@ -188,38 +188,6 @@ def local_scales(theta, f, projection="equisolid"):
         return radial[()], sagittal[()]
 
     return radial, sagittal
-
-
-def _chief_hits(system, fields):
-    """Image plane points and directions of the chief rays at the y fields."""
-
-    fields = np.atleast_1d(np.asarray(fields, float))
-    rays = [system.rays(float(f), 0.0, 0.0) for f in fields]
-    joined = Rays(np.concatenate([np.reshape(r.points, (-1, 3)) for r in rays]),
-                  np.concatenate([np.reshape(r.directions, (-1, 3)) for r in rays]),
-                  np.concatenate([np.reshape(r.opl, -1) for r in rays]))
-
-    return system._image_hits(system.trace(joined, clip=False))
-
-
-def chief_ray_heights(system, fields):
-    """Real chief ray image heights.
-
-    Parameters
-    ----------
-    system : raytrace.System
-        Lens with the object at infinity (``wide_angle=True`` for fields
-        near and beyond 90 degrees).
-    fields : number or array
-        y field angles in radians.
-
-    Returns
-    -------
-    array
-        y image heights in the image plane.
-    """
-
-    return _chief_hits(system, fields)[0][:, 1]
 
 
 def projection_error(system, fields, projection="equisolid", efl=None):

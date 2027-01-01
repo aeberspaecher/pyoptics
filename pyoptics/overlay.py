@@ -49,14 +49,10 @@ Metrol. Prop. 4, 023001 (2016).
 import numpy as np
 
 from .litho.rcwa import Layer, rcwa
-from .scatterometry import trapezoid_slices
+from .scatterometry import _index, trapezoid_slices
 
 __all__ = ["dbo_layers", "first_orders", "dbo_asymmetry", "overlay_from_asymmetries",
            "stack_sensitivity"]
-
-
-def _index(n, wavelength):
-    return complex(n(wavelength) if callable(n) else n)
 
 
 def _segment(center, width, period, n):

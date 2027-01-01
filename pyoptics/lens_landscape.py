@@ -66,6 +66,7 @@ from collections import namedtuple
 import numpy as np
 
 from .lens_optimization import FAILED, _uncached
+from .predesign import _surface_medium
 
 LocalRun = namedtuple("LocalRun", ["start", "x", "merit", "iterations", "evaluations", "success",
                                    "message"])
@@ -439,7 +440,7 @@ def insert_null_lens(system, surface, material=None, curvature=None, distance=0.
     s = S[surface]
     if distance < 0 or distance > s.thickness:
         raise ValueError("the lens must lie inside the gap behind the surface")
-    lens = _medium(system, surface - 1) if material is None else _spec(material)
+    lens = _medium(system, surface - 1) if material is None else _surface_medium(material)
     behind = _medium(system, surface)
     c = s.c if curvature is None else curvature
     R = np.inf if c == 0 else 1/c
@@ -453,15 +454,6 @@ def insert_null_lens(system, surface, material=None, curvature=None, distance=0.
         del new.__dict__[k]
 
     return new, (surface + 1, surface + 2)
-
-
-def _spec(material):
-    """Keyword arguments of raytrace.Surface for a medium."""
-
-    if np.isscalar(material):
-        return {"n_after": float(material)}
-
-    return {"material": material}
 
 
 def _medium(system, i):

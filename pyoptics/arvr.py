@@ -100,6 +100,7 @@ Springer (2012).
 
 import numpy as np
 
+from .geometry import reflect
 from .litho.rcwa import Layer
 from .polarization.jones import J_WP, J_polarizer
 
@@ -756,10 +757,6 @@ def pancake_jones(J_qwp, J_input=None, r_half=np.sqrt(0.5), t_half=np.sqrt(0.5),
 # head-up displays
 # --------------------------------------------------------------------------
 
-def _reflect2(d, nrm):
-    return d - 2*np.dot(d, nrm)*nrm
-
-
 def _refract2(d, nrm, n1, n2):
     """Refract the unit vector d at the unit normal nrm (any orientation)."""
 
@@ -801,14 +798,14 @@ def _windshield_rays(theta_in, thickness, n, wedge, distance, eye_distance):
     def primary(a):
         d = np.array([np.sin(a), np.cos(a)])
         p = _hit_line(np.zeros(2), d, q0, t_in)
-        return p, _reflect2(d, nrm_in)
+        return p, reflect(d, nrm_in)
 
     def secondary(a):
         d = np.array([np.sin(a), np.cos(a)])
         p = _hit_line(np.zeros(2), d, q0, t_in)
         d1 = _refract2(d, nrm_in, 1.0, n)
         p1 = _hit_line(p, d1, q1, t_out)
-        d2 = _reflect2(d1, nrm_out)
+        d2 = reflect(d1, nrm_out)
         p2 = _hit_line(p1, d2, q0, t_in)
         d3 = _refract2(d2, nrm_in, n, 1.0)
         return p2, d3

@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from ..geometry import refract
+from ..geometry import reflect, refract
 from ._primitives import (
     EDGE,
     EMISSION,
@@ -1441,10 +1441,6 @@ def _sawtooth(ax, p0, p1, n=9, depth=0.06, color="0.25", lw=1.4, zorder=4):
                                     lw=0.6, zorder=zorder - 0.5))
 
 
-def _reflect(d, nrm):
-    return d - 2*np.dot(d, nrm)*nrm
-
-
 def _circle_hit(p, d, c, R, far=False):
     """Intersection of the ray p + t d (t > 0) with the circle (c, R)."""
     q = p - c
@@ -1974,19 +1970,19 @@ def imaging_spectrometer_layout(ax, kind="pushbroom", title=None):
                 d = np.array([np.cos(ang), np.sin(ang)])
                 q = _circle_hit(p, d, c, R, far=True)
                 nrm = (q - c)/R
-                d = _reflect(d, nrm)
+                d = reflect(d, nrm)
                 pts = [p, q]
                 q2 = _circle_hit(q, d, c, R/2)
                 if q2 is None:
                     continue
                 n2 = (q2 - c)/(R/2)
-                d = _reflect(d, n2)
+                d = reflect(d, n2)
                 tng = np.array([-n2[1], n2[0]])
                 d = d + shift*tng
                 d = d/np.hypot(*d)
                 q3 = _circle_hit(q2, d, c, R, far=True)
                 n3 = (q3 - c)/R
-                d = _reflect(d, n3)
+                d = reflect(d, n3)
                 tz = -q3[0]/d[0]
                 q4 = q3 + tz*d
                 pts += [q2, q3, q4]

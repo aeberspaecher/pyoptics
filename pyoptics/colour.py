@@ -56,6 +56,8 @@ M_XYZ_TO_SRGB = np.array([[3.2406, -1.5372, -0.4986],
 
 
 def _g(lam, mu, s1, s2):
+    """Gaussian with the widths s1 below and s2 above its centre mu."""
+
     s = np.where(lam < mu, s1, s2)
 
     return np.exp(-0.5*(lam - mu)**2/s**2)

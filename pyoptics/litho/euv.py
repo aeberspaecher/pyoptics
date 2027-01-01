@@ -99,6 +99,7 @@ import numpy as np
 from scipy.optimize import minimize_scalar
 
 from ..thin_films import _r_t
+from ..utils import fwhm
 from .rcwa import Layer, rcwa, _transposed
 
 
@@ -132,25 +133,6 @@ def index(material):
         return INDEX_13_5[material]
 
     return complex(material)
-
-
-def fwhm(x, y):
-    """Full width at half maximum of a single peak sampled at x (linear
-    interpolation between the samples; nan if a half maximum point is
-    outside x)."""
-
-    x, y = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
-    i = int(np.argmax(y))
-    h = y[i]/2
-    left = np.nonzero(y[:i] < h)[0]
-    right = np.nonzero(y[i:] < h)[0]
-    if len(left) == 0 or len(right) == 0:
-        return np.nan
-    a, b = left[-1], i + right[0]
-    x_l = x[a] + (h - y[a])*(x[a + 1] - x[a])/(y[a + 1] - y[a])
-    x_r = x[b - 1] + (h - y[b - 1])*(x[b] - x[b - 1])/(y[b] - y[b - 1])
-
-    return x_r - x_l
 
 
 class Multilayer:

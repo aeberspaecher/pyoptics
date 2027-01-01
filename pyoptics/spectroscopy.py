@@ -98,7 +98,7 @@ from scipy.special import wofz
 from .fft import czt
 from .radiometry import H, C, K_B
 from . import fft as _fft
-from .utils import trapezoid as _trapezoid
+from .utils import fwhm as _fwhm, trapezoid as _trapezoid
 
 AMU = 1.66053906660e-27  # kg
 
@@ -434,21 +434,9 @@ def instrument_line_shape(nu, L, kind="boxcar", n=4001):
 
 
 def fwhm(x, y):
-    """FWHM of a single peak sampled on x (linear interpolation)."""
+    """Full width at half maximum of a single peak, see `utils.fwhm()`."""
 
-    y = np.asarray(y, dtype=float)
-    i = int(np.argmax(y))
-    half = y[i]/2
-    j = i
-    while j > 0 and y[j] > half:
-        j -= 1
-    k = i
-    while k < len(y) - 1 and y[k] > half:
-        k += 1
-    xl = x[j] + (half - y[j])*(x[j + 1] - x[j])/(y[j + 1] - y[j])
-    xr = x[k - 1] + (half - y[k - 1])*(x[k] - x[k - 1])/(y[k] - y[k - 1])
-
-    return xr - xl
+    return _fwhm(x, y)
 
 
 def interferogram(x, nu, spectrum, phase=None):

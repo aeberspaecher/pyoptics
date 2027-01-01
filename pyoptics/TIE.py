@@ -34,9 +34,12 @@ from numpy.fft import fftfreq, fftshift
 from .fft import FT, inv_FT
 
 
-RMS = lambda x: np.sqrt(1.0/np.size(x)*np.sum(np.abs(x)**2))
 
-# TODO: kick all general deriavtive stuff out of this module
+def RMS(x):
+    """Root mean square of an array."""
+
+    return np.sqrt(np.mean(np.abs(x)**2))
+
 
 def low_pass(img, x, y, sigma_cutoff, NA, lam):
     """Remove spatial frequencies that the imaging system cannot transmit.
@@ -190,19 +193,14 @@ def scaled_laplace_like(f, c, x, y):
     F_x, F_y = 1j*KX*F, 1j*KY*F  # FT() has the kernel exp(-i k x), so d/dx -> i*k_x
 
     # go back to position space to scale the gradient with c:
-    g_x, g_y = inv_FT(F_x), inv_FT(F_y)
-
-    g_x, g_y = np.real(g_x), np.real(g_y)  # TODO: debugging
+    g_x, g_y = np.real(inv_FT(F_x)), np.real(inv_FT(F_y))
 
     h_x, h_y = c*g_x, c*g_y
 
     # compute divergence of h field in k space:
     H_x, H_y = FT(h_x), FT(h_y)
-    U = inv_FT(1j*KX*H_x + 1j*KY*H_y)
 
-    U = np.real(U)  # TODO: debugging
-
-    return U
+    return np.real(inv_FT(1j*KX*H_x + 1j*KY*H_y))
 
 
 def laplacian(f, x, y):
@@ -262,11 +260,7 @@ def inv_laplacian(f, x, y, alpha=0.0):
     F_inv = F/freq_matrix
     F_inv[zero_freq] = 0.0
 
-    L_inv = inv_FT(F_inv)  # TODO: how to regularize the problem?
-
-    L_inv = np.real(L_inv)  # TODO: for debugging
-
-    return L_inv
+    return np.real(inv_FT(F_inv))
 
 
 def solve_tie(I, dI_dz, x, y, lam, alpha):
@@ -298,18 +292,9 @@ def solve_tie(I, dI_dz, x, y, lam, alpha):
 
     iL_flow = inv_laplacian(dI_dz, x, y, alpha)
 
-    # non_constant I:
     tmp = scaled_laplace_like(iL_flow, 1.0/I, x, y)
-    ret = -k*inv_laplacian(tmp, x, y, alpha)
 
-    ## FIXME: testcase
-    ## constant I:
-    #ret = -k*iL_flow/np.mean(I)  # mean: catch almost constant energy...
-
-    # as long as we use FFT instead of RFFT, remove imaginary parts:
-    ret = np.real(ret)
-
-    return ret
+    return -k*inv_laplacian(tmp, x, y, alpha)
 
 
 def tie(phase, I, x, y, lam):
@@ -342,12 +327,13 @@ def tie(phase, I, x, y, lam):
 
 
 def enhanced_tie_solve(N, I, dI_dz, x, y, lam, alpha, true_phase=None):
-    # solve TIE first for the phase:
     """Solve the TIE iteratively, correcting the residual flux.
 
     Starts with `solve_tie()`, then repeats N times: compute the flux of the
     current phase with `tie()`, solve for the phase of the residual flux and
-    add it to the estimate.
+    add it to the estimate. `solve_tie()` is exact only if I grad(phase) is the
+    gradient of a potential (Teague's assumption); for structured intensities
+    the iteration removes the error this makes.
 
     Parameters
     ----------
@@ -356,19 +342,22 @@ def enhanced_tie_solve(N, I, dI_dz, x, y, lam, alpha, true_phase=None):
     I, dI_dz, x, y, lam, alpha
         See `solve_tie()`.
     true_phase : 2d array, optional
-        Known phase; if given, the RMS error is printed after each iteration.
+        Known phase; if given, the RMS errors are returned as well.
 
     Returns
     -------
     phase : 2d array
         Refined phase in radians.
+    errors : list of N + 1 numbers, only with `true_phase`
+        RMS error (without the mean) before the first and after each iteration.
     """
 
-    phase0 = solve_tie(I, dI_dz, x, y, lam, alpha)
+    def error(phase):
+        d = true_phase - phase
+        return RMS(d - np.mean(d))
 
-    # compute residual flux and residual phase:
-    phase_improved = phase0
-    dI_dz_res = dI_dz
+    phase_improved = solve_tie(I, dI_dz, x, y, lam, alpha)
+    errors = [] if true_phase is None else [error(phase_improved)]
     for i in range(N):
         dI_dz_res = dI_dz - tie(phase_improved, I, x, y, lam)
         phase_res = solve_tie(I, dI_dz_res, x, y, lam, alpha)
@@ -377,10 +366,9 @@ def enhanced_tie_solve(N, I, dI_dz, x, y, lam, alpha, true_phase=None):
         # to the current estimate:
         phase_improved = phase_improved + phase_res
         if true_phase is not None:
-            print("RMS of phase error: {}".format(RMS(true_phase-phase_improved)))
+            errors.append(error(phase_improved))
 
-    # FIXME: is this routine correct?
-    return phase_improved
+    return phase_improved if true_phase is None else (phase_improved, errors)
 
 
 def get_image_energy(image):
@@ -508,7 +496,7 @@ def symmetrize_stack(stack, x, y):
 
 
 def desymmetrize_stack(stack, x, y):
-    """Inverse of `symmetrize_stack()` (not implemented yet, returns None).
+    """Inverse of `symmetrize_stack()`.
 
     Parameters
     ----------
@@ -516,6 +504,15 @@ def desymmetrize_stack(stack, x, y):
         Symmetrized stack.
     x, y : 1d arrays
         Coordinates of the symmetrized stack.
+
+    Returns
+    -------
+    stack : 3d array
+        Stack of shape (Ny, Nx, N_images).
+    x, y : 1d arrays
+        Coordinates of its images.
     """
 
-    pass
+    Ny, Nx = len(y)//2, len(x)//2
+
+    return stack[:Ny, :Nx, :], x[:Nx], y[:Ny]

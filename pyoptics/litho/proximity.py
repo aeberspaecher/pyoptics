@@ -87,6 +87,8 @@ import numpy as np
 from scipy import optimize as _optimize
 from scipy.special import expit as _expit
 
+from ..utils import quantize_phase
+
 
 __all__ = ["Source", "proximity_field", "proximity_image", "displacement_talbot_image",
            "talbot_length", "fresnel_scale", "shadow_shift", "optimize_mask",
@@ -474,25 +476,6 @@ def shadow_shift(gap, angle, n_gap=1.0):
     """
     s = np.sin(np.radians(angle))/n_gap
     return np.asarray(gap)*s/np.sqrt(1 - s**2)
-
-
-def quantize_phase(phase, levels):
-    """Round a phase map to equally spaced levels.
-
-    Parameters
-    ----------
-    phase : ndarray
-        Phase in radians.
-    levels : int
-        Number of phase levels over 2 pi (2 for 0 and pi).
-
-    Returns
-    -------
-    ndarray
-        The phase rounded to multiples of 2 pi/levels, in [0, 2 pi).
-    """
-    step = 2*np.pi/levels
-    return np.mod(np.round(np.asarray(phase)/step)*step, 2*np.pi)
 
 
 # ---------------------------------------------------------------------------

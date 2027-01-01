@@ -159,7 +159,7 @@ from scipy.interpolate import CubicSpline, griddata
 from scipy.ndimage import map_coordinates
 
 from . import analytic_phase as _ap
-from .analytic_phase import QuadraticPhaseField, _fit_separable_quadratic
+from .analytic_phase import QuadraticPhaseField, _fit_separable_quadratic, _spacing
 from .utils import wavenumber
 from . import fft as _fft
 
@@ -195,10 +195,6 @@ def _linear(x, name):
     if dx <= 0 or not np.allclose(np.diff(x), dx, rtol=1E-6, atol=1E-12*abs(dx)):
         raise ValueError("{} must be ascending and equidistant".format(name))
     return x
-
-
-def _spacing(x):
-    return (x[-1] - x[0])/(len(x) - 1)
 
 
 def _window(lo, hi, N):
