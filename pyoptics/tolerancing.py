@@ -82,6 +82,7 @@ import numpy as np
 from .lens_optimization import Variable
 from .bases import fringe_zernike, zernike_indices
 from .raytrace import CoordinateBreak, IdealLens, Surface, ZernikeSurface
+from .utils import keyword_options
 
 
 TEST_WAVELENGTH = 632.8e-6  # HeNe test plate wavelength in mm
@@ -750,8 +751,9 @@ class Inhomogeneity(Tolerance):
         _add_departure(system, self.first, self.term, c, self.rim)
 
 
+@keyword_options
 def element_tolerances(system, elements=None, fringes=None, radius=None, thickness=None,
-                       index=None, abbe=None, decenter=None, air=None, shift=None, tilt=None,
+                       *, index=None, abbe=None, decenter=None, air=None, shift=None, tilt=None,
                        wedge=None, irregularity=None, irregularity_terms=(5, 6, 9),
                        inhomogeneity=None, inhomogeneity_terms=(2, 3, 4), distribution="normal",
                        inner_centration=None):

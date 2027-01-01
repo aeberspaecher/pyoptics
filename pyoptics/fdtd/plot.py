@@ -26,6 +26,7 @@ from . import sources as _src
 from . import modes as _modes
 from . import monitors as _mon
 from .boundaries import PML, PERIODIC, Bloch
+from ..utils import keyword_options
 
 
 FIELD_CMAP = "RdBu_r"
@@ -281,7 +282,8 @@ def _overlays(ax, sim, show_pml=True, show_sources=True, show_monitors=True, pla
                                            ec=MONITOR_COLOR, lw=0.8, ls=":"))
 
 
-def plot_structure(sim, ax=None, component=None, cmap="Greys", show_pml=True, show_sources=True,
+@keyword_options
+def plot_structure(sim, ax=None, component=None, cmap="Greys", show_pml=True, *, show_sources=True,
                    show_monitors=True, colorbar=False, periods=1, plane=None):
     """Refractive index map (2D, a section in 3D, sqrt of the permittivity)
     or permittivity profile (1D) with PML, sources and monitors. Media with
@@ -383,7 +385,8 @@ def _part(F, part):
     raise ValueError("part must be real, imag, abs or intensity")
 
 
-def plot_field(data, component=None, ax=None, sim=None, part="real", wavelength_index=0,
+@keyword_options
+def plot_field(data, component=None, ax=None, sim=None, part="real", *, wavelength_index=0,
                vmax=None, log=False, cmap=None, colorbar=True, title=None, plane=None):
     """Plot a field component.
 
@@ -449,7 +452,8 @@ def plot_field(data, component=None, ax=None, sim=None, part="real", wavelength_
     return ax
 
 
-def animate(data, component=None, sim=None, ax=None, frames=24, wavelength_index=0, interval=60,
+@keyword_options
+def animate(data, component=None, sim=None, ax=None, frames=24, *, wavelength_index=0, interval=60,
             vmax=None, cmap=FIELD_CMAP, title=True, plane=None):
     """Animation of a SnapshotStack, or of a DFT field over one period.
 

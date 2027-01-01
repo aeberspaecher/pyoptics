@@ -22,7 +22,7 @@ W. J. Wiscombe, "Improved Mie scattering algorithms", Appl. Opt. 19,
 import numpy as np
 from scipy.special import j0, j1
 
-from .utils import renamed_arguments
+from .utils import keyword_options, renamed_arguments
 
 
 def mahajan_on_axis_intensity(a, epsilon, I0, wavelength, z, R=None):
@@ -242,7 +242,8 @@ def cylinder_coefficients(radius, n_cyl, wavelength, n_medium=1.0, num_orders=No
 
 
 @renamed_arguments(wl="wavelength")
-def cylinder_field(x, z, radius, n_cyl, wavelength, n_medium=1.0, k_x=None, amplitudes=None,
+@keyword_options
+def cylinder_field(x, z, radius, n_cyl, wavelength, n_medium=1.0, *, k_x=None, amplitudes=None,
                    num_orders=None, polarization="E"):
     """Exact total field of a circular dielectric cylinder (axis along y,
     centred at x = z = 0) illuminated by plane waves travelling towards +z:

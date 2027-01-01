@@ -102,6 +102,7 @@ import numpy as np
 from .rcwa import _homogeneous
 from .rcwa2d import Layer2D, _layer_modes_2d
 from .resist import _edges, develop
+from ..utils import keyword_options
 
 
 MEDIUM = complex(-1.0)  # placeholder for the medium of the projector (above a conformal resist)
@@ -201,7 +202,8 @@ class Topography:
         return cls(layers, wafer.substrate, wafer.resist_n, name=wafer.name)
 
     @classmethod
-    def mesa(cls, resist, height, width, period=None, material=None, substrate=(0.883, 2.778), below=(),
+    @keyword_options
+    def mesa(cls, resist, height, width, period=None, material=None, *, substrate=(0.883, 2.778), below=(),
              sidewall_angle=90.0, n_slices=None, planarized=True, barc=None, length=np.inf,
              period_y=None, center=(0.0, 0.0), name=None):
         """Resist over mesas (lines or islands of a material) on a substrate.
@@ -417,7 +419,8 @@ def _supercell(topo, layout, axis):
     return P_t, int(round(q))
 
 
-def image_over_topography(sim, topography, x, z, y=0.0, focus=0.0, n_orders=None, batch=None,
+@keyword_options
+def image_over_topography(sim, topography, x, z, y=0.0, *, focus=0.0, n_orders=None, batch=None,
                           factorization="li", field_bytes=64*2**20):
     """Image inside a wafer with topography.
 

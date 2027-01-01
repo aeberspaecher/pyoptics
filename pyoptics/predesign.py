@@ -66,6 +66,7 @@ from scipy.optimize import least_squares
 
 from . import raytrace
 from .materials import LAMBDA_F, LAMBDA_C
+from .utils import keyword_options
 
 
 __all__ = ["ThinLenses", "ThinParaxial", "ThinSeidel", "Solution", "solve", "singlet_seidel",
@@ -144,7 +145,8 @@ class ThinLenses:
     labels : sequence of str, optional
     """
 
-    def __init__(self, powers, spaces, materials, wavelength, stop=0, object_distance=np.inf,
+    @keyword_options
+    def __init__(self, powers, spaces, materials, wavelength, stop=0, *, object_distance=np.inf,
                  field=0.0, aperture=1.0, shapes=0.0, units="mm", band=(LAMBDA_F, LAMBDA_C),
                  labels=None):
         self.powers = np.array(powers, dtype=float)
@@ -685,7 +687,8 @@ def _default_tolerance(name, lenses):
     return 1e-5
 
 
-def solve(lenses, targets, vary="shapes", bounds=None, starts=20, rng=None, regularization=1.0,
+@keyword_options
+def solve(lenses, targets, vary="shapes", bounds=None, starts=20, *, rng=None, regularization=1.0,
           shape_range=(-3.0, 3.0), glass_map=None, max_nfev=2000, xtol=1e-3):
     """Solve a thin lens layout for third-order, colour and first order
     targets, from many starts; returns the distinct solutions.

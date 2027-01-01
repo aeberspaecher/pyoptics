@@ -45,6 +45,7 @@ import numpy as np
 from . import boundaries as _bnd
 from .grid import E_COMPONENTS, H_COMPONENTS, OFFSETS
 from .media import VACUUM
+from ..utils import keyword_options
 
 
 def stability_omega(medium):
@@ -114,7 +115,8 @@ class Simulation:
         automatically.
     """
 
-    def __init__(self, grid, structure=(), sources=(), monitors=(), mode="Ez", boundaries="pml",
+    @keyword_options
+    def __init__(self, grid, structure=(), sources=(), monitors=(), mode="Ez", *, boundaries="pml",
                  background=VACUUM, courant=0.99, dt=None, subpixel=None, averaging="anisotropic",
                  backend="auto", dtype=None):
         if grid.ndim == 1:

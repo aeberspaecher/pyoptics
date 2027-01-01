@@ -87,7 +87,7 @@ import numpy as np
 from scipy import optimize as _optimize
 from scipy.special import expit as _expit
 
-from ..utils import quantize_phase
+from ..utils import keyword_options, quantize_phase
 
 
 __all__ = ["Source", "proximity_field", "proximity_image", "displacement_talbot_image",
@@ -368,7 +368,8 @@ def proximity_image(mask, x, gap, wavelength, y=None, source=None, n_gap=1.0, de
     return out if np.ndim(gap) else out[0]
 
 
-def displacement_talbot_image(mask, x, gap, wavelength, displacement, y=None, source=None,
+@keyword_options
+def displacement_talbot_image(mask, x, gap, wavelength, displacement, *, y=None, source=None,
                               n_steps=64, n_gap=1.0, depth=0.0, n_resist=1.0):
     """Dose of a displacement Talbot exposure: the image averaged over gaps.
 
@@ -577,7 +578,8 @@ def _loss_and_gradient(theta, shape, target, weight, H_sets, ws, levels, beta, t
     return loss, grad.ravel()
 
 
-def optimize_mask(target, x, gap, wavelength, y=None, source=None, levels="binary",
+@keyword_options
+def optimize_mask(target, x, gap, wavelength, y=None, *, source=None, levels="binary",
                   threshold=0.3, steepness=30.0, beta=4.0, initial=None, weight=None,
                   feature_size=None, gray=0.0, aperture=None, n_iter=200, n_stages=3, n_gap=1.0,
                   depth=0.0, n_resist=1.0):

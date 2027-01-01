@@ -159,6 +159,7 @@ from . import abcd
 from . import crystals
 from . import splitstep
 from .electrooptics import linbo3_indices
+from .utils import keyword_options
 
 
 __all__ = ["C0", "EPS0", "CRYSTALS", "N2", "bbo_indices", "kdp_indices", "mgo_ln_ne", "indices",
@@ -690,7 +691,8 @@ def three_wave(z, a0, wavelengths, n, d, dk=0.0, rtol=1E-9, atol=1E-12, max_step
     return ((sol.y[:3] + 1j*sol.y[3:])*scale).T
 
 
-def shg(z, I0, wavelength, n1, n2, d, dk=0.0, a2_0=0.0, rtol=1E-9, atol=1E-12, max_step=np.inf):
+@keyword_options
+def shg(z, I0, wavelength, n1, n2, d, *, dk=0.0, a2_0=0.0, rtol=1E-9, atol=1E-12, max_step=np.inf):
     """Plane wave second harmonic generation with depletion.
 
     Parameters
@@ -967,7 +969,8 @@ def qpm_signal(crystal, wl_pump, period, T=None, order=1, max_idler=5000.0):
     return brentq(f, grid[i], grid[i + 1], xtol=1E-9)
 
 
-def shg_pulse(t, A1, length, kappa, gvm=0.0, beta2=(0.0, 0.0), dk=0.0, A2=None, steps=400,
+@keyword_options
+def shg_pulse(t, A1, length, kappa, gvm=0.0, *, beta2=(0.0, 0.0), dk=0.0, A2=None, steps=400,
               n_save=None):
     """Second harmonic generation of pulses with group velocity mismatch
     and dispersion, by `pyoptics.splitstep.rk4ip()`.

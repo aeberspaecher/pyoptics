@@ -105,6 +105,7 @@ import numpy as np
 from .geometry import reflect
 from .litho.rcwa import Layer
 from .polarization.jones import J_WP, J_polarizer
+from .utils import keyword_options
 
 
 __all__ = ["field_to_k", "k_to_field", "diffract", "direction", "is_guided", "guide_angle",
@@ -900,8 +901,9 @@ def wedge_for_distance(theta_in, thickness, n, distance, eye_distance=800.0):
                                                     eye_distance), -2e-3, 2e-3, xtol=1e-12)
 
 
+@keyword_options
 def hud_system(R_mirror=-700.0, R_windshield=8000.0, mirror_zernike=None, mirror_angle=np.radians(20.0),
-               windshield_angle=np.radians(62.0), display_distance=250.0, mirror_to_windshield=400.0,
+               windshield_angle=np.radians(62.0), *, display_distance=250.0, mirror_to_windshield=400.0,
                windshield_to_eye=900.0, mirror_radius=150.0, norm_radius=100.0, wavelength=550e-6,
                windshield_zernike=None):
     """Ray traced model of a windshield head-up display (mm).

@@ -55,6 +55,7 @@ import numpy as np
 from ..bases import fringe_zernike_sum
 from ..propagators import aplanatic_rotation
 from . import metrics
+from ..utils import keyword_options
 
 
 def _synthesize(M, W_x, W_y):
@@ -128,7 +129,8 @@ class Projector:
         PhysicalJonesPupil). None: a polarization-free lens.
     """
 
-    def __init__(self, NA, wavelength, n=1.0, magnification=4.0, vectorial=True, obliquity=True,
+    @keyword_options
+    def __init__(self, NA, wavelength, n=1.0, magnification=4.0, vectorial=True, *, obliquity=True,
                  zernikes=None, phase=None, apodization_zernikes=None, apodization=None,
                  apodization_model="linear", jones_pupil=None):
         if NA > n:

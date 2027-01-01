@@ -85,6 +85,7 @@ from .analytical import mie_amplitudes
 from .interfaces import R_p, R_s
 
 from ._numba import nb as _nb
+from .utils import keyword_options
 
 # MieTrap sums the scattered far field with a compiled kernel if numba is
 # installed (pip install pyoptics[fast]), about ten times faster
@@ -557,7 +558,8 @@ class MieTrap:
         Far field amplitude F of the focused beam (E = F exp(i k r)/r).
     """
 
-    def __init__(self, radius, n_sph, wavelength, NA, n_medium=1.33, filling=1.0,
+    @keyword_options
+    def __init__(self, radius, n_sph, wavelength, NA, n_medium=1.33, *, filling=1.0,
                  polarization="x", num_theta=None, num_phi=None, max_offset=None,
                  num_theta_out=None, num_phi_out=None):
         self.radius, self.n_sph, self.wavelength = radius, n_sph, wavelength
@@ -698,7 +700,8 @@ def _far_field_kernel(u, d, e, src, ph_u, dth, S1t, S2t):
 _kernel = None if _nb is None else _nb.njit(parallel=True, cache=True)(_far_field_kernel)
 
 
-def ray_optics_force(r0, radius, n_sph, NA, n_medium=1.33, filling=1.0, polarization="x",
+@keyword_options
+def ray_optics_force(r0, radius, n_sph, NA, n_medium=1.33, *, filling=1.0, polarization="x",
                      num_theta=200, num_phi=180, per_ray=False):
     """Ashkin's ray optics force on a sphere at r0 in the focus of an
     aplanatic objective.

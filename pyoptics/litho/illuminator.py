@@ -67,6 +67,7 @@ import numpy as np
 from .illumination import Illumination
 from ..lens_catalog import fused_silica, zeiss_krf_rema, zeiss_zoom_axicon
 from ..raytrace import Rays
+from ..utils import keyword_options
 
 
 ReticleRays = namedtuple("ReticleRays", ["points", "directions", "sigma"])
@@ -129,8 +130,9 @@ class KrFIlluminator:
         Seed of the random rays.
     """
 
+    @keyword_options
     def __init__(self, zoom=1.0, axicon_gap=0.0, source_radius=1.0, source_na=0.185,
-                 diffuser_angle=None, coupling_focal_length=60.0, rod_width=14.8, rod_length=500.0, NA=0.56,
+                 diffuser_angle=None, *, coupling_focal_length=60.0, rod_width=14.8, rod_length=500.0, NA=0.56,
                  magnification=-0.25, wavelength=248.38e-6, n_rays=400000, seed=0):
         self.zoom = zoom
         self.axicon_gap = axicon_gap

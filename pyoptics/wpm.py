@@ -86,7 +86,7 @@ from ._wpm_numba import FRESNEL_P as _FRESNEL_P
 from ._wpm_numba import FRESNEL_S as _FRESNEL_S
 from ._wpm_numba import MAX_DECAY as _MAX_DECAY
 from .fft import FT, inv_FT
-from .utils import frequencies, k_z, renamed_arguments, wavenumber
+from .utils import keyword_options, frequencies, k_z, renamed_arguments, wavenumber
 
 # Evaluate the direct sum with the compiled kernels of _wpm_numba if numba is
 # installed; set to False to use the NumPy version (for comparisons).
@@ -411,7 +411,8 @@ def _wpm_step(n_func, field_z, x, y, z, delta_z, wavelength, n_sampling, method,
 
 
 @renamed_arguments(wl="wavelength")
-def wpm_propagate(n_func, field_z, x, y, z, delta_z, wavelength, n_sampling="mid",
+@keyword_options
+def wpm_propagate(n_func, field_z, x, y, z, delta_z, wavelength, *, n_sampling="mid",
                   method="auto", fresnel=None, n_in=None):
     """Propagate a field through one slice with the WPM.
 
@@ -471,7 +472,8 @@ def wpm_propagate(n_func, field_z, x, y, z, delta_z, wavelength, n_sampling="mid
 
 
 @renamed_arguments(wl="wavelength")
-def wpm_propagate_z(n_func, field, x, y, z_vals, wavelength, n_sampling="mid",
+@keyword_options
+def wpm_propagate_z(n_func, field, x, y, z_vals, wavelength, *, n_sampling="mid",
                     method="auto", fresnel=None, n_in=None):
     """Propagate a field through the slices between consecutive z_vals and
     return the field at all z_vals.

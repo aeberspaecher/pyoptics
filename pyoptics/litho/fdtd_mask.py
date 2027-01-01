@@ -54,6 +54,7 @@ planar-grating diffraction", J. Opt. Soc. Am. 71, 811-818 (1981).
 import numpy as np
 
 from .rcwa import RigorousMask
+from ..utils import keyword_options
 
 
 class _LayoutRegion:
@@ -216,7 +217,8 @@ class FDTDMask(RigorousMask):
             z += t
         return st
 
-    def simulation(self, layout, NA, wavelength, magnification, s_x=0.0, s_y=0.0, component="Ex",
+    @keyword_options
+    def simulation(self, layout, NA, wavelength, magnification, s_x=0.0, *, s_y=0.0, component="Ex",
                    patterned=True, monitors=(), max_order=10):
         """The FDTD simulation of one run, set up but not run (e.g. to plot
         the cell or to record near fields with more monitors).
@@ -276,7 +278,7 @@ class FDTDMask(RigorousMask):
         field and the distance from the bottom of the absorber to the
         monitor."""
 
-        sim = self.simulation(layout, NA, wavelength, magnification, s[0], s[1], component, patterned,
+        sim = self.simulation(layout, NA, wavelength, magnification, s[0], s_y=s[1], component=component, patterned=patterned,
                               max_order=max_order)
         sim.run(time=self.time*wavelength)
         if patterned:

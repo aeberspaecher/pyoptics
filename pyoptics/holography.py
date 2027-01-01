@@ -87,7 +87,7 @@ from .fft import FT, inv_FT
 from .interferometry import psi_n_step
 from .propagators import (propagate_padded, fresnel_TF,
                           _linear_coords)
-from .utils import freq_grid, wavenumber, ensure_meshgrid, get_dx, k_z
+from .utils import keyword_options, freq_grid, wavenumber, ensure_meshgrid, get_dx, k_z
 
 
 def _carrier(ref_angle, wavelength, n=1.0):
@@ -396,7 +396,8 @@ def _window(K_r, radius, window):
     raise ValueError("Unknown window '{}'".format(window))
 
 
-def reconstruct_off_axis(H, x, y, wavelength, ref_angle=None, carrier=None, window="circle",
+@keyword_options
+def reconstruct_off_axis(H, x, y, wavelength, ref_angle=None, *, carrier=None, window="circle",
                          radius=None, ref_amp=1.0, n=1.0, reference=None, subtract_mean=True,
                          return_spectrum=False):
     """Reconstruct the object field from an off-axis hologram by sideband
@@ -543,7 +544,8 @@ def reconstruct_phase_shifting(frames, shifts=None, x=None, y=None, wavelength=N
     return C*reference/np.abs(reference)**2
 
 
-def reconstruct_gabor(H, x, y, z, wavelength, n_iter=0, support=None, ref_amp=1.0, n=1.0,
+@keyword_options
+def reconstruct_gabor(H, x, y, z, wavelength, *, n_iter=0, support=None, ref_amp=1.0, n=1.0,
                       propagator="asm", pad_factor=2, return_errors=False):
     """Reconstruct an in-line (Gabor) hologram recorded with plane wave
     illumination.
@@ -738,7 +740,8 @@ def focus_metric(field, metric="tamura", mask=None):
     raise ValueError("metric must be one of {}".format(focus_metrics))
 
 
-def autofocus(field, x, y, z_range, wavelength, metric="tamura", object_type="amplitude",
+@keyword_options
+def autofocus(field, x, y, z_range, wavelength, *, metric="tamura", object_type="amplitude",
               n=1.0, propagator="asm", pad_factor=2, mask=None, refine=True):
     """Find the best focus of a reconstructed field.
 

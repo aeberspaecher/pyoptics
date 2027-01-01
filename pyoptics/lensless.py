@@ -68,7 +68,7 @@ and their diffraction patterns", Prog. Opt. 18, 257-346 (1980).
 import numpy as np
 
 from .propagators import rayleigh_sommerfeld_I_TF
-from .utils import ensure_meshgrid
+from .utils import keyword_options, ensure_meshgrid
 from . import fft as _fft
 
 
@@ -412,7 +412,8 @@ def caustic_distance(correlation_length, sigma, wavelength):
     return 2*np.pi*correlation_length**2/(np.sqrt(12.0)*sigma*wavelength)
 
 
-def point_source_psf(transmission, x, y, z, wavelength, source_distance, source_x=0.0,
+@keyword_options
+def point_source_psf(transmission, x, y, z, wavelength, source_distance, *, source_x=0.0,
                      source_y=0.0, propagator=rayleigh_sommerfeld_I_TF, normalize=True, **kwargs):
     """Intensity PSF of a mask or diffuser for a point source in front of it.
 
@@ -603,7 +604,8 @@ def total_variation(x):
     return np.abs(_grad(x)).sum()
 
 
-def admm_tv_deconvolve(picture, psf, tau, n_iter=300, mu1=None, mu2=None, mu3=None,
+@keyword_options
+def admm_tv_deconvolve(picture, psf, tau, n_iter=300, mu1=None, *, mu2=None, mu3=None,
                        nonnegative=True, x0=None, callback=None):
     """Deconvolution with total variation and a cropped sensor, by ADMM.
 

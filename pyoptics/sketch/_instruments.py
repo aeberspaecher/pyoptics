@@ -24,6 +24,7 @@ from ._primitives import (
     point_source,
     stop,
 )
+from ..utils import keyword_options
 
 
 # ---------------------------------------------------------------------------
@@ -61,7 +62,8 @@ def _side_label(ax, z, y, h, rotate, text, fontsize, text_offset=None):
         label(ax, zl, yl, text, fontsize=fontsize, va="top" if yl < y else "bottom")
 
 
-def rotated_lens(ax, z, y, h, rotate=90, thickness=None, text=None, text_offset=None, fontsize=9,
+@keyword_options
+def rotated_lens(ax, z, y, h, rotate=90, *, thickness=None, text=None, text_offset=None, fontsize=9,
                  color=GLASS, edgecolor=EDGE, zorder=3):
     """Draw a thin biconvex lens centred at (z, y) with its axis rotated by
     rotate degrees against z (90: the lens sits across a vertical beam).
@@ -97,7 +99,8 @@ def rotated_lens(ax, z, y, h, rotate=90, thickness=None, text=None, text_offset=
         _side_label(ax, z, y, h, rotate, text, fontsize, text_offset)
 
 
-def rotated_detector(ax, z, y, h, rotate=90, width=None, text=None, text_offset=None, fontsize=9,
+@keyword_options
+def rotated_detector(ax, z, y, h, rotate=90, *, width=None, text=None, text_offset=None, fontsize=9,
                      color="0.35"):
     """Draw a detector face centred at (z, y), rotated by rotate degrees
     (90: facing a beam that travels along -y or +y).
@@ -126,7 +129,8 @@ def rotated_detector(ax, z, y, h, rotate=90, width=None, text=None, text_offset=
         _side_label(ax, z, y, h, rotate, text, fontsize, text_offset)
 
 
-def beam_splitter(ax, z, y, size, orientation="/", cube=False, color="#9fc5e0", text=None,
+@keyword_options
+def beam_splitter(ax, z, y, size, orientation="/", *, cube=False, color="#9fc5e0", text=None,
                   text_dy=None, fontsize=9):
     """Draw a 50/50 beam splitter at (z, y), a plate or a cube, at 45°.
 
@@ -198,7 +202,8 @@ def laser(ax, z, y, length=1.0, height=0.3, rotate=0, text="laser", fontsize=9, 
               rotation=rotate if abs(rotate) <= 90 else rotate - 180, zorder=5)
 
 
-def sphere(ax, z_vertex, y, R, h, color="0.25", lw=2.0, ls="-", glass=None, text=None,
+@keyword_options
+def sphere(ax, z_vertex, y, R, h, *, color="0.25", lw=2.0, ls="-", glass=None, text=None,
            text_y=None, fontsize=9, zorder=4):
     """Draw a spherical surface (a mirror or a lens surface) in section.
 
@@ -277,7 +282,8 @@ def lenslet_array(ax, z, h, n, focal_length=None, text=None, text_y=None, fontsi
     return centres
 
 
-def band(ax, z_top, y_top, z_bottom, y_bottom, color=LASER, alpha=0.22, edges=True, lw=0.8,
+@keyword_options
+def band(ax, z_top, y_top, z_bottom, y_bottom, *, color=LASER, alpha=0.22, edges=True, lw=0.8,
          zorder=1):
     """Fill a beam between two edge rays (polylines).
 
@@ -303,7 +309,8 @@ def band(ax, z_top, y_top, z_bottom, y_bottom, color=LASER, alpha=0.22, edges=Tr
         ax.plot(z_bottom, y_bottom, color=color, lw=lw, zorder=zorder + 0.5)
 
 
-def arrow(ax, z0, y0, z1, y1, color="0.2", lw=1.0, style="-|>", text=None, text_pos=None,
+@keyword_options
+def arrow(ax, z0, y0, z1, y1, *, color="0.2", lw=1.0, style="-|>", text=None, text_pos=None,
           fontsize=8, ha="center", va="center", mutation_scale=9):
     """Draw an arrow from (z0, y0) to (z1, y1) with an optional label at
     text_pos (default: the middle)."""
@@ -316,7 +323,8 @@ def arrow(ax, z0, y0, z1, y1, color="0.2", lw=1.0, style="-|>", text=None, text_
         label(ax, zt, yt, text, fontsize=fontsize, ha=ha, va=va, color=color)
 
 
-def wavefront(ax, z, y, h, amplitude=0.0, vertical=True, color="0.2", lw=1.3, n_waves=1.5,
+@keyword_options
+def wavefront(ax, z, y, h, amplitude=0.0, *, vertical=True, color="0.2", lw=1.3, n_waves=1.5,
               zorder=5):
     """Draw a wavefront across a beam: a straight line (amplitude 0) or a
     wavy one.

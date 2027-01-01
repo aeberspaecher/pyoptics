@@ -2,6 +2,7 @@
 """
 
 import functools
+import inspect
 import warnings
 from math import pi
 
@@ -61,6 +62,41 @@ def renamed_arguments(**names):
         return wrapped
 
     return decorator
+
+
+def keyword_options(f):
+    """Decorator for functions with options behind a ``*`` in the signature.
+
+    Before version 1.1 these options could be given by position. Such calls
+    still work, with a DeprecationWarning that names the keywords.
+
+    Parameters
+    ----------
+    f : callable
+
+    Returns
+    -------
+    wrapped : callable
+    """
+
+    kinds = inspect.signature(f).parameters.values()
+    n_positional = sum(p.kind is p.POSITIONAL_OR_KEYWORD for p in kinds)
+    options = [p.name for p in kinds if p.kind is p.KEYWORD_ONLY]
+
+    @functools.wraps(f)
+    def wrapped(*args, **kwargs):
+        extra = args[n_positional:]
+        if not extra:
+            return f(*args, **kwargs)
+        if len(extra) > len(options) or any(name in kwargs for name in options[:len(extra)]):
+            return f(*args, **kwargs)  # raises the usual TypeError
+        names = options[:len(extra)]
+        warnings.warn("{}() takes these options by keyword: {}".format(f.__qualname__, ", ".join(names)),
+                      DeprecationWarning, stacklevel=2)
+
+        return f(*args[:n_positional], **dict(zip(names, extra)), **kwargs)
+
+    return wrapped
 
 
 def check_unit(value, low, high, message):

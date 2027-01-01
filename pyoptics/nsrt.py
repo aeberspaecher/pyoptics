@@ -143,6 +143,7 @@ from . import bsdf as _bsdf
 from . import _nsrt_numba
 from .materials import Material, abbe_dispersion
 from .geometry import unit as _unit
+from .utils import keyword_options
 
 __all__ = ["Medium", "AIR", "FaceProperty", "fresnel", "ideal", "mirror", "absorber", "diffuse",
            "ground_glass", "black_anodized", "black_paint", "machined_metal", "Face",
@@ -1725,8 +1726,9 @@ class Scene:
             lo, hi = np.minimum(lo, a), np.maximum(hi, b)
         return lo, hi
 
+    @keyword_options
     def add_system(self, system, mechanics=None, coatings=None, property=None, land=None,
-                   bevel=None, rim=None, image=True, image_size=None, mount=None,
+                   *, bevel=None, rim=None, image=True, image_size=None, mount=None,
                    mount_property=None, mount_per_face=False, fields=None, label="L",
                    tolerance=0.002):
         """Add the lenses of a coaxial `raytrace.System` as analytic faces.
@@ -2093,8 +2095,9 @@ class Scene:
             a_pos.append(m1.absorption)
         return np.array(n_neg), np.array(n_pos), np.array(a_neg), np.array(a_pos)
 
+    @keyword_options
     def trace(self, rays, mode="split", min_weight=1e-4, max_events=64, max_generations=None,
-              max_reflections=None, max_scatters=None, n_scatter=1, targets=None, aim_fraction=0.5, record=False, record_limit=20000,
+              *, max_reflections=None, max_scatters=None, n_scatter=1, targets=None, aim_fraction=0.5, record=False, record_limit=20000,
               escape_length=None, rng=None):
         """Trace rays non-sequentially through the scene.
 
@@ -2462,7 +2465,8 @@ def plot_scene(scene, ax=None, plane="yz", offset=0.0, color="0.3", lw=0.8, mesh
     return ax
 
 
-def plot_rays(result, ax=None, plane="yz", max_rays=3000, color=None, cmap="viridis",
+@keyword_options
+def plot_rays(result, ax=None, plane="yz", max_rays=3000, color=None, *, cmap="viridis",
               alpha=0.5, lw=0.4, log_weight=True, rng=0):
     """Draw recorded ray segments (trace with record=True), coloured by the
     number of reflections and scatters of the rays (or a fixed colour), with

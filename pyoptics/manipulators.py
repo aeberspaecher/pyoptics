@@ -75,6 +75,7 @@ from functools import cached_property
 import numpy as np
 
 from .bases import fringe_zernike
+from .utils import keyword_options
 
 
 DOFS = ("x", "y", "z", "rx", "ry", "rz")
@@ -832,7 +833,8 @@ class ElementFEM:
         Radii where plane shoulders begin, see `lens_mesh()`.
     """
 
-    def __init__(self, R1, R2, thickness, rim, E=FUSED_SILICA_E, nu=FUSED_SILICA_NU,
+    @keyword_options
+    def __init__(self, R1, R2, thickness, rim, E=FUSED_SILICA_E, *, nu=FUSED_SILICA_NU,
                  rho=FUSED_SILICA_RHO, rings=8, layers=2, clear=None):
         self.R1, self.R2, self.thickness = R1, R2, thickness
         self._setup(*lens_mesh(R1, R2, thickness, rim, rings, layers, clear), rim=rim, E=E, nu=nu, rho=rho)

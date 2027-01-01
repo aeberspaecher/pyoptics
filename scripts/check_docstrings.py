@@ -57,11 +57,11 @@ def exempt_lines(path):
 
 
 def findings():
-    """{module path: [findings]} of all public modules."""
+    """{module path: [findings]} of all modules, the parts of the packages included."""
 
     files = subprocess.run(["git", "ls-files", "pyoptics/*.py"], cwd=ROOT, check=True,
                            capture_output=True, text=True).stdout.split()
-    files = [f for f in files if "/_" not in f or f.endswith("__init__.py")]
+    files = [f for f in files if not f.endswith("_numba.py")]  # the compiled kernels are private
     out = subprocess.run([sys.executable, "-W", "ignore", "-m", "numpydoc", "lint", *files], cwd=ROOT,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True).stdout
     found = {f: [] for f in files}

@@ -80,7 +80,7 @@ ch. 6 (band limits of coherent and incoherent images).
 import numpy as np
 
 from . import fft as _fft
-from .utils import freq_grid
+from .utils import keyword_options, freq_grid
 
 
 WINDOWS = ("none", "lanczos", "fejer", "hann", "gaussian")
@@ -269,7 +269,8 @@ def _spectrum_2d(f, x, y, smoothing, order, f_cutoff, radial):
     return C, fx[cols], fy[rows], x0, y0
 
 
-def trig_interpolate_2d(f, x, y, x_out, y_out, smoothing=None, order=1, f_cutoff=None, radial=False,
+@keyword_options
+def trig_interpolate_2d(f, x, y, x_out, y_out, *, smoothing=None, order=1, f_cutoff=None, radial=False,
                         grid=True, chunk=4096):
     """Trigonometric interpolation of an image or field.
 
@@ -567,5 +568,5 @@ class TrigInterpolator(ImageInterpolator):
             # never beyond Nyquist (the window would not reach zero there):
             f_c = (min(f_c, 0.5/abs(dx)), min(f_c, 0.5/abs(dy))) if not radial else f_c
 
-        return trig_interpolate_2d(self.image, self.x, self.y, x, y, self.smoothing, self.order,
-                                   f_c, radial=radial, grid=grid)
+        return trig_interpolate_2d(self.image, self.x, self.y, x, y, smoothing=self.smoothing, order=self.order,
+                                   f_cutoff=f_c, radial=radial, grid=grid)

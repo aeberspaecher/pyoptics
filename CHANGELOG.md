@@ -324,6 +324,13 @@ here, with the module and the notebook (number and name) that shows it.
   digital dispersion compensation, laser phase noise and carrier
   recovery, the GN model of nonlinear interference with the optimum
   launch power and reach, and the Shannon capacity
+* Options of functions with more than nine parameters are keyword-only, for
+  example `raytrace.System(surfaces, stop_index, wavelength,
+  object_distance, field_angle, *, object_height=...)`. Calls that give
+  them by position still work, with a `DeprecationWarning` that names the
+  keywords (`utils.keyword_options()`).
+* `raytrace` and `lens_optimization` are packages of smaller modules now.
+  All names are imported as before.
 
 ## 1.0.0 (2026-12-06)
 

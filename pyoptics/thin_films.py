@@ -43,7 +43,7 @@ import numpy as np
 from numpy.lib.scimath import sqrt as complex_sqrt
 from numpy import sin
 
-from .utils import Z_0 as Z_vac, wavenumber, freq_grid
+from .utils import keyword_options, Z_0 as Z_vac, wavenumber, freq_grid
 from . import fft as _fft
 
 
@@ -125,8 +125,9 @@ def _tilted_Z(Z_in, cos_theta, pol):
     return Z
 
 
+@keyword_options
 def r_t_coeffs(angle, n, k, t, embedding_n, embedding_k, substrate_n,
-               substrate_k, pol, wavelength, phi0=None):
+               substrate_k, pol, wavelength, *, phi0=None):
     """Reflection and transmission coefficients for a thin film stack.
 
     Parameters
@@ -232,8 +233,9 @@ def _r_t(sin_theta_0, complex_n, t, pol, wavelength, phi0=None):
     return r, t
 
 
+@keyword_options
 def stack_transfer_functions(x, y, n, k, t, embedding_n, embedding_k, substrate_n,
-                             substrate_k, pol, wavelength, normal_order=True):
+                             substrate_k, pol, wavelength, *, normal_order=True):
     """Reflection and transmission of a layer stack as transfer functions for
     the angular spectrum of a field.
 
@@ -382,8 +384,9 @@ def _phase_weights(N_phases, sigmas):
     return np.real(_fft.ifftn(coefficients))
 
 
+@keyword_options
 def R_T_A_coeffs(angle, n, k, t, embedding_n, embedding_k, substrate_n,
-                 substrate_k, pol, wavelength, incoherent=None, N_phases=None,
+                 substrate_k, pol, wavelength, *, incoherent=None, N_phases=None,
                  bandwidth=None):
     """Same as r_t_coeffs, but for intensity reflectance and transmittance.
     Also return 'absorbtance' such that R + T + A = 1.

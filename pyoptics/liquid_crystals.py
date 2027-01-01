@@ -70,6 +70,7 @@ import numpy as np
 from scipy.optimize import minimize
 
 from .crystals import uniaxial_eps, director
+from .utils import keyword_options
 
 
 __all__ = ["E7", "EPS0", "e7_indices", "threshold_voltage", "director_profile", "retardance",
@@ -155,8 +156,9 @@ def _energy(x, N, th0, th1, ph0, ph1, k11, k22, k33, ep, de, u, twist):
     return F, g
 
 
+@keyword_options
 def director_profile(V, n_nodes=41, pretilt=np.radians(2.0), twist=0.0, K11=E7["K11"],
-                     K22=E7["K22"], K33=E7["K33"], eps_par=E7["eps_par"], eps_perp=E7["eps_perp"],
+                     *, K22=E7["K22"], K33=E7["K33"], eps_par=E7["eps_par"], eps_perp=E7["eps_perp"],
                      initial=None):
     """Equilibrium director of a nematic cell at the voltage V.
 

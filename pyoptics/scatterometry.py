@@ -66,6 +66,7 @@ import numpy as np
 from .litho.rcwa import Layer, rcwa
 from .polarization.mueller import M_from_jones
 from .ellipsometry import psi_delta_from_rho
+from .utils import keyword_options
 
 
 def _index(n, wavelength):
@@ -139,7 +140,8 @@ def profile_outline(cd, height, swa, n_slices=40, top_rounding=0.0, asymmetry=0.
     return np.concatenate([left, right[::-1], [left[0]]]), np.concatenate([zz, zz[::-1], [0.0]])
 
 
-def grating_layers(wavelength, period, cd, height, swa, n_line, n_space=1.0, films=(),
+@keyword_options
+def grating_layers(wavelength, period, cd, height, swa, n_line, *, n_space=1.0, films=(),
                    n_slices=10, top_rounding=0.0, asymmetry=0.0):
     """RCWA layers of a line grating of trapezoidal lines on films.
 

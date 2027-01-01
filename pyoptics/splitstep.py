@@ -103,6 +103,7 @@ J. P. Gordon, "Theory of the soliton self-frequency shift", Opt. Lett. 11,
 
 import numpy as np
 from . import fft as _fft
+from .utils import keyword_options
 
 
 __all__ = ["angular_frequency", "spectrum", "dispersion_operator", "raman_response",
@@ -412,7 +413,8 @@ def rk4ip(t, fields, linear, nonlinear, length, steps=1000, tol=None, n_save=Non
     return out, z_targets, hist_f
 
 
-def gnlse(t, A0, length, betas=(), gamma=0.0, alpha=0.0, omega0=None, raman=None, steps=1000,
+@keyword_options
+def gnlse(t, A0, length, betas=(), gamma=0.0, *, alpha=0.0, omega0=None, raman=None, steps=1000,
           tol=None, n_save=None, beta=None):
     """Generalized nonlinear Schrödinger equation (dispersion of any order,
     loss, Kerr effect, self-steepening and Raman scattering) by RK4IP.
@@ -478,7 +480,8 @@ def gnlse(t, A0, length, betas=(), gamma=0.0, alpha=0.0, omega0=None, raman=None
 
 # --- beams in Kerr media ------------------------------------------------------------
 
-def beam_propagate(coords, E0, length, wavelength, n0=1.0, n2=0.0, max_phase=0.05,
+@keyword_options
+def beam_propagate(coords, E0, length, wavelength, n0=1.0, n2=0.0, *, max_phase=0.05,
                    steps=None, n_save=None, mpa=None, stop_intensity=None):
     """Paraxial beam in a Kerr medium by the symmetric split-step method.
 

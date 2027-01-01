@@ -157,7 +157,7 @@ import numpy as np
 from . import raytrace as rt
 from .polygons import polygon_ft
 from . import fft as _fft
-from .utils import trapezoid as _trapezoid
+from .utils import keyword_options, trapezoid as _trapezoid
 
 
 __all__ = ["double_gauss", "focus", "blur_diameter", "blur_diameter_pupils", "point_footprint", "splat",
@@ -1473,7 +1473,8 @@ def curved_edge_spike(k, edge_length, blade_radius, area):
 SUN_RADIUS = np.radians(0.533/2)  # angular radius of the Sun (rad)
 
 
-def sunstar(n_blades, f_number, wavelength, focal_length=24.0, blade_radius=np.inf, rotation=0.0,
+@keyword_options
+def sunstar(n_blades, f_number, wavelength, focal_length=24.0, blade_radius=np.inf, *, rotation=0.0,
             source_radius=None, pixel=0.004, half_width=1.5, n=None, oversampling=2.2):
     """Image of a bright source through an iris: the diffraction pattern of
     the opening (`iris_psf()`, FFT), convolved with the image of the source
@@ -1944,7 +1945,8 @@ GhostFootprint.__doc__ = """Rays of a bright source along one path (direct or gh
 """
 
 
-def ghost_footprint(system, field, path=None, coatings=None, n_rays=20000, rng=None,
+@keyword_options
+def ghost_footprint(system, field, path=None, coatings=None, n_rays=20000, *, rng=None,
                     source_radius=0.0, iris_shape=None, wavelengths_nm=None, sensor_index=1.65,
                     n_coarse=81):
     """Trace a bright distant source (a disk of angular radius source_radius
@@ -2098,7 +2100,8 @@ def ghost_analysis(system, coatings=None, sensor=True, sensor_index=1.65, f_numb
     return out, T_direct
 
 
-def ghost_spectra(system, field, path, coating_sets, wavelengths_nm, n_rays=20000, rng=None,
+@keyword_options
+def ghost_spectra(system, field, path, coating_sets, wavelengths_nm, *, n_rays=20000, rng=None,
                   source_radius=0.0, iris_shape=None, sensor_index=1.65, n_coarse=81):
     """Like `ghost_footprint()`, for several sets of coatings at once and
     only with the spectral s and p chains: the rays are traced once (the

@@ -102,6 +102,7 @@ import numpy as np
 from scipy.special import erf, jv
 
 from .fibrecomm import _gaussian_filter_periodic
+from .utils import keyword_options
 
 
 __all__ = ["LINBO3", "KDP", "KDP_DEUTERATED", "NITROBENZENE_KERR", "linbo3_indices", "r_3m",
@@ -402,7 +403,8 @@ def mzm_chirp(V1_swing, V2_swing):
     return (V1_swing + V2_swing)/(V1_swing - V2_swing)
 
 
-def mzm_nrz(bits, bit_rate, V_pi=4.0, swing=None, alpha=0.0, split=0.5, samples_per_bit=32,
+@keyword_options
+def mzm_nrz(bits, bit_rate, V_pi=4.0, swing=None, alpha=0.0, *, split=0.5, samples_per_bit=32,
             rise_time=None, p_in=2.0, insertion_loss_db=0.0, bias=None):
     """Field envelope of an NRZ transmitter with a Mach-Zehnder modulator.
 

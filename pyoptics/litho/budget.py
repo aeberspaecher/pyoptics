@@ -57,6 +57,7 @@ from collections import namedtuple
 import numpy as np
 
 from . import lens
+from ..utils import keyword_options
 
 
 def _correction_projector(x, y):
@@ -116,7 +117,8 @@ class SlitAberrations:
         centred on +y. None (default): a straight slit through the axis.
     """
 
-    def __init__(self, system, x, y=(0.0,), terms=range(4, 26), NA=None, N=16, n_terms=None,
+    @keyword_options
+    def __init__(self, system, x, y=(0.0,), terms=range(4, 26), NA=None, *, N=16, n_terms=None,
                  scanner_correction=True, length_unit=1e-6, arc_radius=None):
         self.x = np.atleast_1d(np.asarray(x, dtype=float))
         self.y = np.atleast_1d(np.asarray(y, dtype=float))

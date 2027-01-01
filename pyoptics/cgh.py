@@ -98,6 +98,7 @@ from numpy import pi
 
 from .bases import zernike_indices, zernike_nm
 from .raytrace import Surface, ZernikePhaseSurface
+from .utils import keyword_options
 
 
 __all__ = ["NullDesign", "OrderPath", "InterferometerStop", "zernike_basis", "zernike_fit",
@@ -298,7 +299,8 @@ def _sag_xy(surface, x, y):
     return surface.sag(x**2 + y**2)
 
 
-def null_phase(system, cgh_index, test_index, N=81, terms=231, ordering="noll",
+@keyword_options
+def null_phase(system, cgh_index, test_index, N=81, terms=231, *, ordering="noll",
                centre=(0.0, 0.0), norm_radius=None, field=0.0, aperture=None):
     """Null hologram for a test surface, from the normals of the surface.
 
@@ -392,7 +394,8 @@ def _ring_points(cgh, r_in, r_out, N, centre):
     return x, y, np.zeros_like(x)
 
 
-def focus_phase(system, cgh_index, point, r_in, r_out, N=81, terms=136, ordering="noll",
+@keyword_options
+def focus_phase(system, cgh_index, point, r_in, r_out, *, N=81, terms=136, ordering="noll",
                 centre=(0.0, 0.0), field=0.0):
     """Alignment zone that focuses the incoming wave onto a point.
 

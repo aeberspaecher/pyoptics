@@ -96,6 +96,7 @@ from .imaging import LithoSimulation
 from .mask import MaskLayout
 from .. import _numba
 from .. import fft as _fft
+from ..utils import keyword_options
 
 
 class PixelMask:
@@ -438,7 +439,8 @@ class MaskOptimizer:
         all (exact Hopkins images).
     """
 
-    def __init__(self, sim, n_pixels=64, foci=(0.0,), doses=(1.0,), threshold=0.3, steepness=50.0,
+    @keyword_options
+    def __init__(self, sim, n_pixels=64, foci=(0.0,), doses=(1.0,), threshold=0.3, *, steepness=50.0,
                  weights=None, target=None, source=None, energy=0.9999):
         stack = sim.stack
         if getattr(stack, "boundary_layer", None) is not None or hasattr(stack, "order_jones") \
@@ -643,8 +645,9 @@ class MaskOptimizer:
 
         return _project(_blur(theta, K), beta)[0]
 
+    @keyword_options
     def optimize(self, theta0=None, weights0=None, blur=0.0, betas=(2.0, 8.0, 32.0), tv=0.0,
-                 grey=0.0, robust=0.0, max_iter=60, optimize_mask=True, optimize_source=None,
+                 *, grey=0.0, robust=0.0, max_iter=60, optimize_mask=True, optimize_source=None,
                  alternations=2, callback=None):
         """Minimize the cost.
 

@@ -134,7 +134,7 @@ from scipy.ndimage import map_coordinates
 from . import fft as _fft
 from .fft import _zoom_dft
 from .tilted import _rotation, _origin
-from .utils import wavenumber
+from .utils import keyword_options, wavenumber
 
 
 __all__ = ["QuadraticPhaseField", "semi_analytical_FT", "inverse_semi_analytical_FT",
@@ -571,7 +571,8 @@ def _fit_separable_quadratic(phase, KX, KY, weight):
             c/sx if fit_x else 0.0, d/sy if fit_y else 0.0, e)
 
 
-def tilted_plane(field, z0, R=None, angles=None, x_out=None, y_out=None, N_out=None,
+@keyword_options
+def tilted_plane(field, z0, R=None, angles=None, x_out=None, *, y_out=None, N_out=None,
                  k_margin=0.05, mode="auto", pad=2, threshold=1E-6):
     """Propagate a QuadraticPhaseField from z = 0 onto a tilted plane.
 

@@ -110,7 +110,7 @@ from . import _numba
 
 from . import fft as _fft
 from .fft import (fft2, ifft2, fftfreq, fftshift, ifftshift, FT, inv_FT, zoom_FT, zoom_inv_FT)
-from .utils import (renamed_arguments, freq_grid, frequencies, wavenumber, k_z, TWOPI, simpson_weights,
+from .utils import (keyword_options, renamed_arguments, freq_grid, frequencies, wavenumber, k_z, TWOPI, simpson_weights,
                     weight_grid, ensure_meshgrid, get_dx, pad, unpad)
 
 
@@ -424,7 +424,8 @@ def _band_limit_mask(K_X, K_Y, x_prime, y_prime, z, wavelength, n):
     return (np.abs(K_X/TWOPI) > u_limit) | (np.abs(K_Y/TWOPI) > v_limit)
 
 
-def rayleigh_sommerfeld_I_TF_planes(field, x_prime, y_prime, zs, wavelength, n=1.0,
+@keyword_options
+def rayleigh_sommerfeld_I_TF_planes(field, x_prime, y_prime, zs, wavelength, *, n=1.0,
                                     band_limit=False, max_bytes=256*2**20, x_out=None, y_out=None):
     """rayleigh_sommerfeld_I_TF() of one field to many distances.
 
@@ -790,8 +791,9 @@ def _extent(coords):
     return max(abs(coords[-1] - coords[0]), abs(get_dx(coords)) if len(coords) > 1 else 0.0)
 
 
+@keyword_options
 def shifted_angular_spectrum(field, x_prime, y_prime, z, wavelength, x_out, y_out,
-                             n=1.0, band_limit=True, pad_factor="auto"):
+                             *, n=1.0, band_limit=True, pad_factor="auto"):
     """Angular spectrum propagation onto a shifted (and rescaled) window.
 
     Evaluates the exact solution of the Helmholtz equation (as

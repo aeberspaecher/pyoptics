@@ -147,6 +147,7 @@ from .materials import LAMBDA_C, LAMBDA_F, LAMBDA_d, Material
 from .qaspheres import QbfsSurface, QconSurface
 from .raytrace import (NM_PER_UNIT, BiconicSurface, CoordinateBreak, IdealLens, Surface, System,
                        ToroidalSurface, _field_xy)
+from .utils import keyword_options
 
 
 __all__ = ["Prescription", "read", "write", "read_patent", "write_patent", "read_zmx",
@@ -415,8 +416,9 @@ class Prescription:
         that do not give the image distance).
     """
 
+    @keyword_options
     def __init__(self, surfaces, stop_index, wavelengths=None, primary=0,
-                 object_distance=np.inf, fields=(0.0,), epd=None, n_object=1.0, units="mm",
+                 object_distance=np.inf, *, fields=(0.0,), epd=None, n_object=1.0, units="mm",
                  name="", refocus=False):
         if units not in NM_PER_UNIT:
             raise ValueError("Unknown units {!r}.".format(units))
@@ -517,8 +519,8 @@ class Prescription:
         ep_r = system._pupils()[1]
 
         return cls([s for s in system.surfaces], system.stop_index, wavelengths, primary,
-                   system.object_distance, fields, 2*ep_r if np.isfinite(ep_r) else None,
-                   system.n_object, system.units, name)
+                   system.object_distance, fields=fields, epd=2*ep_r if np.isfinite(ep_r) else None,
+                   n_object=system.n_object, units=system.units, name=name)
 
 
 def _as_prescription(lens, **kwargs):
@@ -950,7 +952,7 @@ def read_patent(source, units=None, wavelengths_nm=None, epd=None, fields=None, 
     surfaces = [Surface(**kw, **mk) for kw, mk in zip(kwargs, _apply_media(media, n_object))]
 
     return Prescription(surfaces, stop_index, [w/NM_PER_UNIT[units] for w in wavelengths_nm],
-                        primary, object_distance, fields, epd, n_object, units, name, refocus)
+                        primary, object_distance, fields=fields, epd=epd, n_object=n_object, units=units, name=name, refocus=refocus)
 
 
 def _check_centred(p, fmt, types):
@@ -1543,7 +1545,7 @@ def _build_zmx(header, surfs, use_catalog, aperture_margin):
     name = " ".join(header["NAME"][0]) if header.get("NAME") and header["NAME"][0] else ""
 
     p = Prescription(surfaces, stop_index, [w*1e3/NM_PER_UNIT[units] for w in wl_um], primary,
-                     object_distance, fields, epd, n_object, units, name)
+                     object_distance, fields=fields, epd=epd, n_object=n_object, units=units, name=name)
     if f_number is not None:
         # Zemax's image space F/# is the infinite conjugate one, f'/EPD, also for
         # a finite object
@@ -2118,7 +2120,7 @@ def read_seq(source, use_catalog=True):
         fields = [(math.radians(x), math.radians(y)) for x, y in zip(xs, ys)]
 
     return Prescription(surfaces, stop_index, [w/NM_PER_UNIT[units] for w in wl_nm], ref - 1,
-                        object_distance, fields, epd, n_object, units, name)
+                        object_distance, fields=fields, epd=epd, n_object=n_object, units=units, name=name)
 
 
 def _seq_glass_token(m):

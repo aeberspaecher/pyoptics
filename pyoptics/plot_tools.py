@@ -13,7 +13,7 @@ from mpl_toolkits.mplot3d import Axes3D  # noqa: F401 (registers the 3d projecti
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 from matplotlib.colors import ListedColormap, hsv_to_rgb
 
-from .utils import I, ensure_meshgrid
+from .utils import keyword_options, I, ensure_meshgrid
 
 
 default_cmap = plt.cm.inferno
@@ -81,7 +81,8 @@ def complex_to_rgb(field, gamma=0.7):
     return hsv_to_rgb(np.dstack([H, np.ones_like(H), A**gamma]))
 
 
-def plot_intensity(psi, x, y, xlabel=None, ylabel=None, title=None, colorbar=True,
+@keyword_options
+def plot_intensity(psi, x, y, xlabel=None, ylabel=None, *, title=None, colorbar=True,
                    use_intensity=False, n=1.0, ax=None, **kwargs):
     """Plot an intensity image.
 
@@ -143,7 +144,8 @@ def plot_intensity(psi, x, y, xlabel=None, ylabel=None, title=None, colorbar=Tru
         plt.show()
 
 
-def plot_field(field, x, y, xlabel=None, ylabel=None, title=None, colorbar=True,
+@keyword_options
+def plot_field(field, x, y, xlabel=None, ylabel=None, *, title=None, colorbar=True,
                use_intensity=False, amp_title=None, phase_title=None,
                horizontal_layout=True,
                use_rad=False, n=1.0, **kwargs):

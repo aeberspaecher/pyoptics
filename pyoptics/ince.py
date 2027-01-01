@@ -84,7 +84,7 @@ from math import pi, sqrt
 import numpy as np
 
 from .modes import hg_mode, lg_mode
-from .utils import ensure_meshgrid, wavenumber
+from .utils import keyword_options, ensure_meshgrid, wavenumber
 
 
 InceSeries = namedtuple("InceSeries", ["a", "n", "coefficients"])
@@ -245,7 +245,8 @@ def _norm(p, m, eps, parity, s):
     return sqrt(np.sum(W*_shape(p, m, eps, U, V, parity, s)**2))
 
 
-def ig_mode(p, m, eps, x, y, w0, wavelength, z=0.0, parity="even", x0=0.0, y0=0.0):
+@keyword_options
+def ig_mode(p, m, eps, x, y, w0, wavelength, *, z=0.0, parity="even", x0=0.0, y0=0.0):
     """Ince-Gaussian mode IG^e_pm or IG^o_pm, normalized to unit power.
 
     Parameters
@@ -292,7 +293,8 @@ def ig_mode(p, m, eps, x, y, w0, wavelength, z=0.0, parity="even", x0=0.0, y0=0.
     return shape/w*np.exp(-r2/w**2)*np.exp(1j*(k*z + curvature - (p + 1)*psi))
 
 
-def helical_ig_mode(p, m, eps, x, y, w0, wavelength, z=0.0, sign=+1, x0=0.0, y0=0.0):
+@keyword_options
+def helical_ig_mode(p, m, eps, x, y, w0, wavelength, *, z=0.0, sign=+1, x0=0.0, y0=0.0):
     """Helical Ince-Gaussian mode (IG^e_pm + sign*i*IG^o_pm)/sqrt(2).
 
     It carries m vortices of charge sign*1 on the interfocal line (for
@@ -301,8 +303,8 @@ def helical_ig_mode(p, m, eps, x, y, w0, wavelength, z=0.0, sign=+1, x0=0.0, y0=
     Parameters are those of `ig_mode()`, with m >= 1.
     """
 
-    even = ig_mode(p, m, eps, x, y, w0, wavelength, z, "even", x0, y0)
-    odd = ig_mode(p, m, eps, x, y, w0, wavelength, z, "odd", x0, y0)
+    even = ig_mode(p, m, eps, x, y, w0, wavelength, z=z, parity="even", x0=x0, y0=y0)
+    odd = ig_mode(p, m, eps, x, y, w0, wavelength, z=z, parity="odd", x0=x0, y0=y0)
 
     return (even + sign*1j*odd)/sqrt(2)
 

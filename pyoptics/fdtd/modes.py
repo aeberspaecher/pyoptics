@@ -85,6 +85,7 @@ from scipy.linalg import eigh_tridiagonal
 
 from .monitors import Monitor
 from .sources import Source
+from ..utils import keyword_options
 
 # per (mode, axis): (transverse E, transverse H, longitudinal E, c) with c
 # the sign of the updates along the axis: H_t += c dt dE_t/ds,
@@ -149,7 +150,8 @@ def _sign(mode, axis):
     return {("Ez", 0): -1, ("Ez", 1): 1, ("Hz", 0): 1, ("Hz", 1): -1}[(mode, axis)]
 
 
-def waveguide_modes(eps, spacing, wavelength, mode="Ez", num_modes=1, eps_long=None, axis=0,
+@keyword_options
+def waveguide_modes(eps, spacing, wavelength, mode="Ez", num_modes=1, *, eps_long=None, axis=0,
                     coords=None, dt=0.0, ds=0.0):
     """Guided modes of a cross section sampled on a regular grid.
 
@@ -306,12 +308,13 @@ def find_modes(sim, position, wavelength, axis=0, extent=None, num_modes=1):
         lo, hi = tsl.start, tsl.stop
         idx = np.clip(np.arange(lo, hi + 1), 0, len(full) - 1)
         eps_long = full[idx]
-    return waveguide_modes(eps, h, wavelength, sim.mode, num_modes, eps_long, axis, t,
+    return waveguide_modes(eps, h, wavelength, sim.mode, num_modes, eps_long=eps_long, axis=axis, coords=t,
                            dt=sim.dt, ds=ds)
 
 
+@keyword_options
 def section_modes(structure, wavelength, extent, spacing, mode="Ez", background=None,
-                  num_modes=1, axis=0, position=0.0, courant=0.99):
+                  *, num_modes=1, axis=0, position=0.0, courant=0.99):
     """Modes of a waveguide cross section drawn with shapes, without a
     simulation of the whole device.
 

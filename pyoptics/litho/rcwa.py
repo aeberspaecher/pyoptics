@@ -77,6 +77,7 @@ structures", J. Opt. Soc. Am. A 13, 1870-1876 (1996).
 import numpy as np
 
 from .mask import FilmMask, _rect_coeffs
+from ..utils import keyword_options
 
 
 class Layer:
@@ -278,7 +279,8 @@ class RCWAResult:
     component, in component; tangential E_x, E_y). B is the number of
     directions of incidence."""
 
-    def __init__(self, m, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out, i0=None):
+    @keyword_options
+    def __init__(self, m, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out, *, i0=None):
         self.m, self.Kx, self.Ky = m, Kx, Ky
         self.i0 = int(np.argmin(np.abs(m))) if i0 is None else i0
         self.Kz_in, self.Kz_out = Kz_in, Kz_out
@@ -609,7 +611,7 @@ class RigorousMask:
                                       self.exit_n, normalize=self.normalize)
             n_orders = self.n_orders if self.n_orders is not None else self.n_orders_2d
             return level_order_jones(stack, LevelLayout.from_layout(layout), m, n, s_x, s_y, NA,
-                                     wavelength, magnification, n_orders, self.factorization)
+                                     wavelength, magnification, n_orders=n_orders, factorization=self.factorization)
         axis = 0 if layout.pitch_x is not None else 1
         orders = np.atleast_1d(m if axis == 0 else n)
         M = magnification

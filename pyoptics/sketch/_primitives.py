@@ -1,6 +1,7 @@
 """Primitives: lenses, stops, rays and other elements of the drawings, and the microscope sketches. See pyoptics.sketch."""
 
 import numpy as np
+from ..utils import keyword_options
 
 
 GLASS = "#cfe3f3"
@@ -18,7 +19,8 @@ def _patches():
     return mpatches
 
 
-def lens(ax, z, h, thickness=None, color=GLASS, edgecolor=EDGE, text=None, text_y=None,
+@keyword_options
+def lens(ax, z, h, thickness=None, color=GLASS, *, edgecolor=EDGE, text=None, text_y=None,
          fontsize=9, zorder=3):
     """Draw a thin biconvex lens of half height h at the position z.
 
@@ -57,7 +59,8 @@ def lens(ax, z, h, thickness=None, color=GLASS, edgecolor=EDGE, text=None, text_
     return patch
 
 
-def stop(ax, z, h, openings=((0.0, 0.5),), width=None, color=METAL, text=None, text_y=None,
+@keyword_options
+def stop(ax, z, h, openings=((0.0, 0.5),), width=None, *, color=METAL, text=None, text_y=None,
          fontsize=9, zorder=4):
     """Draw an aperture stop (diaphragm) at z between -h and h.
 
@@ -151,7 +154,8 @@ def prism(ax, z, h, width=None, text=None, text_y=None, fontsize=9, zorder=3):
         label(ax, z, -1.15*h if text_y is None else text_y, text, fontsize=fontsize, va="top")
 
 
-def mirror(ax, z, y, length, angle, color="0.3", lw=3, text=None, text_dy=None, fontsize=9,
+@keyword_options
+def mirror(ax, z, y, length, angle, *, color="0.3", lw=3, text=None, text_dy=None, fontsize=9,
            dichroic=False):
     """Draw a flat (or dichroic) mirror centred at (z, y), tilted by angle
     (radians against the y axis).
@@ -310,7 +314,8 @@ def paraxial_ray(lenses, z0, y0, u0, z_end):
     return np.array(zs), np.array(ys)
 
 
-def draw_ray(ax, lenses, z0, y0, u0, z_end, color=IMAGING, lw=1.2, ls="-", alpha=0.9,
+@keyword_options
+def draw_ray(ax, lenses, z0, y0, u0, z_end, *, color=IMAGING, lw=1.2, ls="-", alpha=0.9,
              arrow=True, zorder=2):
     """Trace a paraxial ray with paraxial_ray() and draw it.
 

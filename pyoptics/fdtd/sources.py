@@ -29,6 +29,7 @@ import numpy as np
 
 from .boundaries import Bloch
 from .grid import OFFSETS
+from ..utils import keyword_options
 
 
 class GaussianPulse:
@@ -208,7 +209,8 @@ class LineSource(_CurrentSource):
     amplitude : number
     """
 
-    def __init__(self, position, profile, axis=0, component=None, extent=None, transverse=None,
+    @keyword_options
+    def __init__(self, position, profile, axis=0, component=None, extent=None, *, transverse=None,
                  angle=0.0, n=1.0, center=0.0, amplitude=1.0):
         self.position = position
         self.profile = profile

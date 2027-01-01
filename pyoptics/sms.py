@@ -70,6 +70,7 @@ import numpy as np
 from scipy.interpolate import CubicHermiteSpline
 
 from . import qaspheres, raytrace
+from .utils import keyword_options
 
 
 def _unit(v):
@@ -323,7 +324,8 @@ class SMSDesign:
         r0 = ``|y(Q0)|``.
     """
 
-    def __init__(self, source, target, n_object, n1, n2, n_image, z1, z2, c2, fixed=None,
+    @keyword_options
+    def __init__(self, source, target, n_object, n1, n2, n_image, z1, z2, c2, *, fixed=None,
                  r_max=None, n_seed=100, links=60):
         self.A, self.Ap = source, target
         self.B, self.Bp = source.mirrored(), target.mirrored()

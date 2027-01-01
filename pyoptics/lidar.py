@@ -131,6 +131,7 @@ from scipy.special import erfc
 from .radiometry import planck_radiance, SOLAR_CONSTANT, blackbody_radiance
 from .detectors import excess_noise
 from .geometry import reflect, refract
+from .utils import keyword_options
 
 
 __all__ = ["C", "Q_E", "K_B", "H", "lambertian_return", "extinction_coefficient",
@@ -727,8 +728,9 @@ def fmcw_range_velocity(f_up, f_down, bandwidth, chirp_time, wavelength=1550e-9)
     return C*(f_up + f_down)/(4*kappa), wavelength*(f_down - f_up)/4
 
 
+@keyword_options
 def fmcw_beat_signal(t, R, bandwidth, chirp_time, velocity=0.0, wavelength=1550e-9,
-                     linewidth=0.0, nonlinearity=None, amplitude=1.0, rng=None,
+                     *, linewidth=0.0, nonlinearity=None, amplitude=1.0, rng=None,
                      complex_output=True, down=False):
     """Beat signal of one FMCW ramp, with laser phase noise and a nonlinear
     chirp.

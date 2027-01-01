@@ -28,7 +28,7 @@ from abc import abstractmethod
 import numpy as np
 
 from .fft import fft2, ifft2
-from .utils import center_of_mass, freq_grid
+from .utils import keyword_options, center_of_mass, freq_grid
 
 
 class ImageProcessor:
@@ -260,8 +260,9 @@ class CameraNoiser(ImageProcessor):
 
     models = ("gaussian", "poisson", "camera")
 
+    @keyword_options
     def __init__(self, model="camera", sigma=0.0, relative=False,
-                 quantum_efficiency=1.0, dark_current=0.0, exposure_time=1.0,
+                 quantum_efficiency=1.0, dark_current=0.0, *, exposure_time=1.0,
                  read_noise=0.0, full_well=None, gain=1.0, offset=0.0,
                  bit_depth=None, prnu=0.0, dsnu=0.0, rng=None):
         if model not in self.models:

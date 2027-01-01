@@ -3,9 +3,16 @@
 """Test helpers in pyoptics.utils.
 """
 
+import ast
+import inspect
+import warnings
+from pathlib import Path
+
 import numpy as np
 import pytest
 
+import pyoptics
+from pyoptics import utils
 from pyoptics.utils import Ez, grid1d
 
 
@@ -99,3 +106,48 @@ def test_fwhm_outermost_includes_side_peaks():
     x = np.linspace(-6, 6, 2401)
     y = np.exp(-x**2/0.5) + 0.8*np.exp(-(x - 2)**2/0.5)
     assert fwhm(x, y) < 1.5 < fwhm(x, y, outermost=True)
+
+
+def test_keyword_options():
+    @utils.keyword_options
+    def f(a, b=2, *, c=3, d=4):
+        """Docstring."""
+        return a, b, c, d
+
+    assert f.__doc__ == "Docstring." and str(inspect.signature(f)) == "(a, b=2, *, c=3, d=4)"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        assert f(1, 5, d=7) == (1, 5, 3, 7)
+    with pytest.warns(DeprecationWarning, match="options by keyword: c, d"):
+        assert f(1, 2, 8, 9) == (1, 2, 8, 9)
+    with pytest.raises(TypeError):
+        f(1, 2, 3, 4, 5)  # too many
+    with pytest.raises(TypeError):
+        f(1, 2, 3, c=3)  # twice
+
+
+def test_renamed_arguments():
+    @utils.renamed_arguments(wl="wavelength")
+    def f(x, wavelength):
+        return x, wavelength
+
+    assert f(1, wavelength=2) == f(1, 2) == (1, 2)
+    with pytest.warns(DeprecationWarning, match="wavelength"):
+        assert f(1, wl=2) == (1, 2)
+    with pytest.warns(DeprecationWarning), pytest.raises(TypeError):
+        f(1, 2, wl=3)
+
+
+def test_options_are_keywords():
+    """No public function takes more than nine arguments by position."""
+    found = []
+    for path in sorted(Path(pyoptics.__file__).parent.rglob("*.py")):
+        if path.name.endswith("_numba.py"):
+            continue
+        tree = ast.parse(path.read_text(encoding="utf-8")).body
+        for node in tree + [m for c in tree if isinstance(c, ast.ClassDef) for m in c.body]:
+            if isinstance(node, ast.FunctionDef) and (node.name == "__init__" or not node.name.startswith("_")):
+                args = [a for a in node.args.args if a.arg not in ("self", "cls")]
+                if len(args) > 9 and not node.args.vararg and node.args.defaults:
+                    found.append("{}:{} {} ({})".format(path.name, node.lineno, node.name, len(args)))
+    assert not found, "put the options behind a *, see utils.keyword_options:\n" + "\n".join(found)

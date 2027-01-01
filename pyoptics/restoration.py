@@ -102,6 +102,7 @@ super-resolution", CVPR (2020).
 import numpy as np
 
 from . import fft as _fft
+from .utils import keyword_options
 
 __all__ = ["cfa_sensitivity", "chief_ray_point", "field_for_image_point", "psf_samples",
            "channel_psfs", "hat_weights", "SpaceVariantBlur", "wiener", "blended_deconvolve",
@@ -697,7 +698,8 @@ def grad_adjoint(g):
     return (np.roll(g[0], 1, axis=-2) - g[0]) + (np.roll(g[1], 1, axis=-1) - g[1])
 
 
-def deconvolve_tv(image, op, lam, n_iter=200, reference=None, cross=0.0, mask=None, x0=None,
+@keyword_options
+def deconvolve_tv(image, op, lam, n_iter=200, reference=None, *, cross=0.0, mask=None, x0=None,
                   nonnegative=True, callback=None):
     """Regularized deconvolution with total variation and the
     cross-channel prior.

@@ -62,6 +62,7 @@ from scipy.optimize import brentq
 
 from .mask import MaskLayout, counterclockwise
 from . import hopkins
+from ..utils import keyword_options
 
 
 # rule-based OPC:
@@ -474,7 +475,8 @@ def _imager(sim, target, imager, focus, energy):
     return lambda layout, x, y: socs.image(x, y, layout=layout)[0]
 
 
-def model_opc(sim, layout=None, threshold=0.3, dose=1.0, focus=0.0, method="jacobian", max_iter=20,
+@keyword_options
+def model_opc(sim, layout=None, threshold=0.3, dose=1.0, focus=0.0, *, method="jacobian", max_iter=20,
               damping=0.6, regularization=0.05, corner_weight=0.3, tol=0.25, max_offset=None,
               max_length=40.0, corner_length=15.0, corner_site=0.75, spacing=2.0, search=30.0,
               imager="hopkins", energy=0.999, target_offsets=None):

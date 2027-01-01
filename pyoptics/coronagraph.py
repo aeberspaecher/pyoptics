@@ -111,6 +111,7 @@ from collections import namedtuple
 import numpy as np
 from scipy.special import gamma, jv, j0, roots_legendre
 from . import fft as _fft
+from .utils import keyword_options
 
 
 __all__ = ["pupil_grid", "telescope_pupil", "mft", "tilt", "airy_envelope", "sonine_apodizer",
@@ -656,7 +657,8 @@ class Coronagraph:
         apodizer and the Lyot stop.
     """
 
-    def __init__(self, x, y, pupil, mask="none", mask_radius=None, charge=None, lyot_stop=None,
+    @keyword_options
+    def __init__(self, x, y, pupil, mask="none", mask_radius=None, *, charge=None, lyot_stop=None,
                  apodizer=None, transmission=0.0, scales=VORTEX_SCALES):
         self.x = np.asarray(x, float)
         self.y = np.asarray(y, float)

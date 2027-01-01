@@ -77,7 +77,7 @@ from scipy.optimize import least_squares
 
 from .fft import FT, inv_FT, fft2, ifft2
 from .propagators import _transfer_function
-from .utils import freq_grid, get_dx, k_z, wavenumber
+from .utils import keyword_options, freq_grid, get_dx, k_z, wavenumber
 from .bases import fringe_zernike
 from .imaging import pupil_coordinates, pupil_function
 from .unwrap import unwrap_quality_guided
@@ -332,7 +332,8 @@ def _iterate(magnitude, support, N_iter, beta, hio, start, positivity, real,
     return RetrievalResult(obj=obj, support=support, errors=errors, errors_object=errors_obj)
 
 
-def ER(magnitude, support, N_iter=200, start=None, positivity=False, real=False,
+@keyword_options
+def ER(magnitude, support, N_iter=200, start=None, positivity=False, *, real=False,
        shrinkwrap=None, rng=None, callback=None, z=None, x=None, y=None,
        wavelength=None, n=1.0, propagator=None):
     """Fienup's error reduction algorithm.
@@ -414,7 +415,8 @@ def ER(magnitude, support, N_iter=200, start=None, positivity=False, real=False,
                     propagator)
 
 
-def HIO(magnitude, support, beta=0.9, N_iter=500, start=None, positivity=False,
+@keyword_options
+def HIO(magnitude, support, beta=0.9, N_iter=500, start=None, *, positivity=False,
         real=False, shrinkwrap=None, rng=None, callback=None, z=None, x=None,
         y=None, wavelength=None, n=1.0, propagator=None):
     """Fienup's hybrid input-output algorithm.
@@ -599,7 +601,8 @@ def _fit_zernikes_to_phase(phase, P_abs, Z, indices):
     return c
 
 
-def phase_diversity(psfs, defocus_waves, x, y, NA, k, n_zernike=15, method="fit",
+@keyword_options
+def phase_diversity(psfs, defocus_waves, x, y, NA, k, *, n_zernike=15, method="fit",
                     pupil_mask=None, N_iter=None, start=None, tol=1e-12, solver="trf",
                     defocus_z=None):
     """Retrieve the pupil phase from intensity PSFs at known defoci.

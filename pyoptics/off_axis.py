@@ -98,6 +98,7 @@ import numpy as np
 
 from . import raytrace as rt
 from .bases import fringe_zernike
+from .utils import keyword_options
 
 
 __all__ = ["rectangular_field", "ring_field", "OffAxisConic", "off_axis_conic", "segment_sag",
@@ -1094,7 +1095,8 @@ def _circle(xy, r, color):
     return Circle(xy, r, fc="none", ec=color, lw=1.2)
 
 
-def draw_layout(system, fields, ax=None, n_rays=5, colors=None, lw=0.6, rim=0.0,
+@keyword_options
+def draw_layout(system, fields, ax=None, n_rays=5, colors=None, *, lw=0.6, rim=0.0,
                 mirror_lw=2.5, plane="yz", image_half_width=None, mark_aspheres=True):
     """Meridional section of an off-axis system with the mirrors drawn over
     their footprints only.

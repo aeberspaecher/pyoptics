@@ -67,6 +67,7 @@ from scipy import ndimage
 from .mask import MaskLayout, offset_polygon
 from . import hopkins
 from .opc import FragmentedLayout, edge_placement_errors, image_grid, sample_image, model_opc
+from ..utils import keyword_options
 
 
 # process conditions and images:
@@ -201,7 +202,8 @@ def printed_features(I, threshold, bright=False):
     return I > threshold if bright else I < threshold
 
 
-def pv_band(sim, mask, target=None, threshold=0.3, dose=1.0, foci=(0.0,), doses=(1.0,),
+@keyword_options
+def pv_band(sim, mask, target=None, threshold=0.3, dose=1.0, *, foci=(0.0,), doses=(1.0,),
             biases=(0.0,), spacing=2.0, raster_spacing=1.0, imager="hopkins", max_length=40.0,
             corner_length=15.0, corner_site=0.75, search=30.0):
     """PV band of a mask over focus, dose and mask bias.
@@ -575,7 +577,8 @@ fragments; target : the retargeted layout given to OPC; history : list of
 """
 
 
-def pv_opc(sim, layout=None, threshold=0.3, dose=1.0, foci=(0.0,), doses=(1.0,), biases=(0.0,),
+@keyword_options
+def pv_opc(sim, layout=None, threshold=0.3, dose=1.0, foci=(0.0,), *, doses=(1.0,), biases=(0.0,),
            min_width=None, min_space=None, step=2.0, radius=40.0, max_rounds=5, spacing=2.0,
            raster_spacing=1.0, max_length=40.0, corner_length=15.0, corner_site=0.75, **opc_kwargs):
     """OPC, PV band check and local retargeting in a loop.
@@ -620,8 +623,8 @@ def pv_opc(sim, layout=None, threshold=0.3, dose=1.0, foci=(0.0,), doses=(1.0,),
         r = model_opc(sim, design, threshold, dose, spacing=spacing, max_length=max_length,
                       corner_length=corner_length, corner_site=corner_site, target_offsets=offsets,
                       **opc_kwargs)
-        band = pv_band(sim, r.layout, design, threshold, dose, foci, doses, biases, spacing,
-                       raster_spacing, max_length=max_length, corner_length=corner_length,
+        band = pv_band(sim, r.layout, design, threshold, dose, foci=foci, doses=doses, biases=biases, spacing=spacing,
+                       raster_spacing=raster_spacing, max_length=max_length, corner_length=corner_length,
                        corner_site=corner_site)
         report = find_hotspots(band, min_width, min_space)
         history.append((int(np.sum(~report.passed)), len(worst_hotspots(report, radius/2))))

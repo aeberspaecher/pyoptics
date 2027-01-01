@@ -178,7 +178,7 @@ from numpy import pi
 
 from .bases import FringeZernikes
 from .fft import FT, inv_FT
-from .utils import ensure_meshgrid, freq_grid, get_dx
+from .utils import keyword_options, ensure_meshgrid, freq_grid, get_dx
 
 
 def _wrap(phi):
@@ -742,8 +742,9 @@ def find_carrier(I, x, y, exclude=None, mask=None):
     return (k_new[0], k_new[1])
 
 
+@keyword_options
 def fourier_fringe_analysis(I, x, y, carrier=None, window="tophat",
-                            radius=None, mask=None, apodize=0.0,
+                            *, radius=None, mask=None, apodize=0.0,
                             remove_carrier=True, return_sideband=False):
     """Takeda's Fourier-transform method (Takeda, Ina, Kobayashi 1982) for a
     single interferogram with a carrier.

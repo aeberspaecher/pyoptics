@@ -102,7 +102,7 @@ from scipy.optimize import brentq, minimize
 from scipy.special import eval_hermite, jn_zeros, jv, kve
 
 from .beams import gauss_hermite, gauss_laguerre
-from .utils import center_of_mass, ensure_meshgrid, freq_grid, get_dx, scalar_product, wavenumber
+from .utils import keyword_options, center_of_mass, ensure_meshgrid, freq_grid, get_dx, scalar_product, wavenumber
 from .fft import FT, inv_FT
 
 
@@ -511,7 +511,7 @@ class ModeDecomposition:
             return self
 
         return decompose_hg(self.reconstruct(x, y), x, y, self.basis.w0, self.wavelength,
-                            self.basis.z, self.max_order, self.basis.x0, self.basis.y0)
+                            self.basis.z, max_order=self.max_order, x0=self.basis.x0, y0=self.basis.y0)
 
     def M2(self, x=None, y=None):
         """Beam propagation ratios from the mode content.
@@ -658,7 +658,8 @@ def _decompose(family, field, x, y, w0, wavelength, z, max_order, x0, y0, method
     return decomposition
 
 
-def decompose_hg(field, x, y, w0=None, wavelength=1.0, z=0.0, max_order=10, x0=None, y0=None,
+@keyword_options
+def decompose_hg(field, x, y, w0=None, wavelength=1.0, z=0.0, *, max_order=10, x0=None, y0=None,
                  method="projection", fit_kwargs=None):
     """Decompose a field into Hermite-Gaussian modes HG_lm, l + m <= max_order.
 
@@ -696,7 +697,8 @@ def decompose_hg(field, x, y, w0=None, wavelength=1.0, z=0.0, max_order=10, x0=N
     return _decompose("hg", field, x, y, w0, wavelength, z, max_order, x0, y0, method, fit_kwargs)
 
 
-def decompose_lg(field, x, y, w0=None, wavelength=1.0, z=0.0, max_order=10, x0=None, y0=None,
+@keyword_options
+def decompose_lg(field, x, y, w0=None, wavelength=1.0, z=0.0, *, max_order=10, x0=None, y0=None,
                  method="projection", fit_kwargs=None):
     """Decompose a field into Laguerre-Gaussian modes LG_pl, 2p + ``|l|`` <= max_order.
 

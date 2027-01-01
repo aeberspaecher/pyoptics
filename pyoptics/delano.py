@@ -87,6 +87,7 @@ from collections import namedtuple
 import numpy as np
 
 from . import raytrace
+from .utils import keyword_options
 
 
 CardinalPoints = namedtuple("CardinalPoints", ["efl", "front_focal", "rear_focal", "front_principal",
@@ -654,7 +655,8 @@ class DelanoDiagram:
         return surfaces, stop_index
 
 
-def refine(diagram, n_lens, min_space=0.0, spaces=None, max_height=None, signs=None, anchor=1.0,
+@keyword_options
+def refine(diagram, n_lens, min_space=0.0, spaces=None, max_height=None, *, signs=None, anchor=1.0,
            deviation=0.1, petzval=1e3, length=None):
     """Polish a hand drawn diagram: zero Petzval sum, room for the lenses,
     powers of the intended signs, close to the sketch.
@@ -804,7 +806,8 @@ def principal_planes(c1, c2, n, t):
     return phi, t*phi2/(n*phi), -t*phi1/(n*phi)
 
 
-def thicken(diagram, wavelength, material, thickness, shape, units="mm", margin=None, stop=None,
+@keyword_options
+def thicken(diagram, wavelength, material, thickness, shape, *, units="mm", margin=None, stop=None,
             n_medium=1.0, length=None, check=True):
     """System of thick singlets with the first order properties of a thin
     lens diagram.
@@ -928,7 +931,8 @@ def _abbe(material, wavelength_nm, blue_nm, red_nm):
     return n, (n - 1)/(float(material(blue_nm)) - float(material(red_nm)))
 
 
-def achromat(power, crown, flint, wavelength, thickness=(2.0, 1.0), shape=0.0, units="mm",
+@keyword_options
+def achromat(power, crown, flint, wavelength, thickness=(2.0, 1.0), shape=0.0, *, units="mm",
              blue="F", red="C", label=""):
     """Cemented doublet in air, crown first, achromatized for thin lenses.
 
@@ -1011,7 +1015,8 @@ def _group_cardinal(surfaces, wavelength, units):
     return 1/cp.f_prime, cp.H, cp.H_prime - system.vertex_z[-1]
 
 
-def thicken_achromats(diagram, wavelength, crown, flint, thickness, shape, units="mm",
+@keyword_options
+def thicken_achromats(diagram, wavelength, crown, flint, thickness, shape, *, units="mm",
                       margin=None, stop=None, length=None, blue="F", red="C", check=True):
     """System of cemented achromats with the first order properties of a
     thin lens diagram in air.
@@ -1053,8 +1058,8 @@ def thicken_achromats(diagram, wavelength, crown, flint, thickness, shape, units
     def groups(d):
         out, offsets, hiatus = {}, {}, 0.0
         for j in range(n_lens):
-            g = achromat(d.power[j], crowns[j], flints[j], wavelength, pairs[j], shape[j], units,
-                         blue, red, label=d.labels[j + 1])
+            g = achromat(d.power[j], crowns[j], flints[j], wavelength, pairs[j], shape[j], units=units,
+                         blue=blue, red=red, label=d.labels[j + 1])
             _, delta, delta_prime = _group_cardinal(g, wavelength, units)
             out[j + 1] = g
             offsets[j + 1] = (delta, -delta_prime)

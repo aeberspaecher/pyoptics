@@ -129,6 +129,7 @@ from collections import namedtuple
 import numpy as np
 
 from .raytrace import Surface, _dot, _norm
+from .utils import keyword_options
 
 
 __all__ = ["FresnelSurface", "zone_radii", "focusing_slopes", "surface_from_slopes",
@@ -239,8 +240,9 @@ class FresnelSurface(Surface):
         As for `raytrace.Surface` (conic and aspheric describe the parent).
     """
 
+    @keyword_options
     def __init__(self, R=np.inf, thickness=0.0, zones=None, pitch=None, depth=None,
-                 n_zones=None, radius=None, model="facets", facets="curved", draft=0.0,
+                 *, n_zones=None, radius=None, model="facets", facets="curved", draft=0.0,
                  stray="lose", **kwargs):
         super().__init__(R, thickness, **kwargs)
         if model not in ("facets", "ideal"):

@@ -84,6 +84,7 @@ import numpy as np
 
 from .mask import _rect_coeffs
 from .multilevel import FilmLevelMask, LevelLayout, LevelStack, level_order_jones
+from ..utils import keyword_options
 
 
 class EdgeSpectrum:
@@ -157,7 +158,8 @@ class QuasiRigorousMask(LevelStack):
 
     boundary_layer = None
 
-    def __init__(self, slices, levels, substrate_n=1.563, exit_n=1.0, reference="clear", normalize=True,
+    @keyword_options
+    def __init__(self, slices, levels, substrate_n=1.563, exit_n=1.0, reference="clear", *, normalize=True,
                  angles=(0.0,), calibration_pitch=None, widths=(0.231, 0.377, 0.533), n_orders=None,
                  factorization="li", name=None):
         super().__init__(slices, levels, substrate_n, exit_n, reference, normalize,
@@ -226,7 +228,7 @@ class QuasiRigorousMask(LevelStack):
             W = frac*P
             layout = LevelLayout(P, None, [(0.0, 0.0, W, 0.0, B)], background=A)
             J_rig = level_order_jones(self, layout, m, [0], s, np.zeros_like(s), NA, wavelength,
-                                      magnification, self.n_orders, self.factorization)[..., 0, :]
+                                      magnification, n_orders=self.n_orders, factorization=self.factorization)[..., 0, :]
             J_film = film.orders(layout, m, [0], s, np.zeros_like(s), NA, wavelength, magnification)[..., 0, :]
             self.calibration_runs += 1
             res = J_rig - J_film  # (n_s, 2, 2, n_m)

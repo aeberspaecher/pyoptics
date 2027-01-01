@@ -160,7 +160,7 @@ from scipy.ndimage import map_coordinates
 
 from . import analytic_phase as _ap
 from .analytic_phase import QuadraticPhaseField, _fit_separable_quadratic, _spacing
-from .utils import wavenumber
+from .utils import keyword_options, wavenumber
 from . import fft as _fft
 
 
@@ -231,7 +231,8 @@ class Field:
         Position along the axis (book keeping).
     """
 
-    def __init__(self, amplitude, x, y=None, wavelength=None, n=1.0, alpha=(0.0, 0.0),
+    @keyword_options
+    def __init__(self, amplitude, x, y=None, wavelength=None, n=1.0, *, alpha=(0.0, 0.0),
                  beta=(0.0, 0.0), gamma=0.0, jones=None, z=0.0):
         if wavelength is None:
             raise ValueError("Field needs a wavelength")
@@ -1383,8 +1384,9 @@ class ThinElement(Step):
         LocalPlaneInterface).
     """
 
+    @keyword_options
     def __init__(self, height, n_element, n_medium=None, fresnel=False, label="thin element",
-                 method="tea", face="back", gradient=None, oversample=1, max_N=4096):
+                 *, method="tea", face="back", gradient=None, oversample=1, max_N=4096):
         if method not in ("tea", "lpia"):
             raise ValueError("method must be 'tea' or 'lpia'")
         if face not in ("back", "front"):
@@ -2105,8 +2107,9 @@ class LocalPlaneInterface(Step):
     max_N : int, optional
     """
 
+    @keyword_options
     def __init__(self, height, n_after, n_before=None, gradient=None, distance=None,
-                 fresnel=True, oversample=1, n_rays=None, x_out=None, y_out=None, max_N=4096,
+                 *, fresnel=True, oversample=1, n_rays=None, x_out=None, y_out=None, max_N=4096,
                  label=None):
         self.height = height
         self.gradient = gradient
@@ -2172,7 +2175,8 @@ class Trace(Step):
         Passed to System.trace_polarization().
     """
 
-    def __init__(self, system, distance=0.0, n_rays=None, x_out=None, y_out=None, clip=True,
+    @keyword_options
+    def __init__(self, system, distance=0.0, n_rays=None, x_out=None, y_out=None, *, clip=True,
                  coatings=None, media=None, max_N=2048, label=None):
         self.system = system
         self.max_N = int(max_N)

@@ -358,7 +358,7 @@ class ZoomLens:
                 F = self._interp(self.f_numbers, np.log(float(position)))
             efl = s.paraxial().efl
             s = rt.System(s.surfaces, s.stop_index, s.wavelength, s.object_distance,
-                          s.max_field, s.max_field, s.n_object, s.units,
+                          s.max_field, object_height=s.max_field, n_object=s.n_object, units=s.units,
                           entrance_pupil_radius=efl/F/2)
         if field_angle is not None:
             s.max_field = field_angle

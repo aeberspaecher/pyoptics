@@ -72,6 +72,7 @@ import numpy as np
 
 from .mask import _rect_coeffs
 from .rcwa import RCWAResult, _solve, _sqrt_branch, _toeplitz
+from ..utils import keyword_options
 
 
 class Layer2D:
@@ -240,7 +241,7 @@ class RCWA2DResult(RCWAResult):
     order array (..., N, ...) to (..., 2N_y + 1, 2M + 1, ...)."""
 
     def __init__(self, m, n, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out, i0):
-        super().__init__(m, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out, i0)
+        super().__init__(m, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out, i0=i0)
         self.n = n
         self.shape = (len(np.unique(n)), len(np.unique(m)))
 
@@ -256,7 +257,8 @@ class RCWA2DResult(RCWAResult):
         return int(np.flatnonzero((self.m == m) & (self.n == n))[0])
 
 
-def rcwa2d(period_x, period_y, layers, wavelength, k_x=0.0, k_y=0.0, n_in=1.0, n_out=1.0,
+@keyword_options
+def rcwa2d(period_x, period_y, layers, wavelength, k_x=0.0, k_y=0.0, *, n_in=1.0, n_out=1.0,
            n_orders=(7, 7), factorization="li"):
     """Diffraction of plane waves by a stack of crossed grating layers.
 

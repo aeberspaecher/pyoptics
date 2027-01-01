@@ -91,7 +91,7 @@ from scipy.ndimage import map_coordinates
 
 from .fft import FT, inv_FT, zoom_inv_FT
 from .geometry import R_x, R_y
-from .utils import frequencies, wavenumber, get_dx, pad as pad_field
+from .utils import keyword_options, frequencies, wavenumber, get_dx, pad as pad_field
 from .beam_quality import beam_widths
 
 try:
@@ -390,7 +390,8 @@ def _tilted(fields, x, y, z0, wavelength, n, R, angles, method, x_out, y_out,
     return results, x_out, y_out, c, R
 
 
-def tilted_plane(field, x, y, z0, wavelength, n=1.0, R=None, angles=None, method=None,
+@keyword_options
+def tilted_plane(field, x, y, z0, wavelength, *, n=1.0, R=None, angles=None, method=None,
                  x_out=None, y_out=None, remove_carrier=True, pad=2, kind="cubic",
                  k_carrier_in=(0.0, 0.0), reverse=False):
     """Propagate a scalar field from the plane z = 0 onto a tilted plane.
@@ -466,7 +467,8 @@ def tilted_plane(field, x, y, z0, wavelength, n=1.0, R=None, angles=None, method
     return results[0], x_t, y_t, c
 
 
-def vectorial_tilted_plane(field, x, y, z0, wavelength, n=1.0, R=None, angles=None,
+@keyword_options
+def vectorial_tilted_plane(field, x, y, z0, wavelength, *, n=1.0, R=None, angles=None,
                            method=None, x_out=None, y_out=None, remove_carrier=True, pad=2,
                            kind="cubic", k_carrier_in=(0.0, 0.0), reverse=False):
     """Propagate a vector field from the plane z = 0 onto a tilted plane.

@@ -123,7 +123,7 @@ import numpy as np
 from numpy.fft import fftshift, ifftshift
 
 from .fft import FT, inv_FT, fft2, ifft2
-from .utils import freq_grid, get_dx
+from .utils import keyword_options, freq_grid, get_dx
 
 
 __all__ = ["source_points", "pupil", "abbe_image", "weak_object_transfer",
@@ -285,7 +285,8 @@ def _check_grid(x, y, wavelength, NA, NA_c):
                       "around; use dx <= wavelength/(2*(NA + NA_condenser))", stacklevel=2)
 
 
-def abbe_image(obj, x, y, wavelength, NA, source=None, P=None, n=1.0, defocus=0.0, chunk=16):
+@keyword_options
+def abbe_image(obj, x, y, wavelength, NA, *, source=None, P=None, n=1.0, defocus=0.0, chunk=16):
     """Partially coherent image of a thin object (Abbe's method).
 
     Each source point illuminates the object with a plane wave
@@ -844,7 +845,8 @@ def fpm_images(obj, x, y, wavelength, NA, k_x, k_y, m, P=None):
     return images, x_lr, y_lr
 
 
-def fpm_reconstruct(images, x, y, wavelength, NA, k_x, k_y, n_iter=20, P=None,
+@keyword_options
+def fpm_reconstruct(images, x, y, wavelength, NA, k_x, k_y, *, n_iter=20, P=None,
                     update_pupil=True, method="quasi-newton", alpha=1.0, beta=1.0,
                     delta=(1e-3, 1e-2), order=None, start=None, callback=None):
     """Fourier ptychographic reconstruction with embedded pupil recovery.

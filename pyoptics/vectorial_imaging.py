@@ -72,7 +72,7 @@ import numpy as np
 from .fft import FT, inv_FT
 from .propagators import aplanatic_rotation
 from .polarization import jones_from_stokes, TE_TM_basis
-from .utils import freq_grid
+from .utils import keyword_options, freq_grid
 
 
 # masks and sources:
@@ -243,8 +243,9 @@ def _pupil_phase(phase, P_x, P_y):
 
 # imaging:
 
+@keyword_options
 def image_1d(x, pitch, orders, NA, wavelength, source=None, polarization="unpolarized",
-             n=1.0, defocus=0.0, vectorial=True, obliquity=True, phase=None,
+             *, n=1.0, defocus=0.0, vectorial=True, obliquity=True, phase=None,
              return_components=False):
     """Aerial image of a periodic one-dimensional mask (lines along y).
 
@@ -323,8 +324,9 @@ def image_1d(x, pitch, orders, NA, wavelength, source=None, polarization="unpola
     return (I, I_xyz) if return_components else I
 
 
+@keyword_options
 def image_2d(mask, x, y, NA, wavelength, source=None, polarization="unpolarized",
-             n=1.0, defocus=0.0, vectorial=True, obliquity=True, phase=None,
+             *, n=1.0, defocus=0.0, vectorial=True, obliquity=True, phase=None,
              return_components=False):
     """Aerial image of a two-dimensional mask with Abbe's method.
 
