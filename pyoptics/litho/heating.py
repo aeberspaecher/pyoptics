@@ -53,7 +53,7 @@ The plate leaves out the change of the surface shapes by thermal expansion
 of the thickness. `LensHeating(fem=...)` replaces it, for chosen elements or
 all, by `element_heating.HeatedElement`: 3D finite elements of the real lens
 shape (scikit-fem), heated along the rays, with the thermal expansion of the
-surfaces.
+surfaces and the change of the index by the thermal stress.
 
 Neglected in both: the attenuation of the beam along the lens (absorbed fractions
 are small), coating absorption and the light that the aperture stop
@@ -71,6 +71,10 @@ T. Nakashima, Y. Ohmura, T. Ogata, Y. Uehara, H. Nishinaga and T. Matsuyama,
 "Thermal aberration control in projection lens", Proc. SPIE 6924, 69241V
 (2008).
 
+J. H. Burnett, S. G. Kaplan, E. L. Shirley, P. J. Tompkins and J. E. Webb,
+"High-index materials for 193 nm immersion lithography", Proc. SPIE 5754,
+611-621 (2005) (constants of calcium fluoride).
+
 H. S. Carslaw and J. C. Jaeger, "Conduction of Heat in Solids", 2nd ed.,
 Oxford (1959), chapter 7 (the cylinder, eigenfunction expansions).
 """
@@ -82,12 +86,14 @@ from scipy.special import jn_zeros, jv
 
 from ..bases import fringe_zernike
 from .. import fft as _fft
+from ..manipulators import FUSED_SILICA_STRESS_INDEX
 from ..utils import keyword_options, trapezoid
 
 
 
 Material = namedtuple("Material", ["conductivity", "density", "heat_capacity", "dsdt", "absorption",
-                                   "cte", "youngs_modulus", "poisson_ratio"], defaults=(None, None, None))
+                                   "cte", "youngs_modulus", "poisson_ratio", "stress_index"],
+                      defaults=(None, None, None, None))
 Material.__doc__ = """Thermal and optical constants of a lens material.
 
 Attributes
@@ -98,9 +104,11 @@ heat_capacity : J/(kg K)
 dsdt : 1/K, change of the optical path per length and kelvin,
     dn/dT + (n - 1)*CTE
 absorption : 1/cm, bulk absorption coefficient at the laser wavelength
-cte : 1/K, thermal expansion (this and the next two: for finite elements only)
+cte : 1/K, thermal expansion (this and the next two: for finite elements)
 youngs_modulus : N/mm^2
 poisson_ratio : number
+stress_index : pair, mm^2/N, change of the index by a stress along and across
+    the polarization (for finite elements; None: left out)
 """
 
 #: Fused silica at 248 nm: dn/dT about 1.5e-5/K in the deep UV (twice the
@@ -109,7 +117,24 @@ poisson_ratio : number
 #: induced absorption, a few tenths of a per cent per centimetre).
 FUSED_SILICA_KRF = Material(conductivity=1.38, density=2201.0, heat_capacity=740.0,
                             dsdt=1.5e-5 + 0.508*0.52e-6, absorption=1e-3, cte=0.52e-6,
-                            youngs_modulus=73.0e3, poisson_ratio=0.17)
+                            youngs_modulus=73.0e3, poisson_ratio=0.17, stress_index=FUSED_SILICA_STRESS_INDEX)
+
+#: Fused silica at 193.4 nm: dn/dT = 20.6e-6/K and k = 1.30 W/(m K) (Corning
+#: HPFS 7980 ArF grade), n = 1.5602. The absorption is an assumption, 0.2 %/cm
+#: (the internal transmission is specified above 99.5 %/cm with the scattering).
+FUSED_SILICA_ARF = FUSED_SILICA_KRF._replace(conductivity=1.30, dsdt=20.6e-6 + 0.5602*0.52e-6, absorption=2e-3)
+
+#: Calcium fluoride at 193.4 nm: the index falls with the temperature, dn/dT =
+#: -2.9e-6/K (Burnett et al.), but the crystal expands 35 times as much as
+#: fused silica, n = 1.5014, and conducts seven times better (Nikon data
+#: sheet, 99.8 %/cm internal transmission; assumed absorption 0.1 %/cm).
+#: Young's modulus is 146 GPa along <100> and 91 GPa along <111>: here the
+#: value for <111> with the mean Poisson ratio, an isotropic stand-in. The
+#: change of the index by stress depends on the crystal directions, too, and is
+#: left out.
+CALCIUM_FLUORIDE_ARF = Material(conductivity=9.7, density=3180.0, heat_capacity=893.0,
+                                dsdt=-2.9e-6 + 0.5014*18.4e-6, absorption=1e-3, cte=18.4e-6,
+                                youngs_modulus=91.0e3, poisson_ratio=0.28)
 
 
 def pupil_fill(illumination, layout=None, NA=None, wavelength=None, t_clear=1.0, t_absorber=0.0,
@@ -363,6 +388,9 @@ class LensHeating:
     B_surfaces : array
         The part of B from the thermal expansion: the displaced surfaces
         (finite elements) or (n - 1)*CTE*L*T (plates; zero without a CTE).
+    B_stress : array
+        The part of B from the change of the index by stress (finite
+        elements of a material with `stress_index`).
     """
 
     @keyword_options
@@ -458,6 +486,7 @@ class LensHeating:
         self._Z = np.zeros((ny, nx, len(terms), K))
         self._P = np.zeros((ny, nx, 2, K))
         Z_s, P_s = np.zeros_like(self._Z), np.zeros_like(self._P)     # the part of the surfaces
+        Z_t, P_t = np.zeros_like(self._Z), np.zeros_like(self._P)     # and of the stress
         lam_sys = system.wavelength
         p, PX, PY, inside = system._pupil_grid(N)
         for i, yy in enumerate(ab.y):
@@ -472,7 +501,7 @@ class LensHeating:
                 A = np.column_stack([fringe_zernike(j, q[use, 0], q[use, 1])
                                      for j in range(1, n_fit + 1)])
                 A_pinv = np.linalg.pinv(A)
-                cols, cols_s = [], []
+                cols, cols_s, cols_t = [], [], []
                 for e, (a, c) in enumerate(self.elements):
                     mat, dn = self.materials[e], system.n[a + 1] - 1
                     if e in self.fem:
@@ -480,15 +509,18 @@ class LensHeating:
                         ends, shifts = ([v[ok][use] for v in u] for u in (ends, shifts))
                         W = (mat.dsdt - dn*mat.cte)*self.modes[e].path_integral(*ends)/lam_sys     # waves/K
                         W_s = self.modes[e].surface_path(ends, shifts)/lam_sys
-                        W = W + W_s
+                        W_t = 0.0*W if mat.stress_index is None else self.modes[e].stress_path(*ends)/lam_sys
+                        W = W + W_s + W_t
                     else:
                         x, y, L = _element_crossings(system, b, a, c, frames)
                         x, y, L = x[ok][use], y[ok][use], L[ok][use]
                         W = mat.dsdt*L[:, None]*self.modes[e](x, y)/lam_sys  # waves/K
                         W_s = dn*(mat.cte or 0.0)/mat.dsdt*W
+                        W_t = 0.0*W
                     cols.append(A_pinv @ W)
                     cols_s.append(A_pinv @ W_s)
-                for columns, Z, P in ((cols, self._Z, self._P), (cols_s, Z_s, P_s)):
+                    cols_t.append(A_pinv @ W_t)
+                for columns, Z, P in ((cols, self._Z, self._P), (cols_s, Z_s, P_s), (cols_t, Z_t, P_t)):
                     C = np.hstack(columns)   # (n_fit, K)
                     Z[i, k] = C[np.array(terms) - 1]
                     # placement as tilt waves: placement*NA/wavelength = -c_2, -c_3
@@ -497,6 +529,7 @@ class LensHeating:
 
         self.B = self._aberration_vectors(self._Z, self._P)
         self.B_surfaces = self._aberration_vectors(Z_s, P_s)
+        self.B_stress = self._aberration_vectors(Z_t, P_t)
 
     def _aberration_vectors(self, Z, P):
         """Aberration vectors per unit mode amplitude, (m, n_modes)."""

@@ -331,6 +331,17 @@ here, with the module and the notebook (number and name) that shows it.
   keywords (`utils.keyword_options()`).
 * `raytrace` and `lens_optimization` are packages of smaller modules now.
   All names are imported as before.
+* The change of the index by stress: `manipulators.ElementDeformation.with_stress_index()`
+  for mounted and bent lenses, `litho.element_heating.HeatedElement.stress_path()`
+  and `LensHeating.B_stress` for heated ones. The stress at the mesh vertices is a
+  least squares fit now, which also makes `retardance()` more accurate.
+  Notebooks 419 (lens mounts), 470 (lens manipulators) and 825 (lens heating).
+* `litho.heating.FUSED_SILICA_ARF` and `CALCIUM_FLUORIDE_ARF`: notebook 825
+  (lens heating) compares the two materials at 193 nm.
+* `specs.mtf()` of several wavelengths includes the lateral colour
+  (`lateral_colour=False`: as before).
+* `absolute_testing.flat_measurements(sags=...)`: flats that bend under their
+  weight, in notebook 509 (absolute testing).
 
 ## 1.0.0 (2026-12-06)
 

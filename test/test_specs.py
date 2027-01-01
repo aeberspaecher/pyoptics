@@ -36,6 +36,47 @@ def test_mtf_of_a_perfect_lens_is_the_diffraction_mtf():
     assert specs.mtf(1.05*cutoff, fields=(0.0,), direction="tangential")(system)[0] < 1e-9
 
 
+def test_mtf_with_lateral_colour():
+    """Two colours of a lens without other errors: |cos(pi v d)| times the
+    MTF of one, d the distance of the two images."""
+
+    d, v, h = 0.004, 50.0, 100*np.tan(np.deg2rad(2.0))
+
+    class TwoColours(rt.System):
+        def with_wavelength(self, wl):
+            """Focal length and image distance grow by d/h: the magnification changes alone."""
+            f = 100.0*(1 + d/h)
+            return rt.System([rt.IdealLens(f, f, semi_diameter=5.0)], 0, wl, field_angle=np.deg2rad(2.0))
+
+    one = ideal()
+    two = TwoColours(one.surfaces, 0, D_LINE, field_angle=np.deg2rad(2.0))
+    wl = (D_LINE, D_LINE*(1 + 1e-9))
+    options = dict(fields=(0.0, 1.0), wavelengths=wl)
+    t0, t1, s0, s1 = specs.mtf(v, **options)(two)
+    a, b, _, _ = specs.mtf(v, fields=(0.0, 1.0))(one)
+    assert t0 == pytest.approx(a, abs=1e-3)
+    assert t1 == pytest.approx(b*abs(np.cos(np.pi*v*d)), abs=2e-3)
+    assert specs.mtf(v, lateral_colour=False, **options)(two)[1] == pytest.approx(b, abs=1e-3)
+
+
+def test_phase_of_the_otf_is_the_centroid():
+    """The sign of the shift: the OTF of a comatic image about the chief ray
+    falls by 2 pi v times the centroid of the rays."""
+
+    s = doublet()
+    fd = s.max_field
+    pup = s.pupil(fd, 48)
+    v = 1.0
+    phase = np.angle(specs._otf(pup, (0.0, v*s.wavelength/pup.NA), 128))
+    g = (np.arange(64) + 0.5)/32 - 1
+    PX, PY = (q.ravel() for q in np.meshgrid(g, g))
+    ok = np.hypot(PX, PY) < 1
+    hit = s._image_hits(s.trace_pupil(fd, PX[ok], PY[ok]))[0][:, 1]
+    chief = s._image_hits(s.trace_pupil(fd, 0.0, 0.0))[0][0, 1]
+    assert abs(hit.mean() - chief) > 1e-4
+    assert phase == pytest.approx(-2*np.pi*v*(hit.mean() - chief), rel=0.05)
+
+
 def test_check_reports_margins_and_failures():
     system = doublet()
     efl = system.paraxial().efl

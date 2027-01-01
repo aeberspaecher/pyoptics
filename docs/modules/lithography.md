@@ -41,7 +41,8 @@ The tier of each module is in {doc}`../modules`, every class and function in
   and its correction with axial and wavefront manipulators, per wafer from
   a model or continuously; notebook 825, lens heating); `litho.element_heating` replaces
   its flat plates by 3D finite elements of the real lens shapes, with the
-  thermal expansion of the surfaces (`LensHeating(fem=True)`, scikit-fem); `litho.stochastics` runs the resist
+  thermal expansion of the surfaces and the change of the index by stress
+  (`LensHeating(fem=True)`, scikit-fem; fused silica and CaF₂ at 193 nm); `litho.stochastics` runs the resist
   chain with Poisson photons, binomial or Poisson acids from the acid yield
   per photon, discrete quencher and protecting groups on a top-down grid
   (any wavelength and photon energy), and measures LER, LWR, edge PSDs

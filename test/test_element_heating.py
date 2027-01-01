@@ -114,6 +114,21 @@ def test_expansion_and_path_against_fermat():
         assert got == pytest.approx((opl[1] - opl[0])/(2*a)*SILICA.cte, rel=2e-3)
 
 
+def test_thermal_stress_index_of_a_disk():
+    """A thin disk, warm in the middle: s_rr + s_tt = E CTE (<T> - T) (plane
+    stress), so a ray along the axis sees (c1 + c2)/2 of it."""
+
+    R, t = 50.0, 4.0
+    el = HeatedElement(np.inf, np.inf, t, R, SILICA, *_axial_rays(R, _flat, _flat, t), rings=12)
+    r = np.array([0.0, 0.3, 0.5, 0.7])*R
+    ends = [np.column_stack([r, 0*r, 0*r + z]) for z in (0.0, t)]
+    T = el.path_integral(*ends) @ el.gain/t
+    mean = 0.5*T[0]        # of the parabola that falls to 0 at the rim
+    want = 0.5*sum(SILICA.stress_index)*SILICA.youngs_modulus*SILICA.cte*(mean - T)*t
+    got = el.stress_path(*ends) @ el.gain
+    assert got == pytest.approx(want, abs=0.03*np.ptp(want))
+
+
 def test_lens_heating_with_finite_elements():
     """One element of the KrF lens near the stop by finite elements: the
     dipole symmetry holds, the drift is close to the plate's and the surfaces

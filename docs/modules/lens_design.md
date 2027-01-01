@@ -250,7 +250,8 @@ The tier of each module is in {doc}`../modules`, every class and function in
   pass/fail, turned into constraints, penalty operands and a
   `DampedLeastSquares` that meets the spec; the quantities `spot_rms()`,
   `rms_wavefront()` and `mtf()` (checked against the diffraction limited
-  MTF of an ideal lens) (notebook 416, athermal lens design)
+  MTF of an ideal lens; with several wavelengths the lateral colour is
+  included) (notebook 416, athermal lens design)
 - `thermal`: new, tested: lenses at another temperature and pressure: the
   SCHOTT dn/dT model of the glass catalogues with the conversions between
   catalogue air, system air and vacuum (the index at the catalogue's
@@ -279,7 +280,7 @@ The tier of each module is in {doc}`../modules`, every class and function in
   elastic deformation of an element with tetrahedral finite elements
   (scikit-fem, checked against plate theory for the saddle and the sag
   under its own weight), eigenmodes, steady heat conduction, thermal stress and
-  the index change, put into the ray trace, a greedy choice of
+  the index changes by temperature and stress, put into the ray trace, a greedy choice of
   manipulators by cost, and schematic CAD mounts
   (notebook 470, lens manipulators)
 - `delano`: Delano's y-ybar diagram, tested: the diagram of any centred
