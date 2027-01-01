@@ -33,7 +33,7 @@ from .fft import FT_unitary, inv_FT_unitary
 
 
 def img_E(img):
-    """Energy of a field, the sum of |img|**2 over all pixels."""
+    """Energy of a field, the sum of ``|img|**2`` over all pixels."""
 
     return np.sum(np.abs(img)**2)
 
