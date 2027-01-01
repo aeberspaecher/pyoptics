@@ -138,6 +138,8 @@ arrays of shape (Ny, Nx) on linear coordinates x, y. ``|u|**2`` is the
 irradiance on the plane (power per area of the plane, not per area normal to
 the ray).
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 M. Born and E. Wolf, "Principles of Optics", 7th ed., Cambridge University
@@ -173,7 +175,7 @@ from collections import namedtuple
 
 import numpy as np
 
-from .utils import wavenumber
+from .utils import keyword_options, wavenumber
 from . import fft as _fft
 
 
@@ -270,7 +272,8 @@ def _maslov(M):
     return np.where(det < 0, 1, np.where(tr < 0, 2, 0))
 
 
-def rays_to_field(x, y, points, directions, opl, wavelength, launch=None, irradiance=1.0, n=1.0,
+@keyword_options
+def rays_to_field(x, y, points, directions, opl, wavelength, *, launch=None, irradiance=1.0, n=1.0,
                   gouy=True, max_pairs=4_000_000, amplitude=None):
     """Sampled field from rays on a structured grid (ray field summation).
 
@@ -294,7 +297,7 @@ def rays_to_field(x, y, points, directions, opl, wavelength, launch=None, irradi
     opl : array, shape (Nv, Nu)
         Optical paths at the target plane.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     launch : array, shape (Nv, Nu, 2), optional
         Positions of the rays in the launch plane (e.g. entrance pupil
         coordinates in length units, or the start points). Default: the
@@ -481,7 +484,7 @@ class GaussianBeamlets:
     Gamma : array, shape (N, 2, 2)
         Complex curvature matrices (positive definite imaginary part).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index of the medium.
     z0 : number, optional
@@ -514,7 +517,8 @@ class GaussianBeamlets:
             len(self), self.wavelength, self.n, self.z0)
 
     @classmethod
-    def from_field(cls, field, x, y, wavelength, n=1.0, step=4, overlap=1.5, phase=None,
+    @keyword_options
+    def from_field(cls, field, x, y, wavelength, n=1.0, *, step=4, overlap=1.5, phase=None,
                    threshold=1e-4, z0=0.0):
         """Beamlets on a sub grid of a sampled field.
 
@@ -528,7 +532,7 @@ class GaussianBeamlets:
         x, y : arrays
             Linear coordinates.
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in the unit of the other lengths.
         n : number, optional
             Refractive index.
         step : int, optional
@@ -580,7 +584,7 @@ class GaussianBeamlets:
         opl : array, shape (Nv, Nu)
             Optical paths.
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in the unit of the other lengths.
         launch, irradiance : optional
             As in rays_to_field(): positions and irradiance of the rays
             where they were launched (default: the irradiance in the beamlet
@@ -940,7 +944,8 @@ def _rays_from(X, Y, kx, ky, power, opl, k, z):
     return FieldRays(P[ok], D[ok], opl[ok], power[ok])
 
 
-def field_to_rays(field, x=None, y=None, wavelength=None, n=1.0, z=0.0, step=1, threshold=1e-3,
+@keyword_options
+def field_to_rays(field, x=None, y=None, wavelength=None, n=1.0, *, z=0.0, step=1, threshold=1e-3,
                   phase=None, structured=False):
     """Rays along the local phase gradient (energy flux) of a field.
 
@@ -957,7 +962,7 @@ def field_to_rays(field, x=None, y=None, wavelength=None, n=1.0, z=0.0, step=1, 
     x, y : arrays
         Linear coordinates.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
     z : number, optional
@@ -1010,7 +1015,8 @@ def field_to_rays(field, x=None, y=None, wavelength=None, n=1.0, z=0.0, step=1, 
     return rays
 
 
-def local_spectrum_rays(field, x, y, wavelength, n=1.0, z=0.0, window=32, step=None,
+@keyword_options
+def local_spectrum_rays(field, x, y, wavelength, n=1.0, *, z=0.0, window=32, step=None,
                         threshold=1e-2, pad=2, jitter=None):
     """Rays from the local spectra of a field (sampled spectrogram / Husimi
     function).
@@ -1031,7 +1037,7 @@ def local_spectrum_rays(field, x, y, wavelength, n=1.0, z=0.0, window=32, step=N
     x, y : arrays
         Linear coordinates.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
     z : number, optional

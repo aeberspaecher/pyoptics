@@ -160,7 +160,7 @@ from scipy.ndimage import map_coordinates
 
 from . import analytic_phase as _ap
 from .analytic_phase import QuadraticPhaseField, _fit_separable_quadratic, _spacing
-from .utils import wavenumber
+from .utils import keyword_options, wavenumber
 from . import fft as _fft
 
 
@@ -220,7 +220,7 @@ class Field:
     y : array or None
         The same for y; None for a field that does not depend on y.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in mm.
     n : number, optional
         Refractive index of the medium.
     alpha, beta, gamma : optional
@@ -231,7 +231,8 @@ class Field:
         Position along the axis (book keeping).
     """
 
-    def __init__(self, amplitude, x, y=None, wavelength=None, n=1.0, alpha=(0.0, 0.0),
+    @keyword_options
+    def __init__(self, amplitude, x, y=None, wavelength=None, n=1.0, *, alpha=(0.0, 0.0),
                  beta=(0.0, 0.0), gamma=0.0, jones=None, z=0.0):
         if wavelength is None:
             raise ValueError("Field needs a wavelength")
@@ -277,6 +278,8 @@ class Field:
 
     @property
     def is_vector(self):
+        """True for a field [E_x, E_y], False for a scalar one."""
+
         return self._A.shape[2] == 2
 
     @property
@@ -294,6 +297,8 @@ class Field:
         return a[1] if self.one_d else a
 
     def copy(self):
+        """A copy with its own amplitude array."""
+
         out = Field.__new__(Field)
         out.__dict__.update(self.__dict__)
         out._A = self._A.copy()
@@ -649,6 +654,7 @@ def from_array(field, x, y=None, wavelength=None, n=1.0, R=np.inf, polarization=
         Complete field, shape (Ny, Nx) (scalar, polarized along polarization),
         (Ny, Nx, 2) (E_x, E_y), or (Nx,) / (Nx, 2) with y=None.
     x, y, wavelength, n : see Field
+        Vacuum wavelength in mm.
     R : number or pair, optional
         Radius of curvature that is split off into the analytic phase
         (R > 0 diverging, R < 0 converging, inf: none).
@@ -672,7 +678,7 @@ def gaussian(w0, wavelength, x, y=None, n=1.0, distance=0.0, polarization="x", p
     w0 : number
         Waist radius (1/e**2 of the irradiance).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in mm.
     x, y : arrays
         Coordinates (y=None: a one-dimensional beam, Gaussian in x only).
     n : number, optional
@@ -1209,6 +1215,9 @@ class Step:
     label = "step"
 
     def apply(self, field, ctx):
+        """The field behind this element; `ctx` holds the options of the
+        chain."""
+
         raise NotImplementedError
 
     def __repr__(self):
@@ -1375,8 +1384,9 @@ class ThinElement(Step):
         LocalPlaneInterface).
     """
 
+    @keyword_options
     def __init__(self, height, n_element, n_medium=None, fresnel=False, label="thin element",
-                 method="tea", face="back", gradient=None, oversample=1, max_N=4096):
+                 *, method="tea", face="back", gradient=None, oversample=1, max_N=4096):
         if method not in ("tea", "lpia"):
             raise ValueError("method must be 'tea' or 'lpia'")
         if face not in ("back", "front"):
@@ -2097,8 +2107,9 @@ class LocalPlaneInterface(Step):
     max_N : int, optional
     """
 
+    @keyword_options
     def __init__(self, height, n_after, n_before=None, gradient=None, distance=None,
-                 fresnel=True, oversample=1, n_rays=None, x_out=None, y_out=None, max_N=4096,
+                 *, fresnel=True, oversample=1, n_rays=None, x_out=None, y_out=None, max_N=4096,
                  label=None):
         self.height = height
         self.gradient = gradient
@@ -2164,7 +2175,8 @@ class Trace(Step):
         Passed to System.trace_polarization().
     """
 
-    def __init__(self, system, distance=0.0, n_rays=None, x_out=None, y_out=None, clip=True,
+    @keyword_options
+    def __init__(self, system, distance=0.0, n_rays=None, x_out=None, y_out=None, *, clip=True,
                  coatings=None, media=None, max_N=2048, label=None):
         self.system = system
         self.max_N = int(max_N)
@@ -2334,26 +2346,38 @@ class FieldSum:
         return len(self.parts)
 
     def copy(self):
+        """A copy with its own amplitude array."""
+
         return FieldSum([p.copy() for p in self.parts])
 
     @property
     def one_d(self):
+        """True if the parts have one row in y."""
+
         return self.parts[0].one_d
 
     @property
     def is_vector(self):
+        """True for a field [E_x, E_y], False for a scalar one."""
+
         return any(p.is_vector for p in self.parts)
 
     @property
     def z(self):
+        """Plane of the parts."""
+
         return self.parts[0].z
 
     @property
     def wavelength(self):
+        """Vacuum wavelength of the parts."""
+
         return self.parts[0].wavelength
 
     @property
     def shape(self):
+        """Shape (N_y, N_x) of the first part."""
+
         return self.parts[0].shape
 
     def default_grid(self, max_N=4096):
@@ -2390,12 +2414,18 @@ class FieldSum:
         return out
 
     def E(self, x=None, y=None):
+        """Complex field of the sum on a common grid, see `combined()`."""
+
         return self.combined(x, y).E()
 
     def irradiance(self, x=None, y=None, include_z=False):
+        """Irradiance of the sum on a common grid, see `combined()`."""
+
         return self.combined(x, y).irradiance(include_z=include_z)
 
     def power(self, x=None, y=None):
+        """Power of the sum, interference of the parts included."""
+
         return self.combined(x, y).power()
 
     def __repr__(self):
@@ -2592,6 +2622,8 @@ class Chain:
         return Chain(self.steps + other)
 
     def append(self, step):
+        """Add a step at the end and return the chain."""
+
         self.steps.append(step)
 
     @classmethod
@@ -2618,7 +2650,7 @@ class Chain:
             the wave optical propagation.
         method, tol : optional
             For the Propagate step.
-        trace_kw : optional
+        **trace_kw : optional
             Passed to Trace (n_rays, clip, coatings, media, max_N, ...).
         """
         import copy

@@ -79,7 +79,7 @@ def radial_mapping(system, fields, wavelengths=None):
     fields : array
         Field angles (y) [rad].
     wavelengths : sequence, optional
-        Default: the wavelength of the system.
+        In mm. Default: the wavelength of the system.
 
     Returns
     -------
@@ -301,6 +301,7 @@ def ir_cut_transmission(wavelength_nm, aoi=0.0, cut_nm=650.0, width_nm=10.0, n_e
     Parameters
     ----------
     wavelength_nm : array
+        Vacuum wavelength in nm.
     aoi : number or array, optional
         Angle(s) of incidence [rad]; an array (e.g. from `cone_angles()`) is
         averaged over.
@@ -388,6 +389,7 @@ def channel_shading(system, fields, wavelength_nm, sensitivity, stack=None, shif
     fields : array
         y fields (> 0).
     wavelength_nm : array
+        Vacuum wavelength in nm.
     sensitivity : array (n_channels, n_wavelengths)
         Channel sensitivities without the IR cut filter.
     stack : sensor.PixelStack, optional

@@ -48,6 +48,9 @@ on the angle of incidence, Hopkins and Abbe agree exactly (up to rounding);
 for a FilmMask, the angle dependence of the absorber is dropped. Truncated
 SOCS adds the energy of the dropped kernels as a further error.
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 H. H. Hopkins, "On the diffraction theory of optical images", Proc. R. Soc.
@@ -139,6 +142,8 @@ class TCC:
 
     @property
     def shape(self):
+        """Numbers of orders n and m and of polarization channels."""
+
         return len(self.n), len(self.m), len(self.channels)
 
     def _compute(self):
@@ -311,6 +316,8 @@ class SOCS:
 
     @property
     def n_kernels(self):
+        """Number of coherent kernels that are kept."""
+
         return self.eigenvalues.shape[1]
 
     def kernel_fields(self, x, y=None, focus_index=0):

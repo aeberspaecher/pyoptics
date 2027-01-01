@@ -126,6 +126,7 @@ def rayleigh_rice_bsdf(psd, wavelength, theta_i, theta_s, phi_s=0.0, reflectance
     psd : callable
         Isotropic 2D PSD of the radial frequency.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     theta_i : number
         Angle of incidence (radians).
     theta_s, phi_s : arrays
@@ -152,6 +153,7 @@ def tis_from_psd(psd, wavelength, theta_i=0.0, reflectance=1.0, beta_min=0.0, n_
     ----------
     psd : callable
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     theta_i : number, optional
         Angle of incidence (radians).
     reflectance : number, optional
@@ -210,6 +212,7 @@ def kirchhoff_scatter(Z, dx, wavelength, reflectance=1.0):
         Grid spacing; dx <= wavelength/2 to cover all propagating
         directions.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     reflectance : number, optional
 
     Returns

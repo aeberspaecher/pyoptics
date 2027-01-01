@@ -263,6 +263,7 @@ def atmospheric_dispersion(wavelength_nm, z, wavelength_ref=550.0, t=15.0, p=101
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     z : number or array
         Zenith angle (rad).
     wavelength_ref : number, optional
@@ -348,6 +349,7 @@ def adc_residual(prism, wavelength_nm, dR, M=1.0, wavelength_ref=550.0, weights=
     ----------
     prism : AmiciPrism
     wavelength_nm : array
+        Vacuum wavelength in nm.
     dR : array
         Atmospheric dispersion relative to wavelength_ref (rad on the sky).
     M : number, optional
@@ -390,6 +392,7 @@ def best_glass_pairs(catalog, wavelength_nm, wavelength_ref=550.0, max_delta_n=0
     ----------
     catalog : dict name -> Glass
     wavelength_nm : array
+        Vacuum wavelength in nm.
     wavelength_ref : number, optional
     max_delta_n : number, optional
     min_scale : number, optional
@@ -448,6 +451,7 @@ def smeared_star(x, y, wavelength_nm, weights, dR, fwhm):
     x, y : 1d arrays
         Image coordinates (arcsec or rad, the unit of dR and fwhm).
     wavelength_nm : array
+        Vacuum wavelength in nm.
     weights : array
         Relative photon flux per wavelength sample.
     dR : array

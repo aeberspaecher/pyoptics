@@ -1037,7 +1037,7 @@ def longitudinal_aberration(py=(0.7, 1.0), wavelength=None):
     py : sequence, optional
         Normalized pupil coordinates of the rays.
     wavelength : number, optional
-        Default: that of the system.
+        In mm. Default: that of the system.
 
     Returns
     -------

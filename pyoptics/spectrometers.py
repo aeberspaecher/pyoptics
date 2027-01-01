@@ -93,6 +93,7 @@ from collections import namedtuple
 import numpy as np
 
 from . import raytrace as rt
+from .utils import keyword_options
 
 
 def grating_rotation(wavelength, groove_density, order=1, included_angle=0.0):
@@ -252,8 +253,9 @@ dispersion : linear dispersion on the detector, mm per nm.
 """
 
 
+@keyword_options
 def czerny_turner(wavelength=550e-6, groove_density=1200.0, f_collimator=100.0,
-                  f_camera=100.0, order=1, included_angle=np.radians(30.0),
+                  f_camera=100.0, order=1, *, included_angle=np.radians(30.0),
                   phi_1=np.radians(8.0), phi_2=None, crossed=False, grating_size=25.0,
                   mirror_size=25.0, camera_size=50.0, slit_height=5.0, f_number=None, detector_tilt=0.0,
                   detector_shift=0.0, mirror_conic=0.0, grating_distance=None):
@@ -362,8 +364,9 @@ def czerny_turner(wavelength=550e-6, groove_density=1200.0, f_collimator=100.0,
     return CzernyTurner(system, alpha, beta, phi_1, sense*phi_2, grating_index, disp)
 
 
+@keyword_options
 def offner(wavelength=650e-6, R_primary=200.0, groove_density=40.0, order=-1,
-           slit_offset=30.0, slit_length=12.0, grating_size=40.0, primary_size=120.0,
+           slit_offset=30.0, *, slit_length=12.0, grating_size=40.0, primary_size=120.0,
            grating_radius=None, image_shift=0.0):
     """Offner imaging spectrometer: concave primary, convex grating, concave
     tertiary (the primary used again), all concentric.
@@ -511,6 +514,7 @@ def centroids(system, slit_points, wavelengths, **kwargs):
     system : raytrace.System
     slit_points : sequence of (x, y)
     wavelengths : sequence
+        Vacuum wavelengths in mm.
     **kwargs :
         Passed to `image_points()` (na, n).
 
@@ -665,7 +669,8 @@ def tv_denoise(f, weight, n_iter=20, spectral_weight=0.0, p0=None):
     return u if p0 is None else (u, p)
 
 
-def gap_tv(g, mask, nk, shift=1, weight=0.05, n_iter=100, tv_iter=10, spectral_weight=0.0,
+@keyword_options
+def gap_tv(g, mask, nk, shift=1, weight=0.05, *, n_iter=100, tv_iter=10, spectral_weight=0.0,
            accelerate=True, callback=None):
     """Reconstruct a CASSI cube by generalized alternating projection with
     total variation (GAP-TV, Yuan 2016).

@@ -184,6 +184,8 @@ class Layer:
         return cls(material, wavelength/(4*n*cos_layer), profile, label)
 
     def index(self, wavelength_nm=None):
+        """Complex index of the layer at a wavelength in nm."""
+
         return complex_index(self.material, wavelength_nm)
 
     def thickness_at(self, x=None, y=None):
@@ -252,7 +254,7 @@ class Coating:
         wavelength : number
             Vacuum wavelength in the unit of the layer thicknesses.
         wavelength_nm : number, optional
-            Wavelength for the dispersion of the materials.
+            Wavelength for the dispersion of the materials, in nm.
         x, y : arrays, optional
             Local surface coordinates of the rays for the thickness profiles.
 
@@ -287,7 +289,7 @@ class Coating:
         wavelength : number
             Vacuum wavelength in the unit of the layer thicknesses.
         wavelength_nm : number, optional
-            Wavelength for the dispersion of the materials.
+            Wavelength for the dispersion of the materials, in nm.
         x, y : arrays, optional
             Local surface coordinates for the thickness profiles.
 

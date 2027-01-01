@@ -50,3 +50,24 @@ def test_indexes_up_to_date():
     result = subprocess.run([sys.executable, str(ROOT/"scripts"/"make_notebook_index.py"), "--check"],
                             capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_every_notebook_is_in_a_learning_path():
+    text = (ROOT/"docs"/"learning_paths.md").read_text(encoding="utf-8")
+    missing = [p.stem for p in sorted((ROOT/"notebooks").glob("[0-9]*.ipynb"))
+               if "notebooks/" + p.stem + ">" not in text]
+    assert not missing
+
+
+def test_every_module_is_documented():
+    """In the API index and on one of the topic pages (modules of the
+    solver subpackages are described with their package)."""
+    api = (ROOT/"docs"/"api"/"index.rst").read_text(encoding="utf-8")
+    pages = "".join(p.read_text(encoding="utf-8") for p in (ROOT/"docs"/"modules").glob("*.md"))
+    for p in sorted((ROOT/"pyoptics").rglob("*.py")):
+        name = ".".join(p.relative_to(ROOT/"pyoptics").with_suffix("").parts)
+        if name.split(".")[-1].startswith("_"):
+            continue
+        assert "   pyoptics." + name + "\n" in api, name
+        if "." not in name:
+            assert "`" + name + "`" in pages, name

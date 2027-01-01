@@ -74,6 +74,7 @@ from scipy.special import erf, ndtri
 from .mask import MaskLayout, is_manhattan, counterclockwise, offset_polygon, polygon_rectangles
 from .multilevel import LevelLayout
 from ..polygons import clip_to_rectangle
+from ..utils import keyword_options
 
 
 __all__ = ["EBeamWriter", "round_corners", "rounded_layout", "MaskCDErrorMap", "cd_vs_mask_bias",
@@ -671,8 +672,9 @@ class MaskCDErrorMap:
         Number of random Fourier features.
     """
 
+    @keyword_options
     def __init__(self, field=(26.0, 33.0), mean=0.0, signature=None, loading=0.0, density=None,
-                 density_ref=0.0, rms=0.0, correlation=2.0, seed=0, n_modes=400):
+                 *, density_ref=0.0, rms=0.0, correlation=2.0, seed=0, n_modes=400):
 
         self.field = (float(field[0]), float(field[1]))
         self.mean = float(mean)
@@ -771,7 +773,8 @@ def cd_vs_mask_bias(sim, biases, level=None, threshold=0.3, dose=1.0, focus=0.0,
     return np.array(out)
 
 
-def wafer_cd_errors(sim, mask_errors, level=None, threshold=0.3, dose=1.0, focus=0.0, linear=False,
+@keyword_options
+def wafer_cd_errors(sim, mask_errors, level=None, threshold=0.3, dose=1.0, *, focus=0.0, linear=False,
                     n_samples=7, N=801, direction=None):
     """Wafer CD errors caused by mask CD errors.
 

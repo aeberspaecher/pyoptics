@@ -53,6 +53,8 @@ are zero up to rounding (they are reported as a check).
 
 Centred systems only (no coordinate breaks, decentres or tilts).
 
+Units: lengths and wavelengths in mm, unless a name ends in _nm.
+
 References
 ----------
 H. H. Hopkins, "Wave Theory of Aberrations", Clarendon Press (1950)

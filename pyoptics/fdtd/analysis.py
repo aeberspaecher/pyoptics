@@ -53,14 +53,20 @@ class Resonances:
 
     @property
     def frequency(self):
+        """Frequencies omega/(2 pi)."""
+
         return self.omega/(2*np.pi)
 
     @property
     def wavelength(self):
+        """Vacuum wavelengths 2 pi/omega."""
+
         return 2*np.pi/self.omega
 
     @property
     def Q(self):
+        """Quality factors omega/(2 decay); infinite without decay."""
+
         # lossless modes (decay ~ 0 up to round-off, either sign): inf
         with np.errstate(divide="ignore"):
             return np.where(self.decay > 0, self.omega/(2*np.maximum(self.decay, 1e-300)), np.inf)

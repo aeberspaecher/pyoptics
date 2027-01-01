@@ -13,7 +13,7 @@ from mpl_toolkits.mplot3d import Axes3D  # noqa: F401 (registers the 3d projecti
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 from matplotlib.colors import ListedColormap, hsv_to_rgb
 
-from .utils import I, ensure_meshgrid
+from .utils import keyword_options, I, ensure_meshgrid
 
 
 default_cmap = plt.cm.inferno
@@ -39,7 +39,7 @@ def show(ax, img, title=None, extent=None, cmap="viridis", colorbar=True, ticks=
     symmetric : bool, optional
         Colour range -max|img| ... +max|img| (for signed maps like phases
         or wavefront errors); NaNs are ignored.
-    kwargs
+    **kwargs
         Passed on to imshow (vmin, vmax, origin, interpolation, ...).
 
     Returns
@@ -81,7 +81,8 @@ def complex_to_rgb(field, gamma=0.7):
     return hsv_to_rgb(np.dstack([H, np.ones_like(H), A**gamma]))
 
 
-def plot_intensity(psi, x, y, xlabel=None, ylabel=None, title=None, colorbar=True,
+@keyword_options
+def plot_intensity(psi, x, y, xlabel=None, ylabel=None, *, title=None, colorbar=True,
                    use_intensity=False, n=1.0, ax=None, **kwargs):
     """Plot an intensity image.
 
@@ -143,7 +144,8 @@ def plot_intensity(psi, x, y, xlabel=None, ylabel=None, title=None, colorbar=Tru
         plt.show()
 
 
-def plot_field(field, x, y, xlabel=None, ylabel=None, title=None, colorbar=True,
+@keyword_options
+def plot_field(field, x, y, xlabel=None, ylabel=None, *, title=None, colorbar=True,
                use_intensity=False, amp_title=None, phase_title=None,
                horizontal_layout=True,
                use_rad=False, n=1.0, **kwargs):
@@ -151,17 +153,23 @@ def plot_field(field, x, y, xlabel=None, ylabel=None, title=None, colorbar=True,
 
     Parameters
     ----------
-    psi : array
+    field : array
         Complex field.
     x, y : arrays
         Linear coordinate arrays the field is sampled on.
     xlabel, ylabel, title : strings, optional
         Matplotlib options.
-    colorbar : boolean, optional
+    colorbar : bool, optional
         If True, a colorbar is added.
-    use_intensity : boolean, optional
+    use_intensity : bool, optional
         If True, use intensity for the amplitude plot. Otherwise,
-        use abs(psi) [default].
+        use abs(field) [default].
+    amp_title, phase_title : strings, optional
+        Titles of the two plots.
+    horizontal_layout : bool, optional
+        Plots side by side (default) or on top of each other.
+    use_rad : bool, optional
+        Phase in radians instead of units of pi.
     n : double, optional
         Refractive index of embedding medium. Defaults to n=1.0. Used if psi is
         complex.

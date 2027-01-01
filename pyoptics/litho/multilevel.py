@@ -48,6 +48,9 @@ rigorous model shows it, and it is corrected by undercut (an isotropic
 wet etch under the chrome) or by biasing the shifter openings
 (`LevelLayout.scaled(bias={"shifter": ...})`).
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 M. D. Levenson, N. S. Viswanathan and R. A. Simpson, "Improving resolution
@@ -67,6 +70,7 @@ import numpy as np
 from .mask import MaskLayout, _rect_coeffs
 from ..polarization import TE_TM_basis
 from ..thin_films import _r_t
+from ..utils import keyword_options
 
 
 class LevelLayout(MaskLayout):
@@ -527,6 +531,7 @@ class LevelStack:
         absorber_thickness : number, optional
         substrate_n : number, optional
         wavelength : number, optional
+            Vacuum wavelength in nm.
         phase : number, optional
             Target phase of the etch in degrees.
         etch_depth : number, optional
@@ -572,6 +577,8 @@ class LevelStack:
 
     @property
     def thickness(self):
+        """Total thickness of the stack."""
+
         return sum(self.slices)
 
     def level_layout(self, layout):
@@ -592,6 +599,7 @@ class LevelStack:
         sin_theta : number or array
             Sine of the angle of incidence in the blank.
         wavelength : number
+            Vacuum wavelength in nm.
 
         Returns
         -------
@@ -688,7 +696,8 @@ class RigorousLevelMask(LevelStack):
 
     cache_size = 16
 
-    def __init__(self, slices, levels, substrate_n=1.563, exit_n=1.0, reference="clear", normalize=True,
+    @keyword_options
+    def __init__(self, slices, levels, substrate_n=1.563, exit_n=1.0, reference="clear", *, normalize=True,
                  n_orders=None, factorization="li", incidence="per_point", name=None):
         super().__init__(slices, levels, substrate_n, exit_n, reference, normalize,
                                                 name)
@@ -704,6 +713,10 @@ class RigorousLevelMask(LevelStack):
         return {"clear": np.broadcast_to(np.eye(2, dtype=complex), np.shape(s_x) + (2, 2))}
 
     def jones(self, s_x, s_y, NA, wavelength, magnification):
+        """Jones matrices (clear, absorber) for the interface of the stacks: 1
+        for the clear field, NaN for the absorber, which has no matrix of its
+        own here; the diffraction comes from `order_jones()`."""
+
         eye = np.broadcast_to(np.eye(2, dtype=complex), np.shape(s_x) + (2, 2))
         return eye, np.full_like(eye, np.nan)
 
@@ -718,7 +731,7 @@ class RigorousLevelMask(LevelStack):
         s_x, s_y : numbers or arrays
             Source point coordinates (sigma).
         NA, wavelength, magnification : numbers
-            Of the projector.
+            Of the projector. Wavelength in nm.
 
         Returns
         -------
@@ -736,11 +749,11 @@ class RigorousLevelMask(LevelStack):
                 self._cache.pop(next(iter(self._cache)))
             if self.incidence == "normal":
                 J0 = level_order_jones(self, L, m, n, np.zeros(1), np.zeros(1), NA, wavelength, magnification,
-                                       self.n_orders, self.factorization)
+                                       n_orders=self.n_orders, factorization=self.factorization)
                 J = np.broadcast_to(J0, (len(s_x),) + J0.shape[1:]).copy()
             else:
-                J = level_order_jones(self, L, m, n, s_x, s_y, NA, wavelength, magnification, self.n_orders,
-                                      self.factorization)
+                J = level_order_jones(self, L, m, n, s_x, s_y, NA, wavelength, magnification, n_orders=self.n_orders,
+                                      factorization=self.factorization)
             self._cache[key] = J
 
         return self._cache[key]
@@ -755,7 +768,8 @@ def default_orders(period, substrate_n, NA, magnification, wavelength, two_d=Fal
     return max(10, 2*int(np.ceil(k)))
 
 
-def level_order_jones(stack, layout, m, n, s_x, s_y, NA, wavelength, magnification, n_orders=None,
+@keyword_options
+def level_order_jones(stack, layout, m, n, s_x, s_y, NA, wavelength, magnification, *, n_orders=None,
                       factorization="li"):
     """Rigorous (RCWA) order Jones matrices of a LevelLayout on a level
     stack (slices, levels, substrate_n, exit_n, reference, normalize), shape

@@ -26,6 +26,8 @@ time averaged Poynting vectors. They are well defined for a lossless incident
 medium (real ``n_1``) only; then R + T = 1 also for an absorbing second
 medium, T being the power that enters it.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 M. Born and E. Wolf, "Principles of Optics", 7th ed., Cambridge University

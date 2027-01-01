@@ -142,6 +142,7 @@ from scipy.special import lambertw, wrightomega
 
 from . import abcd
 from . import fft as _fft
+from .utils import keyword_options, check_unit
 
 
 __all__ = ["H", "C0", "Q_E", "GAIN_MEDIA", "photon_energy", "lorentzian", "gaussian_line",
@@ -162,7 +163,21 @@ Q_E = 1.602176634E-19   # C
 
 
 def photon_energy(wavelength):
-    """h c/lambda (J) for the vacuum wavelength (m)."""
+    """Energy h c/lambda of a photon in J.
+
+    Parameters
+    ----------
+    wavelength : number or array
+        Vacuum wavelength in m. Values above 0.1 raise an error, they are
+        probably in nm or µm.
+
+    Returns
+    -------
+    number or array
+    """
+
+    check_unit(wavelength, 0.0, 0.1, "the wavelength in m")
+
     return H*C0/np.asarray(wavelength, dtype=float)
 
 
@@ -336,7 +351,8 @@ def _as_function(x):
     return lambda t: x
 
 
-def rate_equations(t, r, tau, tau_c, beta=1E-8, n0=0.0, p0=None, loss=1.0, absorber=None,
+@keyword_options
+def rate_equations(t, r, tau, tau_c, beta=1E-8, *, n0=0.0, p0=None, loss=1.0, absorber=None,
                    rtol=1E-8, atol=1E-10, max_step=None):
     """Integrate the normalized laser rate equations (see the module docstring).
 
@@ -683,7 +699,8 @@ def active_ml_width(g, M, f_m, dnu_g):
     return 2*np.sqrt(np.log(2))*(2*g/(M*w_m**2*W_g**2))**0.25
 
 
-def master_equation(t, A0, round_trips, g0, E_sat, dnu_g, loss, modulation=None,
+@keyword_options
+def master_equation(t, A0, round_trips, g0, E_sat, dnu_g, loss, *, modulation=None,
                     saturable_loss=None, gdd=0.0, spm=0.0, record_every=1):
     """Haus's master equation of mode locking, iterated round trip by round
     trip on a periodic time window (split step).

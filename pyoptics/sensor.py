@@ -74,6 +74,7 @@ from collections import namedtuple
 import numpy as np
 from . import fft as _fft
 from .nonlinear import extraordinary_index
+from .utils import keyword_options
 
 
 __all__ = ["pixel_mtf", "diffraction_mtf", "nyquist", "zone_plate", "zone_plate_position",
@@ -164,8 +165,8 @@ def sensor_image(scene, oversample, pitch, wavelength=None, f_number=None, spots
     pitch : number
         Pixel pitch (mm).
     wavelength, f_number : number, optional
-        Lens diffraction (`diffraction_mtf()`, applied radially); none if
-        not given.
+        Lens diffraction (`diffraction_mtf()`, applied radially); none if not
+        given. Wavelength in mm.
     spots : array (n, 3), optional
         OLPF spots (dx, dy, weight) from `olpf_spots()`.
     fill : number, optional
@@ -195,7 +196,8 @@ def sensor_image(scene, oversample, pitch, wavelength=None, f_number=None, spots
     return blocks[..., s0:s0 + k, :, s0:s0 + k].mean(axis=(-3, -1))
 
 
-def slanted_edge(n, angle, oversample=16, contrast=(0.1, 0.9), pitch=1.0, wavelength=None,
+@keyword_options
+def slanted_edge(n, angle, oversample=16, contrast=(0.1, 0.9), pitch=1.0, *, wavelength=None,
                  f_number=None, fill=1.0, pad=2, spots=None):
     """A slanted edge target imaged on a sensor of n x n pixels: dark left,
     bright right, the edge through the centre and tilted by `angle` from the
@@ -447,6 +449,7 @@ def olpf_spots(elements, wavelength=550e-6, tol=1e-9):
     ----------
     elements : sequence of OLPFPlate and WavePlate
     wavelength : number, optional
+        Vacuum wavelength in mm.
     tol : number, optional
         Displacements closer than this are the same place (mm).
 

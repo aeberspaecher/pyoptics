@@ -159,6 +159,7 @@ from . import abcd
 from . import crystals
 from . import splitstep
 from .electrooptics import linbo3_indices
+from .utils import keyword_options
 
 
 __all__ = ["C0", "EPS0", "CRYSTALS", "N2", "bbo_indices", "kdp_indices", "mgo_ln_ne", "indices",
@@ -185,6 +186,7 @@ def bbo_indices(wavelength_nm, T=None):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     T : number, optional
         Not used.
 
@@ -208,6 +210,7 @@ def kdp_indices(wavelength_nm, T=None):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     T : number, optional
         Not used.
 
@@ -230,6 +233,7 @@ def mgo_ln_ne(wavelength_nm, T=24.5):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     T : number or array, optional
         Temperature in °C.
 
@@ -285,6 +289,7 @@ def indices(crystal, wavelength_nm, T=None):
     ----------
     crystal : str
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     T : number, optional
         Temperature in °C (where the data have it).
 
@@ -686,7 +691,8 @@ def three_wave(z, a0, wavelengths, n, d, dk=0.0, rtol=1E-9, atol=1E-12, max_step
     return ((sol.y[:3] + 1j*sol.y[3:])*scale).T
 
 
-def shg(z, I0, wavelength, n1, n2, d, dk=0.0, a2_0=0.0, rtol=1E-9, atol=1E-12, max_step=np.inf):
+@keyword_options
+def shg(z, I0, wavelength, n1, n2, d, *, dk=0.0, a2_0=0.0, rtol=1E-9, atol=1E-12, max_step=np.inf):
     """Plane wave second harmonic generation with depletion.
 
     Parameters
@@ -884,6 +890,7 @@ def opo_threshold(length, d, wavelengths, n, r_s, r_i=0.0):
     d : number
         m/V.
     wavelengths : sequence (lambda_s, lambda_i, lambda_p)
+        Vacuum wavelengths in m.
     n : sequence (n_s, n_i, n_p)
     r_s, r_i : numbers
         Round trip amplitude feedback (sqrt of the power fraction kept).
@@ -962,7 +969,8 @@ def qpm_signal(crystal, wl_pump, period, T=None, order=1, max_idler=5000.0):
     return brentq(f, grid[i], grid[i + 1], xtol=1E-9)
 
 
-def shg_pulse(t, A1, length, kappa, gvm=0.0, beta2=(0.0, 0.0), dk=0.0, A2=None, steps=400,
+@keyword_options
+def shg_pulse(t, A1, length, kappa, gvm=0.0, *, beta2=(0.0, 0.0), dk=0.0, A2=None, steps=400,
               n_save=None):
     """Second harmonic generation of pulses with group velocity mismatch
     and dispersion, by `pyoptics.splitstep.rk4ip()`.
@@ -1055,6 +1063,7 @@ def self_focusing_distance(P, P_cr, w0, wavelength, n0=1.0, R=np.inf):
     P, P_cr : numbers or arrays
     w0 : number
     wavelength : number
+        Vacuum wavelength in m.
     n0 : number, optional
     R : number, optional
         Focal length of a lens before the medium (inf: collimated).
@@ -1140,6 +1149,7 @@ def kerr_lens_loss(cavity, aperture, n2, length, wavelength, P_max, n_powers=200
     aperture : number
         Radius (m).
     n2, length, wavelength : numbers
+        Vacuum wavelength in m.
     P_max : number
         Largest power (W) of the grid; q is constant beyond it.
     n_powers : int, optional

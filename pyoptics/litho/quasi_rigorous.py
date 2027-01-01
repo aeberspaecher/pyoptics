@@ -62,6 +62,9 @@ diffraction is not in the library), and conical incidence. Corner
 corrections from a 2D rigorous library of corners would be the next step
 of an edge-DDM.
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 K. Adam and A. R. Neureuther, "Domain decomposition methods for the rapid
@@ -81,6 +84,7 @@ import numpy as np
 
 from .mask import _rect_coeffs
 from .multilevel import FilmLevelMask, LevelLayout, LevelStack, level_order_jones
+from ..utils import keyword_options
 
 
 class EdgeSpectrum:
@@ -154,7 +158,8 @@ class QuasiRigorousMask(LevelStack):
 
     boundary_layer = None
 
-    def __init__(self, slices, levels, substrate_n=1.563, exit_n=1.0, reference="clear", normalize=True,
+    @keyword_options
+    def __init__(self, slices, levels, substrate_n=1.563, exit_n=1.0, reference="clear", *, normalize=True,
                  angles=(0.0,), calibration_pitch=None, widths=(0.231, 0.377, 0.533), n_orders=None,
                  factorization="li", name=None):
         super().__init__(slices, levels, substrate_n, exit_n, reference, normalize,
@@ -177,6 +182,10 @@ class QuasiRigorousMask(LevelStack):
         return {"clear": np.broadcast_to(np.eye(2, dtype=complex), np.shape(s_x) + (2, 2))}
 
     def jones(self, s_x, s_y, NA, wavelength, magnification):
+        """Jones matrices (clear, absorber) for the interface of the stacks: 1
+        for the clear field, NaN for the absorber; the diffraction comes from
+        `order_jones()`."""
+
         eye = np.broadcast_to(np.eye(2, dtype=complex), np.shape(s_x) + (2, 2))
         return eye, np.full_like(eye, np.nan)
 
@@ -194,7 +203,7 @@ class QuasiRigorousMask(LevelStack):
         A, B : str
             Levels.
         NA, wavelength, magnification : numbers
-            Of the projector.
+            Of the projector. Wavelength in nm.
 
         Returns
         -------
@@ -219,7 +228,7 @@ class QuasiRigorousMask(LevelStack):
             W = frac*P
             layout = LevelLayout(P, None, [(0.0, 0.0, W, 0.0, B)], background=A)
             J_rig = level_order_jones(self, layout, m, [0], s, np.zeros_like(s), NA, wavelength,
-                                      magnification, self.n_orders, self.factorization)[..., 0, :]
+                                      magnification, n_orders=self.n_orders, factorization=self.factorization)[..., 0, :]
             J_film = film.orders(layout, m, [0], s, np.zeros_like(s), NA, wavelength, magnification)[..., 0, :]
             self.calibration_runs += 1
             res = J_rig - J_film  # (n_s, 2, 2, n_m)
@@ -247,7 +256,7 @@ class QuasiRigorousMask(LevelStack):
         s_x, s_y : numbers or arrays
             Source point coordinates (sigma).
         NA, wavelength, magnification : numbers
-            Of the projector.
+            Of the projector. Wavelength in nm.
 
         Returns
         -------

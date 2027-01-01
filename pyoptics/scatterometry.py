@@ -37,6 +37,8 @@ symmetric profile the off-diagonal blocks of the Mueller matrix vanish;
 a sidewall asymmetry seen in a conical mount makes them non-zero.
 `psi_delta()` and `mueller_from_jones()` give the usual signatures.
 
+Units: all lengths in one unit, micrometres in the notebooks.
+
 References
 ----------
 C. J. Raymond, M. R. Murnane, S. S. H. Naqvi and J. R. McNeil,
@@ -64,6 +66,7 @@ import numpy as np
 from .litho.rcwa import Layer, rcwa
 from .polarization.mueller import M_from_jones
 from .ellipsometry import psi_delta_from_rho
+from .utils import keyword_options
 
 
 def _index(n, wavelength):
@@ -137,13 +140,15 @@ def profile_outline(cd, height, swa, n_slices=40, top_rounding=0.0, asymmetry=0.
     return np.concatenate([left, right[::-1], [left[0]]]), np.concatenate([zz, zz[::-1], [0.0]])
 
 
-def grating_layers(wavelength, period, cd, height, swa, n_line, n_space=1.0, films=(),
+@keyword_options
+def grating_layers(wavelength, period, cd, height, swa, n_line, *, n_space=1.0, films=(),
                    n_slices=10, top_rounding=0.0, asymmetry=0.0):
     """RCWA layers of a line grating of trapezoidal lines on films.
 
     Parameters
     ----------
     wavelength : number
+        Vacuum wavelength in µm.
     period : number
     cd, height, swa : numbers
         Bottom CD, height and sidewall angle (degrees) of the lines.
@@ -178,6 +183,7 @@ def zero_order_jones(period, layers, wavelengths, angle, substrate, azimuth=0.0,
         layers(wavelength) -> list of litho.rcwa.Layer, from the top down
         (e.g. a lambda around `grating_layers()`).
     wavelengths : number or array
+        Vacuum wavelengths in µm.
     angle : number
         Angle of incidence (degrees).
     substrate : number or callable of the wavelength

@@ -129,6 +129,7 @@ from collections import namedtuple
 import numpy as np
 
 from .raytrace import Surface, _dot, _norm
+from .utils import keyword_options
 
 
 __all__ = ["FresnelSurface", "zone_radii", "focusing_slopes", "surface_from_slopes",
@@ -239,8 +240,9 @@ class FresnelSurface(Surface):
         As for `raytrace.Surface` (conic and aspheric describe the parent).
     """
 
+    @keyword_options
     def __init__(self, R=np.inf, thickness=0.0, zones=None, pitch=None, depth=None,
-                 n_zones=None, radius=None, model="facets", facets="curved", draft=0.0,
+                 *, n_zones=None, radius=None, model="facets", facets="curved", draft=0.0,
                  stray="lose", **kwargs):
         super().__init__(R, thickness, **kwargs)
         if model not in ("facets", "ideal"):
@@ -334,6 +336,8 @@ class FresnelSurface(Surface):
     # geometry of the relief:
     @property
     def n_zones(self):
+        """Number of zones."""
+
         return len(self.zones) - 1
 
     def parent_sag(self, r):
@@ -1016,6 +1020,7 @@ def kinoform_depth(design_wavelength, n, n_out=1.0, order=1):
     Parameters
     ----------
     design_wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n, n_out : numbers
         Indices of the relief and of the medium in the grooves at lambda_0.
     order : int, optional
@@ -1038,6 +1043,7 @@ def kinoform_efficiency(order, wavelength, design_wavelength, n, n_design, n_out
     order : int or array
         Diffraction order m.
     wavelength, design_wavelength : numbers or arrays
+        Vacuum wavelength in the unit of the other lengths.
     n, n_design : numbers or arrays
         Index of the relief at wavelength and at the design wavelength.
     n_out : number, optional

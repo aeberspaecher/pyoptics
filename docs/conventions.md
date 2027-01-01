@@ -114,3 +114,8 @@ Maxwell's equations and checks each of them numerically. In particular:
 - Arrays of the wave optics modules are indexed [y, x] (from
   `utils.grid2d()`, plotted with `origin="lower"`); the FDTD and FDFD index
   their fields [x, y] (or [x, y, z]).
+- Arguments: what a function cannot do without, and the one or two options
+  that nearly every call sets, can be given by position. Further options
+  stand behind a `*` in the signature and are given by keyword. Calls that
+  pass them by position still work, with a `DeprecationWarning`
+  (`utils.keyword_options()`).

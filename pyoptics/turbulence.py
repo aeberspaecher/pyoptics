@@ -435,6 +435,7 @@ def atmospheric_otf(nu, r0, wavelength, L0=np.inf, D=None):
     r0 : number
         Fried parameter at wavelength.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     L0 : number, optional
         Outer scale (long exposure only).
     D : number, optional
@@ -466,6 +467,7 @@ def seeing_fwhm(r0, wavelength, L0=np.inf):
     r0 : number
         Fried parameter at wavelength.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     L0 : number, optional
 
     Returns
@@ -578,6 +580,7 @@ def fried_parameter(cn2_dh, wavelength):
     cn2_dh : number or array
         Integrated Cn**2*dh of the layers.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -600,6 +603,7 @@ def isoplanatic_angle(heights, cn2_dh, wavelength):
     heights, cn2_dh : arrays
         Layer heights and strengths.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -624,6 +628,7 @@ def coherence_time(cn2_dh, speeds, wavelength):
     cn2_dh, speeds : arrays
         Layer strengths and wind speeds.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -656,6 +661,7 @@ def scintillation_index(heights, cn2_dh, wavelength, D=0.0, f_max=None):
     heights, cn2_dh : arrays
         Layer heights and strengths.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     D : number, optional
         Aperture diameter (default 0: point detector).
     f_max : number, optional
@@ -710,6 +716,7 @@ def split_step(field, x, y, screens, distances, wavelength):
     distances : sequence of numbers
         Distance after each screen (0 for the last one at the ground).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------

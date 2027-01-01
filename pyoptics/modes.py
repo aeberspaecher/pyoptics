@@ -102,7 +102,7 @@ from scipy.optimize import brentq, minimize
 from scipy.special import eval_hermite, jn_zeros, jv, kve
 
 from .beams import gauss_hermite, gauss_laguerre
-from .utils import center_of_mass, ensure_meshgrid, freq_grid, get_dx, scalar_product, wavenumber
+from .utils import keyword_options, center_of_mass, ensure_meshgrid, freq_grid, get_dx, scalar_product, wavenumber
 from .fft import FT, inv_FT
 
 
@@ -129,7 +129,7 @@ def waist_from_plane(w, R, wavelength):
         Wavefront radius of curvature in the plane (np.inf: flat, R > 0:
         diverging).
     wavelength : number
-        Wavelength in the medium.
+        Wavelength in the medium, in the unit of the other lengths.
 
     Returns
     -------
@@ -156,7 +156,7 @@ def plane_from_waist(w0, z, wavelength):
     z : number
         Distance from the waist.
     wavelength : number
-        Wavelength in the medium.
+        Wavelength in the medium, in the unit of the other lengths.
 
     Returns
     -------
@@ -191,7 +191,7 @@ def hg_mode(l, m, x, y, w0, wavelength, z=0.0, x0=0.0, y0=0.0):
     w0 : number
         Waist radius.
     wavelength : number
-        Wavelength in the medium.
+        Wavelength in the medium, in the unit of the other lengths.
     z : number, optional
         Distance from the waist.
     x0, y0 : numbers, optional
@@ -223,7 +223,7 @@ def lg_mode(p, l, x, y, w0, wavelength, z=0.0, x0=0.0, y0=0.0):
     w0 : number
         Waist radius.
     wavelength : number
-        Wavelength in the medium.
+        Wavelength in the medium, in the unit of the other lengths.
     z : number, optional
         Distance from the waist.
     x0, y0 : numbers, optional
@@ -296,6 +296,7 @@ def fit_basis(field, x, y, wavelength, max_order=0, family="hg", method="overlap
     field : array
     x, y : arrays
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     max_order : int, optional
         Highest mode order of the truncated basis whose captured power is
         maximized (method "overlap"). 0 (default) fits the fundamental mode.
@@ -417,6 +418,8 @@ class ModeDecomposition:
 
     @property
     def max_order(self):
+        """Highest mode order in the decomposition."""
+
         return max(_order(self.family, key) for key in self.coefficients)
 
     def order_fractions(self):
@@ -508,7 +511,7 @@ class ModeDecomposition:
             return self
 
         return decompose_hg(self.reconstruct(x, y), x, y, self.basis.w0, self.wavelength,
-                            self.basis.z, self.max_order, self.basis.x0, self.basis.y0)
+                            self.basis.z, max_order=self.max_order, x0=self.basis.x0, y0=self.basis.y0)
 
     def M2(self, x=None, y=None):
         """Beam propagation ratios from the mode content.
@@ -655,7 +658,8 @@ def _decompose(family, field, x, y, w0, wavelength, z, max_order, x0, y0, method
     return decomposition
 
 
-def decompose_hg(field, x, y, w0=None, wavelength=1.0, z=0.0, max_order=10, x0=None, y0=None,
+@keyword_options
+def decompose_hg(field, x, y, w0=None, wavelength=1.0, z=0.0, *, max_order=10, x0=None, y0=None,
                  method="projection", fit_kwargs=None):
     """Decompose a field into Hermite-Gaussian modes HG_lm, l + m <= max_order.
 
@@ -668,7 +672,7 @@ def decompose_hg(field, x, y, w0=None, wavelength=1.0, z=0.0, max_order=10, x0=N
         Waist radius of the basis. If omitted, the basis (w0, z, x0, y0) is
         fitted with fit_basis().
     wavelength : number
-        Wavelength in the medium.
+        Wavelength in the medium, in the unit of the other lengths.
     z : number, optional
         Distance of the plane from the waist of the basis (z > 0: diverging
         basis). Use waist_from_plane() to get w0, z from a beam radius and a
@@ -693,7 +697,8 @@ def decompose_hg(field, x, y, w0=None, wavelength=1.0, z=0.0, max_order=10, x0=N
     return _decompose("hg", field, x, y, w0, wavelength, z, max_order, x0, y0, method, fit_kwargs)
 
 
-def decompose_lg(field, x, y, w0=None, wavelength=1.0, z=0.0, max_order=10, x0=None, y0=None,
+@keyword_options
+def decompose_lg(field, x, y, w0=None, wavelength=1.0, z=0.0, *, max_order=10, x0=None, y0=None,
                  method="projection", fit_kwargs=None):
     """Decompose a field into Laguerre-Gaussian modes LG_pl, 2p + ``|l|`` <= max_order.
 
@@ -708,7 +713,7 @@ def decompose_lg(field, x, y, w0=None, wavelength=1.0, z=0.0, max_order=10, x0=N
         Waist radius of the basis. If omitted, the basis is fitted with
         `fit_basis()`.
     wavelength : number
-        Wavelength in the medium.
+        Wavelength in the medium, in the unit of the other lengths.
     z : number, optional
         Distance of the plane from the waist of the basis.
     max_order : int, optional
@@ -755,7 +760,7 @@ def v_number(core_radius, n_core, n_clad, wavelength):
     n_core, n_clad : numbers
         Refractive indices of core and cladding.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -864,6 +869,7 @@ def lp_modes(V=None, core_radius=None, n_core=None, n_clad=None, wavelength=None
         V number. If omitted, computed from core_radius, n_core, n_clad and
         the vacuum wavelength, which also give n_eff.
     core_radius, n_core, n_clad, wavelength : numbers, optional
+        Vacuum wavelength in the unit of the other lengths.
     l_max : int, optional
         Largest azimuthal index (default: all guided modes).
     samples_per_unit : int, optional
@@ -1088,7 +1094,7 @@ def coupling_vs_tilt(field, mode, x, y, wavelength, angles, axis="x", n=1.0):
     x, y : arrays
         Coordinates.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     angles : sequence of numbers
         Tilt angles in radians in the medium, in the xz or yz plane.
     axis : {"x", "y"}, optional
@@ -1136,7 +1142,7 @@ def coupling_vs_defocus(field, mode, x, y, wavelength, distances, n=1.0, propaga
     x, y : arrays
         Coordinates.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     distances : sequence of numbers
         Propagation distances (positive or negative).
     n : number, optional

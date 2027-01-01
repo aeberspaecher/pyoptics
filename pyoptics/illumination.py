@@ -106,6 +106,7 @@ import numpy as np
 from .raytrace import Rays
 from . import _illumination_numba
 from . import fft as _fft
+from .utils import keyword_options
 
 
 # Trace CPCs with the compiled kernel if numba is installed
@@ -766,7 +767,8 @@ def _fold(u, width):
     return np.where(odd, width - v, v) - width/2, np.where(odd, -1.0, 1.0), np.abs(k)
 
 
-def light_pipe(points, directions, width, length, height=None, n_pipe=1.5, n_outside=1.0,
+@keyword_options
+def light_pipe(points, directions, width, length, height=None, *, n_pipe=1.5, n_outside=1.0,
                n_in=1.0, n_out=None, mirror=False):
     """Straight light pipe (integrator rod) with rectangular cross section.
 
@@ -946,7 +948,8 @@ class CPC:
         between them).
     """
 
-    def __init__(self, acceptance, exit_radius, n=1.0, kind="3d", n_in=1.0, truncation=None,
+    @keyword_options
+    def __init__(self, acceptance, exit_radius, n=1.0, kind="3d", n_in=1.0, *, truncation=None,
                  mirror=None, reflectivity=1.0, z0=0.0, n_points=20001):
         if kind not in ("3d", "2d"):
             raise ValueError("kind must be '3d' or '2d'.")
@@ -1423,7 +1426,8 @@ def lenslet_array(points, directions, pitch, focal_length, n_lenslets=None, offs
     return d, idx
 
 
-def fly_eye_field_1d(field, x, wavelength, pitch, f_1, f_2=None, gap=None, focal_length=100.0,
+@keyword_options
+def fly_eye_field_1d(field, x, wavelength, pitch, f_1, f_2=None, *, gap=None, focal_length=100.0,
                      n_lenslets=None, n=1.0):
     """Field in the focal plane of the condenser of a fly's eye homogenizer
     (scalar wave optics, one transverse dimension).
@@ -1440,7 +1444,7 @@ def fly_eye_field_1d(field, x, wavelength, pitch, f_1, f_2=None, gap=None, focal
         Complex input field on the equidistant grid x.
     x : 1d array
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     pitch : number
         Lenslet pitch.
     f_1 : number

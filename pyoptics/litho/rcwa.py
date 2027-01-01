@@ -54,6 +54,9 @@ layers to the tangential field of the order at the bottom of the layers
 ``Re(K_z,m)*|E_m|**2/(Re(K_z,inc)*|E_inc|**2)`` with the full fields (E_z from
 transversality).
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 M. G. Moharam and T. K. Gaylord, "Rigorous coupled-wave analysis of
@@ -74,6 +77,7 @@ structures", J. Opt. Soc. Am. A 13, 1870-1876 (1996).
 import numpy as np
 
 from .mask import FilmMask, _rect_coeffs
+from ..utils import keyword_options
 
 
 class Layer:
@@ -119,6 +123,8 @@ class Layer:
 
     @property
     def is_uniform(self):
+        """True if the layer has no pattern."""
+
         return len(self.segments) == 0
 
 
@@ -273,7 +279,8 @@ class RCWAResult:
     component, in component; tangential E_x, E_y). B is the number of
     directions of incidence."""
 
-    def __init__(self, m, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out, i0=None):
+    @keyword_options
+    def __init__(self, m, Kx, Ky, Kz_in, Kz_out, r, t, n_in, n_out, *, i0=None):
         self.m, self.Kx, self.Ky = m, Kx, Ky
         self.i0 = int(np.argmin(np.abs(m))) if i0 is None else i0
         self.Kz_in, self.Kz_out = Kz_in, Kz_out
@@ -311,6 +318,7 @@ def rcwa(period, layers, wavelength, k_x=0.0, k_y=0.0, n_in=1.0, n_out=1.0, n_or
     layers : sequence of Layer
         From the incidence side to the exit side.
     wavelength : number
+        Vacuum wavelength in nm.
     k_x, k_y : numbers or 1D arrays
         Transverse wave vector components of the incident waves, in units of
         k_0 (n_in*sin(theta)*cos(phi), ...); arrays are computed together.
@@ -494,6 +502,8 @@ class RigorousMask:
 
     @property
     def thickness(self):
+        """Total thickness of the absorber layers."""
+
         return sum(t for _, _, t in self.layers)
 
     def film_mask(self):
@@ -520,7 +530,7 @@ class RigorousMask:
         NA : number
             Numerical aperture (image side).
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in nm.
         magnification : number
             Reduction ratio of the projector.
 
@@ -572,7 +582,7 @@ class RigorousMask:
         NA : number
             Numerical aperture (image side).
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in nm.
         magnification : number
             Reduction ratio of the projector.
 
@@ -601,7 +611,7 @@ class RigorousMask:
                                       self.exit_n, normalize=self.normalize)
             n_orders = self.n_orders if self.n_orders is not None else self.n_orders_2d
             return level_order_jones(stack, LevelLayout.from_layout(layout), m, n, s_x, s_y, NA,
-                                     wavelength, magnification, n_orders, self.factorization)
+                                     wavelength, magnification, n_orders=n_orders, factorization=self.factorization)
         axis = 0 if layout.pitch_x is not None else 1
         orders = np.atleast_1d(m if axis == 0 else n)
         M = magnification
@@ -665,7 +675,7 @@ def calibrate_boundary_layer(rigorous, layouts, NA, wavelength, magnification=4.
         CDs; all orders that can reach the pupil (``|m|*lambda/p <= 2*NA``) are
         fitted.
     NA, wavelength, magnification : numbers
-        Of the projector.
+        Of the projector. Wavelength in nm.
     base : ThinMask or FilmMask, optional
         The stack that gets the boundary layer (default: the FilmMask of the
         layers of the rigorous mask).

@@ -178,7 +178,7 @@ from numpy import pi
 
 from .bases import FringeZernikes
 from .fft import FT, inv_FT
-from .utils import ensure_meshgrid, freq_grid, get_dx
+from .utils import keyword_options, ensure_meshgrid, freq_grid, get_dx
 
 
 def _wrap(phi):
@@ -742,8 +742,9 @@ def find_carrier(I, x, y, exclude=None, mask=None):
     return (k_new[0], k_new[1])
 
 
+@keyword_options
 def fourier_fringe_analysis(I, x, y, carrier=None, window="tophat",
-                            radius=None, mask=None, apodize=0.0,
+                            *, radius=None, mask=None, apodize=0.0,
                             remove_carrier=True, return_sideband=False):
     """Takeda's Fourier-transform method (Takeda, Ina, Kobayashi 1982) for a
     single interferogram with a carrier.
@@ -926,6 +927,7 @@ def sphere_displacement_phase(directions, displacement, wavelength, passes=2):
     displacement : (d_x, d_y, d_z)
         Displacement of the sphere in length units.
     wavelength : float
+        Vacuum wavelength in the unit of the other lengths.
     passes : int, optional
         2 for a surface in reflection.
 
@@ -957,6 +959,7 @@ def fit_sphere_displacement(phase, directions, wavelength, mask=None,
     directions : array of shape phase.shape + (3,)
         Unit directions of the test wave at each pixel.
     wavelength : float
+        Vacuum wavelength in the unit of the other lengths.
     mask : array of bool, optional
         Pixels to use (default: all with finite phase and directions).
     lateral : bool, optional
@@ -1016,6 +1019,7 @@ def stop_cutoff(stop_radius, focal_length, wavelength):
     focal_length : number
         Focal length of the collimator (between the cavity and the stop).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -1036,6 +1040,7 @@ def instrument_transfer_function(f, wavelength, defocus=0.0, cutoff=np.inf, pixe
         Spatial frequency of the ripple on the surface (1/length; radial
         frequency for a 2D spectrum).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     defocus : number, optional
         Distance between the test surface and the plane imaged onto the
         camera, measured along the light (only its magnitude matters).

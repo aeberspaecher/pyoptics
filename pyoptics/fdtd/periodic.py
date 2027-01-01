@@ -40,6 +40,8 @@ ring-down at a few probes analysed with the matrix pencil method
 (analysis.resonances). Sweeping k along the edges of the Brillouin zone
 gives the band diagram.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 A. Taflove and S. C. Hagness, "Computational Electrodynamics: The
@@ -59,6 +61,7 @@ import numpy as np
 
 from . import boundaries as _bnd
 from .monitors import Monitor, _FLUX, _FLUX3
+from ..utils import keyword_options
 
 
 def _bloch_k(sim, axis):
@@ -107,7 +110,8 @@ class DiffractionOrders:
     `components`).
     """
 
-    def __init__(self, wavelengths, m, kt, power, propagating, angle, amplitude=None, ka=None,
+    @keyword_options
+    def __init__(self, wavelengths, m, kt, power, propagating, angle, *, amplitude=None, ka=None,
                  n=None, components=None):
         self.wavelengths, self.m, self.kt = wavelengths, m, kt
         self.power, self.propagating, self.angle = power, propagating, angle
@@ -147,6 +151,7 @@ class DiffractionMonitor(Monitor):
     position : float
         Coordinate of the line along `axis`.
     wavelengths : array
+        Vacuum wavelengths in the unit of the other lengths.
     axis : int
         Normal of the line or plane, the direction in which the orders
         leave (the other axes must be periodic or Bloch-periodic); in 3D
@@ -328,7 +333,8 @@ class DiffractionMonitor(Monitor):
                                  ka=ka, n=n, components=comps)
 
 
-def bloch_modes(grid, structure, k, band, mode="Ez", background=None, time=None, n_sources=5,
+@keyword_options
+def bloch_modes(grid, structure, k, band, mode="Ez", *, background=None, time=None, n_sources=5,
                 n_probes=5, seed=1, subpixel=None, backend="auto", region=None,
                 **resonance_options):
     """Frequencies of the Bloch modes of a periodic medium at one wave
@@ -356,7 +362,7 @@ def bloch_modes(grid, structure, k, band, mode="Ez", background=None, time=None,
     region : ((x0, x1), (y0, y1)), optional
         Where the dipoles and probes go (default: the whole cell); in a
         supercell with a defect, the defect region picks out its modes.
-    resonance_options
+    **resonance_options
         Passed to analysis.resonances (e.g. min_q, max_poles).
 
     Returns

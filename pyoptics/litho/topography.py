@@ -63,6 +63,9 @@ periods of several micrometres, 2D ones need modest orders.
 Convention: fields vary as exp(i(k.r - omega*t)), absorbing media have
 n + i*k with k > 0.
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 T. Matsuzawa, A. Moniwa, N. Hasegawa and H. Sunami, "Two-dimensional
@@ -99,6 +102,7 @@ import numpy as np
 from .rcwa import _homogeneous
 from .rcwa2d import Layer2D, _layer_modes_2d
 from .resist import _edges, develop
+from ..utils import keyword_options
 
 
 MEDIUM = complex(-1.0)  # placeholder for the medium of the projector (above a conformal resist)
@@ -198,7 +202,8 @@ class Topography:
         return cls(layers, wafer.substrate, wafer.resist_n, name=wafer.name)
 
     @classmethod
-    def mesa(cls, resist, height, width, period=None, material=None, substrate=(0.883, 2.778), below=(),
+    @keyword_options
+    def mesa(cls, resist, height, width, period=None, material=None, *, substrate=(0.883, 2.778), below=(),
              sidewall_angle=90.0, n_slices=None, planarized=True, barc=None, length=np.inf,
              period_y=None, center=(0.0, 0.0), name=None):
         """Resist over mesas (lines or islands of a material) on a substrate.
@@ -385,10 +390,14 @@ class TopographyImage:
 
     @property
     def dx(self):
+        """Grid step along x."""
+
         return self.x[1] - self.x[0] if len(self.x) > 1 else self.period_x
 
     @property
     def dz(self):
+        """Grid step along z."""
+
         return self.z[1] - self.z[0] if len(self.z) > 1 else 1.0
 
 
@@ -410,7 +419,8 @@ def _supercell(topo, layout, axis):
     return P_t, int(round(q))
 
 
-def image_over_topography(sim, topography, x, z, y=0.0, focus=0.0, n_orders=None, batch=None,
+@keyword_options
+def image_over_topography(sim, topography, x, z, y=0.0, *, focus=0.0, n_orders=None, batch=None,
                           factorization="li", field_bytes=64*2**20):
     """Image inside a wafer with topography.
 

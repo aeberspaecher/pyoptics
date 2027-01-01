@@ -82,6 +82,7 @@ from scipy.signal import fftconvolve
 from pyoptics.ultrafast import prism_angles
 from pyoptics.utils import fwhm as _fwhm
 from . import fft as _fft
+from .utils import keyword_options
 
 
 __all__ = ["Echelle", "GratingCrossDisperser", "PrismCrossDisperser", "order_position",
@@ -280,7 +281,8 @@ def order_position(echelle, cross, m, wavelength, f_camera, wavelength_ref=None)
     return x, y
 
 
-def echellogram(spectrum, echelle, cross, f_camera, orders, pixel, shape, slit_height=0.15,
+@keyword_options
+def echellogram(spectrum, echelle, cross, f_camera, orders, pixel, shape, *, slit_height=0.15,
                 line_width=None, n_samples=6000, wavelength_ref=500.0, overlap=0.1):
     """Image of a spectrum in an echelle spectrograph.
 
@@ -431,6 +433,7 @@ def instrument_profile(delta, slit_angle, beam_width, wavelength):
     beam_width : number
         W, in the unit of the wavelength.
     wavelength : number
+        Vacuum wavelength in nm.
 
     Returns
     -------

@@ -54,6 +54,7 @@ from numpy.lib.scimath import sqrt as complex_sqrt
 from scipy.optimize import least_squares
 
 from .thin_films import _r_t, _power_factor
+from .utils import keyword_options
 
 
 C_LIGHT = 299792458.0  # m/s
@@ -168,8 +169,9 @@ def _cone_samples(angle, cone_half_angle, n):
     return theta, psi, np.full(theta.shape, 1.0/theta.size)
 
 
+@keyword_options
 def instrument_spectrum(model, wavelength, bandwidth=0.0, wavelength_offset=0.0, angle=0.0,
-                        cone_half_angle=0.0, s_fraction=0.5, stray_light=0.0, n_slit=9, n_cone=9):
+                        *, cone_half_angle=0.0, s_fraction=0.5, stray_light=0.0, n_slit=9, n_cone=9):
     """The spectrum that a spectrophotometer reports for a sample with the
     true spectrum ``model(wavelength, angle, pol)``.
 
@@ -194,7 +196,8 @@ def instrument_spectrum(model, wavelength, bandwidth=0.0, wavelength_offset=0.0,
         true reflectance or transmittance for an array of wavelengths (and
         a scalar angle).
     wavelength : array
-        The wavelengths at which the instrument reports.
+        The wavelengths at which the instrument reports. Wavelength in the unit
+        of the other lengths.
     bandwidth : number, optional
         Spectral bandwidth (FWHM of the triangular slit function).
     wavelength_offset : number, optional
@@ -260,8 +263,9 @@ def _stack_RT(sin_0, complex_n, t, pol, wavelength):
     return np.abs(r)**2, T
 
 
+@keyword_options
 def coated_plate(wavelength, angle, pol, front, front_thicknesses, substrate, thickness,
-                 back=(), back_thicknesses=(), ambient=1.0):
+                 *, back=(), back_thicknesses=(), ambient=1.0):
     """Reflectance and transmittance of a plate with a coating on either
     face, the multiple reflections in the plate added in intensity.
 

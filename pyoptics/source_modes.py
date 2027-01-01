@@ -76,7 +76,7 @@ import numpy as np
 from scipy.ndimage import map_coordinates
 
 from . import fieldtrace as _ft
-from .utils import wavenumber
+from .utils import keyword_options, wavenumber
 
 
 __all__ = ["Ensemble", "Pulse", "EnsembleResult", "PulseResult", "trace", "coherent",
@@ -140,6 +140,8 @@ class Ensemble:
 
     @property
     def wavelengths(self):
+        """Vacuum wavelengths of the modes (mm)."""
+
         return np.array([f.wavelength for f in self.fields])
 
     def truncated(self, fraction=0.999):
@@ -195,6 +197,8 @@ class Pulse(Ensemble):
 
     @property
     def omega0(self):
+        """Angular centre frequency in rad/fs."""
+
         return 2*np.pi*C_MM_PER_FS/self.center_wavelength
 
     @classmethod
@@ -541,7 +545,8 @@ def _hg_1d(n_max, x, w0, wavelength, n_medium, distance):
     return h*phase[:, None], k, R
 
 
-def hermite_gauss(l, m, w0, wavelength, x, y=None, n=1.0, distance=0.0, w0_y=None,
+@keyword_options
+def hermite_gauss(l, m, w0, wavelength, x, y=None, *, n=1.0, distance=0.0, w0_y=None,
                   polarization="x", z=0.0):
     """Hermite-Gaussian mode TEM_lm as a Field (unit power), with the Gouy
     phase and the curvature kept analytic.
@@ -553,6 +558,7 @@ def hermite_gauss(l, m, w0, wavelength, x, y=None, n=1.0, distance=0.0, w0_y=Non
     w0 : number
         Waist radius of the fundamental mode (along x).
     wavelength : number
+        Vacuum wavelength in mm.
     x, y : arrays
         Grid (y None: one-dimensional).
     n : number, optional
@@ -670,7 +676,8 @@ def _hg_ensemble(w0, kappa, wavelength, x, y, n, distance, polarization, power, 
     return Ensemble([fields[i] for i in keep], weights[keep], power, label, info)
 
 
-def gaussian_schell(sigma_s, sigma_g, wavelength, x, y=None, n=1.0, distance=0.0,
+@keyword_options
+def gaussian_schell(sigma_s, sigma_g, wavelength, x, y=None, *, n=1.0, distance=0.0,
                     sigma_g_y=None, polarization="x", power=1.0, fraction=0.999,
                     max_order=60):
     """Gaussian Schell model source as an ensemble of its coherent modes.
@@ -688,6 +695,7 @@ def gaussian_schell(sigma_s, sigma_g, wavelength, x, y=None, n=1.0, distance=0.0
     sigma_g : number
         Rms coherence width at the waist (along x; along y: sigma_g_y).
     wavelength : number
+        Vacuum wavelength in mm.
     x, y : arrays
         Grid of the source plane (y None: one-dimensional).
     n : number, optional
@@ -716,7 +724,8 @@ def gaussian_schell(sigma_s, sigma_g, wavelength, x, y=None, n=1.0, distance=0.0
                         max_order, "Gaussian Schell model", info, kappa_y=ky)
 
 
-def multimode_laser(W, M2, wavelength, x, y=None, n=1.0, distance=0.0, modes=None,
+@keyword_options
+def multimode_laser(W, M2, wavelength, x, y=None, *, n=1.0, distance=0.0, modes=None,
                     polarization="x", power=1.0, fraction=0.999, max_order=60):
     """Multimode laser beam as an incoherent sum of Hermite-Gaussian modes.
 
@@ -734,6 +743,7 @@ def multimode_laser(W, M2, wavelength, x, y=None, n=1.0, distance=0.0, modes=Non
     M2 : number or pair
         Beam quality (x, y); ignored with explicit modes.
     wavelength : number
+        Vacuum wavelength in mm.
     x, y : arrays
     n, distance, polarization, power : optional
         As in gaussian_schell().
@@ -752,7 +762,7 @@ def multimode_laser(W, M2, wavelength, x, y=None, n=1.0, distance=0.0, modes=Non
         fields, weights, orders = [], [], []
         for key, p in modes.items():
             l, m = (key, 0) if np.ndim(key) == 0 else key
-            fields.append(hermite_gauss(l, m, w0, wavelength, x, y, n, distance,
+            fields.append(hermite_gauss(l, m, w0, wavelength, x, y, n=n, distance=distance,
                                         polarization=polarization))
             weights.append(p)
             orders.append((l, m))
@@ -781,7 +791,8 @@ def coherent(field, power=1.0):
 # point sources and extended incoherent sources
 # --------------------------------------------------------------------------
 
-def point_source(position, distance, wavelength, x, y=None, n=1.0, m=0.0, na=None,
+@keyword_options
+def point_source(position, distance, wavelength, x, y=None, n=1.0, *, m=0.0, na=None,
                  polarization="x", z=0.0):
     """Spherical wave of a point emitter, sampled in a plane.
 
@@ -804,6 +815,7 @@ def point_source(position, distance, wavelength, x, y=None, n=1.0, m=0.0, na=Non
     distance : number
         Distance d > 0 of the plane from the emitter.
     wavelength : number
+        Vacuum wavelength in mm.
     x, y : arrays
     n : number, optional
     m : number, optional
@@ -845,7 +857,8 @@ def point_source(position, distance, wavelength, x, y=None, n=1.0, m=0.0, na=Non
     return _unit_power(f)
 
 
-def extended_source(positions, distance, wavelength, x, y=None, weights=None, n=1.0, m=0.0,
+@keyword_options
+def extended_source(positions, distance, wavelength, x, y=None, weights=None, *, n=1.0, m=0.0,
                     na=None, polarization="x", power=1.0, label="extended source"):
     """Incoherent extended source: mutually incoherent point emitters.
 
@@ -856,6 +869,7 @@ def extended_source(positions, distance, wavelength, x, y=None, weights=None, n=
     distance : number
         Distance of the field plane from the source plane.
     wavelength : number
+        Vacuum wavelength in mm.
     x, y : arrays
     weights : array, optional
         Power of each emitter (default equal).
@@ -870,12 +884,13 @@ def extended_source(positions, distance, wavelength, x, y=None, weights=None, n=
     """
     positions = np.asarray(positions, dtype=float)
     fields = [point_source(p if positions.ndim == 1 else tuple(p), distance, wavelength, x, y,
-                           n, m, na, polarization) for p in positions]
+                           n, m=m, na=na, polarization=polarization) for p in positions]
     return Ensemble(fields, weights, power, label,
                     {"positions": positions, "distance": distance, "m": m})
 
 
-def lambertian_disk(radius, distance, wavelength, x, y=None, n_points=200, n=1.0, m=1.0,
+@keyword_options
+def lambertian_disk(radius, distance, wavelength, x, y=None, n_points=200, *, n=1.0, m=1.0,
                     na=None, polarization="x", power=1.0, rng=None):
     """Uniform Lambertian disk (an LED die, a star) of the given radius as
     an incoherent ensemble of point emitters on a sunflower (Vogel) spiral,
@@ -888,6 +903,7 @@ def lambertian_disk(radius, distance, wavelength, x, y=None, n_points=200, n=1.0
     distance : number
         Distance of the field plane.
     wavelength : number
+        Vacuum wavelength in mm.
     x, y : arrays
     n_points : int, optional
     n, m, na, polarization, power : optional
@@ -901,15 +917,15 @@ def lambertian_disk(radius, distance, wavelength, x, y=None, n_points=200, n=1.0
     """
     if y is None:
         pos = (np.arange(n_points) + 0.5)/n_points*2*radius - radius
-        return extended_source(pos, distance, wavelength, x, None, None, n, m, na, polarization,
-                               power, "Lambertian strip")
+        return extended_source(pos, distance, wavelength, x, None, None, n=n, m=m, na=na, polarization=polarization,
+                               power=power, label="Lambertian strip")
     j = np.arange(n_points) + 0.5
     r = radius*np.sqrt(j/n_points)
     rot = 0.0 if rng is None else np.random.default_rng(rng).uniform(0, 2*np.pi)
     phi = j*np.pi*(3 - np.sqrt(5)) + rot
     pos = np.stack([r*np.cos(phi), r*np.sin(phi)], axis=1)
-    return extended_source(pos, distance, wavelength, x, y, None, n, m, na, polarization,
-                           power, "Lambertian disk")
+    return extended_source(pos, distance, wavelength, x, y, None, n=n, m=m, na=na, polarization=polarization,
+                           power=power, label="Lambertian disk")
 
 
 # --------------------------------------------------------------------------
@@ -951,6 +967,7 @@ def polychromatic(make_field, wavelengths, weights=None, power=1.0, label="polyc
     make_field : callable
         make_field(wavelength) returns the Field at that wavelength.
     wavelengths : array
+        Vacuum wavelengths in mm.
     weights : array, optional
         Spectral power weights (default equal).
     power : number, optional

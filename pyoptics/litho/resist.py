@@ -81,6 +81,7 @@ import numpy as np
 from ..fft import dct, idct, irfft, rfft
 from scipy.optimize import brentq
 from .. import fft as _fft
+from ..utils import keyword_options
 
 
 
@@ -97,10 +98,14 @@ class LatentImage:
 
     @property
     def dx(self):
+        """Grid step along x."""
+
         return self.pitch/len(self.x)
 
     @property
     def dz(self):
+        """Grid step along z."""
+
         return self.thickness/len(self.z)
 
 
@@ -327,6 +332,9 @@ class Profile:
 
     @property
     def sidewall_angle(self):
+        """Mean angle of the sidewalls in degrees, from a line through the
+        edges between 10 and 90 % of the height (90: vertical)."""
+
         rows = (self.z >= 0.1*self.thickness) & (self.z <= 0.9*self.thickness) & np.isfinite(self.cd)
         if rows.sum() < 2:
             return np.nan
@@ -460,8 +468,9 @@ class ResistModel:
         Time steps of the bake.
     """
 
+    @keyword_options
     def __init__(self, C=0.05, diffusion_length=20.0, amplification=2.0, quencher=0.0,
-                 quencher_diffusion_length=0.0, neutralization=None, r_max=100.0, r_min=0.1, n=5.0,
+                 quencher_diffusion_length=0.0, *, neutralization=None, r_max=100.0, r_min=0.1, n=5.0,
                  m_th=0.5, develop_time=60.0, n_steps=40):
         self.C = C
         self.diffusion_length, self.amplification = diffusion_length, amplification

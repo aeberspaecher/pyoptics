@@ -286,7 +286,7 @@ def csi_itf(f, NA, wavelength, weights=None, dim=2):
     NA : number
         Numerical aperture of the objective (and of the illumination).
     wavelength : number or array
-        Wavelength(s) of the source.
+        Wavelength(s) of the source, in the unit of the other lengths.
     weights : array, optional
         Spectral weights of the wavelengths (default: equal).
     dim : {2, 1}, optional
@@ -447,6 +447,7 @@ def psd_from_bsdf(bsdf, wavelength, theta_s, theta_i=0.0, reflectance=1.0):
     bsdf : array
         Measured BSDF (1/sr), background subtracted.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     theta_s : array
         Scatter angles in the plane of incidence (radians; the sign as
         sin(theta_s) - sin(theta_i) gives the frequency).
@@ -479,6 +480,7 @@ def rms_from_tis(tis, wavelength, reflectance=1.0, theta_i=0.0):
     tis : number or array
         Scattered power relative to the incident power.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     reflectance : number, optional
     theta_i : number, optional
 

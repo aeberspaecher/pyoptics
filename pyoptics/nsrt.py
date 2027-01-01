@@ -143,6 +143,7 @@ from . import bsdf as _bsdf
 from . import _nsrt_numba
 from .materials import Material, abbe_dispersion
 from .geometry import unit as _unit
+from .utils import keyword_options
 
 __all__ = ["Medium", "AIR", "FaceProperty", "fresnel", "ideal", "mirror", "absorber", "diffuse",
            "ground_glass", "black_anodized", "black_paint", "machined_metal", "Face",
@@ -263,6 +264,8 @@ class FaceProperty:
 
     @property
     def fresnel(self):
+        """True if the face follows the Fresnel equations of its media."""
+
         return self.R is None
 
     def _coating_table(self, coating, n1, n2, wavelength, wavelength_nm, n=721):
@@ -465,6 +468,8 @@ class Face:
 
     @property
     def params(self):
+        """Shape parameters for the compiled kernel."""
+
         return np.zeros(6)
 
     def to_local(self, P, d=None):
@@ -475,6 +480,8 @@ class Face:
         return (P - self.origin) @ self.R, d @ self.R
 
     def to_global(self, q):
+        """Points q of the local frame in global coordinates."""
+
         return self.origin + q @ self.R.T
 
     def intersect(self, P, d, eps):
@@ -490,6 +497,8 @@ class Face:
         return self._normal_local(self.to_local(Q)) @ self.R.T
 
     def local_box(self):
+        """Corners (lower, upper) of the bounding box in the local frame."""
+
         raise NotImplementedError
 
     def bounds(self):
@@ -567,6 +576,8 @@ class ConicFace(Face):
         return np.array([self.c, self.K, self.r_min, self.r_max, self.z_shift, 0.0])
 
     def sag(self, r):
+        """Sag at the distance r from the axis."""
+
         c, K = self.c, self.K
         r2 = np.asarray(r, float)**2
         with np.errstate(invalid="ignore"):
@@ -650,10 +661,14 @@ class SagFace(Face):
         self._sag = _sag_function(surface)
 
     def sag(self, r):
+        """Sag at the distance r from the axis."""
+
         r = np.asarray(r, float)
         return self._sag(r, 0*r) + self.z_shift
 
     def local_box(self):
+        """Corners (lower, upper) of the bounding box in the local frame."""
+
         phi = np.linspace(0, 2*np.pi, 73)
         r = np.linspace(self.r_min, self.r_max, 65)
         Rr, P = np.meshgrid(r, phi)
@@ -1034,6 +1049,8 @@ class MeshGroup:
         return "MeshGroup({!r})".format(self.label)
 
     def normal(self, Q, tri):
+        """Unit normals of the triangles that were hit."""
+
         return self.mesh.normals[tri]
 
 
@@ -1083,6 +1100,8 @@ class Mesh:
                                               [f.label for f in self.faces])
 
     def bounds(self):
+        """Corners (lower, upper) of the bounding box."""
+
         return self.vertices.min(0), self.vertices.max(0)
 
     def intersect(self, P, d, eps, tmax=None):
@@ -1369,6 +1388,8 @@ class Target:
         return ok, np.where(ok, dens, 0.0)
 
     def sample(self, Q, rng):
+        """Unit directions from the points Q to random points on the target."""
+
         n = len(Q)
         r = self.radius*np.sqrt(rng.random(n))
         a = 2*np.pi*rng.random(n)
@@ -1409,6 +1430,8 @@ class Hits:
 
     @property
     def power(self):
+        """Sum of the weights of the hits."""
+
         return float(np.sum(self.weights))
 
     def _events(self):
@@ -1638,6 +1661,8 @@ class Scene:
 
     @property
     def wavelength_nm(self):
+        """Vacuum wavelength in nm."""
+
         return self.wavelength*rt.NM_PER_UNIT[self.units]
 
     # building:
@@ -1689,6 +1714,8 @@ class Scene:
         return " -> ".join("{} {}".format(self.faces[c//4].label, EVENTS[c % 4]) for c in codes)
 
     def bounds(self):
+        """Corners (lower, upper) of the bounding box."""
+
         lo = np.full(3, np.inf)
         hi = np.full(3, -np.inf)
         for k in self.primitives + self.generic:
@@ -1699,8 +1726,9 @@ class Scene:
             lo, hi = np.minimum(lo, a), np.maximum(hi, b)
         return lo, hi
 
+    @keyword_options
     def add_system(self, system, mechanics=None, coatings=None, property=None, land=None,
-                   bevel=None, rim=None, image=True, image_size=None, mount=None,
+                   *, bevel=None, rim=None, image=True, image_size=None, mount=None,
                    mount_property=None, mount_per_face=False, fields=None, label="L",
                    tolerance=0.002):
         """Add the lenses of a coaxial `raytrace.System` as analytic faces.
@@ -2067,8 +2095,9 @@ class Scene:
             a_pos.append(m1.absorption)
         return np.array(n_neg), np.array(n_pos), np.array(a_neg), np.array(a_pos)
 
+    @keyword_options
     def trace(self, rays, mode="split", min_weight=1e-4, max_events=64, max_generations=None,
-              max_reflections=None, max_scatters=None, n_scatter=1, targets=None, aim_fraction=0.5, record=False, record_limit=20000,
+              *, max_reflections=None, max_scatters=None, n_scatter=1, targets=None, aim_fraction=0.5, record=False, record_limit=20000,
               escape_length=None, rng=None):
         """Trace rays non-sequentially through the scene.
 
@@ -2436,7 +2465,8 @@ def plot_scene(scene, ax=None, plane="yz", offset=0.0, color="0.3", lw=0.8, mesh
     return ax
 
 
-def plot_rays(result, ax=None, plane="yz", max_rays=3000, color=None, cmap="viridis",
+@keyword_options
+def plot_rays(result, ax=None, plane="yz", max_rays=3000, color=None, *, cmap="viridis",
               alpha=0.5, lw=0.4, log_weight=True, rng=0):
     """Draw recorded ray segments (trace with record=True), coloured by the
     number of reflections and scatters of the rays (or a fixed colour), with

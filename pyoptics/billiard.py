@@ -94,6 +94,7 @@ from scipy.interpolate import CubicSpline
 
 from .interfaces import R_s, R_p
 from . import fft as _fft
+from .utils import keyword_options
 
 
 __all__ = ["Billiard", "steady_distribution", "escape_directions", "fresnel_reflectance", "circle_wgm_p",
@@ -434,7 +435,8 @@ def escape_directions(billiard, S, P, n, bins=360, skip=None, polarization="s"):
     return 0.5*(edges[1:] + edges[:-1]), I/I.mean()
 
 
-def boundary_husimi(s, psi, dpsi, length, n, k, q=None, p=None, sigma=None, cos_min=0.05):
+@keyword_options
+def boundary_husimi(s, psi, dpsi, length, n, k, *, q=None, p=None, sigma=None, cos_min=0.05):
     """Husimi functions of a 2D wave on the boundary of a billiard, in the
     Birkhoff coordinates (q, p) of the ray picture.
 

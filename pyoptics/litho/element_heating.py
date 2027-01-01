@@ -47,6 +47,7 @@ from functools import cached_property
 import numpy as np
 
 from ..manipulators import ElementFEM, _sag_function
+from ..utils import keyword_options
 
 
 class HeatedElement:
@@ -92,7 +93,8 @@ class HeatedElement:
     fem : manipulators.ElementFEM
     """
 
-    def __init__(self, R1, R2, thickness, rim, material, entry, exit, q, h=0.0, clear=None, rings=8, layers=2,
+    @keyword_options
+    def __init__(self, R1, R2, thickness, rim, material, entry, exit, q, *, h=0.0, clear=None, rings=8, layers=2,
                  times=(300.0, 20.0), order=6):
         if None in (material.cte, material.youngs_modulus, material.poisson_ratio):
             raise ValueError("the material needs cte, youngs_modulus and poisson_ratio")

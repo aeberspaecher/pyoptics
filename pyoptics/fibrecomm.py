@@ -94,6 +94,7 @@ from .fibres import beta2_from_D
 from . import detectors as _det
 from .detectors import Q_E, K_B, q_factor, ber, q_from_ber
 from . import fft as _fft
+from .utils import keyword_options
 
 
 __all__ = ["Q_E", "K_B", "prbs", "nrz", "gaussian_pulse", "gaussian_width", "beta2_from_D",
@@ -288,7 +289,8 @@ def rin_noise(P, bandwidth_ghz, rin_db_hz, responsivity=1.0, gain=1.0):
     return _det.rin_noise(P, bandwidth_ghz*1E9, rin_db_hz, responsivity, gain)
 
 
-def detect(t, A, bandwidth_ghz, responsivity=1.0, gain=1.0, k_A=0.7, load_ohm=50.0,
+@keyword_options
+def detect(t, A, bandwidth_ghz, responsivity=1.0, gain=1.0, *, k_A=0.7, load_ohm=50.0,
            noise_figure_db=3.0, rng=None, noise=True, rin_db_hz=None):
     """Photocurrent of a field envelope behind a receiver with a Gaussian
     electrical filter of the given 3 dB bandwidth, with signal dependent

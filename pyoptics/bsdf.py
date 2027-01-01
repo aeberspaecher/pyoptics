@@ -262,6 +262,9 @@ class Gaussian(_ShiftInvariant):
         return self.sigma
 
     def profile(self, rho):
+        """The lobe as a function of the distance rho in direction cosine
+        space."""
+
         return self.A*np.exp(-0.5*(np.asarray(rho)/self.sigma)**2)
 
 
@@ -286,6 +289,9 @@ class ABg(_ShiftInvariant):
         return min(1.0, self.B**(1/self.g)) if self.g > 0 else 1.0
 
     def profile(self, rho):
+        """The lobe as a function of the distance rho in direction cosine
+        space."""
+
         return self.A/(self.B + np.asarray(rho, float)**self.g)
 
 

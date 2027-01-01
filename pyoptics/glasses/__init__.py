@@ -65,6 +65,7 @@ import os
 from collections import namedtuple
 
 import numpy as np
+from ..utils import keyword_options
 
 
 LINES = {"i": 365.01, "h": 404.66, "g": 435.83, "F'": 479.99, "F": 486.13, "e": 546.07,
@@ -117,7 +118,8 @@ class Glass:
         Coefficient of thermal expansion (1/K, -30 to +70 deg C).
     """
 
-    def __init__(self, name, vendor, formula, coefficients, range_um=(0.0, np.inf), nd=None,
+    @keyword_options
+    def __init__(self, name, vendor, formula, coefficients, range_um=(0.0, np.inf), *, nd=None,
                  Vd=None, dPgF=None, status=None, code=None, dndT=None, T0=None, cte=None):
         if formula not in ("sellmeier", "sellmeier2", "polynomial"):
             raise ValueError("Unknown formula {!r}.".format(formula))
@@ -144,6 +146,7 @@ class Glass:
         Parameters
         ----------
         wavelength_nm : number, array or str
+            Vacuum wavelength in nm.
 
         Returns
         -------
@@ -373,8 +376,8 @@ def load(vendor):
         with open(os.path.join(_DATA, v + ".json"), encoding="utf-8") as f:
             doc = json.load(f)
         _cache[v] = Catalog((name, Glass(name, doc["vendor"], d["formula"], d["coefficients"],
-                                         d["range_um"], d["nd"], d["Vd"], d["dPgF"], d["status"],
-                                         d["code"], d.get("dndT"), d.get("T0"), d.get("cte")))
+                                         d["range_um"], nd=d["nd"], Vd=d["Vd"], dPgF=d["dPgF"], status=d["status"],
+                                         code=d["code"], dndT=d.get("dndT"), T0=d.get("T0"), cte=d.get("cte")))
                             for name, d in sorted(doc["glasses"].items()))
 
     return Catalog(_cache[v])

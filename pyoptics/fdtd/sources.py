@@ -8,6 +8,8 @@ source's amplitude is the dipole moment (point) or the current per unit
 length or area (line, plane), so the radiated field does not depend on the
 cell size.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 K. R. Umashankar and A. Taflove, "A novel method to analyze electromagnetic
@@ -27,6 +29,7 @@ import numpy as np
 
 from .boundaries import Bloch
 from .grid import OFFSETS
+from ..utils import keyword_options
 
 
 class GaussianPulse:
@@ -37,7 +40,7 @@ class GaussianPulse:
     Parameters
     ----------
     wavelength : number
-        Vacuum wavelength of the carrier.
+        Vacuum wavelength of the carrier, in the unit of the other lengths.
     bandwidth : number
         Spectral standard deviation relative to the carrier frequency;
         tau = 1/(2 pi bandwidth f_0).
@@ -73,6 +76,7 @@ class ContinuousWave:
     Parameters
     ----------
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     ramp : number, optional
         Rise time, 3 periods by default.
     """
@@ -97,12 +101,18 @@ class Source:
     inject_e(sim, t)."""
 
     def setup(self, sim):
+        """Called once by the simulation: find the grid cells of the source."""
+
         pass
 
     def inject_h(self, sim, t):
+        """Called after the H update at the time t: add the source to H."""
+
         pass
 
     def inject_e(self, sim, t):
+        """Called after the E update at the time t: add the source to E."""
+
         pass
 
 
@@ -199,7 +209,8 @@ class LineSource(_CurrentSource):
     amplitude : number
     """
 
-    def __init__(self, position, profile, axis=0, component=None, extent=None, transverse=None,
+    @keyword_options
+    def __init__(self, position, profile, axis=0, component=None, extent=None, *, transverse=None,
                  angle=0.0, n=1.0, center=0.0, amplitude=1.0):
         self.position = position
         self.profile = profile

@@ -93,7 +93,7 @@ def phase_from_displacement(x, wavelength, passes=2, n=1.0):
     x : number or array
         Displacement (same unit as the wavelength).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in m.
     passes : int, optional
         2 for a linear (retroreflector) interferometer, 4 for a plane
         mirror interferometer.
@@ -116,6 +116,7 @@ def displacement_from_phase(phi, wavelength, passes=2, n=1.0):
     ----------
     phi : number or array
     wavelength : number
+        Vacuum wavelength in m.
     passes : int, optional
     n : number, optional
 

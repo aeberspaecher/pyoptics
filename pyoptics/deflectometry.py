@@ -78,6 +78,7 @@ from scipy.interpolate import RegularGridInterpolator, griddata
 from .freeform import integrate_gradient
 from .geometry import reflect
 from .structured_light import intersect_depth
+from .utils import keyword_options
 
 
 class Screen:
@@ -267,7 +268,8 @@ def _surface_function(x, y, Z):
     return surface
 
 
-def reconstruct(camera, screen, u_s, v_s, x, y, anchor=(0.0, 0.0, 0.0), z_start=0.0, n_iter=6,
+@keyword_options
+def reconstruct(camera, screen, u_s, v_s, x, y, *, anchor=(0.0, 0.0, 0.0), z_start=0.0, n_iter=6,
                 mask=None):
     """Surface heights from measured screen coordinates.
 

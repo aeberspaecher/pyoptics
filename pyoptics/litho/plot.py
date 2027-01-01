@@ -19,6 +19,7 @@ from matplotlib.patches import Circle, Rectangle
 from matplotlib.patches import Polygon as MplPolygon
 
 from .metrics import el_dof, process_window
+from ..utils import keyword_options
 
 
 def _ax(ax):
@@ -153,7 +154,8 @@ def plot_pupil_fill(sim, ax=None, max_points=2000, title=None):
     return ax
 
 
-def plot_image(sim, x, I, y=None, ax=None, threshold=None, dose=1.0, show_mask=True, label=None,
+@keyword_options
+def plot_image(sim, x, I, y=None, ax=None, *, threshold=None, dose=1.0, show_mask=True, label=None,
                cmap="inferno", colorbar=True, **kwargs):
     """Plot a 1D or 2D image.
 

@@ -326,7 +326,7 @@ class PresampledBasisSet(BasisSet):
             BasisSet class to presample.
         indices : array-like
             Array of indices to presample.
-        kwargs : dict
+        **kwargs : dict
             Keyword arguments to hand over basis_type on instantiation.
         """
 
@@ -1192,7 +1192,7 @@ class RescaledBasis(BasisSet):
         scale_val_func : callable
             Function that computes the new scale for a given index, e.g.
             lambda i : 1 for an index-independent scale of 1.
-        kwargs : dict
+        **kwargs : dict
             Handed to basis_type on instantiation.
         """
 

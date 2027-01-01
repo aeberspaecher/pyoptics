@@ -32,16 +32,29 @@ order of the numbers.
 | Step | Notebook | Why |
 |---|---|---|
 | 1 | {doc}`001 Introduction to geometrical optics <notebooks/001_geometrical_optics_intro>` | Lens equation, real and virtual images, principal planes, magnifier, microscope and telescope, Seidel aberrations and wavefront error: the ray optics of the first weeks of the course. |
-| 2 | {doc}`100 Free-space propagation <notebooks/100_propagation>` | Slits, apertures, Talbot effect and the Poisson spot: diffraction you can check by hand. |
-| 3 | {doc}`110 Gaussian beams <notebooks/110_gaussian_beams>` | Gaussian beams as the paraxial building block, and the Gouy phase. |
-| 4 | {doc}`111 ABCD matrices <notebooks/111_abcd_matrices>` | Paraxial rays and beams through lenses and resonators with 2×2 matrices. |
-| 5 | {doc}`121 Coherence and stellar interferometry <notebooks/121_coherence_stellar_interferometry>` | Spatial and temporal coherence, and how they measure stars. |
-| 6 | {doc}`200 Interfaces and thin films <notebooks/200_interfaces_thin_films>` | Fresnel coefficients, Brewster angle, total internal reflection, soap films. |
-| 7 | {doc}`210 Jones and Mueller calculus <notebooks/210_jones_mueller_calculus>` | Polarization with Jones vectors and Stokes parameters. |
-| 8 | {doc}`300 Abbe image formation <notebooks/300_abbe_image_formation>` | Why an imaging system has a resolution limit: diffraction orders and the pupil. |
-| 9 | {doc}`302 Imaging and Zernikes <notebooks/302_imaging_zernikes>` | The pupil function, the PSF and aberrations described by Zernike polynomials. |
-| 10 | {doc}`303 PSF, MTF and Strehl <notebooks/303_psf_mtf_strehl>` | PSF, MTF and Strehl ratio, the language of image quality. |
-| 11 | {doc}`500 Interferometry <notebooks/500_interferometry>` | How interferometers turn fringes into wavefronts. |
+| 2 | {doc}`401 Stops, pupils and vignetting <notebooks/401_stops_pupils_vignetting>` | Which aperture limits the light, where its images lie, and why corners get dark. |
+| 3 | {doc}`100 Free-space propagation <notebooks/100_propagation>` | Slits, apertures, Talbot effect and the Poisson spot: diffraction you can check by hand. |
+| 4 | {doc}`107 Diffraction gratings <notebooks/107_diffraction_gratings>` | The grating equation, the orders, and why a blazed grating puts the light into one of them. |
+| 5 | {doc}`110 Gaussian beams <notebooks/110_gaussian_beams>` | Gaussian beams as the paraxial building block, and the Gouy phase. |
+| 6 | {doc}`111 ABCD matrices <notebooks/111_abcd_matrices>` | Paraxial rays and beams through lenses and resonators with 2×2 matrices. |
+| 7 | {doc}`120 Two-beam interference <notebooks/120_two_beam_interference>` | Two beams: fringe spacing, visibility, and what happens to the energy. |
+| 8 | {doc}`121 Coherence and stellar interferometry <notebooks/121_coherence_stellar_interferometry>` | Spatial and temporal coherence, and how they measure stars. |
+| 9 | {doc}`200 Interfaces and thin films <notebooks/200_interfaces_thin_films>` | Fresnel coefficients, Brewster angle, total internal reflection, soap films. |
+| 10 | {doc}`201 Layer stacks <notebooks/201_layer_stacks>` | Stacks of layers: an interactive antireflection coating and a mirror. |
+| 11 | {doc}`210 Jones and Mueller calculus <notebooks/210_jones_mueller_calculus>` | Polarization with Jones vectors and Stokes parameters. |
+| 12 | {doc}`300 Abbe image formation <notebooks/300_abbe_image_formation>` | Why an imaging system has a resolution limit: diffraction orders and the pupil. |
+| 13 | {doc}`301 4f systems and spatial filtering <notebooks/301_4f_spatial_filtering>` | Filtering in the Fourier plane of a 4f system: edges, dark field and the phase knife. |
+| 14 | {doc}`302 Imaging and Zernikes <notebooks/302_imaging_zernikes>` | The pupil function, the PSF and aberrations described by Zernike polynomials. |
+| 15 | {doc}`303 PSF, MTF and Strehl <notebooks/303_psf_mtf_strehl>` | PSF, MTF and Strehl ratio, the language of image quality. |
+| 16 | {doc}`430 Designing an achromat by hand <notebooks/430_achromat_by_hand>` | A first lens design by hand: the achromat, from two powers to a traced doublet. |
+| 17 | {doc}`500 Interferometry <notebooks/500_interferometry>` | How interferometers turn fringes into wavefronts. |
+
+**More for a first course:** {doc}`106 Diffraction integrals compared <notebooks/106_diffraction_integrals_compared>` (when the Fresnel and Fraunhofer
+formulas are allowed), {doc}`601 Colour and colorimetry <notebooks/601_colour_colorimetry>` (from a spectrum to a colour on the
+screen), {doc}`405 The microscope to first order <notebooks/405_microscope_first_order>` and {doc}`431 Eyepieces <notebooks/431_eyepieces>` (the instruments of the lab bench),
+{doc}`432 Binoculars and erecting prisms <notebooks/432_binoculars_erecting_prisms>` (why binoculars contain prisms), {doc}`455 The eye and visual optics <notebooks/455_eye_visual_optics>` (the eye as an
+optical instrument), {doc}`907 Ice crystal halos <notebooks/907_ice_crystal_halos>` (halos around the Sun) and {doc}`700 Laser fundamentals <notebooks/700_laser_fundamentals>`
+(how a laser starts).
 
 **Side trips:** {doc}`906 Rainbows and glories <notebooks/906_rainbows_and_glories>` (Descartes' ray picture and Airy's wave picture of
 the same bow), {doc}`450 Rays and waves <notebooks/450_rays_and_waves>` (a lab rule explained with rays and waves), {doc}`115 Bessel and Airy beams <notebooks/115_bessel_airy_self_healing>`
@@ -102,16 +115,29 @@ aberrations first can start with {doc}`001 Introduction to geometrical optics <n
 | 6 | {doc}`402 Seidel aberrations <notebooks/402_seidel_caldwell_lens>` | Seidel sums surface by surface: where correction and tension come from. |
 | 7 | {doc}`403 Sine and Herschel conditions <notebooks/403_sine_herschel_lagrange>` | The Lagrange invariant, Conrady's OSC, aplanatic points and why the sine and Herschel conditions exclude each other. |
 | 8 | {doc}`404 Magnification, distortion, telecentricity <notebooks/404_magnification_distortion_telecentricity>` | Magnification, distortion and telecentricity as Zernikes. |
-| 9 | {doc}`407 Glass catalogues <notebooks/407_glass_catalogues>` | Glass maps, partial dispersion and an apochromat. |
-| 10 | {doc}`406 Delano diagrams <notebooks/406_litho_delano_lens_design>` | First order layout with $y$-$\bar y$ diagrams. |
-| 11 | {doc}`410 Lens optimization <notebooks/410_lens_optimization>` | Damped least squares optimization, from a singlet to a microscope objective. |
-| 12 | {doc}`413 Monte Carlo tolerancing <notebooks/413_monte_carlo_tolerancing>` | Monte Carlo tolerancing. |
-| 13 | {doc}`824 Lens tolerances and wafer yield <notebooks/824_lens_tolerances_wafer_yield>` | Tilt, wedge, irregularity and inhomogeneity tolerances, manipulators with limited strokes, inverse sensitivity and tolerance allocation, on a lithography lens. |
-| 14 | {doc}`418 Elements or aspheres <notebooks/418_elements_or_aspheres>` | Fewer elements or more aspheres: KrF lenses compared as designed, as built, with manipulators and with correction aspheres. |
-| 15 | {doc}`419 Lens mounts <notebooks/419_lens_mounts>` | How a lens element is held without stress, and how stiff and strong its mount must be. |
-| 16 | {doc}`470 Lens manipulators <notebooks/470_lens_manipulators>` | How lens elements are moved and bent, and which mechanisms are worth their actuators. |
+| 9 | {doc}`430 Designing an achromat by hand <notebooks/430_achromat_by_hand>` | The achromat by hand: powers, bending, and what is left of the colour. |
+| 10 | {doc}`407 Glass catalogues <notebooks/407_glass_catalogues>` | Glass maps, partial dispersion and an apochromat. |
+| 11 | {doc}`406 Delano diagrams <notebooks/406_litho_delano_lens_design>` | First order layout with $y$-$\bar y$ diagrams. |
+| 12 | {doc}`417 Thin-lens predesign <notebooks/417_thin_lens_predesign>` | Starting points from thin lenses with third-order sums, before any optimization. |
+| 13 | {doc}`410 Lens optimization <notebooks/410_lens_optimization>` | Damped least squares optimization, from a singlet to a microscope objective. |
+| 14 | {doc}`413 Monte Carlo tolerancing <notebooks/413_monte_carlo_tolerancing>` | Monte Carlo tolerancing. |
+| 15 | {doc}`416 Athermal lens design <notebooks/416_athermal_lens_design>` | Focus and image quality against temperature: glass, spacer and housing chosen together. |
+| 16 | {doc}`824 Lens tolerances and wafer yield <notebooks/824_lens_tolerances_wafer_yield>` | Tilt, wedge, irregularity and inhomogeneity tolerances, manipulators with limited strokes, inverse sensitivity and tolerance allocation, on a lithography lens. |
+| 17 | {doc}`418 Elements or aspheres <notebooks/418_elements_or_aspheres>` | Fewer elements or more aspheres: KrF lenses compared as designed, as built, with manipulators and with correction aspheres. |
+| 18 | {doc}`419 Lens mounts <notebooks/419_lens_mounts>` | How a lens element is held without stress, and how stiff and strong its mount must be. |
+| 19 | {doc}`470 Lens manipulators <notebooks/470_lens_manipulators>` | How lens elements are moved and bent, and which mechanisms are worth their actuators. |
 
 **Lens design classics:** {doc}`435 Zoom lenses <notebooks/435_zoom_lenses>` (mechanical compensation, a patent zoom with real glasses, cams and their tolerances, inner focusing and focus breathing), {doc}`420 Forbes Q aspheres <notebooks/420_forbes_q_aspheres>` (slope-orthogonal asphere descriptions, manufacturability and better conditioned optimization), {doc}`437 Phone camera lens with Forbes Q polynomials <notebooks/437_phone_camera_lens_forbes_q>` (a six element f/1.8 plastic phone lens with Q-bfs surfaces, grown from a five element lens by inserting a zero power shell, the sampling of the merit function, manufacturing limits on the Q terms, Zernike wavefronts at three wavelengths, tolerancing and yield, and Q2D freeform terms), {doc}`434 Progressive spectacle lenses <notebooks/434_progressive_lenses>` (the Minkwitz theorem, hard and soft designs, the lens traced as worn and seen by the eye of {doc}`454 Eye aberrometer <notebooks/454_eye_aberrometer>`), {doc}`433 Scan lenses <notebooks/433_scan_lenses>` (an F-theta and a telecentric scan lens with damped least squares), {doc}`422 Hybrid diffractive lenses <notebooks/422_hybrid_diffractive_lenses>` (kinoforms in the ray tracer, a hybrid achromat and apochromat and a thermal hybrid singlet), {doc}`411 Multi-configuration optimization <notebooks/411_multiconfig_optimization>` (one prescription for several zoom positions or object distances, after {doc}`410 Lens optimization <notebooks/410_lens_optimization>` and {doc}`435 Zoom lenses <notebooks/435_zoom_lenses>`) and {doc}`412 Global optimization and saddle points <notebooks/412_global_optimization_saddle_points>` (the many local minima of a Cooke triplet, the saddle points between them, Bociort's saddle-point construction from doublets to triplets, basin hopping against random starts), and {doc}`438 Off-axis mirrors and nodal aberrations <notebooks/438_off_axis_mirrors_nodal_aberrations>` (off-axis segments, nodal aberration theory of a misaligned Ritchey–Chrétien with constant coma and binodal astigmatism, an unobscured three-mirror anastigmat with ring fields and freeform mirrors, after {doc}`900 Telescope zoo <notebooks/900_telescope_zoo>`), and {doc}`436 Fisheye lenses <notebooks/436_fisheye_lenses>` (projections, rays from beyond 90°, the moving entrance pupil, a 190° equisolid lens and its relative illumination).
+
+**Visual instruments:** {doc}`431 Eyepieces <notebooks/431_eyepieces>`, {doc}`432 Binoculars and erecting prisms <notebooks/432_binoculars_erecting_prisms>`, {doc}`455 The eye and visual optics <notebooks/455_eye_visual_optics>` (the eye
+behind them).
+**Microscope objectives:** {doc}`405 The microscope to first order <notebooks/405_microscope_first_order>`, {doc}`439 SMS microscope objective <notebooks/439_sms_microscope_objective>` (two aspheres for
+all rays from one design method).
+**Stray light and scatter:** {doc}`440 Non-sequential ray tracing <notebooks/440_non_sequential_ray_tracing>`, {doc}`441 Stray light in Caldwell's lens <notebooks/441_stray_light_caldwell_lens>`, {doc}`442 Surface scatter and BSDF <notebooks/442_surface_scatter_bsdf>`.
+**From the design to the workshop and back:** {doc}`415 CAD export of lens systems <notebooks/415_cad_export_lens_systems>`, and the metrology path below.
+**Field tracing:** {doc}`460 Field tracing <notebooks/460_field_tracing>`, {doc}`461 Source models in field tracing <notebooks/461_source_models_field_tracing>`, {doc}`462 Local plane interface approximation <notebooks/462_local_plane_interface_approximation>` (waves through
+whole systems, and where the local plane wave picture ends).
+**Head-mounted and head-up displays:** {doc}`920 AR waveguide combiners <notebooks/920_ar_waveguide_combiners>`, {doc}`921 Volume holographic gratings <notebooks/921_volume_holographic_gratings>`, {doc}`923 Head-up displays <notebooks/923_head_up_displays>`.
 
 **From rays to waves:** {doc}`451 Lens focus from rays to waves <notebooks/451_lens_focus_waves>`, {doc}`450 Rays and waves <notebooks/450_rays_and_waves>`, {doc}`103 Analytic phase propagation <notebooks/103_analytic_phase_propagation>` (propagating strongly curved
 wavefronts), {doc}`452 Gaussian beam decomposition <notebooks/452_gaussian_beam_decomposition>`.
@@ -143,7 +169,7 @@ builds up an imaging simulation one part at a time.
 
 **The projection lens and the scanner:** {doc}`451 Lens focus from rays to waves <notebooks/451_lens_focus_waves>`, {doc}`820 Lens aberrations across the slit <notebooks/820_litho_lens_aberrations>`, {doc}`822 Telecentricity across the slit <notebooks/822_litho_telecentricity>`, {doc}`404 Magnification, distortion, telecentricity <notebooks/404_magnification_distortion_telecentricity>`
 (overlay), {doc}`406 Delano diagrams <notebooks/406_litho_delano_lens_design>`, {doc}`402 Seidel aberrations <notebooks/402_seidel_caldwell_lens>`, {doc}`413 Monte Carlo tolerancing <notebooks/413_monte_carlo_tolerancing>`, {doc}`824 Lens tolerances and wafer yield <notebooks/824_lens_tolerances_wafer_yield>` (from lens tolerances to CD uniformity, best focus and overlay, and what the manipulators recover), {doc}`823 KrF illuminator <notebooks/823_litho_illuminator>`, {doc}`606 Homogenizers <notebooks/606_homogenizers>`, {doc}`826 Microlens homogenizers and étendue <notebooks/826_litho_mla_homogenizer_etendue>` (why the illuminator must create étendue for a laser and can only rearrange it for an EUV plasma).
-**Computational lithography:** {doc}`830 Source optimization <notebooks/830_litho_source_optimization>`, then {doc}`831 OPC <notebooks/831_litho_opc>`, then {doc}`805 Arbitrary mask layouts <notebooks/805_litho_arbitrary_layouts>` (polygons at any angle, layouts from gdstk/gdspy).
+**Computational lithography:** {doc}`830 Source optimization <notebooks/830_litho_source_optimization>`, then {doc}`831 OPC <notebooks/831_litho_opc>`, then {doc}`805 Arbitrary mask layouts <notebooks/805_litho_arbitrary_layouts>` (polygons at any angle, layouts from gdstk/gdspy), and then {doc}`833 PV bands and hotspots <notebooks/833_litho_pv_bands_hotspots>` (finding the weak spots of a layout) and {doc}`834 Inverse lithography <notebooks/834_litho_inverse_lithography>` (the mask as an unknown of its own).
 
 **Multiple patterning:** {doc}`806 Double patterning and pitch walk <notebooks/806_litho_double_patterning>` (why double exposure into one resist cannot split the pitch; LELE, SADP and SAQP, and the pitch walk from overlay, mandrel CD and film thickness), after {doc}`801 Lithography toolbox <notebooks/801_lithography_toolbox>`.
 
@@ -152,7 +178,13 @@ builds up an imaging simulation one part at a time.
 **Contacts in 3D:** {doc}`807 3D resist profiles for contacts <notebooks/807_litho_resist_3d_contacts>` (the resist chain in x, y and z: hole outlines through the resist, the error of the x–z cut through acid diffusion, contacts that do not clear, elliptical holes), after {doc}`804 Resist and swing curves <notebooks/804_litho_resist_swing>` and {doc}`813 2D RCWA for contacts <notebooks/813_litho_rcwa_2d>`.
 
 **EUV:** {doc}`840 EUV multilayers and reflective masks <notebooks/840_euv_multilayers_reflective_masks>` (Mo/Si Bragg mirrors with Ru cap, their Jones pupil; a TaBN or low-n absorber at a 6° chief ray: shadowing, best focus through pitch, pattern shift, telecentricity) → {doc}`841 EUV projector and pupil <notebooks/841_euv_projector_pupil>` (NA 0.33 against anamorphic NA 0.55, central obscuration and forbidden pitches, a Schwarzschild mirror objective with graded coatings) → {doc}`842 EUV stochastics and flare <notebooks/842_euv_stochastics_flare>` (13.5 nm photon shot noise, secondary electron blur, Z factor, contact LCDU and flare scaling as 1/λ²) → {doc}`843 Six-mirror EUV projector <notebooks/843_six_mirror_euv_projector>` (the capstone: a six-mirror NA 0.33 projector laid out in the y–ȳ diagram as in notebook 406 (Delano diagrams), corrected with Q-con aspheres and Q2D freeforms and run to 13.5 nm images, tolerances, yield and stochastics), after {doc}`832 Litho stochastics, flare and focus blur <notebooks/832_litho_stochastics_flare_focus_blur>`.
-**Wafer metrology:** {doc}`520 Ellipsometry <notebooks/520_ellipsometry>` (film thicknesses and optical constants), then {doc}`521 Scatterometry <notebooks/521_scatterometry>` (CD, height and sidewall angle of printed lines with RCWA).
+**More on the scanner and the wafer:** {doc}`803 Fourier interpolation of aerial images <notebooks/803_litho_fourier_interpolation_cd>` (fewer samples of an aerial
+image), {doc}`808 Wafer topography <notebooks/808_litho_wafer_topography>` (light over steps in the wafer), {doc}`825 Lens heating <notebooks/825_litho_lens_heating>` (the lens
+during a lot, and its correction), {doc}`540 Measuring the Jones pupil <notebooks/540_measuring_jones_pupil>` (how the Jones pupil is
+measured).
+**Contact and proximity printing:** {doc}`850 Proximity and Talbot lithography <notebooks/850_proximity_talbot_lithography>`, then {doc}`851 Mask correction for proximity printing <notebooks/851_proximity_mask_correction>`.
+
+**Wafer metrology:** {doc}`520 Ellipsometry <notebooks/520_ellipsometry>` (film thicknesses and optical constants), then {doc}`521 Scatterometry <notebooks/521_scatterometry>` (CD, height and sidewall angle of printed lines with RCWA), and {doc}`522 Diffraction-based overlay <notebooks/522_diffraction_based_overlay>` (overlay from the asymmetry of two orders).
 
 ## Laser and beam delivery engineer
 
@@ -178,6 +210,37 @@ For readers who build laser heads, fibre couplings or beam shapers.
 **Side trips:** {doc}`104 Vectorial diffraction <notebooks/104_vectorial_diffraction>` (high NA foci), {doc}`102 Tilted planes <notebooks/102_tilted_planes>`, {doc}`101 Chirp-z transform <notebooks/101_chirp_z_transform>`; for fibre delivery,
 {doc}`721 Light in a fibre <notebooks/721_fibre_rays_step_graded>` (NA, étendue and bend loss of multimode fibres), {doc}`722 Fibre modes <notebooks/722_fibre_modes>`
 (single-mode condition and mode field diameter) and {doc}`725 Fibre Bragg gratings <notebooks/725_fibre_bragg_gratings>` (gratings that stabilize lasers).
+
+## Lasers, nonlinear and quantum optics
+
+For readers who want to know where laser light comes from, how crystals and
+modulators change it, and what single photons do. The notebooks use SI units
+and small models, a few coupled equations each.
+
+| Step | Notebook | Why |
+|---|---|---|
+| 1 | {doc}`110 Gaussian beams <notebooks/110_gaussian_beams>` | The beam that a laser emits. |
+| 2 | {doc}`700 Laser fundamentals <notebooks/700_laser_fundamentals>` | Gain, threshold, output power and the best output coupler. |
+| 3 | {doc}`701 Laser resonator modes <notebooks/701_laser_resonator_modes>` | Which beams a resonator keeps, from its round trip. |
+| 4 | {doc}`702 Q-switching and mode-locking <notebooks/702_q_switching_mode_locking>` | Short pulses: storing energy, and locking the modes. |
+| 5 | {doc}`703 Laser diodes <notebooks/703_laser_diodes>` | Diode lasers: gain of a semiconductor, modulation and chirp. |
+| 6 | {doc}`118 Measuring ultrashort pulses <notebooks/118_measuring_ultrashort_pulses>` | How a pulse that is shorter than any detector is measured. |
+| 7 | {doc}`704 Frequency combs <notebooks/704_frequency_combs>` | A mode-locked laser as a ruler in frequency. |
+| 8 | {doc}`211 Crystal optics <notebooks/211_crystal_optics>` | Index ellipsoid and walk-off, needed for all that follows. |
+| 9 | {doc}`212 Electro-optic modulators <notebooks/212_electro_optic_modulators>` | Switching and modulating light with a voltage. |
+| 10 | {doc}`214 Acousto-optics <notebooks/214_acousto_optics>` | Deflecting and filtering light with sound. |
+| 11 | {doc}`710 Second harmonic generation and phase matching <notebooks/710_second_harmonic_generation>` | Green light from infrared: phase matching. |
+| 12 | {doc}`711 Parametric amplification and OPOs <notebooks/711_parametric_amplification_opo>` | One photon becomes two: amplifiers, oscillators and photon pairs. |
+| 13 | {doc}`712 Kerr effect and self-focusing <notebooks/712_kerr_effect_self_focusing>` | The index that depends on the intensity. |
+| 14 | {doc}`730 Detectors and photon statistics <notebooks/730_detectors_photon_statistics>` | What a detector adds: noise, gain and photon statistics. |
+| 15 | {doc}`740 Antibunching and squeezed light <notebooks/740_antibunching_squeezing>` | Light that no classical field describes. |
+| 16 | {doc}`741 Multiphoton interference <notebooks/741_multiphoton_interference>` | Two photons at a beam splitter. |
+| 17 | {doc}`742 Quantum key distribution <notebooks/742_quantum_key_distribution>` | Keys that an eavesdropper cannot copy. |
+
+**Beams with structure:** {doc}`114 Ince-Gaussian beams <notebooks/114_ince_gaussian_beams>`, {doc}`115 Bessel and Airy beams <notebooks/115_bessel_airy_self_healing>`, {doc}`116 Optical vortices <notebooks/116_optical_vortices>`.
+**Displays and tunable optics:** {doc}`213 Liquid crystals <notebooks/213_liquid_crystals>`.
+**Light in fibres:** {doc}`722 Fibre modes <notebooks/722_fibre_modes>`, {doc}`723 Dispersion in fibres <notebooks/723_fibre_dispersion>`, {doc}`724 Pulse broadening <notebooks/724_fibre_pulse_broadening>`, {doc}`727 SPM and solitons in fibres <notebooks/727_fibre_spm_solitons>` and
+{doc}`728 Optical communication systems <notebooks/728_optical_communication_systems>` (formats, noise and the capacity of a link).
 
 ## Metrology, microscopy and computational imaging
 
@@ -228,7 +291,13 @@ computation. Several shorter paths share this section.
 | 21 | {doc}`559 Measurement uncertainty <notebooks/559_measurement_uncertainty>` | Whether a measured part is accepted. |
 | 22 | {doc}`413 Monte Carlo tolerancing <notebooks/413_monte_carlo_tolerancing>` | What the errors cost: tolerances and yield. |
 
-**Microscopy:** {doc}`300 Abbe image formation <notebooks/300_abbe_image_formation>`, {doc}`310 Phase contrast and DIC <notebooks/310_phase_contrast_dic>`, {doc}`312 Confocal microscopy <notebooks/312_confocal_microscopy>`, {doc}`605 Köhler and critical illumination <notebooks/605_koehler_critical_illumination>`, {doc}`314 Super-resolution microscopy <notebooks/314_super_resolution_microscopy>`, {doc}`315 Fourier ptychography <notebooks/315_fourier_ptychography>`.
+**Interferometers for special tasks:** {doc}`541 Lateral shearing interferometry <notebooks/541_lateral_shearing_interferometry>` (a wavefront against itself, at
+any wavelength), {doc}`508 Displacement interferometry and encoders <notebooks/508_displacement_interferometry_encoders>` (nanometres over a metre), {doc}`507 Photothermal common-path interferometry <notebooks/507_photothermal_common_path_interferometry>`
+(absorption of parts per million).
+
+**Light and shape in 3D:** {doc}`931 FMCW LiDAR <notebooks/931_fmcw_lidar>` and {doc}`932 Beam scanning <notebooks/932_beam_scanning>`, after notebook 930 (time-of-flight LiDAR).
+
+**Microscopy:** {doc}`300 Abbe image formation <notebooks/300_abbe_image_formation>`, {doc}`310 Phase contrast and DIC <notebooks/310_phase_contrast_dic>`, {doc}`312 Confocal microscopy <notebooks/312_confocal_microscopy>`, {doc}`605 Köhler and critical illumination <notebooks/605_koehler_critical_illumination>`, {doc}`314 Super-resolution microscopy <notebooks/314_super_resolution_microscopy>`, {doc}`315 Fourier ptychography <notebooks/315_fourier_ptychography>`. Also {doc}`405 The microscope to first order <notebooks/405_microscope_first_order>` (the layout of the instrument), {doc}`311 Fluorescence microscopy <notebooks/311_fluorescence_microscopy>` (dyes, filters and photon budgets) and {doc}`313 Light-sheet and two-photon microscopy <notebooks/313_light_sheet_two_photon>` (optical sections from the illumination).
 
 **Scattering, turbulence and lensless imaging:** {doc}`535 Wavefront shaping <notebooks/535_wavefront_shaping>`, {doc}`903 Twinkling stars and AO <notebooks/903_twinkling_stars_adaptive_optics>`, {doc}`536 Lensless imaging <notebooks/536_lensless_coded_aperture_imaging>`.
 
@@ -245,18 +314,24 @@ cheaper ones stop being valid.
 |---|---|---|
 | 1 | {doc}`000 Foundations and conventions <notebooks/000_foundations_conventions>` | The ladder of approximations and the modules for each rung. |
 | 2 | {doc}`100 Free-space propagation <notebooks/100_propagation>` | FFT propagation in homogeneous media. |
-| 3 | {doc}`105 Wave propagation method <notebooks/105_wave_propagation_method>` | The wave propagation method in inhomogeneous media. |
-| 4 | {doc}`202 Stacks as transfer functions <notebooks/202_stack_transfer_functions>` | Layer stacks as transfer functions for beams. |
-| 5 | {doc}`220 FDTD basics <notebooks/220_fdtd_basics>` | The Yee grid, absorbing boundaries, first FDTD runs. |
-| 6 | {doc}`221 FDTD metals and plasmons <notebooks/221_fdtd_metals_plasmons>` | Dispersive metals and surface plasmons. |
-| 7 | {doc}`223 FDTD photonic circuits <notebooks/223_fdtd_photonic_circuits>` | Waveguides, couplers and ring resonators. |
-| 8 | {doc}`222 FDTD periodic structures <notebooks/222_fdtd_periodic_structures>` | Bloch boundaries, gratings and band structures. |
-| 9 | {doc}`224 FDTD devices <notebooks/224_fdtd_devices>` | Photonic crystal devices, a grating coupler and a metalens. |
-| 10 | {doc}`225 3D FDTD and nanojet <notebooks/225_fdtd_3d_nanojet>` | 3D FDTD against Mie theory. |
-| 11 | {doc}`230 FDFD basics <notebooks/230_fdfd_basics>` | FDFD: one frequency at a time. |
-| 12 | {doc}`231 Limaçon microcavity <notebooks/231_fdfd_limacon_microcavity>` | A deformed microcavity with FDFD. |
-| 13 | {doc}`232 Phase space, Husimi and ray chaos <notebooks/232_phase_space_husimi_chaos>` | Wigner and Husimi functions; the modes of chaotic cavities against billiard rays. |
-| 14 | {doc}`233 Carpet cloak <notebooks/233_carpet_cloak>` | Transformation optics. |
+| 3 | {doc}`002 Optical constants and Kramers-Kronig <notebooks/002_optical_constants_kramers_kronig>` | Where the material data of all solvers come from: oscillators and Kramers-Kronig. |
+| 4 | {doc}`105 Wave propagation method <notebooks/105_wave_propagation_method>` | The wave propagation method in inhomogeneous media. |
+| 5 | {doc}`202 Stacks as transfer functions <notebooks/202_stack_transfer_functions>` | Layer stacks as transfer functions for beams. |
+| 6 | {doc}`220 FDTD basics <notebooks/220_fdtd_basics>` | The Yee grid, absorbing boundaries, first FDTD runs. |
+| 7 | {doc}`221 FDTD metals and plasmons <notebooks/221_fdtd_metals_plasmons>` | Dispersive metals and surface plasmons. |
+| 8 | {doc}`223 FDTD photonic circuits <notebooks/223_fdtd_photonic_circuits>` | Waveguides, couplers and ring resonators. |
+| 9 | {doc}`222 FDTD periodic structures <notebooks/222_fdtd_periodic_structures>` | Bloch boundaries, gratings and band structures. |
+| 10 | {doc}`224 FDTD devices <notebooks/224_fdtd_devices>` | Photonic crystal devices, a grating coupler and a metalens. |
+| 11 | {doc}`235 Metasurface lenses <notebooks/235_metasurface_lenses>` | A flat lens from pillars: library, phase map, and where the library fails. |
+| 12 | {doc}`225 3D FDTD and nanojet <notebooks/225_fdtd_3d_nanojet>` | 3D FDTD against Mie theory. |
+| 13 | {doc}`234 Mie scattering <notebooks/234_mie_scattering>` | Mie scattering: the exact solution that the solvers are checked against. |
+| 14 | {doc}`230 FDFD basics <notebooks/230_fdfd_basics>` | FDFD: one frequency at a time. |
+| 15 | {doc}`231 Limaçon microcavity <notebooks/231_fdfd_limacon_microcavity>` | A deformed microcavity with FDFD. |
+| 16 | {doc}`232 Phase space, Husimi and ray chaos <notebooks/232_phase_space_husimi_chaos>` | Wigner and Husimi functions; the modes of chaotic cavities against billiard rays. |
+| 17 | {doc}`233 Carpet cloak <notebooks/233_carpet_cloak>` | Transformation optics. |
+
+**Guided light:** {doc}`720 Slab waveguides <notebooks/720_slab_waveguides>` (modes, cut-off and coupling in closed form), before
+the photonic circuits.
 
 **Cross-checks between methods:** {doc}`810 Rigorous mask (RCWA) <notebooks/810_litho_rigorous_mask>`, {doc}`811 Mask models compared <notebooks/811_litho_mask_models>` and {doc}`812 FDTD mask for lithography <notebooks/812_litho_fdtd_mask>` (RCWA against
 FDTD), {doc}`409 GRIN optics <notebooks/409_grin_optics>` (rays against FDFD in graded index media), {doc}`910 Grating and prism spectrometers <notebooks/910_grating_prism_spectrometers>` section 4 (RCWA efficiency of a blazed grating, TE and TM, Wood–Rayleigh anomalies).
@@ -269,7 +344,7 @@ afterwards.
 
 | Chapter | Read first | Side trips |
 |---|---|---|
-| Radiometry and illumination (600–608) | {doc}`400 Ray tracing to OPD <notebooks/400_ray_tracing_opd>` for the ray tracer | {doc}`200 Interfaces and thin films <notebooks/200_interfaces_thin_films>` and {doc}`408 Polarization ray tracing <notebooks/408_polarization_raytrace>` (coatings and Fresnel losses), {doc}`421 Fresnel lenses <notebooks/421_fresnel_lenses>`, {doc}`823 KrF illuminator <notebooks/823_litho_illuminator>` (a complete illuminator, ray traced), {doc}`602 Radiometry of images <notebooks/602_radiometry_of_images>` |
+| Radiometry and illumination (600–608) | {doc}`400 Ray tracing to OPD <notebooks/400_ray_tracing_opd>` for the ray tracer | {doc}`200 Interfaces and thin films <notebooks/200_interfaces_thin_films>` and {doc}`408 Polarization ray tracing <notebooks/408_polarization_raytrace>` (coatings and Fresnel losses), {doc}`421 Fresnel lenses <notebooks/421_fresnel_lenses>`, {doc}`823 KrF illuminator <notebooks/823_litho_illuminator>` (a complete illuminator, ray traced), {doc}`602 Radiometry of images <notebooks/602_radiometry_of_images>`, {doc}`604 Nonimaging concentrators <notebooks/604_nonimaging_concentrators>`, {doc}`608 LED optics <notebooks/608_led_optics_monte_carlo>` |
 | Lasers (700–703) | {doc}`111 ABCD matrices <notebooks/111_abcd_matrices>`, {doc}`113 Mode analysis <notebooks/113_mode_analysis>` | {doc}`117 Ultrashort pulses <notebooks/117_ultrashort_pulses_lenses>`, {doc}`913 Spectral lines and absorption <notebooks/913_spectral_lines_absorption>` (line shapes behind the cross sections), {doc}`912 Fabry–Perot and filters <notebooks/912_fabry_perot_filters>` (the resonator as a filter), {doc}`712 Kerr effect and self-focusing <notebooks/712_kerr_effect_self_focusing>` (section 6: Kerr-lens mode-locking) |
 | Nonlinear optics (710–712) | {doc}`211 Crystal optics <notebooks/211_crystal_optics>` (index ellipsoid and walk-off) | {doc}`702 Q-switching and mode-locking <notebooks/702_q_switching_mode_locking>` (the master equation behind Kerr-lens mode-locking), {doc}`117 Ultrashort pulses <notebooks/117_ultrashort_pulses_lenses>`, {doc}`723 Dispersion in fibres <notebooks/723_fibre_dispersion>` (the β₂ that balances SPM in a soliton), {doc}`727 SPM and solitons in fibres <notebooks/727_fibre_spm_solitons>` |
 | Fibre optics (720–726) | {doc}`113 Mode analysis <notebooks/113_mode_analysis>` (LP modes and fibre coupling) | {doc}`200 Interfaces and thin films <notebooks/200_interfaces_thin_films>` (total internal reflection and its phase), {doc}`409 GRIN optics <notebooks/409_grin_optics>`, {doc}`223 FDTD photonic circuits <notebooks/223_fdtd_photonic_circuits>` (waveguides on a chip), {doc}`117 Ultrashort pulses <notebooks/117_ultrashort_pulses_lenses>`, {doc}`203 Coated laser mirror <notebooks/203_coated_laser_mirror>` (Bragg mirrors), {doc}`463 Field tracing applications <notebooks/463_field_tracing_applications>` (coupling into a single-mode fibre) |

@@ -31,7 +31,7 @@ def test_coated_plate_matches_incoherent_stack(pol, angle):
     nH, nL, nG = 2.1, 1.46, 1.52 + 2e-7j
     front, tf = [nH, nL], [30.0, 100.0]
     back, tb = [1.38], [100.0]
-    R, T, R1, T1, _ = sp.coated_plate(wl, angle, pol, front, tf, nG, 3e6, back, tb)
+    R, T, R1, T1, _ = sp.coated_plate(wl, angle, pol, front, tf, nG, 3e6, back=back, back_thicknesses=tb)
     for j, w in enumerate(wl):
         ref = R_T_A_coeffs(angle, [nH, nL, 1.52, 1.38], [0, 0, 2e-7, 0], tf + [3e6] + tb, 1.0, 0.0,
                            1.0, 0.0, pol, w, incoherent=[False, False, True, False])

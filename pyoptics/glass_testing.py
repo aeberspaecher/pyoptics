@@ -126,6 +126,7 @@ def fit_melt_dispersion(wavelengths, indices, catalogue, terms=2):
     Parameters
     ----------
     wavelengths, indices : arrays
+        Vacuum wavelength in mm.
     catalogue : callable
         n(wavelength).
     terms : int, optional

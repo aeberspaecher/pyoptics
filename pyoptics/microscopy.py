@@ -66,6 +66,8 @@ frequency grid, so these shifts are exact integer shifts; the grid must
 resolve k0*(NA + NA_condenser) (dx <= wavelength/(2*(NA + NA_condenser))),
 and wavelength/(4*NA) to sample the image intensity.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 E. Abbe, "Beiträge zur Theorie des Mikroskops und der mikroskopischen
@@ -121,7 +123,7 @@ import numpy as np
 from numpy.fft import fftshift, ifftshift
 
 from .fft import FT, inv_FT, fft2, ifft2
-from .utils import freq_grid, get_dx
+from .utils import keyword_options, freq_grid, get_dx
 
 
 __all__ = ["source_points", "pupil", "abbe_image", "weak_object_transfer",
@@ -168,7 +170,7 @@ def source_points(x, y, wavelength, NA_outer, NA_inner=0.0, center=(0.0, 0.0), s
     x, y : 1d arrays
         Object coordinates.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA_outer : number
         Outer numerical aperture of the condenser (sigma*NA). 0 gives a single
         plane wave (coherent illumination).
@@ -234,7 +236,7 @@ def pupil(x, y, wavelength, NA, n=1.0, defocus=0.0, phase=None, mask=None):
     x, y : 1d arrays
         Object coordinates.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Numerical aperture n*sin(alpha), at most n.
     n : number, optional
@@ -283,7 +285,8 @@ def _check_grid(x, y, wavelength, NA, NA_c):
                       "around; use dx <= wavelength/(2*(NA + NA_condenser))", stacklevel=2)
 
 
-def abbe_image(obj, x, y, wavelength, NA, source=None, P=None, n=1.0, defocus=0.0, chunk=16):
+@keyword_options
+def abbe_image(obj, x, y, wavelength, NA, *, source=None, P=None, n=1.0, defocus=0.0, chunk=16):
     """Partially coherent image of a thin object (Abbe's method).
 
     Each source point illuminates the object with a plane wave
@@ -300,7 +303,7 @@ def abbe_image(obj, x, y, wavelength, NA, source=None, P=None, n=1.0, defocus=0.
     x, y : 1d arrays
         Object coordinates (equidistant, as from utils.grid2d()).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Numerical aperture of the objective.
     source : tuple (k_x, k_y, w), optional
@@ -416,7 +419,7 @@ def grating_cutoff(wavelength, NA, NA_condenser=0.0):
     Parameters
     ----------
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Objective numerical aperture.
     NA_condenser : number, optional
@@ -447,7 +450,7 @@ def phase_ring(x, y, wavelength, NA_inner, NA_outer, phase=-np.pi/2, transmissio
     x, y : 1d arrays
         Object coordinates.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA_inner, NA_outer : numbers
         Inner and outer edge of the ring in the pupil, as numerical apertures.
     phase : number, optional
@@ -526,7 +529,7 @@ def airy_unit(wavelength, NA):
     Parameters
     ----------
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Numerical aperture.
 
@@ -554,7 +557,7 @@ def psf_3d(x, y, z, wavelength, NA, n=1.0, apodization=None):
     z : number or 1d array
         Axial positions relative to focus, in the medium.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Numerical aperture n*sin(alpha).
     n : number, optional
@@ -677,7 +680,7 @@ def mirror_response(z, wavelength, NA, n=1.0, N_r=2000):
     z : number or array
         Mirror position relative to focus, in the medium.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Numerical aperture.
     n : number, optional
@@ -714,7 +717,7 @@ def led_array(n_side, pitch, distance, wavelength, center=(0.0, 0.0), n_x=None):
     distance : number
         Distance between the LED plane and the sample.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     center : tuple of numbers, optional
         Lateral position of the field point (x, y) relative to the array
         axis; LEDs at (X, Y) illuminate it from the direction
@@ -769,7 +772,7 @@ def fpm_pupil(x, y, m, wavelength, NA, n=1.0):
     m : int
         Camera pixels per side.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Objective numerical aperture.
     n : number, optional
@@ -807,7 +810,7 @@ def fpm_images(obj, x, y, wavelength, NA, k_x, k_y, m, P=None):
     x, y : 1d arrays
         High resolution coordinates.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Objective numerical aperture.
     k_x, k_y : 1d arrays
@@ -842,7 +845,8 @@ def fpm_images(obj, x, y, wavelength, NA, k_x, k_y, m, P=None):
     return images, x_lr, y_lr
 
 
-def fpm_reconstruct(images, x, y, wavelength, NA, k_x, k_y, n_iter=20, P=None,
+@keyword_options
+def fpm_reconstruct(images, x, y, wavelength, NA, k_x, k_y, *, n_iter=20, P=None,
                     update_pupil=True, method="quasi-newton", alpha=1.0, beta=1.0,
                     delta=(1e-3, 1e-2), order=None, start=None, callback=None):
     """Fourier ptychographic reconstruction with embedded pupil recovery.
@@ -874,7 +878,7 @@ def fpm_reconstruct(images, x, y, wavelength, NA, k_x, k_y, n_iter=20, P=None,
         High resolution coordinates of the reconstruction (N x N), the same
         grid that relates the LED angles to spectrum shifts.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Objective numerical aperture.
     k_x, k_y : 1d arrays

@@ -77,6 +77,8 @@ Functions:
 
 Convention: fields vary as exp(i(k.r - omega*t)), see pyoptics.propagators.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 K. Matsushima, H. Schimmel and F. Wyrowski, "Fast calculation method for
@@ -89,7 +91,7 @@ from scipy.ndimage import map_coordinates
 
 from .fft import FT, inv_FT, zoom_inv_FT
 from .geometry import R_x, R_y
-from .utils import frequencies, wavenumber, get_dx, pad as pad_field
+from .utils import keyword_options, frequencies, wavenumber, get_dx, pad as pad_field
 from .beam_quality import beam_widths
 
 try:
@@ -388,7 +390,8 @@ def _tilted(fields, x, y, z0, wavelength, n, R, angles, method, x_out, y_out,
     return results, x_out, y_out, c, R
 
 
-def tilted_plane(field, x, y, z0, wavelength, n=1.0, R=None, angles=None, method=None,
+@keyword_options
+def tilted_plane(field, x, y, z0, wavelength, *, n=1.0, R=None, angles=None, method=None,
                  x_out=None, y_out=None, remove_carrier=True, pad=2, kind="cubic",
                  k_carrier_in=(0.0, 0.0), reverse=False):
     """Propagate a scalar field from the plane z = 0 onto a tilted plane.
@@ -406,7 +409,7 @@ def tilted_plane(field, x, y, z0, wavelength, n=1.0, R=None, angles=None, method
         Distance of the target plane's origin (0, 0, z0), or its position
         (x0, y0, z0).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index (real) of the medium.
     R : array, optional
@@ -464,7 +467,8 @@ def tilted_plane(field, x, y, z0, wavelength, n=1.0, R=None, angles=None, method
     return results[0], x_t, y_t, c
 
 
-def vectorial_tilted_plane(field, x, y, z0, wavelength, n=1.0, R=None, angles=None,
+@keyword_options
+def vectorial_tilted_plane(field, x, y, z0, wavelength, *, n=1.0, R=None, angles=None,
                            method=None, x_out=None, y_out=None, remove_carrier=True, pad=2,
                            kind="cubic", k_carrier_in=(0.0, 0.0), reverse=False):
     """Propagate a vector field from the plane z = 0 onto a tilted plane.
@@ -584,6 +588,7 @@ def power_flux(field, x, y, wavelength, n=1.0, k_carrier=(0.0, 0.0)):
     x, y : arrays
         Linear or meshed, equidistant coordinates.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
     k_carrier : tuple, optional
         Carrier removed from the field (see tilted_plane()).
@@ -621,7 +626,7 @@ def tilted_beam_widths(field, x, y, z0, wavelength, n=1.0, iterate=True, window=
         See tilted_plane().
     iterate, window : optional
         See beam_quality.beam_widths().
-    kwargs
+    **kwargs
         Further arguments of tilted_plane() (R, angles, x_out, ...).
 
     Returns

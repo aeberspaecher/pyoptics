@@ -95,6 +95,7 @@ from ..bases import fringe_zernike
 from ..materials import CubicCrystal  # noqa: F401 (moved to pyoptics.materials)
 from .imaging import Projector
 from .jones_pupil import decompose
+from ..utils import keyword_options
 
 
 LensAberrations = namedtuple("LensAberrations", ["field", "zernikes", "rms_residual", "distortion",
@@ -291,7 +292,7 @@ def projector_from_system(system, field=(0.0, 0.0), n_terms=36, N=48, NA=None, l
     ----------
     system, field, n_terms, N, NA, length_unit
         As for lens_aberrations().
-    kwargs
+    **kwargs
         Further arguments of Projector (n, vectorial, apodization, ...).
 
     Returns
@@ -814,7 +815,8 @@ def predict(sensitivity, zernikes):
             for k in sensitivity.linear}
 
 
-def through_slit(sim, system, x, y=(0.0,), threshold=0.3, dose=1.0, foci=None, correction=None,
+@keyword_options
+def through_slit(sim, system, x, y=(0.0,), threshold=0.3, *, dose=1.0, foci=None, correction=None,
                  n_terms=36, N_pupil=32, N=401, direction=None, length_unit=1e-6):
     """CD, placement and best focus across the slit of a scanner.
 

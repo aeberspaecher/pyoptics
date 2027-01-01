@@ -15,6 +15,8 @@ transmission t_p is the ratio of the tangential fields, i.e. the full-field
 t_p of pyoptics.interfaces times cos(theta_substrate)/cos(theta_0). The
 reflectances and transmittances agree.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 A. Zangwill, "Modern Electrodynamics", Cambridge University Press (2013).
@@ -41,7 +43,7 @@ import numpy as np
 from numpy.lib.scimath import sqrt as complex_sqrt
 from numpy import sin
 
-from .utils import Z_0 as Z_vac, wavenumber, freq_grid
+from .utils import keyword_options, Z_0 as Z_vac, wavenumber, freq_grid
 from . import fft as _fft
 
 
@@ -123,8 +125,9 @@ def _tilted_Z(Z_in, cos_theta, pol):
     return Z
 
 
+@keyword_options
 def r_t_coeffs(angle, n, k, t, embedding_n, embedding_k, substrate_n,
-               substrate_k, pol, wavelength, phi0=None):
+               substrate_k, pol, wavelength, *, phi0=None):
     """Reflection and transmission coefficients for a thin film stack.
 
     Parameters
@@ -230,8 +233,9 @@ def _r_t(sin_theta_0, complex_n, t, pol, wavelength, phi0=None):
     return r, t
 
 
+@keyword_options
 def stack_transfer_functions(x, y, n, k, t, embedding_n, embedding_k, substrate_n,
-                             substrate_k, pol, wavelength, normal_order=True):
+                             substrate_k, pol, wavelength, *, normal_order=True):
     """Reflection and transmission of a layer stack as transfer functions for
     the angular spectrum of a field.
 
@@ -276,7 +280,7 @@ def stack_transfer_functions(x, y, n, k, t, embedding_n, embedding_k, substrate_
     pol : string
         "s"/"TE" or "p"/"TM".
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     normal_order : boolean, optional
         If True (default), the arrays are centered as FT() expects; if False,
         they are in the standard order of numpy.fft.fft2().
@@ -380,8 +384,9 @@ def _phase_weights(N_phases, sigmas):
     return np.real(_fft.ifftn(coefficients))
 
 
+@keyword_options
 def R_T_A_coeffs(angle, n, k, t, embedding_n, embedding_k, substrate_n,
-                 substrate_k, pol, wavelength, incoherent=None, N_phases=None,
+                 substrate_k, pol, wavelength, *, incoherent=None, N_phases=None,
                  bandwidth=None):
     """Same as r_t_coeffs, but for intensity reflectance and transmittance.
     Also return 'absorbtance' such that R + T + A = 1.
@@ -401,8 +406,9 @@ def R_T_A_coeffs(angle, n, k, t, embedding_n, embedding_k, substrate_n,
     pol : string
         "s" or "p" polarization. Also accepted: "TE" or "TM".
     wavelength : number or array
-        Wavelength of incident light; an array (broadcast against angle) for
-        fully coherent stacks evaluates a spectrum in one call.
+        Wavelength of incident light, in the unit of the other lengths; an
+        array (broadcast against angle) for fully coherent stacks evaluates a
+        spectrum in one call.
     incoherent : array, boolean, optional
         Element i is True if the i-th layer is thick (e.g. a glass plate or
         lens between two coatings): its multiple reflections add up in

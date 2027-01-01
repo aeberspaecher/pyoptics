@@ -89,6 +89,7 @@ from .coatings import Coating
 from .materials import complex_index
 from . import fft as _fft
 from .geometry import reflect, unit as _unit
+from .utils import keyword_options
 
 
 class Face:
@@ -159,6 +160,8 @@ class Prism:
         return "Prism({!r}, {} faces)".format(self.label, len(self.faces))
 
     def index(self, wavelength_nm):
+        """Real index of the glass at a wavelength in nm."""
+
         return complex_index(self.material, wavelength_nm).real
 
     @classmethod
@@ -629,7 +632,8 @@ def unfold(sections, start, direction, n=1.5688, mirrors=()):
     return copies, np.array(line)
 
 
-def draw_section(ax, sections, start=None, direction=(1.0, 0.0), beam=None, n=1.5688,
+@keyword_options
+def draw_section(ax, sections, start=None, direction=(1.0, 0.0), beam=None, *, n=1.5688,
                  colors=("#cfe3f3", "#e3ecf5"), edge="#4a6f8a", ray_color="#d6604d",
                  mirror_color="0.25", labels=True):
     """Draw the principal sections of prisms (z horizontal, y vertical)
@@ -778,7 +782,8 @@ def porro_system(D=1.0, material=None, margin=0.1, gap=None):
     return [p1, p2]
 
 
-def schmidt_pechan(D=1.0, material=None, margin=0.1, gap=0.02, roof=True, mirror_coating=None,
+@keyword_options
+def schmidt_pechan(D=1.0, material=None, margin=0.1, gap=0.02, roof=True, *, mirror_coating=None,
                    roof_coating=None, ar_coating=None, top=1.35, bottom=1.35, length=4.25,
                    width=1.3):
     """Schmidt-Pechan prism: a half-penta (Bauernfeind) prism and a Schmidt

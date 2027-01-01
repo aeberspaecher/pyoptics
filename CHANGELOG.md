@@ -35,6 +35,19 @@ here, with the module and the notebook (number and name) that shows it.
   `geometry.reflect()`, `optical_constants.photon_energy()`,
   `nonlinear.extraordinary_index()` and `scan_lenses.chief_ray_heights()`;
   the other modules import them, the old names still work.
+* Units: every `wavelength` parameter entry and the module docstrings say
+  which unit is meant. The arguments `wl` and `lam` of `beams`, `analytical`,
+  `wpm`, `propagators`, `utils.Ez()` and `TIE` are now called `wavelength`
+  (the old keywords still work, with a DeprecationWarning).
+  `thermal.air_index()`, `schlieren.air_index()` and the `photon_energy()`
+  functions in J refuse values that are obviously in another unit.
+  `visual_optics.water_index()` is now `materials.water_index()`.
+* Documentation: one page per topic in `docs/modules/`, all modules in the
+  API index, every notebook in a learning path, with a new path through
+  lasers, nonlinear and quantum optics. 200 short methods and properties got
+  a docstring. `scripts/check_docstrings.py` blocks docstring gaps in all
+  modules that are not on `docs/docstring_todo.txt`, and CI lints the
+  notebooks.
 * New module `litho.element_heating` and `litho.heating.LensHeating(fem=...)`:
   lens heating with 3D finite elements of the real lens shapes instead of flat
   plates, with the thermal expansion of the surfaces (scikit-fem). Notebook
@@ -311,6 +324,13 @@ here, with the module and the notebook (number and name) that shows it.
   digital dispersion compensation, laser phase noise and carrier
   recovery, the GN model of nonlinear interference with the optimum
   launch power and reach, and the Shannon capacity
+* Options of functions with more than nine parameters are keyword-only, for
+  example `raytrace.System(surfaces, stop_index, wavelength,
+  object_distance, field_angle, *, object_height=...)`. Calls that give
+  them by position still work, with a `DeprecationWarning` that names the
+  keywords (`utils.keyword_options()`).
+* `raytrace` and `lens_optimization` are packages of smaller modules now.
+  All names are imported as before.
 
 ## 1.0.0 (2026-12-06)
 

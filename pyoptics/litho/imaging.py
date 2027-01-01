@@ -32,6 +32,9 @@ Convention: fields vary as exp(i(k.r - omega*t)); a focus z > 0 places the
 image plane (or the top of the wafer stack) behind the focal plane, each
 plane wave gets exp(+i*k_z*z).
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 E. Abbe, "Beiträge zur Theorie des Mikroskops und der mikroskopischen
@@ -52,6 +55,7 @@ import numpy as np
 from ..bases import fringe_zernike_sum
 from ..propagators import aplanatic_rotation
 from . import metrics
+from ..utils import keyword_options
 
 
 def _synthesize(M, W_x, W_y):
@@ -81,7 +85,7 @@ class Projector:
     NA : number
         Image-side numerical aperture (NA <= n).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in nm.
     n : number, optional
         Refractive index of the image space (immersion liquid; water at 193
         nm: 1.437).
@@ -111,11 +115,11 @@ class Projector:
         the log amplitude instead: A = exp(sum_j a_j*Z_j), which is positive
         for any coefficients and makes the coefficients of two apodizing
         elements add up; both agree to first order in a_j.
-    apodization_model : {"linear", "log"}, optional
-        How apodization_zernikes are turned into the amplitude (see above).
     apodization : callable, optional
         Additional amplitude transmission apodization(P_x, P_y) (real, >= 0)
         on normalized pupil coordinates, multiplied with the Zernike part.
+    apodization_model : {"linear", "log"}, optional
+        How apodization_zernikes are turned into the amplitude (see above).
     jones_pupil : callable, optional
         Polarization of the lens: jones_pupil(P_x, P_y) returns Jones
         matrices of shape np.shape(P_x) + (2, 2) that act on the Jones
@@ -125,7 +129,8 @@ class Projector:
         PhysicalJonesPupil). None: a polarization-free lens.
     """
 
-    def __init__(self, NA, wavelength, n=1.0, magnification=4.0, vectorial=True, obliquity=True,
+    @keyword_options
+    def __init__(self, NA, wavelength, n=1.0, magnification=4.0, vectorial=True, *, obliquity=True,
                  zernikes=None, phase=None, apodization_zernikes=None, apodization=None,
                  apodization_model="linear", jones_pupil=None):
         if NA > n:
@@ -144,6 +149,8 @@ class Projector:
 
     @property
     def k0(self):
+        """Vacuum wavenumber 2 pi/wavelength."""
+
         return 2*np.pi/self.wavelength
 
     def pupil_phase(self, P_x, P_y):

@@ -61,7 +61,7 @@ Oxford (1959), chapter 10 (periodic sources).
 import numpy as np
 from scipy.special import kv
 
-from .utils import grid2d
+from .utils import keyword_options, grid2d
 from . import fft as _fft
 
 
@@ -229,7 +229,8 @@ def _surface_kernels(beta, z, L):
     return front, back
 
 
-def slab_temperature(x, y, z, L, w_pump, kappa, D, f, P_bulk=0.0, P_front=0.0,
+@keyword_options
+def slab_temperature(x, y, z, L, w_pump, kappa, D, f, *, P_bulk=0.0, P_front=0.0,
                      P_back=0.0, kappa_z=None):
     """Modulated temperature in a slab 0 <= z <= L with insulated faces.
 
@@ -297,8 +298,9 @@ def _int_exp(a, z1, z2):
     return np.where(small, z2 - z1, val)
 
 
+@keyword_options
 def probe_phase(u, y, z_c, theta, L, w_pump, wavelength, kappa, D, f, dn_dT,
-                P_bulk=0.0, P_front=0.0, P_back=0.0, kappa_z=None):
+                *, P_bulk=0.0, P_front=0.0, P_back=0.0, kappa_z=None):
     """Complex phase amplitude that the heated slab imprints on the probe.
 
     The pump runs along z through a slab 0 <= z <= L; the probe crosses the

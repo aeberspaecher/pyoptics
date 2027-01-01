@@ -46,6 +46,8 @@ Intensity interferometry (Hanbury Brown and Twiss):
 - intensity_correlation(): <dI1*dI2>/(<I1><I2>), which equals abs(mu_12)**2
   for chaotic light.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 P. H. van Cittert, "Die wahrscheinliche Schwingungsverteilung in einer von
@@ -109,7 +111,7 @@ def uniform_disk_visibility(baseline, angular_diameter, wavelength):
     angular_diameter : float
         Angular diameter of the disk (rad).
     wavelength : float
-        Wavelength.
+        Wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -140,7 +142,7 @@ def limb_darkened_disk_visibility(baseline, angular_diameter, wavelength, u):
     angular_diameter : float
         Angular diameter of the limb (rad).
     wavelength : float
-        Wavelength.
+        Wavelength in the unit of the other lengths.
     u : float
         Linear limb darkening coefficient, 0 <= u <= 1.
 
@@ -179,7 +181,7 @@ def binary_visibility(baseline, separation, brightness_ratio, wavelength):
     brightness_ratio : float
         Intensity of the companion relative to the primary.
     wavelength : float
-        Wavelength.
+        Wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -201,7 +203,7 @@ def uniform_disk_first_zero(angular_diameter, wavelength):
     angular_diameter : float
         Angular diameter (rad).
     wavelength : float
-        Wavelength.
+        Wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -235,7 +237,7 @@ def mutual_intensity_vcz(intensity, x, y, wavelength, dx_out, dy_out, z=None):
         Linear, equidistant source coordinates (or angles in rad if z is
         None).
     wavelength : float
-        Wavelength.
+        Wavelength in the unit of the other lengths.
     dx_out, dy_out : arrays
         Linear, equidistant separations (or baselines) at which mu is
         computed.

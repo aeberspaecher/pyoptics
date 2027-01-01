@@ -45,6 +45,7 @@ import numpy as np
 from . import boundaries as _bnd
 from .grid import E_COMPONENTS, H_COMPONENTS, OFFSETS
 from .media import VACUUM
+from ..utils import keyword_options
 
 
 def stability_omega(medium):
@@ -114,7 +115,8 @@ class Simulation:
         automatically.
     """
 
-    def __init__(self, grid, structure=(), sources=(), monitors=(), mode="Ez", boundaries="pml",
+    @keyword_options
+    def __init__(self, grid, structure=(), sources=(), monitors=(), mode="Ez", *, boundaries="pml",
                  background=VACUUM, courant=0.99, dt=None, subpixel=None, averaging="anisotropic",
                  backend="auto", dtype=None):
         if grid.ndim == 1:
@@ -155,10 +157,14 @@ class Simulation:
 
     @property
     def e_components(self):
+        """Names of the E components that the simulation steps."""
+
         return E_COMPONENTS[(self.ndim, self.mode)]
 
     @property
     def h_components(self):
+        """Names of the H components that the simulation steps."""
+
         return H_COMPONENTS[(self.ndim, self.mode)]
 
     @property
@@ -170,6 +176,8 @@ class Simulation:
 
     @property
     def components(self):
+        """Names of all field components, E first."""
+
         return self.e_components + self.h_components
 
     @property
@@ -179,6 +187,8 @@ class Simulation:
         return self.step_count*self.dt
 
     def coords(self, component):
+        """Coordinates of the samples of a field component on the Yee grid."""
+
         return self.grid.coords(component, self.mode)
 
     def _media(self):

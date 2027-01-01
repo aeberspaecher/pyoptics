@@ -97,6 +97,7 @@ def collected_fraction(width, wavelength, na_min, na_max, shape="scratch", n=400
     width : number
         Width of a scratch or diameter of a dig.
     wavelength : number
+        Vacuum wavelength in mm.
     na_min, na_max : numbers
         Blocked centre and edge of the aperture. For a scratch the light
         lies in the plane across it.
@@ -150,6 +151,8 @@ class Defect:
 
     @property
     def area(self):
+        """Area of the defect in mm**2."""
+
         return self.width*self.length if self.length else np.pi*self.width**2/4
 
     @property

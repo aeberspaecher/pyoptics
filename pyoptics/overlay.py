@@ -67,6 +67,7 @@ def dbo_layers(wavelength, period, shift=0.0, top=(0.4, 0.1, 1.6), films=(),
     Parameters
     ----------
     wavelength : number
+        Vacuum wavelength in µm.
     period : number
         Common period of the two gratings.
     shift : number, optional
@@ -111,6 +112,7 @@ def first_orders(period, layers, wavelength, substrate, polarization="TE", angle
     period : number
     layers : list of litho.rcwa.Layer
     wavelength : number
+        Vacuum wavelength in µm.
     substrate : number or callable of the wavelength
     polarization : {"TE", "TM", "unpolarized"}, optional
     angle : number, optional

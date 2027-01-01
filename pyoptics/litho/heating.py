@@ -82,7 +82,7 @@ from scipy.special import jn_zeros, jv
 
 from ..bases import fringe_zernike
 from .. import fft as _fft
-from ..utils import trapezoid
+from ..utils import keyword_options, trapezoid
 
 
 
@@ -365,7 +365,8 @@ class LensHeating:
         (finite elements) or (n - 1)*CTE*L*T (plates; zero without a CTE).
     """
 
-    def __init__(self, system, aberrations, fill, exposed_x=None, exposed_y=None, n_field=(9, 3),
+    @keyword_options
+    def __init__(self, system, aberrations, fill, exposed_x=None, exposed_y=None, *, n_field=(9, 3),
                  material=FUSED_SILICA_KRF, h=0.0, m_max=10, n_max=8, N=16, n_fit=None,
                  system_unit=1e-3, fem=None, fem_options=None):
         ab = aberrations
@@ -720,6 +721,8 @@ class PowerSchedule:
 
     @property
     def end(self):
+        """Time at which the schedule ends."""
+
         return float(self.edges[-1])
 
     def power_at(self, t):

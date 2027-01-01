@@ -63,7 +63,7 @@ def gaussian_sheet_parameters(wavelength, NA, n=1.33):
     Parameters
     ----------
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in µm.
     NA : number
         Numerical aperture of the sheet, n sin(theta) with theta the
         divergence half angle (paraxial Gaussian beam: w0 = lambda/(pi NA)).
@@ -123,6 +123,7 @@ def scanned_beam_profile(z, wavelength, NA_outer, NA_inner=0.0, n=1.33, n_grid=1
     z : 1d array
         Equidistant positions across the sheet (centred on 0).
     wavelength : number
+        Vacuum wavelength in µm.
     NA_outer, NA_inner : numbers
     n : number, optional
         Not used: the NAs already hold the index (kept for the signature
@@ -165,6 +166,7 @@ def beam_length(wavelength, NA_outer, NA_inner=0.0, n=1.33):
     Parameters
     ----------
     wavelength : number
+        Vacuum wavelength in µm.
     NA_outer, NA_inner : numbers
     n : number, optional
 

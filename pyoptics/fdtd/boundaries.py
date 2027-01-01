@@ -99,7 +99,9 @@ class Bloch:
         plain periodicity; otherwise the fields are complex (the
         simulation switches to complex dtype).
 
-    Uses: oblique incidence on gratings (k = n k0 sin(theta) of the
+    Notes
+    -----
+    Used for oblique incidence on gratings (k = n k0 sin(theta) of the
     incident wave at one wavelength; with a pulse, the angle varies across
     the band at fixed k), band structures of photonic crystals (one run per
     k on the unit cell).

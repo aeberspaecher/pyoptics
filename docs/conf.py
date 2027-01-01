@@ -48,7 +48,12 @@ default_role = "py:obj"
 
 # API reference: one page per module, generated from api/*.rst.
 autosummary_generate = True
-autodoc_default_options = {"members": True, "show-inheritance": True}
+# the packages raytrace and lens_optimization list their public names in __all__
+autosummary_ignore_module_all = False
+# the methods of raytrace.System come from several base classes; members of
+# these foreign classes are not repeated
+autodoc_default_options = {"members": True, "show-inheritance": True,
+                           "inherited-members": "object,tuple,dict,list,ndarray,Exception"}
 autodoc_member_order = "bysource"
 numpydoc_show_class_members = False
 numpydoc_xref_param_type = False

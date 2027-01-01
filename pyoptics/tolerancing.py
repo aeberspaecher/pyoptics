@@ -59,6 +59,8 @@ focus changes on the wafer.
 Notebooks 413 (Monte Carlo tolerancing) and
 824 (lens tolerances and wafer yield).
 
+Units: lengths and wavelengths in mm, unless a name ends in _nm.
+
 References
 ----------
 W. J. Smith, "Modern Optical Engineering", 4th ed., McGraw-Hill (2008)
@@ -80,6 +82,7 @@ import numpy as np
 from .lens_optimization import Variable
 from .bases import fringe_zernike, zernike_indices
 from .raytrace import CoordinateBreak, IdealLens, Surface, ZernikeSurface
+from .utils import keyword_options
 
 
 TEST_WAVELENGTH = 632.8e-6  # HeNe test plate wavelength in mm
@@ -748,8 +751,9 @@ class Inhomogeneity(Tolerance):
         _add_departure(system, self.first, self.term, c, self.rim)
 
 
+@keyword_options
 def element_tolerances(system, elements=None, fringes=None, radius=None, thickness=None,
-                       index=None, abbe=None, decenter=None, air=None, shift=None, tilt=None,
+                       *, index=None, abbe=None, decenter=None, air=None, shift=None, tilt=None,
                        wedge=None, irregularity=None, irregularity_terms=(5, 6, 9),
                        inhomogeneity=None, inhomogeneity_terms=(2, 3, 4), distribution="normal",
                        inner_centration=None):
@@ -1077,7 +1081,7 @@ class SpotErrors:
         Field points as fractions of the maximum field: numbers (y) or
         pairs (x, y). Use both signs (and x fields) for decentred lenses.
     wavelengths : sequence, optional
-        Default: the system's wavelength.
+        In mm. Default: the system's wavelength.
     weights : sequence, optional
         Weight per wavelength.
     rings : sequence, optional
@@ -1295,6 +1299,7 @@ class WavefrontErrors:
         W : array (n_fields, n_rays)
             In length units.
         wavelength : number
+            Vacuum wavelength in mm.
 
         Returns
         -------

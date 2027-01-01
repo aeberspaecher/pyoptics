@@ -86,6 +86,7 @@ from math import lgamma
 import numpy as np
 from scipy.linalg import expm
 from scipy.special import eval_hermite, gammaln
+from .utils import keyword_options
 
 __all__ = ["annihilation", "number_operator", "fock", "coherent", "thermal", "squeezed_vacuum",
            "displacement", "squeeze", "displaced_squeezed", "density", "expect", "photon_distribution",
@@ -407,7 +408,8 @@ def g2_with_background(g2_signal, signal_fraction):
     return 1 + signal_fraction**2*(np.asarray(g2_signal) - 1)
 
 
-def hbt_coincidences(duration, rate, decay_rate=None, efficiency=1.0, dark_rate=0.0, jitter=0.0,
+@keyword_options
+def hbt_coincidences(duration, rate, decay_rate=None, efficiency=1.0, dark_rate=0.0, *, jitter=0.0,
                      dead_time=0.0, window=None, bins=101, rng=None):
     """Monte Carlo of a Hanbury Brown and Twiss measurement.
 

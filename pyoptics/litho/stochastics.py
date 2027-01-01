@@ -593,14 +593,20 @@ class ContactStats:
 
     @property
     def n(self):
+        """Number of contacts."""
+
         return self.cd.size
 
     @property
     def missing_rate(self):
+        """Fraction of contacts that did not open."""
+
         return float(np.mean(self.missing))
 
     @property
     def merged_rate(self):
+        """Fraction of contacts that merged with a neighbour."""
+
         return float(np.mean(self.merged))
 
     @property
@@ -611,6 +617,8 @@ class ContactStats:
 
     @property
     def mean_cd(self):
+        """Mean CD of the good contacts."""
+
         return float(np.mean(self.cd[self.good])) if np.any(self.good) else np.nan
 
     @property

@@ -81,7 +81,7 @@ from scipy.optimize import least_squares, minimize
 from scipy.special import erf
 
 from .fft import FT, inv_FT
-from .utils import freq_grid
+from .utils import keyword_options, freq_grid
 
 
 __all__ = ["sim_pattern", "sim_images", "sim_bands", "shift_spectrum", "sim_reconstruct",
@@ -291,7 +291,8 @@ def _apodization(apodization, x, y, k_max):
     return np.asarray(apodization)
 
 
-def sim_reconstruct(images, x, y, otf, k_p, angles, phases, modulation=1.0, wiener=0.05,
+@keyword_options
+def sim_reconstruct(images, x, y, otf, k_p, angles, phases, *, modulation=1.0, wiener=0.05,
                     apodization=None):
     """SIM reconstruction by a generalized Wiener filter.
 
@@ -397,7 +398,7 @@ def vortex_focus(x, y, wavelength, NA, n=1.0, charge=0, jones=(1, 1j), z=0.0):
         Lateral coordinates of the focal plane (centered grid); the spacing
         must resolve the medium wavelength, dx <= wavelength/(2*n).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Numerical aperture, NA < n.
     n : number, optional
@@ -462,7 +463,7 @@ def sted_fwhm(wavelength, NA, zeta, d0=None):
     Parameters
     ----------
     wavelength : number
-        Wavelength.
+        Wavelength in the unit of the other lengths.
     NA : number
         Numerical aperture.
     zeta : number or array

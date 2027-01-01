@@ -113,6 +113,8 @@ class LinePattern:
 
     @property
     def centers(self):
+        """Centres of the lines."""
+
         return (self.left + self.right)/2
 
     @property
@@ -153,6 +155,8 @@ class LinePattern:
 
     @property
     def mean_pitch(self):
+        """Period divided by the number of lines."""
+
         return self.period/len(self)
 
     def has_bridges(self):
@@ -173,6 +177,8 @@ class LinePattern:
         return LinePattern(self.left - bias/2, self.right + bias/2, self.period, self.labels)
 
     def relabeled(self, label):
+        """The same lines with another label."""
+
         return LinePattern(self.left, self.right, self.period, [label]*len(self))
 
     def merged(self):

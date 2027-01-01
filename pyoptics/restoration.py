@@ -102,6 +102,7 @@ super-resolution", CVPR (2020).
 import numpy as np
 
 from . import fft as _fft
+from .utils import keyword_options
 
 __all__ = ["cfa_sensitivity", "chief_ray_point", "field_for_image_point", "psf_samples",
            "channel_psfs", "hat_weights", "SpaceVariantBlur", "wiener", "blended_deconvolve",
@@ -124,6 +125,7 @@ def cfa_sensitivity(wavelength_nm, ir_cut=650.0, uv_cut=410.0):
     Parameters
     ----------
     wavelength_nm : array
+        Vacuum wavelength in nm.
     ir_cut, uv_cut : number, optional
         50 % points of the IR cut filter [nm].
 
@@ -287,6 +289,7 @@ def channel_psfs(psfs, wavelength_nm, sensitivity=None, spectrum=None):
     ----------
     psfs : array (..., n_wavelengths, p, p)
     wavelength_nm : array (n_wavelengths,)
+        Vacuum wavelength in nm.
     sensitivity : array (n_channels, n_wavelengths), optional
         Default: `cfa_sensitivity()`.
     spectrum : array (n_wavelengths,), optional
@@ -695,7 +698,8 @@ def grad_adjoint(g):
     return (np.roll(g[0], 1, axis=-2) - g[0]) + (np.roll(g[1], 1, axis=-1) - g[1])
 
 
-def deconvolve_tv(image, op, lam, n_iter=200, reference=None, cross=0.0, mask=None, x0=None,
+@keyword_options
+def deconvolve_tv(image, op, lam, n_iter=200, reference=None, *, cross=0.0, mask=None, x0=None,
                   nonnegative=True, callback=None):
     """Regularized deconvolution with total variation and the
     cross-channel prior.

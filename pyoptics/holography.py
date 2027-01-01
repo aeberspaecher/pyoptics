@@ -43,6 +43,8 @@ camera plane is reached from the object with +d and the object from the
 camera with -d. Wavelengths are vacuum wavelengths; n is the refractive index
 of the medium between object and camera.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 D. Gabor, "A new microscopic principle", Nature 161, 777-778 (1948).
@@ -85,7 +87,7 @@ from .fft import FT, inv_FT
 from .interferometry import psi_n_step
 from .propagators import (propagate_padded, fresnel_TF,
                           _linear_coords)
-from .utils import freq_grid, wavenumber, ensure_meshgrid, get_dx, k_z
+from .utils import keyword_options, freq_grid, wavenumber, ensure_meshgrid, get_dx, k_z
 
 
 def _carrier(ref_angle, wavelength, n=1.0):
@@ -116,6 +118,7 @@ def reference_wave(x, y, wavelength, ref_angle=(0.0, 0.0), ref_amp=1.0,
     x, y : arrays
         Linear or meshed coordinates of the camera.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     ref_angle : tuple of two numbers, optional
         Tilt angles (theta_x, theta_y) in radians: the reference has the
         transverse wave vector k*(sin(theta_x), sin(theta_y)).
@@ -183,6 +186,7 @@ def off_axis_angle_range(bandwidth, x, y, wavelength, n=1.0, axis="x"):
     x, y : arrays
         Camera coordinates.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
     axis : "x" or "y", optional
         Direction of the tilt.
@@ -220,6 +224,7 @@ def hologram(obj_field, x, y, wavelength, ref_angle=(0.0, 0.0), ref_amp=1.0,
     x, y : arrays
         Camera coordinates.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     ref_angle : tuple of two numbers, optional
         Reference tilt (theta_x, theta_y) in radians; (0, 0) gives an in-line
         hologram, see reference_wave().
@@ -391,7 +396,8 @@ def _window(K_r, radius, window):
     raise ValueError("Unknown window '{}'".format(window))
 
 
-def reconstruct_off_axis(H, x, y, wavelength, ref_angle=None, carrier=None, window="circle",
+@keyword_options
+def reconstruct_off_axis(H, x, y, wavelength, ref_angle=None, *, carrier=None, window="circle",
                          radius=None, ref_amp=1.0, n=1.0, reference=None, subtract_mean=True,
                          return_spectrum=False):
     """Reconstruct the object field from an off-axis hologram by sideband
@@ -409,6 +415,7 @@ def reconstruct_off_axis(H, x, y, wavelength, ref_angle=None, carrier=None, wind
     x, y : arrays
         Camera coordinates.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     ref_angle : tuple of two numbers, optional
         Reference tilt (theta_x, theta_y) in radians.
     carrier : tuple of two numbers, optional
@@ -509,7 +516,8 @@ def reconstruct_phase_shifting(frames, shifts=None, x=None, y=None, wavelength=N
         Reference phase shifts delta_j in radians. Defaults to 2*pi*j/N.
     x, y, wavelength : optional
         Camera coordinates and wavelength, needed to build the reference from
-        ref_angle (not needed for an in-line reference).
+        ref_angle (not needed for an in-line reference). Wavelength in the unit
+        of the other lengths.
     ref_angle : tuple of two numbers, optional
         Reference tilt (theta_x, theta_y); (0, 0) for in-line holography.
     ref_amp : number, optional
@@ -536,7 +544,8 @@ def reconstruct_phase_shifting(frames, shifts=None, x=None, y=None, wavelength=N
     return C*reference/np.abs(reference)**2
 
 
-def reconstruct_gabor(H, x, y, z, wavelength, n_iter=0, support=None, ref_amp=1.0, n=1.0,
+@keyword_options
+def reconstruct_gabor(H, x, y, z, wavelength, *, n_iter=0, support=None, ref_amp=1.0, n=1.0,
                       propagator="asm", pad_factor=2, return_errors=False):
     """Reconstruct an in-line (Gabor) hologram recorded with plane wave
     illumination.
@@ -563,6 +572,7 @@ def reconstruct_gabor(H, x, y, z, wavelength, n_iter=0, support=None, ref_amp=1.
     z : number
         Object-camera distance (> 0).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n_iter : int, optional
         Number of twin image suppression iterations (0: plain back
         propagation).
@@ -646,6 +656,7 @@ def refocus(field, x, y, z, wavelength, n=1.0, propagator="asm", pad_factor=2, *
         the object); an object at distance d in front of the camera is in
         focus for z = -d.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
     propagator : "asm", "fresnel" or callable, optional
         "asm": band-limited angular spectrum (rayleigh_sommerfeld_I_TF with
@@ -654,7 +665,7 @@ def refocus(field, x, y, z, wavelength, n=1.0, propagator="asm", pad_factor=2, *
         function (fresnel_TF). A callable is used as a pyoptics propagator.
     pad_factor : number, optional
         Zero padding factor (1 for none) against wrap-around.
-    kwargs
+    **kwargs
         Passed on to the propagator.
 
     Returns
@@ -729,7 +740,8 @@ def focus_metric(field, metric="tamura", mask=None):
     raise ValueError("metric must be one of {}".format(focus_metrics))
 
 
-def autofocus(field, x, y, z_range, wavelength, metric="tamura", object_type="amplitude",
+@keyword_options
+def autofocus(field, x, y, z_range, wavelength, *, metric="tamura", object_type="amplitude",
               n=1.0, propagator="asm", pad_factor=2, mask=None, refine=True):
     """Find the best focus of a reconstructed field.
 
@@ -744,6 +756,7 @@ def autofocus(field, x, y, z_range, wavelength, metric="tamura", object_type="am
     z_range : sequence of numbers
         Candidate refocus distances (e.g. np.linspace(-d_max, -d_min, 41)).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     metric : str or callable, optional
         One of focus_metrics, or a function of the field returning a number.
     object_type : "amplitude" or "phase", optional
@@ -897,7 +910,7 @@ def optical_path_difference(phase, wavelength):
     phase : number or array
         Phase in radians.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------

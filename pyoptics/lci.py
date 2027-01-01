@@ -108,6 +108,7 @@ def group_index(n, wavelength, rel_step=1e-4):
     n : number or callable
         Phase index, n(wavelength).
     wavelength : number or array
+        Vacuum wavelength in the unit of the other lengths.
     rel_step : number, optional
         Relative step of the difference.
 
@@ -136,6 +137,7 @@ def surface_amplitudes(indices, wavelength):
     indices : sequence
         n_0 (in front) .. n_m (behind), numbers or callables.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -372,7 +374,7 @@ def fibre_coupling(radii, indices, thicknesses, focus, NA, wavelength):
     NA : number
         Divergence half angle of the probe (1/e**2 of the intensity).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------

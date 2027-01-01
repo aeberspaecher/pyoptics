@@ -56,6 +56,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from .manipulators import ElementFEM, FUSED_SILICA_CTE, FUSED_SILICA_E, FUSED_SILICA_NU, GRAVITY
+from .utils import keyword_options
 
 
 STEEL_E, STEEL_NU, STEEL_RHO = 200.0e3, 0.29, 7.9e-9
@@ -666,7 +667,8 @@ class BondedPad:
         return np.abs(force) @ self.tension
 
 
-def plot_mesh(ax, mesh, color="#a9cdf2", marks=(), values=None, cmap="viridis", displacement=None, scale=1.0, low=None,
+@keyword_options
+def plot_mesh(ax, mesh, color="#a9cdf2", marks=(), values=None, *, cmap="viridis", displacement=None, scale=1.0, low=None,
               elev=28.0, azim=-60.0, lw=0.3):
     """Draw the surface of a finite element mesh.
 

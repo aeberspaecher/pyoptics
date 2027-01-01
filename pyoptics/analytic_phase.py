@@ -134,7 +134,7 @@ from scipy.ndimage import map_coordinates
 from . import fft as _fft
 from .fft import _zoom_dft
 from .tilted import _rotation, _origin
-from .utils import wavenumber
+from .utils import keyword_options, wavenumber
 
 
 __all__ = ["QuadraticPhaseField", "semi_analytical_FT", "inverse_semi_analytical_FT",
@@ -178,7 +178,7 @@ class QuadraticPhaseField:
         Linear, ascending, equidistant coordinates (need not be centered).
         For a spectrum: the wavenumbers k_x, k_y.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     alpha, beta : pairs of numbers, optional
         Quadratic and linear coefficients of psi in x and y.
     gamma : number, optional
@@ -241,6 +241,8 @@ class QuadraticPhaseField:
         return tuple(np.inf if a == 0 else self.k/(2*a) for a in self.alpha)
 
     def copy(self):
+        """A copy with its own arrays."""
+
         return QuadraticPhaseField(self.amplitude.copy(), self.x.copy(), self.y.copy(),
                                    self.wavelength, self.alpha, self.beta, self.gamma,
                                    self.n, self.domain)
@@ -569,7 +571,8 @@ def _fit_separable_quadratic(phase, KX, KY, weight):
             c/sx if fit_x else 0.0, d/sy if fit_y else 0.0, e)
 
 
-def tilted_plane(field, z0, R=None, angles=None, x_out=None, y_out=None, N_out=None,
+@keyword_options
+def tilted_plane(field, z0, R=None, angles=None, x_out=None, *, y_out=None, N_out=None,
                  k_margin=0.05, mode="auto", pad=2, threshold=1E-6):
     """Propagate a QuadraticPhaseField from z = 0 onto a tilted plane.
 
@@ -746,7 +749,7 @@ def geometric_propagation(amplitude, phase, x, y, z, wavelength, n=1.0):
     z : number
         Distance.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
 

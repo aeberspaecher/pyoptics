@@ -69,6 +69,7 @@ def fringe_period(wavelength, angle):
     Parameters
     ----------
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     angle : number or array
         Full angle between the beams (radians).
 
@@ -135,6 +136,7 @@ def young_fringes(x, wavelength, slit_distance, screen_distance, slit_width=0.0,
     x : array
         Position on the screen.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     slit_distance : number
         Centre distance d of the slits.
     screen_distance : number
@@ -169,6 +171,7 @@ def young_visibility(slit_distance, source_width, source_distance, wavelength, s
     source_width : number or array
     source_distance : number
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     signed : bool, optional
         Return the sinc with its sign (negative: the fringes are shifted by
         half a period).
@@ -192,6 +195,7 @@ def michelson_rings(r, wavelength, mirror_distance, focal_length, I1=0.5, I2=0.5
     r : array
         Radius in the focal plane.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     mirror_distance : number
         Difference d of the arm lengths.
     focal_length : number
@@ -213,6 +217,7 @@ def michelson_ring_radii(wavelength, mirror_distance, focal_length, n_rings=5):
     Parameters
     ----------
     wavelength, mirror_distance, focal_length : numbers
+        Vacuum wavelength in the unit of the other lengths.
     n_rings : int, optional
 
     Returns
@@ -239,6 +244,7 @@ def newton_rings(r, wavelength, radius, n_lens=1.5, n_plate=1.5):
     r : array
         Radius from the contact point.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     radius : number
         Radius of curvature R of the lens surface.
     n_lens, n_plate : numbers, optional
@@ -262,6 +268,7 @@ def newton_ring_radii(wavelength, radius, n_rings=5, dark=True):
     Parameters
     ----------
     wavelength, radius : numbers
+        Vacuum wavelength in the unit of the other lengths.
     n_rings : int, optional
     dark : bool, optional
 

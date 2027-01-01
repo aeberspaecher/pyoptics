@@ -43,7 +43,7 @@ volume holographic gratings, ::
     eta_T = sin^2(sqrt(nu^2 + xi^2))/(1 + xi^2/nu^2)            (transmission),
     eta_R = 1/(1 + (1 - xi^2/nu^2)/sinh^2(sqrt(nu^2 - xi^2)))  (reflection),
 
-with nu = pi*n1*d/(lambda*sqrt(|c_R c_S|)) and xi = theta_d*d/(2 c_S), is
+with ``nu = pi*n1*d/(lambda*sqrt(|c_R c_S|))`` and ``xi = theta_d*d/(2 c_S)``, is
 `kogelnik()`; `bragg_angle()` gives the Bragg condition.
 
 Pancake lenses
@@ -76,6 +76,8 @@ difference is the astigmatism, in diopters for mm), and the direction of
 the aimed ray is where the eye sees the point (the difference between two
 eyes is the binocular disparity).
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 B. C. Kress, "Optical Architectures for Augmented-, Virtual-, and Mixed-Reality
@@ -103,6 +105,7 @@ import numpy as np
 from .geometry import reflect
 from .litho.rcwa import Layer
 from .polarization.jones import J_WP, J_polarizer
+from .utils import keyword_options
 
 
 __all__ = ["field_to_k", "k_to_field", "diffract", "direction", "is_guided", "guide_angle",
@@ -249,7 +252,7 @@ def guide_angle(k_x, k_y, n):
     Returns
     -------
     theta : array
-        arcsin(|k|/n), NaN if |k| > n.
+        ``arcsin(|k|/n)``, NaN if ``|k| > n``.
     """
 
     with np.errstate(invalid="ignore"):
@@ -288,6 +291,7 @@ def symmetric_period(n, wavelength, max_angle=np.radians(75.0)):
     ----------
     n : number
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     max_angle : number, optional
 
     Returns
@@ -518,7 +522,7 @@ def bragg_angle(period, wavelength, n, slant=0.0):
     period : number
         Fringe spacing Lambda (along the grating vector).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number
         Mean index of the grating.
     slant : number, optional
@@ -550,7 +554,7 @@ def kogelnik(theta, wavelength, period, thickness, n0, n1, slant=np.pi/2, polari
     theta : number or array
         Angle of incidence in the medium (radians from the normal).
     wavelength : number or array
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     period : number
         Fringe spacing Lambda.
     thickness : number
@@ -606,6 +610,7 @@ def quartz_indices(wavelength_nm):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -896,8 +901,9 @@ def wedge_for_distance(theta_in, thickness, n, distance, eye_distance=800.0):
                                                     eye_distance), -2e-3, 2e-3, xtol=1e-12)
 
 
+@keyword_options
 def hud_system(R_mirror=-700.0, R_windshield=8000.0, mirror_zernike=None, mirror_angle=np.radians(20.0),
-               windshield_angle=np.radians(62.0), display_distance=250.0, mirror_to_windshield=400.0,
+               windshield_angle=np.radians(62.0), *, display_distance=250.0, mirror_to_windshield=400.0,
                windshield_to_eye=900.0, mirror_radius=150.0, norm_radius=100.0, wavelength=550e-6,
                windshield_zernike=None):
     """Ray traced model of a windshield head-up display (mm).

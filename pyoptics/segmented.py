@@ -393,6 +393,7 @@ def far_field(E, x, y, theta_x, theta_y, wavelength):
     theta_x, theta_y : arrays
         Angles (radians).
     wavelength : float
+        Vacuum wavelength in m.
 
     Returns
     -------
@@ -480,6 +481,7 @@ def dfs_piston(I, wavelengths, theta, baseline, p_max, n=4001):
     ----------
     I : array (len(wavelengths), len(theta))
     wavelengths, theta : arrays
+        Vacuum wavelength in m.
     baseline : float
     p_max : float
         Search range -p_max...p_max (m). With channels equally spaced by
@@ -617,6 +619,7 @@ def fit_segments(phase, pupil, x, y, wavelength, weights=None):
     pupil : SegmentedPupil
     x, y : arrays
     wavelength : float
+        Vacuum wavelength in m.
     weights : array, optional
         Pixel weights (default: the pupil transmission).
 

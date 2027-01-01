@@ -116,6 +116,7 @@ from typing import Optional
 import numpy as np
 
 from . import raytrace as rt
+from .utils import keyword_options
 
 
 @dataclass
@@ -166,6 +167,8 @@ class Mechanics:
     axis: str = "normal"
 
     def bevels(self):
+        """Bevel widths (front, back) in mm."""
+
         b = self.bevel
         return (float(b), float(b)) if np.isscalar(b) else (float(b[0]), float(b[1]))
 
@@ -627,7 +630,8 @@ def _bevel_rim(solid, axis, rm, z_mid, g, b1, b2, scale):
     return solid
 
 
-def system_model(system, fields=None, n_rays=7, pupil="y", mechanics=None, rays="wire",
+@keyword_options
+def system_model(system, fields=None, n_rays=7, pupil="y", mechanics=None, *, rays="wire",
                  ray_radius=0.02, ray_start=None, image_plane=True, mount=None,
                  tolerance=1e-4, footprint_fields=None):
     """Build the CAD model of a system.
@@ -1432,7 +1436,8 @@ def plot_section(model, ax=None, plane="yz", rays=True, lw=0.5):
     return ax
 
 
-def plot_3d(model, ax=None, elev=20.0, azim=-60.0, rays=True, alpha=0.3, tolerance=0.05,
+@keyword_options
+def plot_3d(model, ax=None, elev=20.0, azim=-60.0, rays=True, *, alpha=0.3, tolerance=0.05,
             lw=0.5, axes=False, zoom=1.0):
     """Draw a Model in 3D with matplotlib: the tessellated lens solids
     (translucent, with their edges), the mount parts and the rays. The

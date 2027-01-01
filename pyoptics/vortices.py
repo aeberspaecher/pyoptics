@@ -35,6 +35,8 @@ Analysis:
   ``Im(conj(u)*grad(u))``, proportional to the transverse Poynting vector of
   the paraxial beam (without the spin part).
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 L. Allen, M. W. Beijersbergen, R. J. C. Spreeuw and J. P. Woerdman, "Orbital
@@ -117,7 +119,7 @@ def spiral_plate_height(x, y, l, wavelength, n, x0=0.0, y0=0.0, angle=0.0, n_med
     l : number
         Design charge.
     wavelength : number
-        Design (vacuum) wavelength.
+        Design (vacuum) wavelength in the unit of the other lengths.
     n : number
         Refractive index of the plate at the design wavelength.
     x0, y0, angle : numbers, optional
