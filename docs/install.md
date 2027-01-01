@@ -73,7 +73,10 @@ example `".[plot,test]"`:
 - `nufft`: finufft, for faster exact propagation onto tilted planes
   (`tilted`, rotations about a general axis)
 - `cad`: build123d (with OpenCascade), for the STEP export of lens systems
-  and ray fans (`cad`)
+  and ray fans (`cad`) and the models of lens mounts and manipulators
+- `fem`: scikit-fem, for the finite element models of mounted lenses
+  (`lens_mounts`, `manipulators`: deformation, vibration, shock, temperature)
+- `hdf5`: h5py, for streaming large FDTD snapshot stacks to files (`fdtd`)
 - `tie`: sympy and matplotlib, for the TIE module
 - `notebooks`: matplotlib, JupyterLab and ipywidgets, for running the example
   notebooks (including the interactive one)
