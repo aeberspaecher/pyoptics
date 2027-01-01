@@ -383,6 +383,15 @@ pip install -e ".[notebooks,fast]"
 jupyter lab notebooks/
 ```
 
+Some notebooks need further extras, for example
+`pip install -e ".[notebooks,fast,cad,fem]"`:
+
+- `cad` (build123d): notebooks 415 (CAD export of lens systems), 419 (lens mounts and
+  manipulators), 435 (zoom lenses), 436 (fisheye lenses), 440 (non-sequential
+  ray tracing), 441 (stray light in Caldwell's lens) and 843 (six-mirror EUV
+  projector)
+- `fem` (scikit-fem): notebook 419 (lens mounts and manipulators)
+
 Notebook 201 (layer stacks) (interactive layer stacks) has widgets, which only work with a
 running kernel. Static viewers such as GitHub show the figures stored below
 each interactive cell instead.
@@ -395,7 +404,7 @@ Most notebooks run in under a minute on an ordinary laptop. These take longer:
 |---|---|
 | 14–16 min | 411 multi-configuration optimization, 412 global optimization and saddle points |
 | 9–11 min | 438 off-axis mirrors and nodal aberrations |
-| 7–8 min | 224 FDTD devices\*, 233 carpet cloak, 316 optical tweezers\*, 824 lens tolerances and wafer yield\* |
+| 7–8 min | 224 FDTD devices\*, 233 carpet cloak, 316 optical tweezers\*, 419 lens mounts and manipulators\*, 824 lens tolerances and wafer yield\* |
 | 5–6 min | 222 FDTD periodic structures\*, 225 3D FDTD and nanojet\*, 801 lithography toolbox, 812 FDTD mask for lithography\*, 822 telecentricity across the slit |
 | 3–4 min | 221 FDTD metals and plasmons\*, 223 FDTD photonic circuits\*, 231 limaçon microcavity\*, 413 Monte Carlo tolerancing, 450 rays and waves, 451 lens focus from rays to waves, 452 Gaussian beam decomposition, 532 phase retrieval, 903 twinkling stars and AO |
 | 2–2.5 min | 115 Bessel and Airy beams, 300 Abbe image formation, 408 polarization ray tracing, 505 OCT, 535 wavefront shaping, 727 SPM and solitons in fibres, 820 lens aberrations across the slit, 905 Einstein rings, 915 imaging spectroscopy, 920 AR waveguide combiners |
