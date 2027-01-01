@@ -28,7 +28,7 @@ plot = ["matplotlib"]
 fast = ["numba"]  # raytrace: compiled ray trace kernel (several times faster traces); wpm: compiled, multithreaded direct sum
 nufft = ["finufft"]  # tilted: faster exact propagation onto planes tilted about a general axis
 cad = ["build123d"]  # cad: STEP export of lens systems with ray fans (OpenCascade via nanocct in build123d >= 0.15, OCP before)
-fem = ["scikit-fem"]  # manipulators: elastic deformation of lens elements (tetrahedral finite elements)
+fem = ["scikit-fem"]  # manipulators, litho.element_heating: tetrahedral finite elements of lens elements
 hdf5 = ["h5py"]  # fdtd: stream large snapshot stacks to compressed HDF5 files
 tie = ["sympy"]
 notebooks = ["matplotlib", "jupyterlab", "ipywidgets"]

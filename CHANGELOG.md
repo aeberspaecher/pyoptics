@@ -5,6 +5,12 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `litho.element_heating` and `litho.heating.LensHeating(fem=...)`:
+  lens heating with 3D finite elements of the real lens shapes instead of flat
+  plates, with the thermal expansion of the surfaces (scikit-fem). Notebook
+  825 (lens heating) compares the two over two lots and in the scanner's
+  correction. `manipulators.lens_mesh()` and `ElementFEM` take `clear`, the
+  radii where plane shoulders begin.
 * New module `path_derivatives` and `tolerancing.ToleranceAnalysis(jac="paths")`:
   the wavefront changes by all errors of a lens from one trace of the nominal
   lens (Fermat's principle), over a hundred times faster than a differential

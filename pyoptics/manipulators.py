@@ -719,7 +719,7 @@ def _disk_mesh(rings):
     return pts.T, tri[area > 1e-9].T
 
 
-def lens_mesh(R1, R2, thickness, rim, rings=8, layers=2):
+def lens_mesh(R1, R2, thickness, rim, rings=8, layers=2, clear=None):
     """Tetrahedral mesh of a lens element with spherical surfaces.
 
     A triangulated disk of radius rim (concentric rings of points) is
@@ -740,6 +740,10 @@ def lens_mesh(R1, R2, thickness, rim, rings=8, layers=2):
         nodes at all multiples of 30 degrees).
     layers : int, optional
         Layers through the thickness.
+    clear : pair of numbers, optional
+        Radii where the spheres of the front and the back surface end; a
+        plane shoulder continues them to the rim (default: spheres to the
+        rim).
 
     Returns
     -------
@@ -752,8 +756,9 @@ def lens_mesh(R1, R2, thickness, rim, rings=8, layers=2):
     xy, tris = _disk_mesh(rings)
     xy = xy*rim
     r = np.hypot(*xy)
-    z1 = _sag_function(R1)(r)
-    z2 = thickness + _sag_function(R2)(r)
+    c1, c2 = (rim, rim) if clear is None else clear
+    z1 = _sag_function(R1)(np.minimum(r, c1))
+    z2 = thickness + _sag_function(R2)(np.minimum(r, c2))
     if np.any(z2 - z1 <= 0):
         raise ValueError("The surfaces cross inside the rim (negative edge thickness).")
 
@@ -815,12 +820,14 @@ class ElementFEM:
         Density [t/mm^3].
     rings, layers : int, optional
         Mesh, see `lens_mesh()`.
+    clear : pair of numbers, optional
+        Radii where plane shoulders begin, see `lens_mesh()`.
     """
 
     def __init__(self, R1, R2, thickness, rim, E=FUSED_SILICA_E, nu=FUSED_SILICA_NU,
-                 rho=FUSED_SILICA_RHO, rings=8, layers=2):
+                 rho=FUSED_SILICA_RHO, rings=8, layers=2, clear=None):
         self.R1, self.R2, self.thickness = R1, R2, thickness
-        self._setup(*lens_mesh(R1, R2, thickness, rim, rings, layers), rim=rim, E=E, nu=nu, rho=rho)
+        self._setup(*lens_mesh(R1, R2, thickness, rim, rings, layers, clear), rim=rim, E=E, nu=nu, rho=rho)
 
     def _setup(self, mesh, front, back, rim, E, nu, rho):
         from skfem import Basis, ElementTetP2, ElementVector, asm
