@@ -47,6 +47,25 @@ modulates with the response ::
 (`travelling_wave_response()`); without loss the electrical 3 dB
 bandwidth (abs(H)**2 = 1/2) is f L = 1.39 c/(pi abs(n_m - n_g)).
 
+Electrodes by finite elements (needs scikit-fem, ``pip install
+pyoptics[fem]``). The gap g in the half-wave voltage is only a scale:
+the field of coplanar electrodes on the surface of the crystal is
+strongest at their edges and falls into the depth, where the guided mode
+sits. The overlap ::
+
+    Gamma = (g/V) ∫ E_z |u|**2 dA / ∫ |u|**2 dA
+
+weighs the field along the optic axis with the intensity of the mode u.
+`CoplanarElectrodes` solves div(eps grad phi) = 0 over the cross
+section, with the anisotropic permittivity of the crystal (x- or z-cut),
+an optional SiO2 buffer layer and electrodes of any thickness, with
+quadratic triangles on a grid that is fine in the gaps. Its capacitance C
+per length, with and without the dielectrics (C_0), gives the quasi-static
+microwave index n_m = sqrt(C/C_0) and the impedance 1/(c sqrt(C C_0)) of a
+travelling-wave electrode. `DiffusedWaveguide` solves the scalar mode of a
+Ti diffused waveguide (erf profile across, Gaussian into the depth) on the
+same grid, and `overlap()` gives Gamma.
+
 Units: voltages in V, fields in V/m, lengths and wavelengths in m unless
 a name says otherwise, r in m/V (the constants are given in pm/V and
 converted by the functions), time in ps and bit rates in Gb/s in
@@ -56,6 +75,12 @@ References
 ----------
 A. Yariv and P. Yeh, "Photonics", 6th ed., Oxford University Press
 (2007), chapter 9.
+
+D. Marcuse, "Optimal electrode design for integrated optics modulators",
+IEEE J. Quantum Electron. 18, 393-398 (1982).
+
+R. C. Alferness, "Waveguide electrooptic modulators", IEEE Trans.
+Microwave Theory Tech. 30, 1121-1137 (1982).
 
 B. E. A. Saleh and M. C. Teich, "Fundamentals of Photonics", 3rd ed.,
 Wiley (2019), chapter 21.
@@ -74,7 +99,7 @@ magnesium oxide-doped lithium niobate", J. Opt. Soc. Am. B 14, 3319-3322
 """
 
 import numpy as np
-from scipy.special import jv
+from scipy.special import erf, jv
 
 from .fibrecomm import _gaussian_filter_periodic
 
@@ -83,14 +108,16 @@ __all__ = ["LINBO3", "KDP", "KDP_DEUTERATED", "NITROBENZENE_KERR", "linbo3_indic
            "r_42m", "pockels_eps", "half_wave_voltage", "transverse_half_wave_voltage",
            "kerr_retardance", "phase_modulation_sidebands", "mzm_field", "mzm_power",
            "mzm_extinction", "mzm_chirp", "mzm_nrz", "travelling_wave_response",
-           "bandwidth_3db"]
+           "bandwidth_3db", "CoplanarElectrodes", "DiffusedWaveguide", "overlap"]
 
 
 C0 = 299792458.0
+EPS0 = 8.8541878128e-12
 
 # electro-optic constants in pm/V and indices (LiNbO3 at 1550 nm, KDP at 633 nm)
 LINBO3 = {"r13": 8.6, "r22": 3.4, "r33": 30.8, "r51": 28.0, "n_o": 2.211, "n_e": 2.138,
-          "n_microwave": 4.2, "n_group": 2.18}
+          "n_microwave": 4.2, "n_group": 2.18,
+          "eps_11": 43.0, "eps_33": 28.0}        # clamped static permittivity across and along c
 KDP = {"r41": 8.77, "r63": 10.3, "n_o": 1.507, "n_e": 1.467}
 KDP_DEUTERATED = {"r41": 8.8, "r63": 26.4, "n_o": 1.502, "n_e": 1.462}
 NITROBENZENE_KERR = 2.4e-12        # m/V**2
@@ -223,8 +250,10 @@ def transverse_half_wave_voltage(wavelength, n, r, length, gap, overlap=1.0):
     length, gap : numbers
         Electrode length and gap (m).
     overlap : number, optional
-        Overlap Gamma of the optical mode and the field (0.5 to 0.7 in Ti
-        diffused waveguides).
+        Overlap Gamma of the optical mode and the field: 1 between two
+        plates, 0.55 for a Ti diffused waveguide between coplanar
+        electrodes 15 µm apart, 0.25 with 1 µm of SiO2 below them
+        (`overlap()`).
 
     Returns
     -------
@@ -497,3 +526,298 @@ def bandwidth_3db(length, n_m=LINBO3["n_microwave"], n_g=LINBO3["n_group"], alph
         return np.inf
 
     return float(np.interp(0.5, [H2[i], H2[i - 1]], [f[i], f[i - 1]]))
+
+
+# --------------------------------------------------------------------------
+# electrodes and waveguide by finite elements
+
+def _axis(lo, hi, fine_lo, fine_hi, cell, breaks, growth=1.25):
+    """Grid nodes on [lo, hi]: spacing cell on [fine_lo, fine_hi], growing
+    geometrically outside, with the breaks as nodes."""
+
+    pts = list(np.linspace(fine_lo, fine_hi, max(int(np.ceil((fine_hi - fine_lo)/cell)), 1) + 1))
+    for sgn, start, end in ((1, fine_hi, hi), (-1, fine_lo, lo)):
+        h, s = cell, start
+        while sgn*(end - s) > 0:
+            h *= growth
+            s = s + sgn*h
+            pts.append(end if sgn*(end - s) < 0.5*h else s)
+    pts = np.unique(np.clip(pts, lo, hi))
+    breaks = np.unique(breaks)
+    near = np.abs(pts[:, None] - breaks).min(axis=1) < 0.3*cell
+
+    return np.union1d(pts[~near], breaks)
+
+
+def _factorize(A):
+    """Sparse factors of a symmetric positive definite matrix."""
+
+    from scipy.sparse.linalg import splu
+
+    return splu(A.tocsc(), permc_spec="MMD_AT_PLUS_A", diag_pivot_thresh=0.0, options={"SymmetricMode": True})
+
+
+class CoplanarElectrodes:
+    """Quasi-static field of electrodes on an electro-optic substrate by
+    finite elements (quadratic triangles; needs scikit-fem).
+
+    The cross section: the crystal for y < 0, an optional buffer layer for
+    0 < y < buffer and air above, electrodes as strips on the buffer
+    (thickness 0) or as metal blocks of the given thickness. No field
+    lines cross the outer boundary, which is far away.
+
+    Parameters
+    ----------
+    electrodes : list of (x_left, x_right, voltage)
+        m, m, V.
+    thickness : number, optional
+        Of the electrodes (m).
+    buffer : number, optional
+        Thickness of the buffer layer (m).
+    cut : "x" or "z", optional
+        x-cut: the optic axis across (along x), the field between the
+        electrodes is used; z-cut: the optic axis into the depth (along y),
+        the field below an electrode.
+    eps_substrate : (eps_x, eps_y), optional
+        Instead of the LiNbO3 permittivity for the cut.
+    eps_buffer : number, optional
+        3.9 (SiO2).
+    cell : number, optional
+        Size of the elements in the gaps (m).
+    size : number, optional
+        Half width and depth of the cross section (m), default ten times
+        the width of the electrodes.
+
+    Attributes
+    ----------
+    mesh, basis : skfem.MeshTri, skfem.Basis
+    phi : array
+        Potential at the degrees of freedom of the basis (V).
+    capacitance, capacitance_vacuum : numbers
+        2 W/ΔV**2 per length (F/m) with the dielectrics and without, with
+        ΔV the largest voltage difference (between the signal and the
+        ground of a coplanar line).
+    n_microwave : number
+        Quasi-static microwave index sqrt(C/C_0).
+    impedance : number
+        1/(c sqrt(C C_0)) (Ohm).
+    """
+
+    def __init__(self, electrodes, thickness=0.0, buffer=0.0, cut="x", eps_substrate=None, eps_buffer=3.9,
+                 cell=0.5e-6, size=None):
+        from skfem import Basis, BilinearForm, ElementTriP2, MeshTri, asm
+
+        el = np.array(electrodes, dtype=float).reshape(-1, 3)
+        if eps_substrate is None:
+            a, c = LINBO3["eps_11"], LINBO3["eps_33"]
+            eps_substrate = (c, a) if cut == "x" else (a, c)
+        self.electrodes, self.thickness, self.buffer, self.cut = el, thickness, buffer, cut
+        edges = np.sort(el[:, :2].ravel())
+        gaps = edges[2:-1:2] - edges[1:-2:2]
+        g = gaps.max() if len(gaps) else edges[1] - edges[0]
+        inner = edges[1:-1] if len(edges) > 2 else edges
+        x_lo, x_hi = inner.min() - g, inner.max() + g
+        centre, span = 0.5*(edges[0] + edges[-1]), edges[-1] - edges[0]
+        size = 10*max(span, g) if size is None else size
+        top = buffer + thickness
+        x = _axis(centre - size, centre + size, x_lo, x_hi, cell, edges)
+        y = _axis(-size, size, -2*g, top + cell, cell, [0.0, buffer, top])
+        self.mesh = MeshTri.init_tensor(x, y)
+        self.basis = Basis(self.mesh, ElementTriP2())
+        self._axes = x, y
+        centres = self.mesh.p[:, self.mesh.t].mean(axis=1)
+        self._triangles = np.argsort(self._rectangle(centres), kind="stable").reshape(-1, 2).T
+        ex, ey = eps_substrate
+
+        def form(eps):
+            @BilinearForm
+            def a(u, v, w):
+                yq = w.x[1]
+                sub, buf = yq < 0, (yq > 0) & (yq < buffer)
+                kx = np.where(sub, eps[0], np.where(buf, eps[2], 1.0))
+                ky = np.where(sub, eps[1], np.where(buf, eps[2], 1.0))
+                return kx*u.grad[0]*v.grad[0] + ky*u.grad[1]*v.grad[1]
+
+            return a
+
+        xd, yd = self.basis.doflocs
+        tol = 1e-3*cell
+        phi0, fixed = np.zeros(self.basis.N), np.zeros(self.basis.N, dtype=bool)
+        for x0, x1, V in el:
+            on = (xd > x0 - tol) & (xd < x1 + tol) & (yd > buffer - tol) & (yd < top + tol)
+            phi0[on], fixed[on] = V, True
+        free = ~fixed
+        dV = el[:, 2].max() - el[:, 2].min()
+        out = []
+        for eps in ((ex, ey, eps_buffer), (1.0, 1.0, 1.0)):
+            K = asm(form(eps), self.basis)
+            phi = phi0.copy()
+            phi[free] = _factorize(K[free][:, free]).solve(-(K @ phi0)[free])
+            out.append((phi, EPS0*phi @ (K @ phi)/dV**2))
+        (self.phi, self.capacitance), (_, self.capacitance_vacuum) = out
+        self.n_microwave = np.sqrt(self.capacitance/self.capacitance_vacuum)
+        self.impedance = 1/(C0*np.sqrt(self.capacitance*self.capacitance_vacuum))
+
+    def _sample(self, coefficients, x, y):
+        """Value and gradient of a finite element function at points. The
+        grid is a tensor product, two triangles per rectangle: no search."""
+
+        x, y = np.broadcast_arrays(np.asarray(x, dtype=float), np.asarray(y, dtype=float))
+        b = self.basis
+        q = np.array([x.ravel(), y.ravel()])
+        rect = self._rectangle(q)
+        out = np.zeros((3, x.size))
+        best = np.full(x.size, -np.inf)
+        for cells in self._triangles[:, rect]:
+            local = b.mapping.invF(q[:, :, None], tind=cells)
+            inside = np.minimum(local.min(axis=0), 1 - local.sum(axis=0))[:, 0]
+            new = np.zeros((3, x.size))
+            for i in range(b.Nbfun):
+                u = b.elem.gbasis(b.mapping, local, i, tind=cells)[0]
+                c = coefficients[b.element_dofs[i, cells]]
+                new += c*np.array([np.asarray(u)[..., 0], *u.grad[..., 0]])
+            use = inside > best
+            out[:, use], best[use] = new[:, use], inside[use]
+
+        return out.reshape(3, *x.shape)
+
+    def _rectangle(self, q):
+        xs, ys = self._axes
+        i = np.clip(np.searchsorted(xs, q[0], side="right") - 1, 0, len(xs) - 2)
+        j = np.clip(np.searchsorted(ys, q[1], side="right") - 1, 0, len(ys) - 2)
+
+        return i*(len(ys) - 1) + j
+
+    def field(self, x, y):
+        """Field (E_x, E_y) = -grad phi at the points x, y (V/m)."""
+
+        return tuple(-self._sample(self.phi, x, y)[1:])
+
+    def potential(self, x, y):
+        """Potential at the points x, y (V)."""
+
+        return self._sample(self.phi, x, y)[0]
+
+
+class DiffusedWaveguide:
+    """Scalar mode of a Ti diffused channel waveguide by finite elements,
+    on the grid of a `CoplanarElectrodes` (needs scikit-fem).
+
+    The index is n_s + dn f(x) exp(-y**2/depth**2) in the crystal (y < 0),
+    f(x) = [erf((w/2 + x - x0)/depth) + erf((w/2 - x + x0)/depth)]/2 for a
+    Ti strip of width w diffused as deep sideways as down; the buffer
+    layer and air above. The
+    metal of the electrodes is left out (the buffer keeps the mode off it).
+
+    Parameters
+    ----------
+    electrodes : CoplanarElectrodes
+        Its mesh and buffer layer are used.
+    wavelength : number
+        m.
+    x0 : number, optional
+        Centre of the strip (m).
+    strip, depth : numbers, optional
+        Width of the Ti strip and diffusion length (m).
+    dn : number, optional
+        Largest index change, at the surface.
+    n_substrate : number, optional
+        n_e of LiNbO3 for light polarized along the optic axis.
+    n_buffer : number, optional
+    window : number, optional
+        The mode is zero further than this from the strip (m), default
+        five times strip + 2 depth.
+
+    Attributes
+    ----------
+    n_eff : number
+    u : array
+        Mode at the degrees of freedom of the basis, normalized to
+        ∫ u**2 dA = 1 (1/m).
+    basis : skfem.Basis
+    """
+
+    def __init__(self, electrodes, wavelength, x0=0.0, strip=7e-6, depth=5e-6, dn=0.012,
+                 n_substrate=LINBO3["n_e"], n_buffer=1.45, window=None):
+        from scipy.sparse.linalg import LinearOperator, eigsh
+        from skfem import BilinearForm, asm
+        from skfem.models.poisson import laplace, mass
+
+        self._electrodes, self.basis = electrodes, electrodes.basis
+        basis = self.basis
+        buffer = electrodes.buffer
+        k = 2*np.pi/wavelength
+
+        def index(x, y):
+            f = 0.5*(erf((strip/2 + x - x0)/depth) + erf((strip/2 - x + x0)/depth))
+            ys = np.minimum(y, 0.0)
+            return np.where(y < 0, n_substrate + dn*f*np.exp(-ys**2/depth**2),
+                            np.where(y < buffer, n_buffer, 1.0))
+
+        @BilinearForm
+        def n2(u, v, w):
+            return index(w.x[0], w.x[1])**2*u*v
+
+        A = asm(laplace, basis) - k**2*asm(n2, basis)
+        M = asm(mass, basis)
+        x, y = basis.doflocs
+        size = 5*(strip + 2*depth) if window is None else window
+        inside = (np.abs(x - x0) < size) & (y > -size) & (y < size)
+        free = np.setdiff1d(np.flatnonzero(inside), basis.get_dofs().all())
+        A, M = A[free][:, free].tocsc(), M[free][:, free].tocsc()
+        sigma = -(k*(n_substrate + dn))**2              # below all eigenvalues -(k n_eff)**2
+        inverse = LinearOperator(A.shape, _factorize(A - sigma*M).solve)
+        lam, vec = eigsh(A, k=1, M=M, sigma=sigma, OPinv=inverse, which="LM", v0=np.ones(A.shape[0]))
+        self.n_eff = np.sqrt(-lam[0])/k
+        u = np.zeros(basis.N)
+        u[free] = vec[:, 0]
+        u /= np.sqrt(u @ (asm(mass, basis) @ u))
+        self.u = u*np.sign(u[np.argmax(np.abs(u))])
+        self.x0, self.wavelength = x0, wavelength
+
+    def intensity(self, x, y):
+        """u**2 at the points x, y (1/m**2)."""
+
+        return self._electrodes._sample(self.u, x, y)[0]**2
+
+
+def overlap(electrodes, mode, gap, axis=None):
+    """Overlap Gamma = (g/ΔV) ∫ E |u|**2 dA/∫ |u|**2 dA of the field of the
+    electrodes and a mode on the same grid.
+
+    Parameters
+    ----------
+    electrodes : CoplanarElectrodes
+    mode : DiffusedWaveguide
+    gap : number
+        The g of `transverse_half_wave_voltage()` (m).
+    axis : 0 or 1, optional
+        Field component along the optic axis: 0 (x) for an x-cut, 1 (y)
+        for a z-cut (the default follows the electrodes' cut).
+
+    Returns
+    -------
+    Gamma : number
+        Signed: positive for a field along +x (+y), with ΔV the largest
+        voltage difference of the electrodes.
+    """
+
+    from skfem import Functional, asm
+
+    if axis is None:
+        axis = 0 if electrodes.cut == "x" else 1
+    basis = electrodes.basis
+    el = electrodes.electrodes
+    dV = el[:, 2].max() - el[:, 2].min()
+
+    @Functional
+    def weighted(w):
+        return -w["phi"].grad[axis]*w["u"]**2
+
+    @Functional
+    def norm(w):
+        return w["u"]**2
+
+    fields = {"phi": basis.interpolate(electrodes.phi), "u": basis.interpolate(mode.u)}
+
+    return gap/dV*asm(weighted, basis, **fields)/asm(norm, basis, **fields)
