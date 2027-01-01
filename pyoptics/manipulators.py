@@ -1032,7 +1032,13 @@ class ElementFEM:
         from scipy.sparse.linalg import eigsh
 
         B, k, _ = self._springs(springs)
-        w2, V = eigsh(self._sprung(B, k).tocsc(), n, self.M.tocsc(), sigma=0.0)
+        # a shift of the order of the first elastic mode: at 0 the matrix is nearly singular for
+        # soft springs, and the elastic modes lose digits; the fixed start vector makes runs equal
+        x, y, z = self.mesh.p
+        radius, height = 0.5*max(np.ptp(x), np.ptp(y)), np.ptp(z)
+        K = self._sprung(B, k).tocsc()
+        w2, V = eigsh(K, n, self.M.tocsc(), sigma=-self.E*height**2/(self.rho*radius**4),
+                      v0=np.random.default_rng(0).standard_normal(K.shape[0]))
         order = np.argsort(w2)
 
         return np.sqrt(np.maximum(w2[order], 0.0))/(2*np.pi), V[:, order]

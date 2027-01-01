@@ -338,6 +338,8 @@ here, with the module and the notebook (number and name) that shows it.
   Notebooks 419 (lens mounts), 470 (lens manipulators) and 825 (lens heating).
 * `litho.heating.FUSED_SILICA_ARF` and `CALCIUM_FLUORIDE_ARF`: notebook 825
   (lens heating) compares the two materials at 193 nm.
+* Fixed: `manipulators.ElementFEM.modes()` lost digits (up to some per cent, different in
+  each run) for elements on very soft springs.
 * `specs.mtf()` of several wavelengths includes the lateral colour
   (`lateral_colour=False`: as before).
 * `absolute_testing.flat_measurements(sags=...)`: flats that bend under their
