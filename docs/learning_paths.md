@@ -297,7 +297,10 @@ any wavelength), {doc}`508 Displacement interferometry and encoders <notebooks/5
 
 **Light and shape in 3D:** {doc}`931 FMCW LiDAR <notebooks/931_fmcw_lidar>` and {doc}`932 Beam scanning <notebooks/932_beam_scanning>`, after notebook 930 (time-of-flight LiDAR).
 
-**Microscopy:** {doc}`300 Abbe image formation <notebooks/300_abbe_image_formation>`, {doc}`310 Phase contrast and DIC <notebooks/310_phase_contrast_dic>`, {doc}`312 Confocal microscopy <notebooks/312_confocal_microscopy>`, {doc}`605 Köhler and critical illumination <notebooks/605_koehler_critical_illumination>`, {doc}`314 Super-resolution microscopy <notebooks/314_super_resolution_microscopy>`, {doc}`315 Fourier ptychography <notebooks/315_fourier_ptychography>`. Also {doc}`405 The microscope to first order <notebooks/405_microscope_first_order>` (the layout of the instrument), {doc}`311 Fluorescence microscopy <notebooks/311_fluorescence_microscopy>` (dyes, filters and photon budgets) and {doc}`313 Light-sheet and two-photon microscopy <notebooks/313_light_sheet_two_photon>` (optical sections from the illumination).
+**Motion and rotation:** {doc}`940 Optical gyroscopes <notebooks/940_optical_gyroscopes>` (the Sagnac effect in fibres and ring lasers) and {doc}`941 Laser Doppler velocimetry <notebooks/941_laser_doppler_velocimetry>` (the speed of flows and the vibration of surfaces).
+
+**Microscopy:** {doc}`300 Abbe image formation <notebooks/300_abbe_image_formation>`, {doc}`310 Phase contrast and DIC <notebooks/310_phase_contrast_dic>`, {doc}`312 Confocal microscopy <notebooks/312_confocal_microscopy>`, {doc}`605 Köhler and critical illumination <notebooks/605_koehler_critical_illumination>`, {doc}`314 Super-resolution microscopy <notebooks/314_super_resolution_microscopy>`, {doc}`315 Fourier ptychography <notebooks/315_fourier_ptychography>`. Also {doc}`405 The microscope to first order <notebooks/405_microscope_first_order>` (the layout of the instrument), {doc}`311 Fluorescence microscopy <notebooks/311_fluorescence_microscopy>` (dyes, filters and photon budgets) and {doc}`313 Light-sheet and two-photon microscopy <notebooks/313_light_sheet_two_photon>` (optical sections from the illumination), and
+{doc}`317 Light in tissue <notebooks/317_light_in_tissue>` (what scattering does to the light before a microscope sees it, and what it tells about the blood).
 
 **Scattering, turbulence and lensless imaging:** {doc}`535 Wavefront shaping <notebooks/535_wavefront_shaping>`, {doc}`903 Twinkling stars and AO <notebooks/903_twinkling_stars_adaptive_optics>`, {doc}`536 Lensless imaging <notebooks/536_lensless_coded_aperture_imaging>`.
 
@@ -330,6 +333,8 @@ cheaper ones stop being valid.
 | 16 | {doc}`232 Phase space, Husimi and ray chaos <notebooks/232_phase_space_husimi_chaos>` | Wigner and Husimi functions; the modes of chaotic cavities against billiard rays. |
 | 17 | {doc}`233 Carpet cloak <notebooks/233_carpet_cloak>` | Transformation optics. |
 
+**Emitters in films:** {doc}`204 Light from an OLED <notebooks/204_light_from_an_oled>` (a dipole between films and metal, guided modes and the surface plasmon).
+
 **Guided light:** {doc}`720 Slab waveguides <notebooks/720_slab_waveguides>` (modes, cut-off and coupling in closed form), before
 the photonic circuits.
 
@@ -353,6 +358,7 @@ afterwards.
 | Interferometry (500–509) and polarimetric metrology (520–521) | {doc}`200 Interfaces and thin films <notebooks/200_interfaces_thin_films>`, {doc}`306 Image processing <notebooks/306_image_processing>` | {doc}`810 Rigorous mask <notebooks/810_litho_rigorous_mask>` (the RCWA behind scatterometry), {doc}`512 Deflectometry <notebooks/512_deflectometry>` and {doc}`933 Triangulation and structured light <notebooks/933_triangulation_structured_light>` (surface slopes and fringe projection), {doc}`420 Forbes Q aspheres <notebooks/420_forbes_q_aspheres>` (the polynomials deflectometry measures) |
 | AR/VR and head-up displays (920–923) | {doc}`200 Interfaces and thin films <notebooks/200_interfaces_thin_films>`, {doc}`210 Jones and Mueller calculus <notebooks/210_jones_mueller_calculus>` | {doc}`810 Rigorous mask <notebooks/810_litho_rigorous_mask>` (the method behind the grating efficiencies), {doc}`910 Grating and prism spectrometers <notebooks/910_grating_prism_spectrometers>` (Coddington astigmatism in a Czerny–Turner), {doc}`421 Fresnel lenses <notebooks/421_fresnel_lenses>` (the VR lens before pancakes), {doc}`603 Étendue <notebooks/603_etendue_brightness_theorem>` (why a small projector cannot fill a large eye box) |
 | 3D sensing and LiDAR (930–933) | {doc}`600 Radiometry and photometry <notebooks/600_radiometry_photometry>`, {doc}`730 Detectors and photon statistics <notebooks/730_detectors_photon_statistics>` | {doc}`726 Fibre link <notebooks/726_fibre_link>` (APD noise and Q factors), {doc}`603 Étendue <notebooks/603_etendue_brightness_theorem>` (why a single mode receiver sees no sunlight), {doc}`607 Speckle reduction <notebooks/607_speckle_reduction>`, {doc}`500 Interferometry <notebooks/500_interferometry>` and {doc}`501 Phase unwrapping <notebooks/501_phase_unwrapping>` (behind fringe projection), {doc}`534 IFTA beam shaping <notebooks/534_ifta_beam_shaping>` (the fan-out grating) |
+| Motion and rotation (940–941) | {doc}`500 Interferometry <notebooks/500_interferometry>`, {doc}`120 Two-beam interference <notebooks/120_two_beam_interference>` | {doc}`214 Acousto-optics <notebooks/214_acousto_optics>` (the Bragg cell), {doc}`722 Fibre modes <notebooks/722_fibre_modes>`, {doc}`931 FMCW LiDAR <notebooks/931_fmcw_lidar>` (speed and distance at once) |
 
 ## Developer extending pyoptics
 

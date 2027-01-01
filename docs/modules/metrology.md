@@ -244,6 +244,16 @@ The tier of each module is in {doc}`../modules`, every class and function in
   standard errors and correlations (`fit_psi_delta()`); checked against
   `interfaces`, the Kramers-Kronig integral, the Bruggeman equation and
   round trips through the instruments (notebook 520, ellipsometry)
+- `gyroscopes`: new, tested: rotation from the Sagnac effect. Fibre
+  gyroscopes with phase modulation, photon noise and best length
+  (`FibreGyro`), ring lasers with lock-in and dither (`RingLaserGyro`),
+  and the Allan deviation; checked against the Michelson-Gale experiment, the
+  G ring laser and the closed form of Adler's equation (notebook 940,
+  optical gyroscopes)
+- `laser_doppler`: new, tested: dual-beam velocimetry (`DualBeam`, bursts,
+  frequency shift, contrast of large particles, velocity bias), the estimate of
+  the burst frequency against the Cramer-Rao bound, and a heterodyne
+  vibrometer (notebook 941, laser Doppler velocimetry)
 - `scatterometry`: new, tested: the forward model of optical CD
   metrology with `litho.rcwa`: trapezoidal lines with top rounding and
   sidewall asymmetry in lamellar slices (`trapezoid_slices()`,

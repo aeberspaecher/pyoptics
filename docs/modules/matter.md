@@ -79,4 +79,9 @@ The tier of each module is in {doc}`../modules`, every class and function in
   resolvable spots, AOTF tuning, passband and transmission with TeO₂
   dispersion; checked against Bessel functions, the Bragg limit and
   Chang's passband (notebook 214, acousto-optics)
+- `dipole_emission`: new, tested: a dipole emitter in a stack of films, for OLEDs
+  and molecules near a mirror (`DipoleStack`): the change of the emission
+  rate, the shares of the energy in air, substrate, guided modes and plasmon,
+  the radiation pattern; checked against the closed form for a perfect mirror and
+  the conservation of energy (notebook 204, light from an OLED)
 - Unfinished stubs: the functions in `polarization._polarization` are empty

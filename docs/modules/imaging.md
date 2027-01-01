@@ -47,6 +47,14 @@ The tier of each module is in {doc}`../modules`, every class and function in
   checked against the dipole force (deviation ∝ (ka)²), Mie radiation
   pressure, the Poynting flux of the focus and ray optics for large beads
   (notebook 316, optical tweezers)
+- `tissue`: new, tested: light in tissue and other turbid media. Monte Carlo
+  simulation of layers (`Layer`, `monte_carlo()`) with Henyey-Greenstein
+  scattering, Fresnel reflection, fluence maps and the paths of the detected
+  light; the diffusion approximation (`diffuse_reflectance()`,
+  `total_reflectance()`, `effective_attenuation()`), the absorption of blood
+  and the scattering of skin, and the evaluation of a pulse oximeter
+  (`oxygen_saturation()`); checked against van de Hulst's slab, Giovanelli's
+  half space and energy conservation (notebook 317, light in tissue)
 - `superresolution`: new, tested: super-resolution fluorescence microscopy;
   SIM patterns and raw images, band separation from the pattern phases
   (`sim_bands()`), band shifts by any wave vector, the generalized Wiener

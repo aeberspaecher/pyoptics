@@ -98,7 +98,7 @@ notebooks/121_coherence_stellar_interferometry
 
 Interfaces, thin films and polarization; anisotropic crystals and the modulators built from them; full-wave Maxwell solvers (FDTD and FDFD) for structures on the scale of the wavelength.
 
-### Interfaces and thin films (200–203)
+### Interfaces and thin films (200–204)
 
 Fresnel coefficients, multilayer stacks and coatings.
 
@@ -106,6 +106,7 @@ Fresnel coefficients, multilayer stacks and coatings.
 - {doc}`201 Layer stacks <notebooks/201_layer_stacks>`
 - {doc}`202 Stacks as transfer functions <notebooks/202_stack_transfer_functions>`
 - {doc}`203 Coated laser mirror <notebooks/203_coated_laser_mirror>`
+- {doc}`204 Light from an OLED <notebooks/204_light_from_an_oled>`
 
 ### Polarization, crystals and modulators (210–214)
 
@@ -147,6 +148,7 @@ notebooks/200_interfaces_thin_films
 notebooks/201_layer_stacks
 notebooks/202_stack_transfer_functions
 notebooks/203_coated_laser_mirror
+notebooks/204_light_from_an_oled
 notebooks/210_jones_mueller_calculus
 notebooks/211_crystal_optics
 notebooks/212_electro_optic_modulators
@@ -183,7 +185,7 @@ Abbe's diffraction orders and the pupil, PSF, MTF and Strehl ratio, Zernike and 
 - {doc}`306 Image processing <notebooks/306_image_processing>`
 - {doc}`307 Image restoration and PSF deconvolution <notebooks/307_image_restoration_deconvolution>`
 
-### Microscopy (310–316)
+### Microscopy (310–317)
 
 Contrast methods, fluorescence, confocal and super-resolution microscopy, Fourier ptychography and optical traps.
 
@@ -194,6 +196,7 @@ Contrast methods, fluorescence, confocal and super-resolution microscopy, Fourie
 - {doc}`314 Super-resolution microscopy <notebooks/314_super_resolution_microscopy>`
 - {doc}`315 Fourier ptychography <notebooks/315_fourier_ptychography>`
 - {doc}`316 Optical tweezers <notebooks/316_optical_tweezers>`
+- {doc}`317 Light in tissue <notebooks/317_light_in_tissue>`
 
 ```{toctree}
 :hidden:
@@ -214,6 +217,7 @@ notebooks/313_light_sheet_two_photon
 notebooks/314_super_resolution_microscopy
 notebooks/315_fourier_ptychography
 notebooks/316_optical_tweezers
+notebooks/317_light_in_tissue
 ```
 
 ## 4xx Ray tracing and lens design
@@ -761,6 +765,13 @@ Time-of-flight and FMCW LiDAR, beam scanners and structured light.
 - {doc}`932 Beam scanning <notebooks/932_beam_scanning>`
 - {doc}`933 Triangulation and structured light <notebooks/933_triangulation_structured_light>`
 
+### Motion and rotation (940–941)
+
+Gyroscopes with the Sagnac effect, and the speed of flows and surfaces from Doppler shifts.
+
+- {doc}`940 Optical gyroscopes <notebooks/940_optical_gyroscopes>`
+- {doc}`941 Laser Doppler velocimetry <notebooks/941_laser_doppler_velocimetry>`
+
 ```{toctree}
 :hidden:
 :caption: 9xx Instruments
@@ -787,6 +798,8 @@ notebooks/930_time_of_flight_lidar
 notebooks/931_fmcw_lidar
 notebooks/932_beam_scanning
 notebooks/933_triangulation_structured_light
+notebooks/940_optical_gyroscopes
+notebooks/941_laser_doppler_velocimetry
 ```
 
 ## Running the notebooks
