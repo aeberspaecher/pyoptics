@@ -39,8 +39,7 @@ def test_summary(path):
     assert re.search(r"^##+ .*Summary", _markdown(path), re.M), "add a summary section"
 
 
-@pytest.mark.parametrize("path", [p for p in NOTEBOOKS if p.name[0] in "012345"],
-                         ids=lambda p: p.stem)
+@pytest.mark.parametrize("path", NOTEBOOKS, ids=lambda p: p.stem)
 def test_exercises(path):
     """Every question has a solution, and the section closes its <details>."""
     m = re.search(r"^## Exercises[ \t]*\n(.*?)<summary>Solutions</summary>(.*?)</details>",

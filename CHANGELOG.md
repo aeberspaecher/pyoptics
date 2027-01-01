@@ -5,7 +5,7 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
-* Exercises with solutions in all notebooks of parts 0 to 5: two to four
+* Exercises with solutions in all notebooks: two to four
   short questions after the summary, to be answered with paper, a calculator
   or the cells of the notebook. The solutions are folded in.
   `test_notebook_structure.py` checks that every question has one.
