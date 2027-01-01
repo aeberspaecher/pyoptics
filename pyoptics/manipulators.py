@@ -70,6 +70,8 @@ lens centring errors and their influence on optical image quality", Br. J.
 Appl. Phys. 17, 33-54 (1966).
 """
 
+from functools import cached_property
+
 import numpy as np
 
 from .bases import fringe_zernike
@@ -80,6 +82,8 @@ DOFS = ("x", "y", "z", "rx", "ry", "rz")
 FUSED_SILICA_E = 73.0e3       # Young's modulus [N/mm^2]
 FUSED_SILICA_NU = 0.17        # Poisson's ratio
 FUSED_SILICA_RHO = 2.20e-9    # density [t/mm^3]
+FUSED_SILICA_CTE = 0.51e-6    # thermal expansion [1/K]
+FUSED_SILICA_KAPPA = 1.38     # thermal conductivity [W/(m K)]
 FUSED_SILICA_STRESS_OPTIC = 3.5e-6   # stress-optical coefficient, visible light [mm^2/N]
 GRAVITY = 9810.0              # [mm/s^2]
 
@@ -870,7 +874,153 @@ class ElementFEM:
 
         return idx
 
-    def solve(self, forces=(), supports=(), gravity=None, springs=()):
+    def _springs(self, springs):
+        """Springs of `solve()` as a matrix: B[:, i] picks the mean pad
+        displacement that spring i sees. Returns B, stiffnesses,
+        displacements of the far ends."""
+
+        from scipy.sparse import coo_matrix
+
+        nd = self.basis.nodal_dofs
+        rows, cols, vals, ks, ds = [], [], [], [], []
+        for item in springs:
+            angle = item[0]
+            idx = self.rim_pad(angle, item[3] if len(item) > 3 else np.deg2rad(4.0),
+                               item[4] if len(item) > 4 else None)
+            c, s = np.cos(angle), np.sin(angle)
+            for e, k, d in zip(((c, s, 0.0), (-s, c, 0.0), (0.0, 0.0, 1.0)), item[1], item[2]):
+                dof = np.concatenate([nd[q, idx] for q in range(3)])
+                rows.append(dof)
+                cols.append(np.full(len(dof), len(ks)))
+                vals.append(np.concatenate([np.full(len(idx), e[q]/len(idx)) for q in range(3)]))
+                ks.append(k)
+                ds.append(d)
+        B = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
+                       shape=(self.basis.N, len(ks))).tocsr()
+
+        return B, np.array(ks, dtype=float), np.array(ds, dtype=float)
+
+    def _at_points(self, temperature):
+        """A temperature at the quadrature points of the elasticity."""
+
+        if isinstance(temperature, TemperatureField):
+            from skfem import Basis
+
+            b = temperature.basis
+            same = Basis(b.mesh, b.elem, quadrature=self.basis.quadrature)
+            return np.asarray(same.interpolate(temperature.T))
+
+        return temperature(*np.asarray(self.basis.global_coordinates()))
+
+    def _sprung(self, B, k):
+        from scipy.sparse import diags
+
+        return (self.K.tocsr() + B @ diags(k) @ B.T).tocsr()
+
+    @cached_property
+    def M(self):
+        """Consistent mass matrix [t]."""
+
+        from skfem import BilinearForm, asm
+
+        @BilinearForm
+        def inertia(u, v, w):
+            return self.rho*(u[0]*v[0] + u[1]*v[1] + u[2]*v[2])
+
+        return asm(inertia, self.basis).tocsr()
+
+    @cached_property
+    def rigid_motions(self):
+        """Unit shifts along and rotations about x, y, z as displacement
+        fields, array (N, 6)."""
+
+        x = self.basis.doflocs
+        n = self.basis.N
+        out = np.zeros((n, 6))
+        for q in range(3):
+            dofs = self._component[q]
+            out[dofs, q] = 1.0
+            for j, axis in enumerate(np.eye(3)):
+                out[dofs, 3 + j] = np.cross(axis, x[:, dofs].T)[:, q]
+
+        return out
+
+    @cached_property
+    def _component(self):
+        """Degrees of freedom of the x, y and z displacement."""
+
+        b = self.basis
+
+        return [np.concatenate([b.nodal_dofs[q], b.edge_dofs[q]]) for q in range(3)]
+
+    def modes(self, springs, n=12):
+        """Eigenmodes of the elastic element on springs.
+
+        Parameters
+        ----------
+        springs : sequence
+            As in `solve()` (the displacements do not matter).
+        n : int, optional
+            Number of modes, from the lowest.
+
+        Returns
+        -------
+        frequencies : array (n,) [Hz]
+        shapes : array (N, n)
+            Displacement fields, normalized to a modal mass of 1.
+        """
+
+        from scipy.sparse.linalg import eigsh
+
+        B, k, _ = self._springs(springs)
+        w2, V = eigsh(self._sprung(B, k).tocsc(), n, self.M.tocsc(), sigma=0.0)
+        order = np.argsort(w2)
+
+        return np.sqrt(np.maximum(w2[order], 0.0))/(2*np.pi), V[:, order]
+
+    def heat(self, film, gas, rim_film=0.0, rim_temperature=0.0, source=0.0, conductivity=FUSED_SILICA_KAPPA):
+        """Steady temperature of the element: -div(kappa grad T) = source,
+        with the heat flux film (T - T_outside) through its surfaces.
+
+        Parameters
+        ----------
+        film : number
+            Heat transfer coefficient of the two optical surfaces
+            [W/(m^2 K)].
+        gas : callable
+            Temperature of the gas at a surface, as a function of x, y, z.
+        rim_film, rim_temperature : numbers, optional
+            The same for the rim, against the cell (0: insulated).
+        source : number, optional
+            Absorbed power density [W/mm^3].
+        conductivity : number, optional
+            [W/(m K)]
+
+        Returns
+        -------
+        TemperatureField
+            T(x, y, z), for the argument temperature of `solve()`.
+        """
+
+        from scipy.sparse.linalg import spsolve
+        from skfem import Basis, BilinearForm, ElementTetP2, FacetBasis, LinearForm, asm
+
+        e = ElementTetP2()
+        basis = Basis(self.mesh, e)
+        facets = self.mesh.boundary_facets()
+        at_rim = np.all(self._r[self.mesh.facets[:, facets]] > self.rim*(1 - 1e-6), axis=0)
+        K = asm(BilinearForm(lambda u, v, w: 1e-3*conductivity*sum(u.grad[i]*v.grad[i] for i in range(3))), basis)
+        f = asm(LinearForm(lambda v, w: source*v), basis)
+        for part, h, outside in ((facets[~at_rim], film, gas),
+                                 (facets[at_rim], rim_film, lambda x, y, z: rim_temperature + 0*x)):
+            side = FacetBasis(self.mesh, e, facets=part)
+            K = K + asm(BilinearForm(lambda u, v, w: 1e-6*h*u*v), side)
+            f = f + asm(LinearForm(lambda v, w: 1e-6*h*outside(*w.x)*v), side)
+        T = spsolve(K.tocsc(), f)
+
+        return TemperatureField(basis, T)
+
+    def solve(self, forces=(), supports=(), gravity=None, springs=(), temperature=None, cte=FUSED_SILICA_CTE):
         """Displacement under rim forces and gravity.
 
         Parameters
@@ -896,6 +1046,11 @@ class ElementFEM:
             the radial, tangential and axial direction [N/length], whose
             other ends move by displacement (d_r, d_t, d_z). They must hold
             the element unless supports do. See `lens_mounts`.
+        temperature : callable, optional
+            Temperature change [K] as a function of x, y, z in the glass
+            (arrays), for the stress and the bending by a gradient.
+        cte : number, optional
+            Thermal expansion coefficient [1/K] of the element.
 
         Returns
         -------
@@ -919,32 +1074,24 @@ class ElementFEM:
 
             @LinearForm
             def body(v, w):
-                return g[0]*v.value[0] + g[1]*v.value[1] + g[2]*v.value[2]
+                return g[0]*v[0] + g[1]*v[1] + g[2]*v[2]
 
             f += asm(body, self.basis)
+        if temperature is not None:
+            a = self.E/(1 - 2*self.nu)*cte
+
+            @LinearForm
+            def expansion(v, w):
+                return a*w["T"]*(v.grad[0, 0] + v.grad[1, 1] + v.grad[2, 2])
+
+            f += asm(expansion, self.basis, T=self._at_points(temperature))
         fixed = []
         p = self.mesh.p
         K_all = self.K.tocsr()
         if springs:
-            from scipy.sparse import coo_matrix, diags
-
-            rows, cols, vals, ks = [], [], [], []
-            for item in springs:
-                angle = item[0]
-                idx = self.rim_pad(angle, item[3] if len(item) > 3 else np.deg2rad(4.0),
-                                   item[4] if len(item) > 4 else None)
-                c, s = np.cos(angle), np.sin(angle)
-                for e, k, d in zip(((c, s, 0.0), (-s, c, 0.0), (0.0, 0.0, 1.0)), item[1], item[2]):
-                    b = np.concatenate([np.full(len(idx), e[q]/len(idx)) for q in range(3)])
-                    dof = np.concatenate([nd[q, idx] for q in range(3)])
-                    rows.append(dof)
-                    cols.append(np.full(len(dof), len(ks)))
-                    vals.append(b)
-                    ks.append(k)
-                    f[dof] += k*d*b
-            B = coo_matrix((np.concatenate(vals), (np.concatenate(rows), np.concatenate(cols))),
-                           shape=(self.basis.N, len(ks))).tocsr()
-            K_all = (K_all + B @ diags(ks) @ B.T).tocsr()
+            B, k, d = self._springs(springs)
+            f += B @ (k*d)
+            K_all = self._sprung(B, k)
         if springs or (any(set(item[1]) != {"z"} for item in supports) and supports):
             pins = ()
         else:
@@ -956,12 +1103,9 @@ class ElementFEM:
             pins = [(0, node(0.0)), (1, node(0.0)), (1, node(np.pi))]
             if not supports:
                 pins += [(2, node(0.0)), (2, node(np.pi)), (2, node(np.pi/2))]
-                F = np.array([f[nd[k]].sum() for k in range(3)])
-                fv = np.array([f[nd[k]] for k in range(3)])
-                size = np.abs(fv).sum()
-                M = np.cross(p.T, fv.T).sum(0)
-                if gravity is not None or np.linalg.norm(F) > 1e-9*size \
-                        or np.linalg.norm(M) > 1e-9*size*self.rim:
+                total = np.abs(self.rigid_motions.T @ f)
+                size = np.abs(f).sum()
+                if gravity is not None or total[:3].max() > 1e-9*size or total[3:].max() > 1e-9*size*self.rim:
                     raise ValueError("no supports, and the loads do not balance")
         for k, i in pins:
             fixed.append(np.array([nd[k, i]]))
@@ -986,7 +1130,34 @@ class ElementFEM:
             m = np.linalg.lstsq(G, U.T.ravel(), rcond=None)[0]
             U = U - (G @ m).reshape(-1, 3).T
 
-        return ElementDeformation(self, U, u)
+        return ElementDeformation(self, U, u, None if temperature is None else (temperature, cte))
+
+
+class TemperatureField:
+    """Temperature from `ElementFEM.heat()`, callable as T(x, y, z).
+
+    Parameters
+    ----------
+    basis : skfem.Basis
+        Scalar quadratic basis on the mesh of the element.
+    T : array
+        Values at its degrees of freedom.
+    """
+
+    def __init__(self, basis, T):
+        self.basis, self.T = basis, T
+
+    @cached_property
+    def _interpolators(self):
+        from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
+
+        return [make(self.basis.doflocs.T, self.T) for make in (LinearNDInterpolator, NearestNDInterpolator)]
+
+    def __call__(self, x, y, z):
+        inside, near = self._interpolators
+        v = inside(x, y, z)
+
+        return np.where(np.isfinite(v), v, near(x, y, z))
 
 
 class ElementDeformation:
@@ -999,8 +1170,8 @@ class ElementDeformation:
     fem : ElementFEM
     """
 
-    def __init__(self, fem, U, u=None):
-        self.fem, self.U, self.u = fem, U, u
+    def __init__(self, fem, U, u=None, thermal=None):
+        self.fem, self.U, self.u, self.thermal = fem, U, u, thermal
 
     def scaled(self, factor):
         """The deformation multiplied by a factor (the elasticity is linear).
@@ -1014,7 +1185,100 @@ class ElementDeformation:
         ElementDeformation
         """
 
-        return ElementDeformation(self.fem, factor*self.U, None if self.u is None else factor*self.u)
+        T = self.thermal
+        if T is not None:
+            T = (lambda x, y, z: factor*self.thermal[0](x, y, z), T[1])
+
+        return ElementDeformation(self.fem, factor*self.U, None if self.u is None else factor*self.u, T)
+
+    def rms(self, which="front", radius=None):
+        """RMS surface figure over a disk, without piston and tilt, every
+        part of the area with the same weight.
+
+        Parameters
+        ----------
+        which : {"front", "back"}
+        radius : number, optional
+            Radius of the disk (default: the rim).
+
+        Returns
+        -------
+        number
+        """
+
+        u, v, w = self._on_disk(which, self.fem.rim if radius is None else radius)
+        A = np.column_stack([np.ones_like(u), u, v])
+
+        return np.sqrt(np.mean((w - A @ np.linalg.lstsq(A, w, rcond=None)[0])**2))
+
+    def _on_disk(self, which, radius):
+        """Axial displacement on equal area rings of a disk, in units of the
+        radius: independent of how many mesh nodes lie in it."""
+
+        from scipy.interpolate import CloughTocher2DInterpolator
+
+        x, y, dz = self.surface(which)
+        r = np.sqrt((np.arange(24) + 0.5)/24)
+        a = 2*np.pi*np.arange(72)/72
+        u, v = np.outer(r, np.cos(a)).ravel(), np.outer(r, np.sin(a)).ravel()
+        scale = np.abs(dz).max() or 1.0
+        w = scale*CloughTocher2DInterpolator(np.column_stack([x, y])/radius, dz/scale)(u, v)
+        ok = np.isfinite(w)     # (the rim of the mesh is a polygon)
+
+        return u[ok], v[ok], w[ok]
+
+    def with_index_change(self, n, dndT):
+        """The change of the index by the temperature field of this
+        deformation, added as the figure of the front surface that makes the
+        same optical path: -dn/dT/(n - 1) times the integral of T along z.
+
+        Parameters
+        ----------
+        n : number
+            Index of the element.
+        dndT : number
+            [1/K]
+
+        Returns
+        -------
+        ElementDeformation
+        """
+
+        x, y, z1 = self.fem.mesh.p[:, self.fem.front]
+        z2 = self.fem.mesh.p[2, self.fem.back]
+        g, w = np.polynomial.legendre.leggauss(6)
+        path = sum(0.5*(z2 - z1)*wi*self.thermal[0](x, y, 0.5*(z1 + z2) + 0.5*(z2 - z1)*gi) for gi, wi in zip(g, w))
+        U = self.U.copy()
+        U[2, self.fem.front] -= dndT/(n - 1)*path
+
+        return ElementDeformation(self.fem, U, self.u, self.thermal)
+
+    def stress(self):
+        """Mean stress of every finite element.
+
+        The mesh is coarse against a glued pad: near the pads this is the
+        stress of the lens as a whole, not the peak under the glue
+        (`lens_mounts.BondedPad`).
+
+        Returns
+        -------
+        centres : array (3, n)
+            Centroids of the elements.
+        sigma : array (n, 3, 3) [N/mm^2]
+        """
+
+        fem = self.fem
+        mu, lam = fem.E/(2*(1 + fem.nu)), fem.E*fem.nu/((1 + fem.nu)*(1 - 2*fem.nu))
+        G = fem.basis.interpolate(self.u).grad     # (3, 3, elements, points)
+        eps = 0.5*(G + G.transpose(1, 0, 2, 3))
+        if self.thermal is not None:
+            temperature, cte = self.thermal
+            eps = eps - cte*fem._at_points(temperature)*np.eye(3)[:, :, None, None]
+        s = 2*mu*eps + lam*np.trace(eps)*np.eye(3)[:, :, None, None]
+        w = fem.basis.dx
+        s = np.sum(s*w, axis=-1)/w.sum(axis=-1)
+
+        return fem.mesh.p[:, fem.mesh.t].mean(axis=1), s.transpose(2, 0, 1)
 
     def figure(self, which="front", radius=None, remove_power=False):
         """Surface figure: the axial displacement over a disk without its
@@ -1031,8 +1295,8 @@ class ElementDeformation:
         Returns
         -------
         x, y, w : arrays
-            Vertices in the disk and the figure error there; its RMS is
-            sqrt(mean(w^2)).
+            Vertices in the disk and the figure error there. They are not
+            evenly spread; `rms()` weights the disk uniformly.
         """
 
         radius = self.fem.rim if radius is None else radius
@@ -1114,20 +1378,10 @@ class ElementDeformation:
         """
 
         radius = self.fem.rim if radius is None else radius
-        from scipy.interpolate import CloughTocher2DInterpolator
+        u, v, w = self._on_disk(which, radius)
+        A = np.column_stack([fringe_zernike(j, u, v) for j in range(1, n_terms + 1)])
 
-        x, y, dz = self.surface(which)
-        # equal area rings, so that the fit weights the disk uniformly and
-        # does not depend on how many mesh nodes lie in the clear aperture
-        r = np.sqrt((np.arange(24) + 0.5)/24)
-        a = 2*np.pi*np.arange(72)/72
-        u, v = np.outer(r, np.cos(a)).ravel(), np.outer(r, np.sin(a)).ravel()
-        scale = np.abs(dz).max() or 1.0
-        w = scale*CloughTocher2DInterpolator(np.column_stack([x, y])/radius, dz/scale)(u, v)
-        ok = np.isfinite(w)     # (the rim of the mesh is a polygon)
-        A = np.column_stack([fringe_zernike(j, u[ok], v[ok]) for j in range(1, n_terms + 1)])
-
-        return np.linalg.lstsq(A, w[ok], rcond=None)[0]
+        return np.linalg.lstsq(A, w, rcond=None)[0]
 
 
 def deformed_system(system, first, last, deformation, n_terms=25, rigid=True):

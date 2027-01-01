@@ -1012,16 +1012,20 @@ been around; the tier says what to build on.
   finite element model of the lens (three bipods, blade ring, athermal
   silicone ring, seats with soft springs, clamped ring), loads by weight,
   temperature, uneven seats and the distorted cell ring under actuator
-  forces, eigenfrequencies, stress birefringence, schematic CAD models
-  (checked for equilibrium, against the ring under diametral load and the
-  disk under line load; notebook 419, lens mounts and manipulators)
+  forces, stress birefringence, eigenmodes and their energy, softest mount for
+  a minimum eigenfrequency, half-sine shocks, a local model of the glass
+  below a glued pad, expansion of metal pads (shear lag), the lens on its
+  cell and actuators, mesh drawings, schematic CAD models (checked for
+  equilibrium, against the ring under diametral load, the disk under line
+  load, the free plate modes and the shock spectrum of a half-sine; notebook 419, lens mounts and manipulators)
 - `manipulators`: new, tested: small rigid body motions of lens elements
   from actuator strokes (`StrutMechanism`: tripod, lateral stage, hexapod,
   bipods), parasitic motion of leaf spring guides, Fringe Zernikes per
   element motion over the field, Alvarez and rotating astigmatic plates,
   elastic deformation of an element with tetrahedral finite elements
   (scikit-fem, checked against plate theory for the saddle and the sag
-  under its own weight) put into the ray trace, a greedy choice of
+  under its own weight), eigenmodes, steady heat conduction, thermal stress and
+  the index change, put into the ray trace, a greedy choice of
   manipulators by cost, and schematic CAD mounts
   (notebook 419, lens mounts and manipulators)
 - `thermal`: new, tested: lenses at another temperature and pressure: the

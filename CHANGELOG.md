@@ -24,7 +24,11 @@ here, with the module and the notebook (number and name) that shows it.
   and manipulators): bipods, blade rings, silicone rings and seats with soft
   springs as elastic supports of a finite element model of the lens (figure,
   wavefront and stress birefringence under weight, heat, uneven seats and
-  actuator forces); the kinematics of tripods, lateral stages, hexapods and
+  actuator forces), eigenmodes with their energy in the springs, the softest
+  design for a minimum eigenfrequency, half-sine shocks, the tension below a
+  glued pad, heat conduction and temperature gradients with the index change,
+  metal pads that expand on the glass, and the compromises between them; the
+  kinematics of tripods, lateral stages, hexapods and
   bipods, leaf spring guides, Zernikes per element motion over the field,
   elements bent by rim forces, schematic CAD models, and the choice of
   manipulators for a KrF lens by the number of actuators. New optional
