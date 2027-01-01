@@ -53,7 +53,7 @@ the field of coplanar electrodes on the surface of the crystal is
 strongest at their edges and falls into the depth, where the guided mode
 sits. The overlap ::
 
-    Gamma = (g/V) ∫ E_z |u|**2 dA / ∫ |u|**2 dA
+    Gamma = (g/V) ∫ E_z u**2 dA / ∫ u**2 dA
 
 weighs the field along the optic axis with the intensity of the mode u.
 `CoplanarElectrodes` solves div(eps grad phi) = 0 over the cross
@@ -782,8 +782,8 @@ class DiffusedWaveguide:
 
 
 def overlap(electrodes, mode, gap, axis=None):
-    """Overlap Gamma = (g/ΔV) ∫ E |u|**2 dA/∫ |u|**2 dA of the field of the
-    electrodes and a mode on the same grid.
+    """Overlap of the field of the electrodes and a mode on the same grid,
+    Gamma = (g/ΔV) ∫ E u**2 dA/∫ u**2 dA.
 
     Parameters
     ----------
