@@ -48,9 +48,14 @@ and stays physically transparent, with textbook parameters:
    time step. `budget.wafer_errors()` turns the residual vectors into CD,
    placement and best focus changes.
 
-Neglected: the change of the surface shapes by thermal expansion (only the
-path term (n - 1)*CTE*L), axial heat flow and the radial variation of the
-thickness, the attenuation of the beam along the lens (absorbed fractions
+The plate leaves out the change of the surface shapes by thermal expansion
+(only the path term (n - 1)*CTE*L), axial heat flow and the radial variation
+of the thickness. `LensHeating(fem=...)` replaces it, for chosen elements or
+all, by `element_heating.HeatedElement`: 3D finite elements of the real lens
+shape (scikit-fem), heated along the rays, with the thermal expansion of the
+surfaces.
+
+Neglected in both: the attenuation of the beam along the lens (absorbed fractions
 are small), coating absorption and the light that the aperture stop
 removes (`pupil_fill()` keeps the orders inside the pupil and normalizes
 them to the power P that passes the lens).
@@ -81,7 +86,8 @@ from ..utils import trapezoid
 
 
 
-Material = namedtuple("Material", ["conductivity", "density", "heat_capacity", "dsdt", "absorption"])
+Material = namedtuple("Material", ["conductivity", "density", "heat_capacity", "dsdt", "absorption",
+                                   "cte", "youngs_modulus", "poisson_ratio"], defaults=(None, None, None))
 Material.__doc__ = """Thermal and optical constants of a lens material.
 
 Attributes
@@ -92,6 +98,9 @@ heat_capacity : J/(kg K)
 dsdt : 1/K, change of the optical path per length and kelvin,
     dn/dT + (n - 1)*CTE
 absorption : 1/cm, bulk absorption coefficient at the laser wavelength
+cte : 1/K, thermal expansion (this and the next two: for finite elements only)
+youngs_modulus : N/mm^2
+poisson_ratio : number
 """
 
 #: Fused silica at 248 nm: dn/dT about 1.5e-5/K in the deep UV (twice the
@@ -99,7 +108,8 @@ absorption : 1/cm, bulk absorption coefficient at the laser wavelength
 #: excimer grade material under KrF irradiation (with coatings and
 #: induced absorption, a few tenths of a per cent per centimetre).
 FUSED_SILICA_KRF = Material(conductivity=1.38, density=2201.0, heat_capacity=740.0,
-                            dsdt=1.5e-5 + 0.508*0.52e-6, absorption=1e-3)
+                            dsdt=1.5e-5 + 0.508*0.52e-6, absorption=1e-3, cte=0.52e-6,
+                            youngs_modulus=73.0e3, poisson_ratio=0.17)
 
 
 def pupil_fill(illumination, layout=None, NA=None, wavelength=None, t_clear=1.0, t_absorber=0.0,
@@ -172,6 +182,24 @@ def _element_crossings(system, bundle, first, last, frames):
     Q = (0.5*(P[0] + P[-1]) - o) @ R
 
     return Q[:, 0], Q[:, 1], L
+
+
+def _element_segments(system, bundle, first, last, frames):
+    """Rays inside a singlet: entry and exit points, and the change of the
+    optical path per unit shift of the front and the back surface along the
+    axis-side normal (Fermat: n cos(i) before minus after the surface), as
+    vectors whose scalar product with the displacement is the path change."""
+
+    if last != first + 1:
+        raise ValueError("finite elements need elements of two surfaces")
+    o, R = frames[first]
+    points, shifts = [], []
+    for i in (first, last):
+        points.append((bundle.points[i + 1] - o) @ R)
+        # Snell: n d - n' d' is along the normal, so only the normal part of a displacement counts
+        shifts.append((system.n[i]*bundle.directions[i] - system.n[i + 1]*bundle.directions[i + 1]) @ R)
+
+    return points, shifts
 
 
 def _mean_thickness(system, first, last, radius):
@@ -320,11 +348,26 @@ class LensHeating:
         aberrations, at least 36).
     system_unit : number, optional
         Metres per length unit of the system (1e-3 for mm).
+    fem : sequence of int or True, optional
+        Elements (indices into `elements`, True: all) modelled by 3D finite
+        elements (`element_heating.HeatedElement`) instead of a plate; needs
+        scikit-fem, a system in mm and the elastic constants in the material.
+    fem_options : dict, optional
+        Arguments of `HeatedElement` (rings, layers, ...).
+
+    Attributes
+    ----------
+    modes : list of DiskModes or element_heating.HeatedElement
+    B : array
+        Aberration vector per unit amplitude of every mode.
+    B_surfaces : array
+        The part of B from the thermal expansion: the displaced surfaces
+        (finite elements) or (n - 1)*CTE*L*T (plates; zero without a CTE).
     """
 
     def __init__(self, system, aberrations, fill, exposed_x=None, exposed_y=None, n_field=(9, 3),
                  material=FUSED_SILICA_KRF, h=0.0, m_max=10, n_max=8, N=16, n_fit=None,
-                 system_unit=1e-3):
+                 system_unit=1e-3, fem=None, fem_options=None):
         ab = aberrations
         self.aberrations = ab
         self.system = system
@@ -351,6 +394,11 @@ class LensHeating:
         fx, fy = ((lo + (np.arange(n) + 0.5)/n*(hi - lo)) for (lo, hi), n in
                   zip((exposed_x, exposed_y), n_field))
         hits = [[] for _ in range(ne)]
+        fem = range(ne) if fem is True else (() if fem is None else fem)
+        self.fem = tuple(int(e) % ne for e in fem)
+        if self.fem and system_unit != 1e-3:
+            raise ValueError("finite elements need a system in mm")
+        segments = {e: [] for e in self.fem}
         w_all = []
         for yy in fy:
             for xx in fx:
@@ -359,6 +407,8 @@ class LensHeating:
                 w_all.append(np.where(ok, w, 0.0))
                 for e, (a, c) in enumerate(self.elements):
                     hits[e].append(_element_crossings(system, b, a, c, frames))
+                    if e in segments:
+                        segments[e].append(_element_segments(system, b, a, c, frames)[0])
         w_all = np.concatenate(w_all)
         w_all = w_all/np.sum(w_all)
         self.fill = (px, py, w)
@@ -375,13 +425,21 @@ class LensHeating:
             ok = np.isfinite(x) & np.isfinite(L)
             if R <= 0:
                 R = 1.05*np.max(np.hypot(x[ok], y[ok]))
-            modes = DiskModes(R, m_max, n_max)
             t = _mean_thickness(system, a, c, R)
             mat = mats[e]
             # absorbed power per watt of the lens, per ray (W/W)
             q = np.where(ok, w_all*mat.absorption*1e2*np.nan_to_num(L)*system_unit, 0.0)
             self.heating_rays.append((x[ok], y[ok], q[ok]))
-            tau_e, g_e = disk_response(modes, x[ok], y[ok], q[ok], t, mat, self.h, system_unit)
+            if e in segments:
+                from .element_heating import HeatedElement
+
+                entry, exit_ = (np.concatenate([v[j] for v in segments[e]])[ok] for j in (0, 1))
+                modes = HeatedElement.from_surfaces(system.surfaces[a], system.surfaces[c], mat, entry, exit_, q[ok],
+                                                    h=self.h, rim=R, **(fem_options or {}))
+                tau_e, g_e = modes.tau, modes.gain
+            else:
+                modes = DiskModes(R, m_max, n_max)
+                tau_e, g_e = disk_response(modes, x[ok], y[ok], q[ok], t, mat, self.h, system_unit)
             tau.append(tau_e)
             g.append(g_e)
             owner.append(np.full(len(modes), e))
@@ -398,6 +456,7 @@ class LensHeating:
         nx, ny, K = len(ab.x), len(ab.y), len(self.tau)
         self._Z = np.zeros((ny, nx, len(terms), K))
         self._P = np.zeros((ny, nx, 2, K))
+        Z_s, P_s = np.zeros_like(self._Z), np.zeros_like(self._P)     # the part of the surfaces
         lam_sys = system.wavelength
         p, PX, PY, inside = system._pupil_grid(N)
         for i, yy in enumerate(ab.y):
@@ -412,27 +471,44 @@ class LensHeating:
                 A = np.column_stack([fringe_zernike(j, q[use, 0], q[use, 1])
                                      for j in range(1, n_fit + 1)])
                 A_pinv = np.linalg.pinv(A)
-                cols = []
+                cols, cols_s = [], []
                 for e, (a, c) in enumerate(self.elements):
-                    x, y, L = _element_crossings(system, b, a, c, frames)
-                    x, y, L = x[ok][use], y[ok][use], L[ok][use]
-                    W = self.materials[e].dsdt*L[:, None]*self.modes[e](x, y)/lam_sys  # waves/K
+                    mat, dn = self.materials[e], system.n[a + 1] - 1
+                    if e in self.fem:
+                        ends, shifts = _element_segments(system, b, a, c, frames)
+                        ends, shifts = ([v[ok][use] for v in u] for u in (ends, shifts))
+                        W = (mat.dsdt - dn*mat.cte)*self.modes[e].path_integral(*ends)/lam_sys     # waves/K
+                        W_s = self.modes[e].surface_path(ends, shifts)/lam_sys
+                        W = W + W_s
+                    else:
+                        x, y, L = _element_crossings(system, b, a, c, frames)
+                        x, y, L = x[ok][use], y[ok][use], L[ok][use]
+                        W = mat.dsdt*L[:, None]*self.modes[e](x, y)/lam_sys  # waves/K
+                        W_s = dn*(mat.cte or 0.0)/mat.dsdt*W
                     cols.append(A_pinv @ W)
-                C = np.hstack(cols)   # (n_fit, K)
-                self._Z[i, k] = C[np.array(terms) - 1]
-                # placement as tilt waves: placement*NA/wavelength = -c_2, -c_3
-                self._P[i, k] = -C[1:3]
+                    cols_s.append(A_pinv @ W_s)
+                for columns, Z, P in ((cols, self._Z, self._P), (cols_s, Z_s, P_s)):
+                    C = np.hstack(columns)   # (n_fit, K)
+                    Z[i, k] = C[np.array(terms) - 1]
+                    # placement as tilt waves: placement*NA/wavelength = -c_2, -c_3
+                    P[i, k] = -C[1:3]
         self.n_modes = K
 
-        # aberration vectors per unit mode amplitude
-        Zm = self._Z.mean(axis=0)   # (nx, nt, K)
-        P = self._P
+        self.B = self._aberration_vectors(self._Z, self._P)
+        self.B_surfaces = self._aberration_vectors(Z_s, P_s)
+
+    def _aberration_vectors(self, Z, P):
+        """Aberration vectors per unit mode amplitude, (m, n_modes)."""
+
+        ab = self.aberrations
+        ny, nx, _, K = Z.shape
         if ab._proj is not None:
             P = np.stack([np.einsum("ij,jk->ik", ab._proj[dd],
                                     P[:, :, dd, :].reshape(ny*nx, K)).reshape(ny, nx, K)
                           for dd in (0, 1)], axis=2)
-        Pm = P.mean(axis=0)         # (nx, 2, K)
-        self.B = np.concatenate([np.concatenate([Zm[k], Pm[k]], axis=0) for k in range(nx)], axis=0)
+        Zm, Pm = Z.mean(axis=0), P.mean(axis=0)     # (nx, nt, K), (nx, 2, K)
+
+        return np.concatenate([np.concatenate([Zm[k], Pm[k]], axis=0) for k in range(nx)], axis=0)
 
     def element_slice(self, e):
         """Indices of the modes of element e."""
@@ -521,7 +597,7 @@ class LensHeating:
         return Drift(np.asarray(times, float), schedule.power_at(times), S, self.vectors(S), Z, P, mag)
 
     def temperature(self, element, states, x, y):
-        """Temperature rise of an element at points (local coordinates of its
+        """Temperature rise of an element, averaged through its thickness, at points (local coordinates of its
         first surface, system units).
 
         Parameters

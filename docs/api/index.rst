@@ -161,6 +161,7 @@ Lithography
    pyoptics.litho.lens
    pyoptics.litho.budget
    pyoptics.litho.heating
+   pyoptics.litho.element_heating
    pyoptics.litho.hopkins
    pyoptics.litho.resist
    pyoptics.litho.resist3d

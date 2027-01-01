@@ -273,7 +273,9 @@ been around; the tier says what to build on.
   power from the pupil fill and the reticle's orders, heat flow in each
   element, the Zernike and placement drift across the slit during a lot,
   and its correction with axial and wavefront manipulators, per wafer from
-  a model or continuously; notebook 825, lens heating); `litho.stochastics` runs the resist
+  a model or continuously; notebook 825, lens heating); `litho.element_heating` replaces
+  its flat plates by 3D finite elements of the real lens shapes, with the
+  thermal expansion of the surfaces (`LensHeating(fem=True)`, scikit-fem); `litho.stochastics` runs the resist
   chain with Poisson photons, binomial or Poisson acids from the acid yield
   per photon, discrete quencher and protecting groups on a top-down grid
   (any wavelength and photon energy), and measures LER, LWR, edge PSDs

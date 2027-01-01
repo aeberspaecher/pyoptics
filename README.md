@@ -76,7 +76,7 @@ Optional extras can be combined, for example `".[plot,fast,test]"`:
 | `fast` | numba | compiled ray trace kernel, several times faster ray traces and ray aiming; compiled, multithreaded direct WPM sum |
 | `nufft` | finufft | faster exact propagation onto planes tilted about a general axis |
 | `cad` | build123d (OpenCascade) | CAD models and STEP export of lenses, mounts and manipulators |
-| `fem` | scikit-fem | finite elements of mounted lenses: deformation, vibration, shock, temperature (`lens_mounts`, `manipulators`) |
+| `fem` | scikit-fem | finite elements of mounted lenses: deformation, vibration, shock, temperature (`lens_mounts`, `manipulators`); lens heating (`litho.element_heating`) |
 | `hdf5` | h5py | streaming large FDTD snapshot stacks to compressed HDF5 files |
 | `tie` | sympy | the TIE module |
 | `notebooks` | matplotlib, JupyterLab, ipywidgets | running the example notebooks |

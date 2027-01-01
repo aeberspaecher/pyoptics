@@ -5,6 +5,12 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* New module `litho.element_heating` and `litho.heating.LensHeating(fem=...)`:
+  lens heating with 3D finite elements of the real lens shapes instead of flat
+  plates, with the thermal expansion of the surfaces (scikit-fem). Notebook
+  825 (lens heating) compares the two over two lots and in the scanner's
+  correction. `manipulators.lens_mesh()` and `ElementFEM` take `clear`, the
+  radii where plane shoulders begin.
 * `electrooptics.CoplanarElectrodes`, `DiffusedWaveguide` and `overlap()`:
   the field of waveguide electrodes, the guided mode and their overlap by
   finite elements (scikit-fem). Notebook 212 (electro-optic modulators)
