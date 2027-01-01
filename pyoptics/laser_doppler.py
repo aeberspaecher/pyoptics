@@ -307,7 +307,7 @@ def frequency_bound(snr, n, dt):
 def transit_weights(velocity):
     """Weights against the velocity bias: in a uniformly seeded flow the
     number of particles per time grows with the speed, so each counts with its
-    transit time, 1/|v| (McLaughlin and Tiederman).
+    transit time, ``1/|v|`` (McLaughlin and Tiederman).
 
     Parameters
     ----------
