@@ -155,6 +155,34 @@ def test_rigid_motion_of_an_element_as_a_deformation():
     assert np.allclose(d.without_rigid_motion().surface("front")[2], d.path_figure, atol=1e-12)
 
 
+def test_stress_index():
+    """Evenly strained glass against the strain-optical constants: n_i =
+    n - n^3/2 (p11 e_i + p12 (e_j + e_k)); pure bending cancels."""
+
+    pytest.importorskip("skfem")
+    n, t = 1.4585, 8.0
+    plate = mp.ElementFEM(np.inf, np.inf, t, 30.0, rings=6)
+    e = np.array([3e-6, -1e-6, 2e-6])
+    u = np.zeros(plate.basis.N)
+    for q in range(3):
+        u[plate._component[q]] = e[q]*plate.basis.doflocs[q, plate._component[q]]
+    d = mp.ElementDeformation(plate, e[:, None]*plate.mesh.p, u)
+    p11, p12 = 0.121, 0.270
+    dn = [-n**3/2*(p11*e[i] + p12*(e.sum() - e[i])) for i in (0, 1)]
+    got = d.with_stress_index(n).path_figure
+    assert got == pytest.approx(-np.mean(dn)*t/(n - 1), rel=0.03)
+    # twice the strain, twice the index change; it stays when the element is aligned again
+    assert d.scaled(2.0).with_stress_index(n).without_rigid_motion().path_figure == pytest.approx(2*got, rel=1e-9)
+
+    # bending: u_x = -z' x/rho with z' from the middle plane
+    x, y, z = plate.basis.doflocs
+    u = np.zeros(plate.basis.N)
+    for q, v in enumerate((x, y)):
+        u[plate._component[q]] = (-(z - t/2)*v*1e-7)[plate._component[q]]
+    bent = mp.ElementDeformation(plate, 0*plate.mesh.p, u)
+    assert np.abs(bent.with_stress_index(n).path_figure).max() < 0.05*t*4e-7*4.2e-6*plate.E/(n - 1)
+
+
 def test_cad_models():
     pytest.importorskip("build123d")
     lens = (300.0, -250.0, 14.0, 50.0)

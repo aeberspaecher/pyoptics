@@ -28,8 +28,12 @@ module replaces the plate by the lens between its two spheres
 
 Lengths are in mm, forces in N, temperatures in K, power in W.
 
-Neglected: the change of the index by stress. In fused silica it is of the
-order of the path change by the expansion, 2 % of that by dn/dT.
+5. **Stress.** Warm glass inside cold glass is pressed, and stress changes the
+   index. With ``stress_index`` in the material, `stress_path()` integrates this
+   change along the rays (mean of the two polarizations). In fused silica it is
+   of the order of the path change by the expansion, 2 % of that by dn/dT.
+
+Glasses and crystals are taken as elastically isotropic.
 
 Notebook 825 (lens heating).
 
@@ -230,6 +234,25 @@ class HeatedElement:
     def U(self):
         return self._expand(self.T)
 
+    @cached_property
+    def stress(self):
+        """Stress of the modes at the degrees of freedom [N/mm^2], shape
+        (n_dofs, 3, 3, n_modes), linear in every finite element."""
+
+        from skfem import Basis
+
+        fem, out = self.fem, []
+        scalar = Basis(fem.mesh, self.basis.elem, quadrature=fem.basis.quadrature)
+        for k in range(len(self)):
+            u = np.zeros(fem.basis.N)
+            for d in range(3):
+                u[fem._component[d]] = self.U[d, :, k]
+            expansion = self.material.cte*np.asarray(scalar.interpolate(self.T[:, k]))
+            out.append(fem._at_vertices(fem._stress(u, expansion)))
+        out = np.array(out).transpose(3, 1, 2, 0)
+
+        return np.concatenate([out, out[fem.mesh.edges].mean(axis=0)])     # (the nodes on the edges)
+
     def _expand(self, T):
         """Displacement (3, n_dofs, k) by temperature fields (n_dofs, k)."""
 
@@ -296,6 +319,30 @@ class HeatedElement:
         L = np.linalg.norm(np.asarray(exit) - np.asarray(entry), axis=1)
 
         return L[:, None]*self._along(entry, exit, lambda P, w: w*(P @ self.T))
+
+    def stress_path(self, entry, exit):
+        """Optical path by the change of the index by the stress of the
+        modes [mm], shape (n_rays, n_modes), mean of the two polarizations.
+
+        A ray along d sees ``(c1 + c2)/2 (tr s - d.s.d) + c2 d.s.d`` with
+        (c1, c2) the `stress_index` of the material.
+        """
+
+        c1, c2 = self.material.stress_index
+        v = np.asarray(exit) - np.asarray(entry)
+        L = np.linalg.norm(v, axis=1)
+        d = v/L[:, None]
+        S = self.stress
+        trace = 0.5*(c1 + c2)*np.trace(S, axis1=1, axis2=2)
+
+        def dn(P, w):
+            out = P @ trace
+            for i in range(3):
+                for j in range(3):
+                    out = out + 0.5*(c2 - c1)*(d[:, i]*d[:, j])[:, None]*(P @ S[:, i, j])
+            return w*out
+
+        return L[:, None]*self._along(entry, exit, dn)
 
     def surface_path(self, ends, shifts, U=None):
         """Optical path by the displaced surfaces [mm], shape

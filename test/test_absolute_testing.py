@@ -33,6 +33,19 @@ def test_incomplete_pairs():
         at.rotation_matrix([4, 5], 0.1)
 
 
+def test_sagging_flats():
+    """Equal flats under their own weight do not disturb the three-flat test; unequal ones do."""
+    pairs = [("A", "B", 0.0), ("A", "C", 0.0), ("B", "C", 0.0)]
+    zero = {k: np.zeros(len(IDX)) for k in "ABC"}
+    wa, wb, wc = np.zeros((3, len(IDX)))
+    wa[0], wb[0], wc[0] = 20.0, 20.0, 31.0
+    out = at.absolute_flats(at.flat_measurements(zero, IDX, pairs, sags={"A": wa, "B": wb, "C": wb}), IDX, pairs)
+    for k in "ABC":
+        assert_allclose(out[k], 0, atol=1e-10)
+    out = at.absolute_flats(at.flat_measurements(zero, IDX, pairs, sags={"A": wa, "B": wb, "C": wc}), IDX, pairs)
+    assert_allclose([out[k][0] for k in "ABC"], [wa[0] - wb[0], 0, wb[0] - wc[0]], atol=1e-10)
+
+
 def test_three_flats():
     rng = np.random.default_rng(2)
     S = {k: rng.standard_normal(len(IDX)) for k in "ABC"}

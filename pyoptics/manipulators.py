@@ -86,6 +86,9 @@ FUSED_SILICA_RHO = 2.20e-9    # density [t/mm^3]
 FUSED_SILICA_CTE = 0.51e-6    # thermal expansion [1/K]
 FUSED_SILICA_KAPPA = 1.38     # thermal conductivity [W/(m K)]
 FUSED_SILICA_STRESS_OPTIC = 3.5e-6   # stress-optical coefficient, visible light [mm^2/N]
+# change of the index by a stress along and across the polarization [mm^2/N], from the
+# strain-optical constants p11 = 0.121, p12 = 0.270 (Primak and Post, 1959)
+FUSED_SILICA_STRESS_INDEX = (-0.65e-6, -4.2e-6)
 GRAVITY = 9810.0              # [mm/s^2]
 
 
@@ -934,6 +937,40 @@ class ElementFEM:
 
         return temperature(*np.asarray(self.basis.global_coordinates()))
 
+    def _stress(self, u, expansion=0.0):
+        """Stress at the quadrature points, (3, 3, elements, points), by the
+        nodal displacements u and a free expansion at the same points."""
+
+        mu, lam = self.E/(2*(1 + self.nu)), self.E*self.nu/((1 + self.nu)*(1 - 2*self.nu))
+        G = self.basis.interpolate(u).grad
+        one = np.eye(3)[:, :, None, None]
+        eps = 0.5*(G + G.transpose(1, 0, 2, 3)) - expansion*one
+
+        return 2*mu*eps + lam*np.trace(eps)*one
+
+    @cached_property
+    def _linear(self):
+        from scipy.sparse.linalg import splu
+        from skfem import Basis, BilinearForm, ElementTetP1, asm
+
+        b = Basis(self.mesh, ElementTetP1(), quadrature=self.basis.quadrature)
+
+        return b, splu(asm(BilinearForm(lambda u, v, w: u*v), b).tocsc())
+
+    def _at_vertices(self, q):
+        """Least squares fit of quantities at the quadrature points, shape
+        (..., elements, points), by functions linear in every finite element:
+        their values at the vertices, shape (..., n_vertices)."""
+
+        b, lu = self._linear
+        q = np.asarray(q)
+        rows = []
+        for v in q.reshape((-1,) + q.shape[-2:]):
+            load = [np.sum(v*np.asarray(phi[0])*b.dx, axis=1) for phi in b.basis]
+            rows.append(lu.solve(np.bincount(b.element_dofs.ravel(), np.concatenate(load), b.N)))
+
+        return np.array(rows).reshape(q.shape[:-2] + (b.N,))
+
     def _sprung(self, B, k):
         from scipy.sparse import diags
 
@@ -995,7 +1032,13 @@ class ElementFEM:
         from scipy.sparse.linalg import eigsh
 
         B, k, _ = self._springs(springs)
-        w2, V = eigsh(self._sprung(B, k).tocsc(), n, self.M.tocsc(), sigma=0.0)
+        # a shift of the order of the first elastic mode: at 0 the matrix is nearly singular for
+        # soft springs, and the elastic modes lose digits; the fixed start vector makes runs equal
+        x, y, z = self.mesh.p
+        radius, height = 0.5*max(np.ptp(x), np.ptp(y)), np.ptp(z)
+        K = self._sprung(B, k).tocsc()
+        w2, V = eigsh(K, n, self.M.tocsc(), sigma=-self.E*height**2/(self.rho*radius**4),
+                      v0=np.random.default_rng(0).standard_normal(K.shape[0]))
         order = np.argsort(w2)
 
         return np.sqrt(np.maximum(w2[order], 0.0))/(2*np.pi), V[:, order]
@@ -1192,7 +1235,8 @@ class ElementDeformation:
     fem : ElementFEM
     path_figure : array (n_front,) or None
         Extra figure of the front surface that stands for a change of the
-        index (`with_index_change()`); not a motion of the glass.
+        index (`with_index_change()`, `with_stress_index()`); not a motion of
+        the glass.
     """
 
     def __init__(self, fem, U, u=None, thermal=None, path_figure=None):
@@ -1324,6 +1368,48 @@ class ElementDeformation:
 
         return ElementDeformation(self.fem, self.U, self.u, self.thermal, figure)
 
+    def with_stress_index(self, n, stress_index=FUSED_SILICA_STRESS_INDEX):
+        """The change of the index by the stress in the glass, added as the
+        figure of the front surface that makes the same optical path for
+        light along the axis.
+
+        Light polarized along e sees the change
+        ``c1 s_ee + c2 (s_11 + s_22 + s_33 - s_ee)`` (Maxwell, Neumann).
+        Taken is the mean over the two polarizations,
+        ``(c1 + c2)/2 (s_xx + s_yy) + c2 s_zz``, whose integral along z acts
+        like a change of thickness. Their difference is the birefringence,
+        `retardance()`. Bending alone cancels in the integral: one half of
+        the glass is pulled, the other pressed.
+
+        Parameters
+        ----------
+        n : number
+            Index of the element.
+        stress_index : pair of numbers, optional
+            c1, c2 [mm^2/N], the change of the index by a stress along and
+            across the polarization.
+
+        Returns
+        -------
+        ElementDeformation
+        """
+
+        c1, c2 = stress_index
+        s = self._stress()
+        dn = 0.5*(c1 + c2)*(s[0, 0] + s[1, 1]) + c2*s[2, 2]
+        figure = -self._column_integral(dn)/(n - 1) + (0.0 if self.path_figure is None else self.path_figure)
+
+        return ElementDeformation(self.fem, self.U, self.u, self.thermal, figure)
+
+    def _column_integral(self, q):
+        """Integral along z of a quantity at the quadrature points, over the
+        vertices of the front surface."""
+
+        nv = len(self.fem.front)
+        q, z = self.fem._at_vertices(q).reshape(-1, nv), self.fem.mesh.p[2].reshape(-1, nv)
+
+        return np.sum(0.5*(q[1:] + q[:-1])*np.diff(z, axis=0), axis=0)
+
     def stress(self):
         """Mean stress of every finite element.
 
@@ -1338,18 +1424,18 @@ class ElementDeformation:
         sigma : array (n, 3, 3) [N/mm^2]
         """
 
-        fem = self.fem
-        mu, lam = fem.E/(2*(1 + fem.nu)), fem.E*fem.nu/((1 + fem.nu)*(1 - 2*fem.nu))
-        G = fem.basis.interpolate(self.u).grad     # (3, 3, elements, points)
-        eps = 0.5*(G + G.transpose(1, 0, 2, 3))
+        mesh, w = self.fem.mesh, self.fem.basis.dx
+        s = np.sum(self._stress()*w, axis=-1)/w.sum(axis=-1)
+
+        return mesh.p[:, mesh.t].mean(axis=1), s.transpose(2, 0, 1)
+
+    def _stress(self):
+        expansion = 0.0
         if self.thermal is not None:
             temperature, cte = self.thermal
-            eps = eps - cte*fem._at_points(temperature)*np.eye(3)[:, :, None, None]
-        s = 2*mu*eps + lam*np.trace(eps)*np.eye(3)[:, :, None, None]
-        w = fem.basis.dx
-        s = np.sum(s*w, axis=-1)/w.sum(axis=-1)
+            expansion = cte*self.fem._at_points(temperature)
 
-        return fem.mesh.p[:, fem.mesh.t].mean(axis=1), s.transpose(2, 0, 1)
+        return self.fem._stress(self.u, expansion)
 
     def figure(self, which="front", radius=None, remove_power=False):
         """Surface figure: the change of the sag over a disk without the
@@ -1396,22 +1482,8 @@ class ElementDeformation:
             In length units.
         """
 
-        fem = self.fem
-        mu = fem.E/(2*(1 + fem.nu))
-        G = fem.basis.interpolate(self.u).grad     # (3, 3, elements, points)
-        w = fem.basis.dx
-        d1 = 2*mu*np.sum((G[0, 0] - G[1, 1])*w, axis=1)/w.sum(axis=1)
-        d2 = 2*mu*np.sum((G[0, 1] + G[1, 0])*w, axis=1)/w.sum(axis=1)
-        # element means -> mean at the vertices, then along each column
-        t = fem.mesh.t
-        n = fem.mesh.p.shape[1]
-        vol = w.sum(axis=1)
-        W = np.bincount(t.ravel(), np.tile(vol, 4), n)
-        s1, s2 = (np.bincount(t.ravel(), np.tile(vol*d, 4), n)/W for d in (d1, d2))
-        nv = len(fem.front)
-        z = fem.mesh.p[2].reshape(-1, nv)
-        I1, I2 = (np.sum(0.5*(s.reshape(-1, nv)[1:] + s.reshape(-1, nv)[:-1])*np.diff(z, axis=0), axis=0)
-                  for s in (s1, s2))
+        fem, s = self.fem, self._stress()
+        I1, I2 = self._column_integral(s[0, 0] - s[1, 1]), self._column_integral(2*s[0, 1])
 
         return fem.mesh.p[0, fem.front], fem.mesh.p[1, fem.front], stress_optic*np.hypot(I1, I2)
 
@@ -1474,8 +1546,9 @@ def deformed_system(system, first, last, deformation, n_terms=25, rigid=True):
     semi-diameter, the fits over the clear apertures).
 
     The change of the sag includes the displacement along the surface
-    (`ElementDeformation.surface()`). The change of the index by stress is
-    left out.
+    (`ElementDeformation.surface()`), and the changes of the index that were
+    added to it with `ElementDeformation.with_index_change()` and
+    `ElementDeformation.with_stress_index()`.
 
     Parameters
     ----------

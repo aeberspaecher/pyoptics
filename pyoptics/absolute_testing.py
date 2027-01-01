@@ -120,7 +120,7 @@ def _names(measurements):
     return sorted({s for m in measurements for s in m[:2]})
 
 
-def flat_measurements(surfaces, indices, measurements, noise=0.0, rng=None):
+def flat_measurements(surfaces, indices, measurements, noise=0.0, rng=None, sags=None):
     """Coefficients that an interferometer measures for pairs of flats.
 
     Parameters
@@ -134,6 +134,11 @@ def flat_measurements(surfaces, indices, measurements, noise=0.0, rng=None):
         flat is turned by the angle (rad).
     noise : number, optional
         Standard deviation added to every coefficient.
+    sags : dict, optional
+        Name -> coefficients of the downward deflection of a flat by its
+        weight, in the frame of the interferometer (the supports do not turn
+        with the flat). The lower flat loses height by it, the upper one,
+        which faces down, gains: pairs see the difference of the sags.
 
     Returns
     -------
@@ -144,8 +149,12 @@ def flat_measurements(surfaces, indices, measurements, noise=0.0, rng=None):
     v = _design(indices, measurements, names) @ np.concatenate([np.asarray(surfaces[k], dtype=float) for k in names])
     if noise:
         v = v + noise*(np.random.default_rng() if rng is None else rng).standard_normal(v.shape)
+    v = v.reshape(len(measurements), -1)
+    if sags is not None:
+        v = v + np.array([np.asarray(sags[up], dtype=float) - np.asarray(sags[low], dtype=float)
+                          for up, low, _ in measurements])
 
-    return v.reshape(len(measurements), -1)
+    return v
 
 
 def absolute_flats(data, indices, measurements, rcond=1e-9):

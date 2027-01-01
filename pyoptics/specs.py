@@ -394,7 +394,7 @@ def _otf(pupil, shift, N):
 
 
 def mtf(frequency, fields=(0.0, 0.7, 1.0), direction="both", wavelengths=None, weights=None,
-        N=64, pupil_N=48):
+        N=64, pupil_N=48, lateral_colour=True):
     """MTF at a spatial frequency per field.
 
     The OTF is the autocorrelation of the pupil function
@@ -402,8 +402,10 @@ def mtf(frequency, fields=(0.0, 0.7, 1.0), direction="both", wavelengths=None, w
     frequency * wavelength / NA in the normalized pupil coordinates
     (the cutoff is 2 NA/wavelength). Tangential is the frequency along the
     field (y), sagittal across it (x). Several wavelengths: the modulus of
-    the weighted mean of their OTFs, each about its own chief ray (lateral
-    colour does not lower it).
+    the weighted mean of their OTFs. Each of them refers to its own chief ray
+    and gets the phase factor exp(-2 pi i frequency * d) for the distance d of
+    that ray from the chief ray of the first wavelength, so that lateral
+    colour lowers the MTF.
 
     Parameters
     ----------
@@ -420,6 +422,9 @@ def mtf(frequency, fields=(0.0, 0.7, 1.0), direction="both", wavelengths=None, w
         Grid of the autocorrelation integral.
     pupil_N : int, optional
         Samples of the traced pupil.
+    lateral_colour : bool, optional
+        False: all wavelengths about their own chief rays, as if the lateral
+        colour were corrected (by software, for instance).
 
     Returns
     -------
@@ -434,12 +439,17 @@ def mtf(frequency, fields=(0.0, 0.7, 1.0), direction="both", wavelengths=None, w
         w = np.ones(len(waves)) if weights is None else np.asarray(weights, float)
         out = []
         for fd in lo._fields(system, fields):
-            acc = np.zeros(len(dirs), complex)
+            acc, origin = np.zeros(len(dirs), complex), None
             for wl, wk in zip(waves, w):
                 s = system if wl == system.wavelength else system.with_wavelength(wl)
                 pup = s.pupil(fd, pupil_N)
                 shift = frequency*wl/pup.NA
-                acc += wk*np.array([_otf(pup, (shift*ex, shift*ey), N) for ex, ey in dirs])
+                otf = np.array([_otf(pup, (shift*ex, shift*ey), N) for ex, ey in dirs])
+                if lateral_colour and len(waves) > 1:
+                    chief = s._image_hits(s.trace_pupil(fd, 0.0, 0.0))[0][0][:2]
+                    origin = chief if origin is None else origin
+                    otf = otf*np.exp(-2j*np.pi*frequency*np.array(dirs) @ (chief - origin))
+                acc += wk*otf
             out.append(np.abs(acc)/np.sum(w))
         return np.array(out).T.ravel()
 
