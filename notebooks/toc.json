@@ -72,7 +72,8 @@
       "200_interfaces_thin_films",
       "201_layer_stacks",
       "202_stack_transfer_functions",
-      "203_coated_laser_mirror"
+      "203_coated_laser_mirror",
+      "204_light_from_an_oled"
      ]
     },
     {
@@ -141,7 +142,8 @@
       "313_light_sheet_two_photon",
       "314_super_resolution_microscopy",
       "315_fourier_ptychography",
-      "316_optical_tweezers"
+      "316_optical_tweezers",
+      "317_light_in_tissue"
      ]
     }
    ]
@@ -549,6 +551,14 @@
       "931_fmcw_lidar",
       "932_beam_scanning",
       "933_triangulation_structured_light"
+     ]
+    },
+    {
+     "title": "Motion and rotation",
+     "intro": "Gyroscopes with the Sagnac effect, and the speed of flows and surfaces from Doppler shifts.",
+     "notebooks": [
+      "940_optical_gyroscopes",
+      "941_laser_doppler_velocimetry"
      ]
     }
    ]

@@ -344,6 +344,12 @@ here, with the module and the notebook (number and name) that shows it.
   (`lateral_colour=False`: as before).
 * `absolute_testing.flat_measurements(sags=...)`: flats that bend under their
   weight, in notebook 509 (absolute testing).
+* New `tissue`: Monte Carlo simulation and diffusion theory of light in
+  scattering tissue, in notebook 317 (light in tissue).
+* New `dipole_emission`: emission of a dipole in a stack of films, in notebook 204
+  (light from an OLED).
+* New chapter "Motion and rotation": `gyroscopes` with notebook 940 (optical
+  gyroscopes) and `laser_doppler` with notebook 941 (laser Doppler velocimetry).
 
 ## 1.0.0 (2026-12-06)
 

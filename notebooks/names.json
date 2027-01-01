@@ -25,6 +25,7 @@
   "201": "layer stacks",
   "202": "stacks as transfer functions",
   "203": "coated laser mirror",
+  "204": "light from an OLED",
   "210": "Jones and Mueller calculus",
   "211": "crystal optics",
   "212": "electro-optic modulators",
@@ -57,6 +58,7 @@
   "314": "super-resolution microscopy",
   "315": "Fourier ptychography",
   "316": "optical tweezers",
+  "317": "light in tissue",
   "400": "ray tracing to OPD",
   "401": "stops, pupils and vignetting",
   "402": "Seidel aberrations",
@@ -235,5 +237,7 @@
   "930": "time-of-flight LiDAR",
   "931": "FMCW LiDAR",
   "932": "beam scanning",
-  "933": "triangulation and structured light"
+  "933": "triangulation and structured light",
+  "940": "optical gyroscopes",
+  "941": "laser Doppler velocimetry"
 }

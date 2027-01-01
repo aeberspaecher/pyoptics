@@ -88,6 +88,7 @@ Imaging and ray tracing
    pyoptics.fluorescence
    pyoptics.lightsheet
    pyoptics.tweezers
+   pyoptics.tissue
    pyoptics.lensless
    pyoptics.superresolution
    pyoptics.schlieren
@@ -196,6 +197,7 @@ Interfaces, thin films and polarization
    pyoptics.interfaces
    pyoptics.thin_films
    pyoptics.coatings
+   pyoptics.dipole_emission
    pyoptics.materials
    pyoptics.optical_constants
    pyoptics.polarization
@@ -252,6 +254,15 @@ Measurement and phase retrieval
 
    pyoptics.lidar
    pyoptics.structured_light
+
+Motion and rotation
+-------------------
+
+.. autosummary::
+   :toctree: generated
+
+   pyoptics.gyroscopes
+   pyoptics.laser_doppler
 
 Metrology of glass, lenses and systems
 --------------------------------------
