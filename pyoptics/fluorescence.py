@@ -55,6 +55,7 @@ University Press (2019), chapter 13.
 
 import numpy as np
 from . import fft as _fft
+from .radiometry import photon_energy
 from .utils import trapezoid as _trapezoid
 
 __all__ = ["H", "C", "dye_spectra", "bandpass", "longpass", "shortpass", "overlap", "photon_energy",
@@ -145,12 +146,6 @@ def overlap(wavelength, *spectra):
     return float(_trapezoid(p, wavelength))
 
 
-def photon_energy(wavelength_nm):
-    """h c/lambda (J)."""
-
-    return H*C/(np.asarray(wavelength_nm, dtype=float)*1e-9)
-
-
 def cross_section(extinction):
     """Absorption cross section (cm**2) from the molar extinction coefficient
     (1/(M cm)): sigma = ln(10) epsilon/N_A x 1000 cm**3/L = 3.82e-21 epsilon."""
@@ -224,6 +219,7 @@ def widefield_image(objects, x, y, wavelength, NA, n=1.0, defoci=(0.0,)):
         Fluorophore density per plane (Ny, Nx).
     x, y : 1d arrays
     wavelength, NA, n : numbers
+        Vacuum wavelength in µm.
     defoci : sequence of numbers, optional
         Distance of each plane from the focal plane (µm), one per plane
         or one for all.

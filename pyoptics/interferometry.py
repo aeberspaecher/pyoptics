@@ -926,6 +926,7 @@ def sphere_displacement_phase(directions, displacement, wavelength, passes=2):
     displacement : (d_x, d_y, d_z)
         Displacement of the sphere in length units.
     wavelength : float
+        Vacuum wavelength in the unit of the other lengths.
     passes : int, optional
         2 for a surface in reflection.
 
@@ -957,6 +958,7 @@ def fit_sphere_displacement(phase, directions, wavelength, mask=None,
     directions : array of shape phase.shape + (3,)
         Unit directions of the test wave at each pixel.
     wavelength : float
+        Vacuum wavelength in the unit of the other lengths.
     mask : array of bool, optional
         Pixels to use (default: all with finite phase and directions).
     lateral : bool, optional
@@ -1016,6 +1018,7 @@ def stop_cutoff(stop_radius, focal_length, wavelength):
     focal_length : number
         Focal length of the collimator (between the cavity and the stop).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -1036,6 +1039,7 @@ def instrument_transfer_function(f, wavelength, defocus=0.0, cutoff=np.inf, pixe
         Spatial frequency of the ripple on the surface (1/length; radial
         frequency for a 2D spectrum).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     defocus : number, optional
         Distance between the test surface and the plane imaged onto the
         camera, measured along the light (only its magnitude matters).

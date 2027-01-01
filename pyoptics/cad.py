@@ -166,6 +166,8 @@ class Mechanics:
     axis: str = "normal"
 
     def bevels(self):
+        """Bevel widths (front, back) in mm."""
+
         b = self.bevel
         return (float(b), float(b)) if np.isscalar(b) else (float(b[0]), float(b[1]))
 

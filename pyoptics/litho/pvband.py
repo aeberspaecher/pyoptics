@@ -42,6 +42,9 @@ Only thin masks imaged with Abbe or Hopkins (like `opc.model_opc()`) and the
 threshold resist model are supported, and only Manhattan polygon layouts
 can be biased.
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 J. A. Torres, C. N. Berglund, "Integrated circuit DFM framework for deep

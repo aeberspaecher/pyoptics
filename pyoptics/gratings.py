@@ -66,7 +66,7 @@ def order_angles(wavelength, period, orders, angle_in=0.0, n_in=1.0, n_out=1.0):
     Parameters
     ----------
     wavelength : number or array
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     period : number
     orders : int or array of int
     angle_in : number, optional
@@ -92,6 +92,7 @@ def propagating_orders(wavelength, period, angle_in=0.0, n_in=1.0, n_out=1.0):
     Parameters
     ----------
     wavelength, period : numbers
+        Vacuum wavelength in the unit of the other lengths.
     angle_in : number, optional
     n_in, n_out : numbers, optional
 
@@ -113,6 +114,7 @@ def littrow_angle(wavelength, period, order=1):
     Parameters
     ----------
     wavelength, period : numbers or arrays
+        Vacuum wavelength in the unit of the other lengths.
     order : int, optional
 
     Returns
@@ -290,6 +292,7 @@ def blazed_efficiency(order, wavelength, blaze_wavelength, blaze_order=1):
     ----------
     order : int or array
     wavelength : number or array
+        Vacuum wavelength in the unit of the other lengths.
     blaze_wavelength : number
     blaze_order : int, optional
 
@@ -365,7 +368,8 @@ def rcwa_efficiencies(period, layers, wavelength, angle_in=0.0, n_in=1.0, n_out=
     layers : sequence of rcwa.Layer
         From the incidence side.
     wavelength : number or array
-        Vacuum wavelength(s), computed one by one.
+        Vacuum wavelength(s), computed one by one, in the unit of the other
+        lengths.
     angle_in : number, optional
         Angle of incidence (radians) in n_in.
     n_in, n_out : numbers, optional

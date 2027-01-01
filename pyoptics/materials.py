@@ -353,7 +353,7 @@ def extinction_from_absorption(alpha, wavelength):
         Intensity absorption coefficient: the intensity decays as
         exp(-alpha*z); in the inverse unit of the wavelength.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -372,7 +372,7 @@ def absorption_from_extinction(k, wavelength):
     k : number or array
         Imaginary part of the refractive index.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in nm.
 
     Returns
     -------

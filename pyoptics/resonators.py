@@ -41,6 +41,8 @@ R/2), as in abcd.g_parameters(): g = 1 - L/R. Fields vary as
 exp(i(k z - omega t)), so a mode with the round-trip phase phi (beyond
 2 k L) resonates at nu_q = FSR (q - phi/(2 pi)).
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 A. G. Fox and T. Li, "Resonant modes in a maser interferometer", Bell
@@ -130,10 +132,10 @@ def round_trip(L, R1=np.inf, R2=np.inf, a1=None, a2=None, n=1.0, elements=(),
         with hard edges; or a fieldtrace operator ("spw", "fresnel", ...;
         a fixed operator keeps the round trip a linear map), for soft
         apertures or none.
-    pad : int, optional
-        Zero padding of GridPropagate.
     shape : str, optional
         "circle" or "square" (a square aperture of half width a).
+    pad : int, optional
+        Zero padding of GridPropagate.
 
     Returns
     -------
@@ -289,6 +291,7 @@ def fox_li(chain, x, y=None, wavelength=None, n=1.0, n_iter=300, start=None, tol
         Grid of the reference plane (y None: strip resonator, one
         dimension).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
     n_iter : int, optional
         Maximum number of round trips.
@@ -361,6 +364,7 @@ def eigenmodes(chain, x, y=None, wavelength=None, n=1.0, n_modes=4, alpha_ref=No
     x, y : arrays
         Grid of the reference plane (y None: one dimension).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
     n_modes : int, optional
     alpha_ref : pair, optional

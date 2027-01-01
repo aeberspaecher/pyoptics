@@ -110,6 +110,7 @@ def lateral_colour(fields=(0.5, 0.7, 1.0), wavelengths=(WAVELENGTHS[0], WAVELENG
     ----------
     fields : sequence, optional
     wavelengths : (short, long), optional
+        Vacuum wavelengths in mm.
     tolerance : number, optional
         In length units (default 1 um).
 
@@ -301,6 +302,7 @@ def phone_lens(design=None, wavelength=WAVELENGTHS[1]):
         default is `DESIGN`, the five element lenses are `DESIGN_5P` and
         `DESIGN_5P_INFINITY`.
     wavelength : number, optional
+        Vacuum wavelength in mm.
 
     Returns
     -------

@@ -74,6 +74,7 @@ def normalized_parameters(d, n_f, n_s, n_c, wavelength, pol="TE"):
     Parameters
     ----------
     d, n_f, n_s, n_c, wavelength : numbers
+        Vacuum wavelength in the unit of the other lengths.
     pol : "TE" or "TM"
 
     Returns
@@ -128,6 +129,7 @@ def cutoff_thickness(m, n_f, n_s, n_c, wavelength, pol="TE"):
     ----------
     m : int
     n_f, n_s, n_c, wavelength : numbers
+        Vacuum wavelength in the unit of the other lengths.
     pol : "TE" or "TM"
 
     Returns
@@ -156,6 +158,7 @@ def slab_modes(d, n_f, n_s, n_c, wavelength, pol="TE"):
     n_f, n_s, n_c : numbers
         Film, substrate and cover index (n_f > n_s, n_c).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     pol : "TE" or "TM"
 
     Returns
@@ -197,6 +200,7 @@ def mode_field(x, d, n_f, n_s, n_c, wavelength, N, pol="TE"):
     ----------
     x : array
     d, n_f, n_s, n_c, wavelength : numbers
+        Vacuum wavelength in the unit of the other lengths.
     N : number
         Effective index of the mode (from `slab_modes()`).
     pol : "TE" or "TM"
@@ -221,6 +225,7 @@ def confinement_factor(d, n_f, n_s, n_c, wavelength, N, pol="TE"):
     Parameters
     ----------
     d, n_f, n_s, n_c, wavelength, N : numbers
+        Vacuum wavelength in the unit of the other lengths.
     pol : "TE" or "TM"
 
     Returns
@@ -245,6 +250,7 @@ def effective_thickness(d, n_f, n_s, n_c, wavelength, N, pol="TE"):
     Parameters
     ----------
     d, n_f, n_s, n_c, wavelength, N : numbers
+        Vacuum wavelength in the unit of the other lengths.
     pol : "TE" or "TM"
         (TM: the penetration depths of Kogelnik and Ramaswamy.)
 
@@ -303,6 +309,7 @@ def multilayer_modes(indices, thicknesses, n_sub, n_cover, wavelength, pol="TE",
         The layers from the substrate side up.
     n_sub, n_cover : numbers
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     pol : "TE" or "TM"
     samples : int, optional
         Points of the scan for sign changes in N; local minima of the
@@ -350,6 +357,7 @@ def multilayer_field(x, indices, thicknesses, n_sub, n_cover, wavelength, N, pol
     x : array
     indices, thicknesses : sequences
     n_sub, n_cover, wavelength, N : numbers
+        Vacuum wavelength in the unit of the other lengths.
     pol : "TE" or "TM"
 
     Returns
@@ -408,6 +416,7 @@ def coupling_length(N_even, N_odd, wavelength):
     Parameters
     ----------
     N_even, N_odd, wavelength : numbers
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -429,6 +438,7 @@ def cmt_coupling_coefficient(d, gap, n_f, n_s, wavelength, N=None):
     Parameters
     ----------
     d, gap, n_f, n_s, wavelength : numbers
+        Vacuum wavelength in the unit of the other lengths.
     N : number, optional
         Effective index of the single guide (computed if not given).
 
@@ -458,6 +468,7 @@ def effective_index_method(width, height, slab_height, n_f, n_s, n_c, wavelength
     height, slab_height : numbers
         Film thickness under the rib and beside it.
     n_f, n_s, n_c, wavelength : numbers
+        Vacuum wavelength in the unit of the other lengths.
     pol : "TE", "TM" or "scalar"
         Quasi-TE (E mostly horizontal: TE in the vertical step, TM in the
         horizontal one), quasi-TM, or the scalar wave equation (TE
@@ -499,6 +510,7 @@ def scalar_modes_2d(n, x, y, wavelength, num_modes=1):
     x, y : 1D arrays
         Equidistant coordinates.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     num_modes : int, optional
 
     Returns

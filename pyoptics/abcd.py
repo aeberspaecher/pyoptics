@@ -98,6 +98,8 @@ astigmatic (two separate q's, as in `gaussian_field(q_y=...)`); if not, it
 is *generally* astigmatic and its intensity ellipse rotates on propagation
 ("twisted" beams).
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 H. Kogelnik and T. Li, "Laser beams and resonators", Appl. Opt. 5, 1550-1567
@@ -307,7 +309,7 @@ def q_from_waist(w0, z, wavelength, n=1.0):
     z : number or array
         Distance from the waist; z < 0 lies in front of the waist.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
 
@@ -331,7 +333,7 @@ def q_from_w_R(w, R, wavelength, n=1.0):
         Wavefront radius of curvature: np.inf for a flat wavefront, R > 0 for a
         diverging beam.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
 
@@ -352,7 +354,7 @@ def beam_radius(q, wavelength, n=1.0):
     q : complex or array
         Complex beam parameter.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
 
@@ -389,7 +391,7 @@ def waist(q, wavelength, n=1.0):
     q : complex or array
         Complex beam parameter.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
 
@@ -475,7 +477,7 @@ def gaussian_field(x, y, q, wavelength, n=1.0, q_y=None, x0=0.0, y0=0.0):
     q : complex
         Beam parameter (in x, and in y unless q_y is given).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
     q_y : complex, optional
@@ -517,7 +519,7 @@ def coupling_efficiency(q1, q2, wavelength, n=1.0):
     q1, q2 : complex or arrays
         Beam parameters of the two beams.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
 
@@ -1004,7 +1006,7 @@ class OpticalSystem:
         q : complex
             Beam parameter in the plane z = 0.
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in the unit of the other lengths.
         z : array
             Positions at which to evaluate the beam.
 
@@ -1139,7 +1141,7 @@ def collins(field, x, y, M, wavelength, M_y=None):
     M : array
         ABCD matrix (in x, and in y unless M_y is given) with det M = 1.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     M_y : array, optional
         Matrix in y for systems with cylindrical elements or tilted mirrors.
 
@@ -1355,7 +1357,7 @@ def gaussian_field_Q(x, y, Q, wavelength, n=1.0, x0=0.0, y0=0.0):
     Q : 2x2 complex array
         Beam matrix (`Q_from_q()`, `transform_Q()`).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
     x0, y0 : numbers, optional
         Centre.
@@ -1395,7 +1397,7 @@ def astigmatic_parameters(Q, wavelength, n=1.0, tol=1E-9):
     ----------
     Q : 2x2 complex array
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
     tol : number, optional
         Relative tolerance of the commutator that decides `twisted`.
@@ -1462,7 +1464,7 @@ def collins_4x4(field, x, y, M, wavelength):
     M : array
         Symplectic 4x4 matrix (reduced, vacuum wavelength).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------

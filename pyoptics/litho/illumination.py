@@ -37,6 +37,9 @@ light: the fraction dop of the intensity is in the given state, the rest is
 unpolarized. For "TE" the intensity in the preferred state (IPS) is then
 (1 + dop)/2.
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 C. Mack, "Fundamental Principles of Optical Lithography: The Science of
@@ -244,7 +247,7 @@ class Illumination:
         pitch : number
             Pitch of the lines (image side).
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in nm.
         NA : number
             Numerical aperture.
         width : number, optional

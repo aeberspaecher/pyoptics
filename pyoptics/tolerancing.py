@@ -59,6 +59,8 @@ focus changes on the wafer.
 Notebooks 413 (Monte Carlo tolerancing) and
 824 (lens tolerances and wafer yield).
 
+Units: lengths and wavelengths in mm, unless a name ends in _nm.
+
 References
 ----------
 W. J. Smith, "Modern Optical Engineering", 4th ed., McGraw-Hill (2008)
@@ -1077,7 +1079,7 @@ class SpotErrors:
         Field points as fractions of the maximum field: numbers (y) or
         pairs (x, y). Use both signs (and x fields) for decentred lenses.
     wavelengths : sequence, optional
-        Default: the system's wavelength.
+        In mm. Default: the system's wavelength.
     weights : sequence, optional
         Weight per wavelength.
     rings : sequence, optional
@@ -1295,6 +1297,7 @@ class WavefrontErrors:
         W : array (n_fields, n_rays)
             In length units.
         wavelength : number
+            Vacuum wavelength in mm.
 
         Returns
         -------

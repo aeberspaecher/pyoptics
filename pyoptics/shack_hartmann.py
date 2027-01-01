@@ -99,7 +99,7 @@ class ShackHartmann:
     focal_length : number
         Focal length of the lenslets; the camera sits in their focal plane.
     wavelength : number
-        Wavelength.
+        Wavelength in the unit of the other lengths.
     pixels : int, optional
         Camera pixels per lenslet across (default 16). The pixel size is
         pitch/pixels.

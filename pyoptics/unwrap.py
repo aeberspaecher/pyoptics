@@ -649,7 +649,7 @@ def unwrap(phase_wrapped, method="quality", **kwargs):
         "quality" (unwrap_quality_guided(), default), "ls" (unwrap_ls()),
         "reference" (unwrap_with_reference(), needs reference=...) or "1d"
         (unwrap_1d(); the default for 1D input without a reference).
-    kwargs :
+    **kwargs :
         Passed on to the selected function.
 
     Returns

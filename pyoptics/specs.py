@@ -104,6 +104,8 @@ class Requirement:
         return abs(limit) if limit else self.tolerance
 
     def values(self, system):
+        """The quantity for a system, as an array."""
+
         return np.atleast_1d(np.asarray(self.quantity(system), float))
 
     def margins(self, values):
@@ -150,6 +152,8 @@ class SpecReport:
 
     @property
     def passed(self):
+        """True if every requirement is met."""
+
         return all(r.passed for r in self.rows)
 
     @property
@@ -160,6 +164,8 @@ class SpecReport:
 
     @property
     def worst(self):
+        """The row with the smallest relative margin."""
+
         return min(self.rows, key=lambda r: r.relative_margin)
 
     def __getitem__(self, name):
@@ -409,7 +415,7 @@ def mtf(frequency, fields=(0.0, 0.7, 1.0), direction="both", wavelengths=None, w
     direction : {"both", "tangential", "sagittal"}, optional
         "both": tangential and sagittal values of every field.
     wavelengths, weights : sequence, optional
-        Default: the wavelength of the system.
+        In mm. Default: the wavelength of the system.
     N : int, optional
         Grid of the autocorrelation integral.
     pupil_N : int, optional

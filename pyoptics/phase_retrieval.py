@@ -381,7 +381,7 @@ def ER(magnitude, support, N_iter=200, start=None, positivity=False, real=False,
     x, y : arrays, optional
         Linear grid coordinates (needed with z).
     wavelength : number, optional
-        Vacuum wavelength (needed with z).
+        Vacuum wavelength in the unit of the other lengths (needed with z).
     n : number, optional
         Refractive index between object and detector.
     propagator : callable, optional

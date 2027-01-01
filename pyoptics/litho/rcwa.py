@@ -54,6 +54,9 @@ layers to the tangential field of the order at the bottom of the layers
 ``Re(K_z,m)*|E_m|**2/(Re(K_z,inc)*|E_inc|**2)`` with the full fields (E_z from
 transversality).
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 M. G. Moharam and T. K. Gaylord, "Rigorous coupled-wave analysis of
@@ -119,6 +122,8 @@ class Layer:
 
     @property
     def is_uniform(self):
+        """True if the layer has no pattern."""
+
         return len(self.segments) == 0
 
 
@@ -311,6 +316,7 @@ def rcwa(period, layers, wavelength, k_x=0.0, k_y=0.0, n_in=1.0, n_out=1.0, n_or
     layers : sequence of Layer
         From the incidence side to the exit side.
     wavelength : number
+        Vacuum wavelength in nm.
     k_x, k_y : numbers or 1D arrays
         Transverse wave vector components of the incident waves, in units of
         k_0 (n_in*sin(theta)*cos(phi), ...); arrays are computed together.
@@ -494,6 +500,8 @@ class RigorousMask:
 
     @property
     def thickness(self):
+        """Total thickness of the absorber layers."""
+
         return sum(t for _, _, t in self.layers)
 
     def film_mask(self):
@@ -520,7 +528,7 @@ class RigorousMask:
         NA : number
             Numerical aperture (image side).
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in nm.
         magnification : number
             Reduction ratio of the projector.
 
@@ -572,7 +580,7 @@ class RigorousMask:
         NA : number
             Numerical aperture (image side).
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in nm.
         magnification : number
             Reduction ratio of the projector.
 
@@ -665,7 +673,7 @@ def calibrate_boundary_layer(rigorous, layouts, NA, wavelength, magnification=4.
         CDs; all orders that can reach the pupil (``|m|*lambda/p <= 2*NA``) are
         fitted.
     NA, wavelength, magnification : numbers
-        Of the projector.
+        Of the projector. Wavelength in nm.
     base : ThinMask or FilmMask, optional
         The stack that gets the boundary layer (default: the FilmMask of the
         layers of the rigorous mask).

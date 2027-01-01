@@ -141,6 +141,8 @@ object space directions and their derivatives, e.g. for a chief ray::
 
     operand.linearize = linearize
 
+Units: lengths and wavelengths in mm, unless a name ends in _nm.
+
 References
 ----------
 D. P. Feder, "Differentiation of ray-tracing equations with respect to
@@ -379,6 +381,8 @@ class Linearization:
 
     @property
     def n_parameters(self):
+        """Number of parameters."""
+
         return len(self.x)
 
     # --- what the parameters change ---------------------------------------

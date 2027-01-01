@@ -397,7 +397,7 @@ def vortex_focus(x, y, wavelength, NA, n=1.0, charge=0, jones=(1, 1j), z=0.0):
         Lateral coordinates of the focal plane (centered grid); the spacing
         must resolve the medium wavelength, dx <= wavelength/(2*n).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Numerical aperture, NA < n.
     n : number, optional
@@ -462,7 +462,7 @@ def sted_fwhm(wavelength, NA, zeta, d0=None):
     Parameters
     ----------
     wavelength : number
-        Wavelength.
+        Wavelength in the unit of the other lengths.
     NA : number
         Numerical aperture.
     zeta : number or array

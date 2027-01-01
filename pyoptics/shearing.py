@@ -63,6 +63,8 @@ a second shear closes these gaps (Elster and Weingartner).
 Conventions: wavefronts W in waves (the field is exp(2 pi i W)) unless a
 function says radians; pupil coordinates normalized to the NA.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 M. V. Mantravadi and D. Malacara, "Lateral shearing interferometers", in
@@ -119,7 +121,7 @@ def pitch_from_shear(shear, wavelength, NA):
     shear : number
         Shear in pupil radii.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Image side numerical aperture.
 
@@ -431,7 +433,7 @@ def defocus_wavefront(P_x, P_y, dz, wavelength, NA, n=1.0):
     dz : number
         Focus shift (unit of the wavelength).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     NA : number
         Numerical aperture.
     n : number, optional

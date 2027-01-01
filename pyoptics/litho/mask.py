@@ -71,6 +71,9 @@ Transmissions are relative to the clear area: the clear region has the
 transmission 1 (FilmMask normalizes to the clear region unless
 normalize=False), so that images can be normalized to the open frame.
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 J. Tirapu-Azpiroz, P. Burchard and E. Yablonovitch, "Boundary layer model to
@@ -590,6 +593,9 @@ class MaskLayout:
 
     @property
     def is_1d(self):
+        """True for lines and spaces, which are periodic along one axis
+        only."""
+
         return self.pitch_x is None or self.pitch_y is None
 
     @property
@@ -634,7 +640,7 @@ class MaskLayout:
         NA : number
             Numerical aperture (image side).
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in nm.
         sigma_max : number, optional
             Largest source point radius (partial coherence).
 
@@ -937,7 +943,7 @@ class ThinMask:
         NA : number
             Numerical aperture (unused by the thin mask).
         wavelength : number
-            Vacuum wavelength (unused by the thin mask).
+            Vacuum wavelength in nm (unused by the thin mask).
         magnification : number
             Reduction ratio of the projector (unused by the thin mask).
 
@@ -1027,7 +1033,7 @@ class FilmMask:
         NA : number
             Numerical aperture (image side).
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in nm.
         magnification : number
             Reduction ratio of the projector.
 

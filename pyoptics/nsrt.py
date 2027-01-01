@@ -263,6 +263,8 @@ class FaceProperty:
 
     @property
     def fresnel(self):
+        """True if the face follows the Fresnel equations of its media."""
+
         return self.R is None
 
     def _coating_table(self, coating, n1, n2, wavelength, wavelength_nm, n=721):
@@ -465,6 +467,8 @@ class Face:
 
     @property
     def params(self):
+        """Shape parameters for the compiled kernel."""
+
         return np.zeros(6)
 
     def to_local(self, P, d=None):
@@ -475,6 +479,8 @@ class Face:
         return (P - self.origin) @ self.R, d @ self.R
 
     def to_global(self, q):
+        """Points q of the local frame in global coordinates."""
+
         return self.origin + q @ self.R.T
 
     def intersect(self, P, d, eps):
@@ -490,6 +496,8 @@ class Face:
         return self._normal_local(self.to_local(Q)) @ self.R.T
 
     def local_box(self):
+        """Corners (lower, upper) of the bounding box in the local frame."""
+
         raise NotImplementedError
 
     def bounds(self):
@@ -567,6 +575,8 @@ class ConicFace(Face):
         return np.array([self.c, self.K, self.r_min, self.r_max, self.z_shift, 0.0])
 
     def sag(self, r):
+        """Sag at the distance r from the axis."""
+
         c, K = self.c, self.K
         r2 = np.asarray(r, float)**2
         with np.errstate(invalid="ignore"):
@@ -650,10 +660,14 @@ class SagFace(Face):
         self._sag = _sag_function(surface)
 
     def sag(self, r):
+        """Sag at the distance r from the axis."""
+
         r = np.asarray(r, float)
         return self._sag(r, 0*r) + self.z_shift
 
     def local_box(self):
+        """Corners (lower, upper) of the bounding box in the local frame."""
+
         phi = np.linspace(0, 2*np.pi, 73)
         r = np.linspace(self.r_min, self.r_max, 65)
         Rr, P = np.meshgrid(r, phi)
@@ -1034,6 +1048,8 @@ class MeshGroup:
         return "MeshGroup({!r})".format(self.label)
 
     def normal(self, Q, tri):
+        """Unit normals of the triangles that were hit."""
+
         return self.mesh.normals[tri]
 
 
@@ -1083,6 +1099,8 @@ class Mesh:
                                               [f.label for f in self.faces])
 
     def bounds(self):
+        """Corners (lower, upper) of the bounding box."""
+
         return self.vertices.min(0), self.vertices.max(0)
 
     def intersect(self, P, d, eps, tmax=None):
@@ -1369,6 +1387,8 @@ class Target:
         return ok, np.where(ok, dens, 0.0)
 
     def sample(self, Q, rng):
+        """Unit directions from the points Q to random points on the target."""
+
         n = len(Q)
         r = self.radius*np.sqrt(rng.random(n))
         a = 2*np.pi*rng.random(n)
@@ -1409,6 +1429,8 @@ class Hits:
 
     @property
     def power(self):
+        """Sum of the weights of the hits."""
+
         return float(np.sum(self.weights))
 
     def _events(self):
@@ -1638,6 +1660,8 @@ class Scene:
 
     @property
     def wavelength_nm(self):
+        """Vacuum wavelength in nm."""
+
         return self.wavelength*rt.NM_PER_UNIT[self.units]
 
     # building:
@@ -1689,6 +1713,8 @@ class Scene:
         return " -> ".join("{} {}".format(self.faces[c//4].label, EVENTS[c % 4]) for c in codes)
 
     def bounds(self):
+        """Corners (lower, upper) of the bounding box."""
+
         lo = np.full(3, np.inf)
         hi = np.full(3, -np.inf)
         for k in self.primitives + self.generic:

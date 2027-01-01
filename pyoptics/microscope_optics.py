@@ -252,7 +252,7 @@ def nyquist_pixel(wavelength, NA, M=1.0):
     Parameters
     ----------
     wavelength : number or array
-        Emission wavelength.
+        Emission wavelength in the unit of the other lengths.
     NA : number or array
     M : number or array, optional
 

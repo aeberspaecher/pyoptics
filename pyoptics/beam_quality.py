@@ -30,6 +30,8 @@ half of them within one Rayleigh length of the waist and about half beyond
 two Rayleigh lengths. The fit is done separately for each principal axis
 (for simple astigmatic beams).
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 ISO 11146-1:2021, "Lasers and laser-related equipment - Test methods for laser
@@ -286,7 +288,8 @@ def fit_caustic(z, d, wavelength):
     d : array
         Beam widths (diameters, e.g. BeamWidths.d_x) at these positions.
     wavelength : number
-        Wavelength in the medium the beam propagates in.
+        Wavelength in the medium the beam propagates in, in the unit of the
+        other lengths.
 
     Returns
     -------
@@ -337,8 +340,8 @@ def moment_matrix(field, x, y, wavelength):
     x, y : arrays
         Equidistant coordinates (linear or meshed).
     wavelength : number
-        Vacuum wavelength (with reduced angles; the wavelength in the medium
-        for true angles).
+        Vacuum wavelength in the unit of the other lengths (with reduced
+        angles; the wavelength in the medium for true angles).
 
     Returns
     -------
@@ -418,7 +421,8 @@ def intrinsic_parameters(P, wavelength):
     P : array
         4x4 moment matrix (`moment_matrix()`).
     wavelength : number
-        Vacuum wavelength (as in `moment_matrix()`).
+        Vacuum wavelength in the unit of the other lengths (as in
+        `moment_matrix()`).
 
     Returns
     -------

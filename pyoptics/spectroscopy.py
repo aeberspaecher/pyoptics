@@ -377,7 +377,7 @@ APODIZATIONS = ("boxcar", "triangle", "happ_genzel", "norton_beer_weak", "norton
 
 
 def apodization(x, L, kind="boxcar"):
-    """Apodization window A(x) on the path differences |x| <= L (zero
+    """Apodization window A(x) on the path differences ``|x| <= L`` (zero
     beyond).
 
     kind : "boxcar", "triangle", "happ_genzel" (0.54 + 0.46 cos(pi x/L)),
@@ -506,7 +506,7 @@ def fts_spectrum(x, I, kind="boxcar", n_fft=None):
     I : array
         Modulated interferogram.
     kind : str, optional
-        Apodization (`apodization()` with L = max |x|).
+        Apodization (`apodization()` with L = ``max |x|``).
     n_fft : int, optional
         FFT length (zero filling).
 
@@ -539,7 +539,7 @@ def mertz_spectrum(x, I, L_phase, kind="norton_beer_medium", n_fft=None):
     """Spectrum of a one-sided interferogram with Mertz phase correction.
 
     The interferogram runs from -L_phase to L (L >> L_phase). The phase
-    phi(nu) is computed from the short double sided part |x| <= L_phase
+    phi(nu) is computed from the short double sided part ``|x| <= L_phase``
     (triangle apodized), the whole interferogram is weighted with Mertz's
     ramp (linear from 0 at -L_phase to 1 at +L_phase, so the doubly
     measured part counts once) and the apodization, transformed, and the
@@ -667,12 +667,12 @@ def lyot_transmission(wavelength, thickness, birefringence, n_stages):
 
 # resolving powers:
 def prism_resolving_power(base, dn_dlambda):
-    """Resolving power b |dn/dlambda| of a prism of base b used full."""
+    """Resolving power ``b |dn/dlambda|`` of a prism of base b used full."""
 
     return base*np.abs(dn_dlambda)
 
 
 def grating_resolving_power(order, n_grooves):
-    """Resolving power |m| N of a grating."""
+    """Resolving power ``|m| N`` of a grating."""
 
     return np.abs(order)*n_grooves

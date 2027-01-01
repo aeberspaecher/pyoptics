@@ -441,6 +441,8 @@ class Prescription:
 
     @property
     def infinite_object(self):
+        """True if the object lies at infinity."""
+
         return np.isinf(self.object_distance)
 
     @property
@@ -456,7 +458,7 @@ class Prescription:
         Parameters
         ----------
         wavelength : number, optional
-            Default: the primary wavelength.
+            In mm. Default: the primary wavelength.
         **kwargs
             Passed on to `raytrace.System` (e.g. ray_aiming).
 
@@ -488,7 +490,8 @@ class Prescription:
         ----------
         system : raytrace.System
         wavelengths : sequence, optional
-            Wavelengths to list in the file (default: that of the system).
+            Wavelengths to list in the file, in mm (default: that of the
+            system).
         primary : int, optional
             Index of the primary wavelength (default: the one nearest to
             the wavelength of the system).
@@ -740,8 +743,8 @@ def read_patent(source, units=None, wavelengths_nm=None, epd=None, fields=None, 
     source : str or path
         File name or the text itself.
     units, wavelengths_nm, epd, fields, stop : optional
-        Override (or supply) the metadata: fields in radians or object
-        heights, stop as the surface number of the table.
+        Override (or supply) the metadata: fields in radians or object heights,
+        stop as the surface number of the table. Wavelengths in nm.
     use_catalog : bool, optional
         Look glass names up in the catalogues (else n_d, V_d).
     csv : bool, optional

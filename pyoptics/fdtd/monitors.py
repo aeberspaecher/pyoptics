@@ -20,6 +20,8 @@ inside. A number instead of a range picks the single node layer nearest
 to it, e.g. ((-1, 1), 0.0, (-2, 2)) for the plane y = 0 in 3D (the arrays
 keep a length-1 axis there).
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 A. Taflove and S. C. Hagness, "Computational Electrodynamics: The
@@ -71,9 +73,14 @@ class Monitor:
     """Base class: setup(sim) once, record(sim) after every step."""
 
     def setup(self, sim):
+        """Called once by the simulation: find the grid cells, allocate the
+        arrays."""
+
         pass
 
     def record(self, sim):
+        """Called after every time step: add the fields to the data."""
+
         pass
 
 
@@ -99,10 +106,14 @@ class Probe(Monitor):
 
     @property
     def times(self):
+        """Times of the samples."""
+
         return np.array(self._t)
 
     @property
     def values(self):
+        """Recorded field values, one row per time."""
+
         return np.array(self._v)
 
     def spectrum(self, wavelengths):
@@ -130,6 +141,8 @@ class SnapshotStack:
 
     @property
     def nbytes(self):
+        """Memory of the frames in bytes."""
+
         return self.frames.nbytes
 
     def save(self, path):
@@ -142,6 +155,8 @@ class SnapshotStack:
 
     @classmethod
     def load(cls, path):
+        """Read a stack that `save()` wrote."""
+
         arrays, attrs = storage.load(path)
         coords = tuple(arrays[k] for k in "xyz" if k in arrays)
         return cls(arrays["times"], coords, arrays["frames"], attrs.get("component", ""),
@@ -245,6 +260,8 @@ class DFTFieldData:
         return self.fields[component]
 
     def save(self, path):
+        """Write the fields to a file (.npz or HDF5, see `fdtd.storage`)."""
+
         arrays = {"wavelengths": self.wavelengths}
         for c, F in self.fields.items():
             arrays[c] = F
@@ -254,6 +271,8 @@ class DFTFieldData:
 
     @classmethod
     def load(cls, path):
+        """Read the fields that `save()` wrote."""
+
         arrays, attrs = storage.load(path)
         comps = attrs["components"].split(",")
         fields = {c: arrays[c] for c in comps}
@@ -268,6 +287,7 @@ class DFTField(Monitor):
     Parameters
     ----------
     wavelengths : number or array
+        Vacuum wavelengths in the unit of the other lengths.
     components : sequence of str, optional
         Default: all components of the mode.
     region : tuple, optional
@@ -314,6 +334,8 @@ class DFTField(Monitor):
         return self._acc[component]
 
     def coords(self, component):
+        """Coordinates of the samples of a field component."""
+
         return self._coords[component]
 
     def colocated(self, components=None, wavelength_index=0):

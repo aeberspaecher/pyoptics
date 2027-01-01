@@ -97,10 +97,14 @@ class LatentImage:
 
     @property
     def dx(self):
+        """Grid step along x."""
+
         return self.pitch/len(self.x)
 
     @property
     def dz(self):
+        """Grid step along z."""
+
         return self.thickness/len(self.z)
 
 
@@ -327,6 +331,9 @@ class Profile:
 
     @property
     def sidewall_angle(self):
+        """Mean angle of the sidewalls in degrees, from a line through the
+        edges between 10 and 90 % of the height (90: vertical)."""
+
         rows = (self.z >= 0.1*self.thickness) & (self.z <= 0.9*self.thickness) & np.isfinite(self.cd)
         if rows.sum() < 2:
             return np.nan

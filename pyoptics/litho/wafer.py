@@ -46,6 +46,9 @@ bottom anti-reflective coating for the lowest substrate reflectance.
 Convention: fields vary as exp(i(k.r - omega*t)), absorbing media have
 n + i*k with k > 0.
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 D. G. Flagello, T. Milster and A. E. Rosenbluth, "Theory of high-NA imaging in
@@ -109,10 +112,14 @@ class WaferStack:
 
     @property
     def resist_n(self):
+        """Complex index n + i k of the resist."""
+
         return self.resist[0] + 1j*self.resist[1]
 
     @property
     def thickness(self):
+        """Thickness of the resist."""
+
         return self.resist[2]
 
     def coefficients(self, k_perp, k0, n_medium, pol):
@@ -250,7 +257,7 @@ class WaferStack:
         na : number or array
             Transverse wave numbers in units of k_0 (n_medium*sin(theta)).
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in nm.
         n_medium : number, optional
             Refractive index of the medium above the stack.
         pol : {"TE", "TM", "unpolarized"}, optional
@@ -276,7 +283,7 @@ class WaferStack:
         na : number or array
             Transverse wave numbers in units of k_0.
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in nm.
         n_medium : number, optional
             Refractive index of the medium above the stack.
         pol : {"TE", "TM", "unpolarized"}, optional
@@ -301,7 +308,7 @@ class WaferStack:
         na : number or array
             Transverse wave numbers in units of k_0.
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in nm.
         n_medium : number, optional
             Refractive index of the medium above the stack.
         pol : {"TE", "TM", "unpolarized"}, optional
@@ -362,6 +369,8 @@ class SwingCurve:
 
     @staticmethod
     def swing(values):
+        """Swing ratio (max - min)/mean of a curve."""
+
         values = np.asarray(values)
 
         return (values.max() - values.min())/values.mean()
@@ -378,6 +387,7 @@ def swing_curve(wafer, thicknesses, wavelength, n_medium=1.0, na=0.0, weights=No
     thicknesses : array
         Resist thicknesses.
     wavelength : number
+        Vacuum wavelength in nm.
     n_medium : number, optional
         Refractive index of the medium above the stack (immersion liquid).
     na : number or array, optional

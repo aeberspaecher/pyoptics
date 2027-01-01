@@ -80,6 +80,8 @@ class Input:
         return self.width/_DIVISOR[self.distribution]
 
     def sample(self, n, rng):
+        """n random values from the distribution of the input."""
+
         if self.distribution == "normal":
             t = rng.standard_normal(n) if np.isinf(self.dof) else rng.standard_t(self.dof, n)
         elif self.distribution == "rectangular":
@@ -111,6 +113,8 @@ class Budget:
 
     @property
     def value(self):
+        """Value of the model at the best estimates."""
+
         return self.model(**{k: q.value for k, q in self.inputs.items()})
 
     def sensitivities(self):

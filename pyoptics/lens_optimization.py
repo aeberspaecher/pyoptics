@@ -2296,7 +2296,7 @@ def spot_rms(fields=(0.0, 0.7, 1.0), wavelengths=None, rings=(0.4, 0.7, 0.9, 1.0
     fields : sequence, optional
         Fractions of the maximum field.
     wavelengths : sequence, optional
-        Default: the wavelength of the system.
+        In mm. Default: the wavelength of the system.
     rings, spokes : optional
         Pupil sampling.
     tolerance : number, optional
@@ -2382,8 +2382,8 @@ def wavefront(fields=(0.0, 0.7, 1.0), wavelengths=None, rings=(0.4, 0.7, 0.9, 1.
     fields : sequence, optional
         Fractions of the maximum field.
     wavelengths : sequence, optional
-        Default: the wavelength of the system. The OPD at each is in waves
-        of that wavelength.
+        In mm. Default: the wavelength of the system. The OPD at each is in
+        waves of that wavelength.
     rings, spokes : optional
         Pupil sampling.
     tolerance : number, optional
@@ -2566,6 +2566,8 @@ class Constraint:
 
     @property
     def equality(self):
+        """True if the lower and the upper bound are the same."""
+
         return self.lower is not None and self.lower == self.upper
 
     def values(self, system):
@@ -2846,6 +2848,8 @@ class MultiConfiguration:
         return iter(self.configs)
 
     def copy(self):
+        """A copy with its own configurations."""
+
         other = copy.copy(self)
         other.__dict__.pop("_operand_cache", None)
         other.configs = [_uncached(s) for s in self.configs]
@@ -3042,6 +3046,8 @@ class in_configs:
         return np.concatenate([np.atleast_1d(np.asarray(v, float)) for v in out])
 
     def with_weighting(self, weighted):
+        """A copy that applies the weights of the configurations or not."""
+
         other = copy.copy(self)
         other.weighted = weighted
 

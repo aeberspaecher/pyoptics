@@ -30,6 +30,9 @@ to 2*NA/wavelength, so a grid finer than wavelength/(4*NA) gives the exact
 edges, where linear interpolation needs many points per pitch (notebook
 803, Fourier interpolation of aerial images).
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 C. Mack, "Fundamental Principles of Optical Lithography: The Science of
@@ -393,10 +396,17 @@ def gaussian_blur(I, dx, sigma, dy=None):
     ----------
     I : array
         1D or 2D (Ny, Nx) image.
-    dx, dy : numbers
-        Grid spacings (dy defaults to dx).
+    dx : number
+        Grid spacing along x.
     sigma : number
         Diffusion length.
+    dy : number, optional
+        Grid spacing along y (default: dx).
+
+    Returns
+    -------
+    array
+        The blurred image.
     """
 
     I = np.asarray(I, dtype=float)

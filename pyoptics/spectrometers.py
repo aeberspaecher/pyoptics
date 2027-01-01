@@ -511,6 +511,7 @@ def centroids(system, slit_points, wavelengths, **kwargs):
     system : raytrace.System
     slit_points : sequence of (x, y)
     wavelengths : sequence
+        Vacuum wavelengths in mm.
     **kwargs :
         Passed to `image_points()` (na, n).
 

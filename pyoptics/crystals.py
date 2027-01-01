@@ -128,6 +128,7 @@ def calcite_indices(wavelength_nm):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -152,6 +153,7 @@ def quartz_rotatory_power(wavelength_nm):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -175,6 +177,7 @@ def tgg_verdet(wavelength_nm, temperature=293.0):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     temperature : number, optional
         Kelvin (293 K for the values above).
 
@@ -333,6 +336,7 @@ def faraday_g(rotation_per_length, wavelength, n):
     rotation_per_length : number
         V B for a Verdet constant V (consistent length units).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n : number
 
     Returns

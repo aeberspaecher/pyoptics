@@ -182,6 +182,8 @@ class Multilayer:
 
     @property
     def substrate_index(self):
+        """Complex index of the substrate at 13.5 nm."""
+
         return index(self.substrate)
 
     def layers(self):
@@ -204,6 +206,8 @@ class Multilayer:
 
     @property
     def thickness(self):
+        """Total thickness of the stack in nm."""
+
         return sum(t for _, t in self.layers())
 
     def _stack(self, n_in):
@@ -498,6 +502,7 @@ class ReflectiveMask:
         NA : number
             Numerical aperture (image side).
         wavelength : number
+            Vacuum wavelength in nm.
         magnification : number or (M_x, M_y)
 
         Returns

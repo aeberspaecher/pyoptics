@@ -82,7 +82,7 @@ constants K and C).
 import numpy as np
 
 from . import colour
-from .utils import trapezoid
+from .utils import check_unit, trapezoid
 
 
 __all__ = ["H", "C", "K_B", "SIGMA", "K_M", "K_M_SCOTOPIC", "SOLAR_CONSTANT",
@@ -177,6 +177,7 @@ def V_photopic(wavelength_nm):
     Parameters
     ----------
     wavelength_nm : array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -194,6 +195,7 @@ def V_scotopic(wavelength_nm):
     Parameters
     ----------
     wavelength_nm : array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -242,6 +244,7 @@ def luminous_efficacy(wavelength_nm, spectrum, scotopic=False, axis=-1):
     Parameters
     ----------
     wavelength_nm : 1d array
+        Vacuum wavelength in nm.
     spectrum : array
         Spectral power (any units per nm) along the given axis.
     scotopic : bool, optional
@@ -290,11 +293,15 @@ def photon_energy(wavelength_nm):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm. Values below 1e-3 (gamma rays) raise an
+        error, they are probably in m.
 
     Returns
     -------
     number or array
     """
+
+    check_unit(wavelength_nm, 1e-3, np.inf, "the wavelength in nm")
 
     return H*C/(np.asarray(wavelength_nm, float)*1e-9)
 
@@ -308,6 +315,7 @@ def photon_flux(power, wavelength_nm):
     power : number or array
         In W (or W/m^2 for a photon irradiance).
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -648,6 +656,7 @@ def photons_per_pixel(irradiance, wavelength_nm, pixel_pitch, exposure_time, fil
     irradiance : number or array
         In W/m^2 (monochromatic at wavelength_nm).
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     pixel_pitch : number
         In m.
     exposure_time : number or array

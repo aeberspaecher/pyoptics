@@ -88,6 +88,8 @@ class FrameWriter:
             self.file.attrs[k] = v
 
     def append(self, t, frame):
+        """Add a frame at the time t."""
+
         n = self.frames.shape[0]
         self.frames.resize(n + 1, axis=0)
         self.frames[n] = frame
@@ -96,4 +98,6 @@ class FrameWriter:
         self.file.flush()
 
     def close(self):
+        """Close the file."""
+
         self.file.close()

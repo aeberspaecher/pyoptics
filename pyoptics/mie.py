@@ -63,6 +63,7 @@ def size_parameter(radius, wavelength, n_medium=1.0):
     Parameters
     ----------
     radius, wavelength, n_medium : numbers or arrays
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -95,7 +96,7 @@ def efficiencies(radius, n_sphere, wavelength, n_medium=1.0, num_orders=None):
         Refractive index of the sphere (complex for absorption); an array
         goes with an array of wavelengths.
     wavelength : number or array
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n_medium : number, optional
     num_orders : int, optional
         Highest multipole order (default: Wiscombe's criterion).
@@ -124,6 +125,7 @@ def multipole_efficiencies(radius, n_sphere, wavelength, n_medium=1.0, n_max=3):
     radius : number
     n_sphere : number or array
     wavelength : number or array
+        Vacuum wavelength in the unit of the other lengths.
     n_medium : number, optional
     n_max : int, optional
         Highest order returned (1: dipoles, 2: quadrupoles, ...).
@@ -155,6 +157,7 @@ def rayleigh_efficiencies(radius, n_sphere, wavelength, n_medium=1.0):
     Parameters
     ----------
     radius, n_sphere, wavelength : numbers or arrays
+        Vacuum wavelength in the unit of the other lengths.
     n_medium : number, optional
 
     Returns
@@ -268,7 +271,8 @@ def frohlich_wavelength(eps, wavelengths, n_medium=1.0):
         Permittivity of the metal, eps(wavelength) or sampled at the
         wavelengths.
     wavelengths : array
-        Increasing; the search range.
+        Increasing; the search range. Wavelengths in the unit of the other
+        lengths.
     n_medium : number, optional
 
     Returns

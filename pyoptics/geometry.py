@@ -147,7 +147,17 @@ def R_z(theta):
 
 
 def unit(v):
-    """v normalized to unit length along the last axis."""
+    """Normalize vectors to unit length.
+
+    Parameters
+    ----------
+    v : array (..., k)
+
+    Returns
+    -------
+    array (..., k)
+        v divided by its length along the last axis.
+    """
 
     v = np.asarray(v, dtype=float)
 

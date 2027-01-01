@@ -51,6 +51,9 @@ split into TE and TM. The cost grows as N**3: 11 x 11 orders (N = 121)
 take milliseconds per layer and incidence, 21 x 21 (N = 441) about a
 second.
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 L. Li, "New formulation of the Fourier modal method for crossed
@@ -93,6 +96,8 @@ class Layer2D:
 
     @property
     def is_uniform(self):
+        """True if the layer has no pattern."""
+
         return len(self.rectangles) == 0
 
     def permittivity(self, x, y, period_x, period_y):
@@ -262,6 +267,7 @@ def rcwa2d(period_x, period_y, layers, wavelength, k_x=0.0, k_y=0.0, n_in=1.0, n
         From the incidence side to the exit side; layers without
         rectangles are uniform films.
     wavelength : number
+        Vacuum wavelength in nm.
     k_x, k_y : numbers or 1D arrays
         Transverse wave vector of the incident waves in units of k_0.
     n_in, n_out : numbers

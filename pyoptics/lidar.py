@@ -206,6 +206,7 @@ def extinction_coefficient(visibility_km, wavelength_nm):
     visibility_km : number or array
         Meteorological visibility (km), where the contrast falls to 2 %.
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -233,6 +234,7 @@ def solar_irradiance(wavelength_nm, airmass=1.5, aerosol_optical_depth=0.1):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     airmass : number, optional
         1/cos(zenith angle); 1.5 is the AM1.5 standard.
     aerosol_optical_depth : number, optional
@@ -294,6 +296,7 @@ def photons(energy, wavelength_nm):
     ----------
     energy : number or array
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -462,6 +465,7 @@ def c4(wavelength_nm):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -480,6 +484,7 @@ def c7(wavelength_nm):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
 
     Returns
     -------
@@ -519,6 +524,7 @@ def ael_class1(wavelength_nm, duration, T2=10.0):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     duration : number or array
         Exposure duration t (s), at least 1e-11 s.
     T2 : number, optional
@@ -556,6 +562,7 @@ def measurement_aperture(wavelength_nm, duration):
     Parameters
     ----------
     wavelength_nm : number or array
+        Vacuum wavelength in nm.
     duration : number or array
         Exposure duration (s).
 
@@ -611,6 +618,7 @@ def class1_pulse_energy(wavelength_nm, pulse_duration, prf, time_base=100.0, T2=
     Parameters
     ----------
     wavelength_nm : number
+        Vacuum wavelength in nm.
     pulse_duration : number
         s.
     prf : number
@@ -705,6 +713,7 @@ def fmcw_range_velocity(f_up, f_down, bandwidth, chirp_time, wavelength=1550e-9)
         Hz (signed).
     bandwidth, chirp_time : numbers
     wavelength : number, optional
+        Vacuum wavelength in m.
 
     Returns
     -------
@@ -743,6 +752,7 @@ def fmcw_beat_signal(t, R, bandwidth, chirp_time, velocity=0.0, wavelength=1550e
         after tau.
     R, bandwidth, chirp_time : numbers
     velocity, wavelength : numbers, optional
+        Vacuum wavelength in m.
     linewidth : number, optional
         Full width at half maximum of the laser line (Hz).
     nonlinearity : callable, optional
@@ -1048,6 +1058,7 @@ def opa_array_factor(sin_theta, n_elements, pitch, wavelength, steer=0.0, phase_
     pitch : number
         Element spacing d.
     wavelength : number
+        Vacuum wavelength in m.
     steer : number, optional
         sin(theta_0).
     phase_bits : int, optional
@@ -1089,6 +1100,7 @@ def grating_emission_angle(wavelength, n_eff, period, order=-1, n_clad=1.0):
     Parameters
     ----------
     wavelength : number or array
+        Vacuum wavelength in m.
     n_eff : number, array or callable
         Effective index of the guided mode; a callable is evaluated at the
         wavelength (dispersion).

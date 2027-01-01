@@ -164,8 +164,8 @@ def sensor_image(scene, oversample, pitch, wavelength=None, f_number=None, spots
     pitch : number
         Pixel pitch (mm).
     wavelength, f_number : number, optional
-        Lens diffraction (`diffraction_mtf()`, applied radially); none if
-        not given.
+        Lens diffraction (`diffraction_mtf()`, applied radially); none if not
+        given. Wavelength in mm.
     spots : array (n, 3), optional
         OLPF spots (dx, dy, weight) from `olpf_spots()`.
     fill : number, optional
@@ -447,6 +447,7 @@ def olpf_spots(elements, wavelength=550e-6, tol=1e-9):
     ----------
     elements : sequence of OLPFPlate and WavePlate
     wavelength : number, optional
+        Vacuum wavelength in mm.
     tol : number, optional
         Displacements closer than this are the same place (mm).
 

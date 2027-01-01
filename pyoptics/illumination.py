@@ -1440,7 +1440,7 @@ def fly_eye_field_1d(field, x, wavelength, pitch, f_1, f_2=None, gap=None, focal
         Complex input field on the equidistant grid x.
     x : 1d array
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     pitch : number
         Lenslet pitch.
     f_1 : number

@@ -142,6 +142,7 @@ def coherent_image(field, dx, NA, wavelength, center=(0.0, 0.0)):
     NA : float
         Numerical aperture of the imaging system on the object side.
     wavelength : float
+        Vacuum wavelength in the unit of the other lengths.
     center : (float, float), optional
         Centre of the pupil in direction cosines (an off-axis observer).
 
@@ -169,6 +170,7 @@ def diffuser_field(n, dx, NA, wavelength, rng=None):
     NA : float
         Numerical aperture of the illumination. NA = 0 gives a plane wave.
     wavelength : float
+        Vacuum wavelength in the unit of the other lengths.
     rng : numpy Generator or int, optional
 
     Returns
@@ -317,11 +319,11 @@ def spectral_contrast(sigma_lambda, wavelength, path_spread, wavelengths=None, s
     sigma_lambda : float
         Rms spectral width (ignored if a sampled spectrum is given).
     wavelength : float
-        Centre wavelength.
+        Centre wavelength in the unit of the other lengths.
     path_spread : float
         Rms spread sigma_L of the path lengths.
     wavelengths, spectrum : 1d arrays, optional
-        Sampled spectrum.
+        Sampled spectrum. Wavelengths in the unit of the other lengths.
 
     Returns
     -------
@@ -364,6 +366,7 @@ def angular_diversity_contrast(NA_ill, NA_obs, wavelength, n=1024, dx=None):
     ----------
     NA_ill, NA_obs : float
     wavelength : float
+        Vacuum wavelength in the unit of the other lengths.
     n : int, optional
         Grid size. The default 1024 is good to about 1 % up to
         NA_ill/NA_obs = 10 (the tails of the observer's point spread

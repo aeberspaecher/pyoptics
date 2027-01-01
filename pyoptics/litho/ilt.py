@@ -130,6 +130,8 @@ class PixelMask:
 
     @property
     def shape(self):
+        """Number of pixels (n_y, n_x)."""
+
         return self.n_y, self.n_x
 
     @property

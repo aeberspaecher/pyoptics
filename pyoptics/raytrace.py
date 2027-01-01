@@ -657,6 +657,8 @@ class Surface:
 
     @property
     def displaced(self):
+        """True if the surface is decentred or tilted."""
+
         return any(self.decenter) or any(self.tilt)
 
     @property
@@ -679,6 +681,9 @@ class Surface:
 
     @property
     def changes_medium(self):
+        """True if the medium behind the surface is given, not taken over from
+        the front."""
+
         return self.material is not None or self.n_after is not None
 
     @property
@@ -2456,6 +2461,8 @@ class PolarizedBundle:
 
     @property
     def valid(self):
+        """Mask of the rays that reached the image."""
+
         return self.bundle.valid
 
     @property
@@ -2860,6 +2867,12 @@ class System:
     image_decenter, image_tilt : optional
         Decentre (dx, dy) and tilt (a_x, a_y, a_z) of the image plane
         relative to the final axis frame.
+    background : number or callable, optional
+        Index (or function n(wavelength_nm)) of a gas that fills the air
+        spaces, e.g. the helium or nitrogen purge of lithography lenses.
+        Only used by draw(), which outlines spaces of index 1 or of the
+        background index as gaps rather than as lenses; the media of the
+        trace are those of the surfaces.
     wide_angle : bool, optional
         Field angles near and beyond 90 degrees (fisheye lenses, object at
         infinity): the field is the direction of `field_direction()`,
@@ -2869,12 +2882,6 @@ class System:
         degrees); the other rays start from the linear map of the stop
         around it (see `rays()`). Default False: rays start on the
         paraxial entrance pupil plane.
-    background : number or callable, optional
-        Index (or function n(wavelength_nm)) of a gas that fills the air
-        spaces, e.g. the helium or nitrogen purge of lithography lenses.
-        Only used by draw(), which outlines spaces of index 1 or of the
-        background index as gaps rather than as lenses; the media of the
-        trace are those of the surfaces.
 
     The surfaces are copied, later changes to the Surface objects passed in
     do not affect the system.
@@ -2946,6 +2953,8 @@ class System:
 
     @property
     def wavelength_nm(self):
+        """Vacuum wavelength in nm."""
+
         return self.wavelength*NM_PER_UNIT[self.units]
 
     @property
@@ -2996,6 +3005,8 @@ class System:
 
     @property
     def infinite_object(self):
+        """True if the object lies at infinity."""
+
         return np.isinf(self.object_distance)
 
     def frames(self):
@@ -3057,6 +3068,8 @@ class System:
         return local, np.asarray(directions) @ R
 
     def copy(self):
+        """A deep copy."""
+
         return copy.deepcopy(self)
 
     def with_wavelength(self, wavelength):

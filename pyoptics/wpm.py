@@ -1,5 +1,3 @@
-#!/usr/bin/env python
-
 """Wave propagation method (WPM) of Brenner and Singer.
 
 The WPM propagates a scalar field through a medium with a spatially varying
@@ -32,7 +30,7 @@ kappa > 0. Evanescent waves decay (Im(k_z) >= 0).
 
 Sampling: the plane wave decomposition is periodic in the window, and only
 plane waves up to abs(k_x), abs(k_y) <= pi/dx are represented. To cover all
-propagating waves in the densest medium, use dx <= wl/(2 n_max), see
+propagating waves in the densest medium, use dx <= wavelength/(2 n_max), see
 max_sampling_distance(). Like all FFT propagators, the WPM needs a guard band
 (or an absorbing index n + i*kappa at the window edges) so that light leaving
 the window does not re-enter on the other side.
@@ -62,6 +60,8 @@ indices; the direct sum multiplies each term by its t.
 Limitations: the WPM is a scalar, one-way method; reflected light is lost and
 multiple reflections are missing.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 K.-H. Brenner and W. Singer, "Light propagation through microlenses: a new
@@ -86,7 +86,7 @@ from ._wpm_numba import FRESNEL_P as _FRESNEL_P
 from ._wpm_numba import FRESNEL_S as _FRESNEL_S
 from ._wpm_numba import MAX_DECAY as _MAX_DECAY
 from .fft import FT, inv_FT
-from .utils import frequencies, k_z, wavenumber
+from .utils import frequencies, k_z, renamed_arguments, wavenumber
 
 # Evaluate the direct sum with the compiled kernels of _wpm_numba if numba is
 # installed; set to False to use the NumPy version (for comparisons).
@@ -131,15 +131,16 @@ def averaging_z_sampling(func, x, y, z1, z2, N):
     return np.tensordot(weights, func_sampled, axes=1)/2.
 
 
-def max_sampling_distance(wl, n_max):
+@renamed_arguments(wl="wavelength")
+def max_sampling_distance(wavelength, n_max):
     """Return the largest sampling distance dx for which the plane wave
     decomposition contains all propagating waves in a medium with the
-    refractive index n_max: dx = wl/(2 n_max).
+    refractive index n_max: dx = wavelength/(2 n_max).
 
     Parameters
     ----------
-    wl : number
-        Vacuum wavelength.
+    wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n_max : number
         Largest (real part of the) refractive index in the problem.
 
@@ -148,7 +149,7 @@ def max_sampling_distance(wl, n_max):
     dx : number
     """
 
-    return wl/(2.0*np.real(n_max))
+    return wavelength/(2.0*np.real(n_max))
 
 
 def _sample_index(n_func, X, Y, z, delta_z, n_sampling):
@@ -309,7 +310,7 @@ def _fresnel_t_z(K_X, K_Y, n1, n2, k0, mode, e_x, e_y):
     return np.where(ok, t, 1.0)
 
 
-def _wpm_step(n_func, field_z, x, y, z, delta_z, wl, n_sampling, method,
+def _wpm_step(n_func, field_z, x, y, z, delta_z, wavelength, n_sampling, method,
               fresnel, n_in):
     """One WPM step; returns the field at z + delta_z and the sampled index."""
 
@@ -336,7 +337,7 @@ def _wpm_step(n_func, field_z, x, y, z, delta_z, wl, n_sampling, method,
     k_x = frequencies(x, wavenumbers=True, normal_order=True)
 
     Ny, Nx = field.shape
-    k0 = wavenumber(wl)
+    k0 = wavenumber(wavelength)
 
     if method not in ("auto", "direct", "levels"):
         raise ValueError(f"Unknown method '{method}', use 'auto', 'direct' or 'levels'.")
@@ -409,7 +410,8 @@ def _wpm_step(n_func, field_z, x, y, z, delta_z, wl, n_sampling, method,
     return out, n_sampled
 
 
-def wpm_propagate(n_func, field_z, x, y, z, delta_z, wl, n_sampling="mid",
+@renamed_arguments(wl="wavelength")
+def wpm_propagate(n_func, field_z, x, y, z, delta_z, wavelength, n_sampling="mid",
                   method="auto", fresnel=None, n_in=None):
     """Propagate a field through one slice with the WPM.
 
@@ -431,8 +433,8 @@ def wpm_propagate(n_func, field_z, x, y, z, delta_z, wl, n_sampling="mid",
         Current z position.
     delta_z : number
         Distance to propagate.
-    wl : number
-        Vacuum wavelength.
+    wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n_sampling : "mid", "start" or int, optional
         Where in the slice [z, z + delta_z] the index is sampled: in the
         middle (default), at the start, or averaged with an n_sampling point
@@ -463,12 +465,13 @@ def wpm_propagate(n_func, field_z, x, y, z, delta_z, wl, n_sampling="mid",
     works, centered or not.
     """
 
-    out, _ = _wpm_step(n_func, field_z, x, y, z, delta_z, wl, n_sampling,
+    out, _ = _wpm_step(n_func, field_z, x, y, z, delta_z, wavelength, n_sampling,
                        method, fresnel, n_in)
     return out
 
 
-def wpm_propagate_z(n_func, field, x, y, z_vals, wl, n_sampling="mid",
+@renamed_arguments(wl="wavelength")
+def wpm_propagate_z(n_func, field, x, y, z_vals, wavelength, n_sampling="mid",
                     method="auto", fresnel=None, n_in=None):
     """Propagate a field through the slices between consecutive z_vals and
     return the field at all z_vals.
@@ -484,8 +487,8 @@ def wpm_propagate_z(n_func, field, x, y, z_vals, wl, n_sampling="mid",
         Coordinate arrays.
     z_vals : array
         Increasing (or decreasing) z positions. Need not be equidistant.
-    wl : number
-        Vacuum wavelength.
+    wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n_sampling, method, fresnel : optional
         See wpm_propagate().
     n_in : number or array, optional
@@ -508,7 +511,7 @@ def wpm_propagate_z(n_func, field, x, y, z_vals, wl, n_sampling="mid",
     n_prev = n_in
     for k in range(1, len(z_vals)):
         z, dz = z_vals[k-1], z_vals[k] - z_vals[k-1]
-        fields[k], n_sampled = _wpm_step(n_func, fields[k-1], x, y, z, dz, wl,
+        fields[k], n_sampled = _wpm_step(n_func, fields[k-1], x, y, z, dz, wavelength,
                                          n_sampling, method, fresnel, n_prev)
         n_prev = n_sampled
 

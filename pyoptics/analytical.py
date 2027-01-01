@@ -1,5 +1,7 @@
 """Analytical solutions for testing.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 M. Born and E. Wolf, "Principles of Optics", 7th ed., Cambridge University
@@ -20,6 +22,8 @@ W. J. Wiscombe, "Improved Mie scattering algorithms", Appl. Opt. 19,
 import numpy as np
 from scipy.special import j0, j1
 
+from .utils import renamed_arguments
+
 
 def mahajan_on_axis_intensity(a, epsilon, I0, wavelength, z, R=None):
     """On-axis intensity for light diffracted by an annular aperture.
@@ -30,6 +34,7 @@ def mahajan_on_axis_intensity(a, epsilon, I0, wavelength, z, R=None):
         Outer and inner anulus radii defined by a and epsilon*a respecticvely.
     I0 :
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     z : number
         Axial distance from apeture.
     R : number, optional
@@ -88,8 +93,8 @@ def airy_pattern(r, NA, wavelength):
     NA : number
         Image-side numerical aperture.
     wavelength : number
-        Wavelength in the image space medium (vacuum wavelength if NA already
-        includes the refractive index).
+        Wavelength in the image space medium, in the unit of the other lengths
+        (vacuum wavelength if NA already includes the refractive index).
 
     Returns
     -------
@@ -117,7 +122,7 @@ def airy_encircled_energy(r, NA, wavelength):
     NA : number
         Numerical aperture.
     wavelength : number
-        Wavelength.
+        Wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -141,7 +146,7 @@ def circular_otf(f, NA, wavelength):
     NA : number
         Image-side numerical aperture.
     wavelength : number
-        Wavelength.
+        Wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -168,7 +173,8 @@ def _num_orders(size_parameter, m):
     return int(x + 4.05*x**(1/3) + 10)
 
 
-def cylinder_coefficients(radius, n_cyl, wl, n_medium=1.0, num_orders=None, polarization="E"):
+@renamed_arguments(wl="wavelength")
+def cylinder_coefficients(radius, n_cyl, wavelength, n_medium=1.0, num_orders=None, polarization="E"):
     """Scattering coefficients of a circular dielectric cylinder for the scalar
     Helmholtz equation (polarization "E": E parallel to the cylinder axis, the
     default; "H": H parallel to it).
@@ -179,7 +185,7 @@ def cylinder_coefficients(radius, n_cyl, wl, n_medium=1.0, num_orders=None, pola
     - inside:  u = sum_m i**m B_m c_m J_m(m_rel k r) exp(i m phi),
 
     with the Hankel function H_m of the first kind (time dependence
-    exp(-i omega t)), k = 2 pi n_medium/wl and m_rel = n_cyl/n_medium. B_m
+    exp(-i omega t)), k = 2 pi n_medium/wavelength and m_rel = n_cyl/n_medium. B_m
     describes the incident field (B_m = 1 for a plane wave along phi = 0).
     For E parallel to the axis, u = E_axis and its radial derivative are
     continuous at r = radius; for H parallel to the axis, u = H_axis and its
@@ -192,8 +198,8 @@ def cylinder_coefficients(radius, n_cyl, wl, n_medium=1.0, num_orders=None, pola
         Cylinder radius.
     n_cyl : number
         Refractive index of the cylinder (may be complex).
-    wl : number
-        Vacuum wavelength.
+    wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n_medium : number, optional
         Refractive index of the surrounding medium.
     num_orders : int, optional
@@ -216,7 +222,7 @@ def cylinder_coefficients(radius, n_cyl, wl, n_medium=1.0, num_orders=None, pola
 
     from scipy.special import jv, jvp, hankel1, h1vp
 
-    k = 2*np.pi*n_medium/wl
+    k = 2*np.pi*n_medium/wavelength
     m_rel = n_cyl/n_medium
     x = k*radius
     if num_orders is None:
@@ -235,7 +241,8 @@ def cylinder_coefficients(radius, n_cyl, wl, n_medium=1.0, num_orders=None, pola
     return m, a_m, c_m
 
 
-def cylinder_field(x, z, radius, n_cyl, wl, n_medium=1.0, k_x=None, amplitudes=None,
+@renamed_arguments(wl="wavelength")
+def cylinder_field(x, z, radius, n_cyl, wavelength, n_medium=1.0, k_x=None, amplitudes=None,
                    num_orders=None, polarization="E"):
     """Exact total field of a circular dielectric cylinder (axis along y,
     centred at x = z = 0) illuminated by plane waves travelling towards +z:
@@ -246,7 +253,7 @@ def cylinder_field(x, z, radius, n_cyl, wl, n_medium=1.0, k_x=None, amplitudes=N
     ----------
     x, z : arrays
         Coordinates (broadcastable against each other).
-    radius, n_cyl, wl, n_medium, num_orders, polarization :
+    radius, n_cyl, wavelength, n_medium, num_orders, polarization :
         See cylinder_coefficients().
     k_x : array, optional
         Transverse wavenumbers of the incident plane waves. Defaults to a
@@ -265,9 +272,9 @@ def cylinder_field(x, z, radius, n_cyl, wl, n_medium=1.0, k_x=None, amplitudes=N
 
     from scipy.special import jv, hankel1
 
-    k = 2*np.pi*n_medium/wl
+    k = 2*np.pi*n_medium/wavelength
     m_rel = n_cyl/n_medium
-    m, a_m, c_m = cylinder_coefficients(radius, n_cyl, wl, n_medium, num_orders, polarization)
+    m, a_m, c_m = cylinder_coefficients(radius, n_cyl, wavelength, n_medium, num_orders, polarization)
     k_x = np.zeros(1) if k_x is None else np.asarray(k_x, dtype=float)
     amplitudes = np.ones(len(k_x)) if amplitudes is None else np.asarray(amplitudes)
     k_z = np.sqrt(np.clip(k**2 - k_x**2, 0, None))
@@ -327,9 +334,9 @@ def disk_resonance(m, radius, n_disk, wavelength, n_medium=1.0, polarization="E"
     wavelength : number or complex
         Guess of the vacuum wavelength: real, the root next to the zero
         crossing on the real axis nearest to it (whispering gallery modes);
-        complex (2 pi/k of an estimate, e.g. a numerical resonance), the
-        root Newton's method converges to from there (also strongly
-        leaking modes).
+        complex (2 pi/k of an estimate, e.g. a numerical resonance), the root
+        Newton's method converges to from there (also strongly leaking modes).
+        Wavelength in the unit of the other lengths.
     polarization : {"E", "H"}, optional
         Field along the axis.
 
@@ -388,7 +395,8 @@ def _newton_resonance(f, x0):
     return x
 
 
-def sphere_coefficients(radius, n_sph, wl, n_medium=1.0, num_orders=None):
+@renamed_arguments(wl="wavelength")
+def sphere_coefficients(radius, n_sph, wavelength, n_medium=1.0, num_orders=None):
     """Scattering coefficients of a dielectric sphere for the scalar Helmholtz
     equation (a scalar analogue of Mie theory).
 
@@ -410,8 +418,8 @@ def sphere_coefficients(radius, n_sph, wl, n_medium=1.0, num_orders=None):
         Sphere radius.
     n_sph : number
         Refractive index of the sphere (may be complex).
-    wl : number
-        Vacuum wavelength.
+    wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n_medium : number, optional
         Refractive index of the surrounding medium.
     num_orders : int, optional
@@ -434,7 +442,7 @@ def sphere_coefficients(radius, n_sph, wl, n_medium=1.0, num_orders=None):
 
     from scipy.special import spherical_jn, spherical_yn
 
-    k = 2*np.pi*n_medium/wl
+    k = 2*np.pi*n_medium/wavelength
     m_rel = n_sph/n_medium
     x = k*radius
     if num_orders is None:
@@ -451,7 +459,8 @@ def sphere_coefficients(radius, n_sph, wl, n_medium=1.0, num_orders=None):
     return l, a_l, c_l
 
 
-def sphere_field(rho, z, radius, n_sph, wl, n_medium=1.0, k_rho=None, amplitudes=None,
+@renamed_arguments(wl="wavelength")
+def sphere_field(rho, z, radius, n_sph, wavelength, n_medium=1.0, k_rho=None, amplitudes=None,
                  num_orders=None):
     """Exact solution of the scalar Helmholtz equation for a dielectric sphere
     (centred at the origin) illuminated by an axially symmetric field
@@ -461,7 +470,7 @@ def sphere_field(rho, z, radius, n_sph, wl, n_medium=1.0, k_rho=None, amplitudes
     ----------
     rho, z : arrays
         Distance from the z axis and axial position (broadcastable).
-    radius, n_sph, wl, n_medium, num_orders :
+    radius, n_sph, wavelength, n_medium, num_orders :
         See sphere_coefficients().
     k_rho : array, optional
         Radial wavenumbers of the incident field. Defaults to a single plane
@@ -488,9 +497,9 @@ def sphere_field(rho, z, radius, n_sph, wl, n_medium=1.0, k_rho=None, amplitudes
 
     from scipy.special import spherical_jn, spherical_yn, eval_legendre, j0
 
-    k = 2*np.pi*n_medium/wl
+    k = 2*np.pi*n_medium/wavelength
     m_rel = n_sph/n_medium
-    l, a_l, c_l = sphere_coefficients(radius, n_sph, wl, n_medium, num_orders)
+    l, a_l, c_l = sphere_coefficients(radius, n_sph, wavelength, n_medium, num_orders)
     k_rho = np.zeros(1) if k_rho is None else np.asarray(k_rho, dtype=float)
     amplitudes = np.ones(len(k_rho)) if amplitudes is None else np.asarray(amplitudes)
     k_z = np.sqrt(np.clip(k**2 - k_rho**2, 0, None))
@@ -522,7 +531,8 @@ def sphere_field(rho, z, radius, n_sph, wl, n_medium=1.0, k_rho=None, amplitudes
     return u
 
 
-def mie_coefficients(radius, n_sph, wl, n_medium=1.0, num_orders=None):
+@renamed_arguments(wl="wavelength")
+def mie_coefficients(radius, n_sph, wavelength, n_medium=1.0, num_orders=None):
     """Lorenz-Mie coefficients of a homogeneous sphere (vector theory, non-magnetic).
 
     Parameters
@@ -531,8 +541,8 @@ def mie_coefficients(radius, n_sph, wl, n_medium=1.0, num_orders=None):
         Sphere radius.
     n_sph : number
         Refractive index of the sphere (may be complex).
-    wl : number
-        Vacuum wavelength.
+    wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n_medium : number, optional
         Refractive index of the surrounding medium.
     num_orders : int, optional
@@ -561,7 +571,7 @@ def mie_coefficients(radius, n_sph, wl, n_medium=1.0, num_orders=None):
 
     from scipy.special import spherical_jn, spherical_yn
 
-    k = 2*np.pi*n_medium/wl
+    k = 2*np.pi*n_medium/wavelength
     m = n_sph/n_medium
     x = k*radius
     if num_orders is None:
@@ -583,19 +593,21 @@ def mie_coefficients(radius, n_sph, wl, n_medium=1.0, num_orders=None):
     return n, a_n, b_n, c_n, d_n
 
 
-def mie_efficiencies(radius, n_sph, wl, n_medium=1.0, num_orders=None):
+@renamed_arguments(wl="wavelength")
+def mie_efficiencies(radius, n_sph, wavelength, n_medium=1.0, num_orders=None):
     """Extinction and scattering efficiencies (cross sections over the
     geometric one, pi radius**2) of a sphere from mie_coefficients()."""
 
-    n, a, b, _, _ = mie_coefficients(radius, n_sph, wl, n_medium, num_orders)
-    x = 2*np.pi*n_medium/wl*radius
+    n, a, b, _, _ = mie_coefficients(radius, n_sph, wavelength, n_medium, num_orders)
+    x = 2*np.pi*n_medium/wavelength*radius
     q_ext = 2/x**2*np.sum((2*n + 1)*np.real(a + b))
     q_sca = 2/x**2*np.sum((2*n + 1)*(np.abs(a)**2 + np.abs(b)**2))
 
     return q_ext, q_sca
 
 
-def mie_amplitudes(theta, radius, n_sph, wl, n_medium=1.0, num_orders=None, chunk=None):
+@renamed_arguments(wl="wavelength")
+def mie_amplitudes(theta, radius, n_sph, wavelength, n_medium=1.0, num_orders=None, chunk=None):
     """Far field scattering amplitudes S1, S2 of a sphere (Lorenz-Mie).
 
     The scattered far field is ::
@@ -612,7 +624,7 @@ def mie_amplitudes(theta, radius, n_sph, wl, n_medium=1.0, num_orders=None, chun
     ----------
     theta : array
         Scattering angles (radians, 0: forward).
-    radius, n_sph, wl, n_medium :
+    radius, n_sph, wavelength, n_medium :
         See mie_coefficients().
     num_orders : int, optional
         Highest order. Default: Wiscombe's criterion x + 4.05 x**(1/3) + 2
@@ -639,9 +651,9 @@ def mie_amplitudes(theta, radius, n_sph, wl, n_medium=1.0, num_orders=None, chun
     """
 
     if num_orders is None:
-        x = 2*np.pi*n_medium/wl*radius
+        x = 2*np.pi*n_medium/wavelength*radius
         num_orders = int(x + 4.05*x**(1/3) + 2)
-    n, a_n, b_n, _, _ = mie_coefficients(radius, n_sph, wl, n_medium, num_orders)
+    n, a_n, b_n, _, _ = mie_coefficients(radius, n_sph, wavelength, n_medium, num_orders)
     theta = np.asarray(theta, dtype=float)
     mu = np.cos(theta).ravel()
     w = (2*n + 1)/(n*(n + 1.0))
@@ -666,11 +678,12 @@ def mie_amplitudes(theta, radius, n_sph, wl, n_medium=1.0, num_orders=None, chun
     return S1.reshape(theta.shape), S2.reshape(theta.shape)
 
 
-def mie_field(x, y, z, radius, n_sph, wl, n_medium=1.0, num_orders=None):
+@renamed_arguments(wl="wavelength")
+def mie_field(x, y, z, radius, n_sph, wavelength, n_medium=1.0, num_orders=None):
     """Electric field of the Lorenz-Mie solution: a homogeneous sphere
     (centred at the origin) illuminated by a plane wave travelling towards
     +z, polarized along x, E_inc = exp(i k z) (time dependence
-    exp(-i omega t), k = 2 pi n_medium/wl).
+    exp(-i omega t), k = 2 pi n_medium/wavelength).
 
     The vector counterpart of sphere_field(): exact solution of Maxwell's
     equations, which depends on the polarization.
@@ -679,7 +692,7 @@ def mie_field(x, y, z, radius, n_sph, wl, n_medium=1.0, num_orders=None):
     ----------
     x, y, z : arrays
         Coordinates (broadcastable against each other).
-    radius, n_sph, wl, n_medium, num_orders :
+    radius, n_sph, wavelength, n_medium, num_orders :
         See mie_coefficients().
 
     Returns
@@ -701,12 +714,12 @@ def mie_field(x, y, z, radius, n_sph, wl, n_medium=1.0, num_orders=None):
 
     from scipy.special import spherical_jn, spherical_yn
 
-    k = 2*np.pi*n_medium/wl
+    k = 2*np.pi*n_medium/wavelength
     m = n_sph/n_medium
-    n_k, a_n, b_n, c_n, d_n = mie_coefficients(radius, n_sph, wl, n_medium, num_orders)
+    n_k, a_n, b_n, c_n, d_n = mie_coefficients(radius, n_sph, wavelength, n_medium, num_orders)
     x, y, z = np.broadcast_arrays(*(np.asarray(v, dtype=float) for v in (x, y, z)))
     r = np.sqrt(x**2 + y**2 + z**2)
-    rs = np.where(r > 0, r, 1e-12*wl)
+    rs = np.where(r > 0, r, 1e-12*wavelength)
     cos_t = np.clip(z/rs, -1, 1)
     sin_t = np.sqrt(1 - cos_t**2)
     phi = np.arctan2(y, x)

@@ -720,6 +720,8 @@ class PowerSchedule:
 
     @property
     def end(self):
+        """Time at which the schedule ends."""
+
         return float(self.edges[-1])
 
     def power_at(self, t):

@@ -74,7 +74,7 @@ def tis(sigma, wavelength, n=None, cos_theta=1.0):
     sigma : number
         RMS roughness (same unit as the wavelength).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in nm.
     n : number, optional
         Refractive index of a refracting surface between glass and air (or
         n_1/n_2 contrast as n - 1); None for a mirror.

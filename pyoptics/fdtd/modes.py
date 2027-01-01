@@ -161,7 +161,7 @@ def waveguide_modes(eps, spacing, wavelength, mode="Ez", num_modes=1, eps_long=N
     spacing : float
         Sample distance across the waveguide.
     wavelength : float
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     mode : "Ez" or "Hz"
     num_modes : int
         Number of modes, by decreasing effective index.
@@ -278,6 +278,7 @@ def find_modes(sim, position, wavelength, axis=0, extent=None, num_modes=1):
     position : float
         Coordinate of the line along `axis`.
     wavelength : float
+        Vacuum wavelength in the unit of the other lengths.
     axis : int
         Propagation axis (0: x, 1: y).
     extent : (lo, hi), optional
@@ -324,6 +325,7 @@ def section_modes(structure, wavelength, extent, spacing, mode="Ez", background=
     ----------
     structure : list of (Shape, Medium)
     wavelength : float
+        Vacuum wavelength in the unit of the other lengths.
     extent : (lo, hi)
         Window across the waveguide(s).
     spacing : float or (dx, dy)
@@ -381,7 +383,8 @@ class ModeSource(Source):
     mode_index : int
         0: fundamental mode.
     wavelength : float, optional
-        Wavelength of the mode profile (default: profile.wavelength).
+        Wavelength of the mode profile, in the unit of the other lengths
+        (default: profile.wavelength).
 
     The fields on the side the mode travels to are total fields; behind
     the line only what the structure reflects remains. After setup, the
@@ -467,6 +470,7 @@ class ModeMonitor(Monitor):
     position : float
         Coordinate of the line along `axis`.
     wavelengths : array
+        Vacuum wavelengths in the unit of the other lengths.
     axis : int
         Propagation axis (0: x, 1: y).
     extent : (lo, hi), optional

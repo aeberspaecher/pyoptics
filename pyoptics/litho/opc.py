@@ -311,6 +311,8 @@ class FragmentedLayout:
 
     @property
     def lengths(self):
+        """Lengths of the edge fragments."""
+
         return np.linalg.norm(self.end - self.start, axis=1)
 
     def polygons(self, offsets):

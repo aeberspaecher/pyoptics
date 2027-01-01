@@ -62,6 +62,9 @@ diffraction is not in the library), and conical incidence. Corner
 corrections from a 2D rigorous library of corners would be the next step
 of an edge-DDM.
 
+Units: lengths and wavelengths in nm (any other unit works if it is used
+throughout).
+
 References
 ----------
 K. Adam and A. R. Neureuther, "Domain decomposition methods for the rapid
@@ -177,6 +180,10 @@ class QuasiRigorousMask(LevelStack):
         return {"clear": np.broadcast_to(np.eye(2, dtype=complex), np.shape(s_x) + (2, 2))}
 
     def jones(self, s_x, s_y, NA, wavelength, magnification):
+        """Jones matrices (clear, absorber) for the interface of the stacks: 1
+        for the clear field, NaN for the absorber; the diffraction comes from
+        `order_jones()`."""
+
         eye = np.broadcast_to(np.eye(2, dtype=complex), np.shape(s_x) + (2, 2))
         return eye, np.full_like(eye, np.nan)
 
@@ -194,7 +201,7 @@ class QuasiRigorousMask(LevelStack):
         A, B : str
             Levels.
         NA, wavelength, magnification : numbers
-            Of the projector.
+            Of the projector. Wavelength in nm.
 
         Returns
         -------
@@ -247,7 +254,7 @@ class QuasiRigorousMask(LevelStack):
         s_x, s_y : numbers or arrays
             Source point coordinates (sigma).
         NA, wavelength, magnification : numbers
-            Of the projector.
+            Of the projector. Wavelength in nm.
 
         Returns
         -------

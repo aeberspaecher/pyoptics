@@ -334,6 +334,8 @@ class FresnelSurface(Surface):
     # geometry of the relief:
     @property
     def n_zones(self):
+        """Number of zones."""
+
         return len(self.zones) - 1
 
     def parent_sag(self, r):
@@ -1016,6 +1018,7 @@ def kinoform_depth(design_wavelength, n, n_out=1.0, order=1):
     Parameters
     ----------
     design_wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     n, n_out : numbers
         Indices of the relief and of the medium in the grooves at lambda_0.
     order : int, optional
@@ -1038,6 +1041,7 @@ def kinoform_efficiency(order, wavelength, design_wavelength, n, n_design, n_out
     order : int or array
         Diffraction order m.
     wavelength, design_wavelength : numbers or arrays
+        Vacuum wavelength in the unit of the other lengths.
     n, n_design : numbers or arrays
         Index of the relief at wavelength and at the design wavelength.
     n_out : number, optional

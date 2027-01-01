@@ -138,6 +138,8 @@ arrays of shape (Ny, Nx) on linear coordinates x, y. ``|u|**2`` is the
 irradiance on the plane (power per area of the plane, not per area normal to
 the ray).
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 M. Born and E. Wolf, "Principles of Optics", 7th ed., Cambridge University
@@ -294,7 +296,7 @@ def rays_to_field(x, y, points, directions, opl, wavelength, launch=None, irradi
     opl : array, shape (Nv, Nu)
         Optical paths at the target plane.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     launch : array, shape (Nv, Nu, 2), optional
         Positions of the rays in the launch plane (e.g. entrance pupil
         coordinates in length units, or the start points). Default: the
@@ -481,7 +483,7 @@ class GaussianBeamlets:
     Gamma : array, shape (N, 2, 2)
         Complex curvature matrices (positive definite imaginary part).
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index of the medium.
     z0 : number, optional
@@ -528,7 +530,7 @@ class GaussianBeamlets:
         x, y : arrays
             Linear coordinates.
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in the unit of the other lengths.
         n : number, optional
             Refractive index.
         step : int, optional
@@ -580,7 +582,7 @@ class GaussianBeamlets:
         opl : array, shape (Nv, Nu)
             Optical paths.
         wavelength : number
-            Vacuum wavelength.
+            Vacuum wavelength in the unit of the other lengths.
         launch, irradiance : optional
             As in rays_to_field(): positions and irradiance of the rays
             where they were launched (default: the irradiance in the beamlet
@@ -957,7 +959,7 @@ def field_to_rays(field, x=None, y=None, wavelength=None, n=1.0, z=0.0, step=1, 
     x, y : arrays
         Linear coordinates.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
     z : number, optional
@@ -1031,7 +1033,7 @@ def local_spectrum_rays(field, x, y, wavelength, n=1.0, z=0.0, window=32, step=N
     x, y : arrays
         Linear coordinates.
     wavelength : number
-        Vacuum wavelength.
+        Vacuum wavelength in the unit of the other lengths.
     n : number, optional
         Refractive index.
     z : number, optional

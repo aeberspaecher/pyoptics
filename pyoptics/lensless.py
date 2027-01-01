@@ -99,6 +99,7 @@ def rayleigh_pinhole_diameter(wavelength, image_distance, object_distance=np.inf
     Parameters
     ----------
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     image_distance : number
         Distance v from the pinhole to the screen.
     object_distance : number, optional
@@ -133,6 +134,7 @@ def pinhole_on_axis_intensity(diameter, wavelength, image_distance, object_dista
     ----------
     diameter : number or array
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     image_distance : number
     object_distance : number, optional
 
@@ -160,6 +162,7 @@ def pinhole_blur(diameter, wavelength, image_distance, object_distance=np.inf):
     ----------
     diameter : number or array
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     image_distance : number
     object_distance : number, optional
 
@@ -399,6 +402,7 @@ def caustic_distance(correlation_length, sigma, wavelength):
     sigma : number
         Standard deviation of the phase (rad).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
 
     Returns
     -------
@@ -425,6 +429,7 @@ def point_source_psf(transmission, x, y, z, wavelength, source_distance, source_
     z : number
         Mask to sensor distance.
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     source_distance : number
         Distance of the source in front of the mask; np.inf for a plane wave.
     source_x, source_y : numbers, optional
@@ -435,7 +440,7 @@ def point_source_psf(transmission, x, y, z, wavelength, source_distance, source_
         `rayleigh_sommerfeld_I_TF`.
     normalize : bool, optional
         If True, the PSF sums to 1.
-    kwargs
+    **kwargs
         Passed on to the propagator.
 
     Returns

@@ -86,7 +86,7 @@ W. Merzkirch, "Flow Visualization", 2nd ed., Academic Press (1987).
 import numpy as np
 
 from .fft import FT, inv_FT
-from .utils import freq_grid, frequencies, get_dx
+from .utils import check_unit, freq_grid, frequencies, get_dx
 
 
 __all__ = ["focal_coordinates", "knife_edge", "slit", "wire", "ronchi_ruling",
@@ -108,6 +108,7 @@ def focal_coordinates(x, y, wavelength, f):
     x, y : 1d arrays
         Equidistant pupil coordinates (centered, see `pyoptics.fft`).
     wavelength : number
+        Vacuum wavelength in the unit of the other lengths.
     f : number
         Focal length (or radius of the converging wave), same unit as x.
 
@@ -232,6 +233,7 @@ def filtered_image(field, x, y, wavelength, f, mask):
     x, y : 1d arrays
         Pupil coordinates.
     wavelength, f : numbers
+        Vacuum wavelength in the unit of the other lengths.
     mask : callable or 2d array
         Filter transmission mask(XI, ETA) on the focal plane grid of
         `focal_coordinates()`, or the sampled array.
@@ -262,6 +264,7 @@ def extended_source_image(field, x, y, wavelength, f, mask, offsets, weights=Non
         Pupil field for the central source point.
     x, y : 1d arrays
     wavelength, f : numbers
+        Vacuum wavelength in the unit of the other lengths.
     mask : callable
         mask(XI, ETA), see `filtered_image()`.
     offsets : sequence of (s_xi, s_eta) or 1d array
@@ -405,6 +408,7 @@ def knife_edge_transfer(W, x, y, wavelength, f, a=0.0, angle=0.0):
         the result; the pupil edge is ignored).
     x, y : 1d arrays
     wavelength, f : numbers
+        Vacuum wavelength in the unit of the other lengths.
     a : number, optional
         Half width of the source image across the knife; 0 (default) for a
         point source.
@@ -504,7 +508,8 @@ def air_index(T, p=101325.0, K=K_GD_AIR):
     Parameters
     ----------
     T : number or array
-        Temperature in K.
+        Temperature in K. Values below 75 (liquid air) raise an error, they
+        are probably in deg C.
     p : number or array, optional
         Pressure in Pa. Defaults to 101325 Pa.
     K : number, optional
@@ -515,6 +520,8 @@ def air_index(T, p=101325.0, K=K_GD_AIR):
     n : number or array
         ``1 + K*p*M/(R T)``; 1.000277 at 15 °C.
     """
+
+    check_unit(T, 75.0, np.inf, "the temperature in K")
 
     return 1.0 + K*np.asarray(p)*M_AIR/(R_GAS*np.asarray(T))
 

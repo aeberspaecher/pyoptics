@@ -32,6 +32,9 @@ class Shape:
     """Base class: a region of space, defined by contains()."""
 
     def contains(self, *coords):
+        """True where the points (coordinate arrays, one per axis) lie inside
+        the shape."""
+
         raise NotImplementedError
 
     def __add__(self, other):

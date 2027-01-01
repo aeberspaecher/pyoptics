@@ -18,6 +18,8 @@ resonance, omega is complex and so is k; the field then grows with r
 (the light left the cavity earlier), but the angular distribution is
 that of F.
 
+Units: all lengths, the wavelength included, in one unit of your choice.
+
 References
 ----------
 H. Cao and J. Wiersig, "Dielectric microcavities: Model systems for wave
