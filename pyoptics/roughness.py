@@ -72,8 +72,8 @@ mechanical profile measurements", Proc. SPIE 1332, 504-514 (1991).
 ISO 16610-21:2011, Geometrical product specifications (GPS), Filtration,
 Part 21: Linear profile filters: Gaussian filters.
 
-ISO 13696:2002, Optics and optical instruments, Test methods for radiation
-scattered by optical components.
+ISO 13696:2022, Optics and photonics, Test method for total scattering by
+optical components.
 """
 
 import numpy as np
