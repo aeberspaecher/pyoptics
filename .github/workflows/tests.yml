@@ -17,7 +17,7 @@ jobs:
         # the NumPy ray trace on 3.9 and 3.11, the numba kernel and the CAD export on 3.13
         include:
           - python-version: "3.13"
-            extras: ",fast,cad"
+            extras: ",fast,cad,fem"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

@@ -20,6 +20,20 @@ here, with the module and the notebook (number and name) that shows it.
   and a `ToleranceAnalysis` with such errors, could not be passed back from
   another process. The ray aiming cache of a `raytrace.System` is no longer
   pickled.
+* New modules `lens_mounts` and `manipulators` and notebook 419 (lens mounts
+  and manipulators): bipods, blade rings, silicone rings and seats with soft
+  springs as elastic supports of a finite element model of the lens (figure,
+  wavefront and stress birefringence under weight, heat, uneven seats and
+  actuator forces), eigenmodes with their energy in the springs, the softest
+  design for a minimum eigenfrequency, half-sine shocks, the tension below a
+  glued pad, heat conduction and temperature gradients with the index change,
+  metal pads that expand on the glass, and the compromises between them; the
+  kinematics of tripods, lateral stages, hexapods and
+  bipods, leaf spring guides, Zernikes per element motion over the field,
+  elements bent by rim forces, schematic CAD models, and the choice of
+  manipulators for a KrF lens by the number of actuators. New optional
+  dependency scikit-fem (`pip install pyoptics[fem]`), new sketches
+  `lens_mount_layout()` and `manipulator_layout()`.
 * Metrology for optics production, seven new modules with a notebook each:
   `glass_testing` and notebook 550 (testing glass blanks: refractometers,
   the dispersion of a melt, stress birefringence); `absolute_testing` and

@@ -235,9 +235,9 @@ Sequential ray tracing to the wavefront, Seidel aberrations, the sine and Hersch
 - {doc}`408 Polarization ray tracing <notebooks/408_polarization_raytrace>`
 - {doc}`409 GRIN optics <notebooks/409_grin_optics>`
 
-### Optimization and tolerancing (410–418)
+### Optimization and tolerancing (410–419)
 
-Damped least squares, several configurations, the landscape of local minima, Monte Carlo tolerancing, polishing errors, CAD export, and lens specifications with glass substitution and thermal analysis; starting points from the third-order sums of thin lenses, and lenses with few elements and many aspheres compared under tolerances.
+Damped least squares, several configurations, the landscape of local minima, Monte Carlo tolerancing, polishing errors, CAD export, and lens specifications with glass substitution and thermal analysis; starting points from the third-order sums of thin lenses, and lenses with few elements and many aspheres compared under tolerances; mounts and manipulators of a finished lens.
 
 - {doc}`410 Lens optimization <notebooks/410_lens_optimization>`
 - {doc}`411 Multi-configuration optimization <notebooks/411_multiconfig_optimization>`
@@ -248,6 +248,7 @@ Damped least squares, several configurations, the landscape of local minima, Mon
 - {doc}`416 Athermal lens design <notebooks/416_athermal_lens_design>`
 - {doc}`417 Thin-lens predesign <notebooks/417_thin_lens_predesign>`
 - {doc}`418 Elements or aspheres <notebooks/418_elements_or_aspheres>`
+- {doc}`419 Lens mounts and manipulators <notebooks/419_lens_mounts_manipulators>`
 
 ### Aspheres and special surfaces (420–422)
 
@@ -323,6 +324,7 @@ notebooks/415_cad_export_lens_systems
 notebooks/416_athermal_lens_design
 notebooks/417_thin_lens_predesign
 notebooks/418_elements_or_aspheres
+notebooks/419_lens_mounts_manipulators
 notebooks/420_forbes_q_aspheres
 notebooks/421_fresnel_lenses
 notebooks/422_hybrid_diffractive_lenses

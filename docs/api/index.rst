@@ -127,6 +127,8 @@ Imaging and ray tracing
    pyoptics.merit
    pyoptics.ray_derivatives
    pyoptics.path_derivatives
+   pyoptics.lens_mounts
+   pyoptics.manipulators
    pyoptics.lens_landscape
    pyoptics.off_axis
    pyoptics.nodal
