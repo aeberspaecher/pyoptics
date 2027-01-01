@@ -5,6 +5,10 @@ here, with the module and the notebook (number and name) that shows it.
 
 ## Unreleased
 
+* Exercises with solutions in all notebooks of parts 0 to 5: two to four
+  short questions after the summary, to be answered with paper, a calculator
+  or the cells of the notebook. The solutions are folded in.
+  `test_notebook_structure.py` checks that every question has one.
 * Fixed: `manipulators.ElementDeformation` now includes the sideways
   displacement of the curved surfaces in the change of the sag, u_z - z'(r)
   u_r instead of u_z alone. A deformation that only moves the element now
