@@ -78,9 +78,10 @@ def chief_ray_heights(system, fields):
     Parameters
     ----------
     system : raytrace.System
-        Scan lens with the object at infinity.
+        Lens with the object at infinity (``wide_angle=True`` for fields
+        near and beyond 90 degrees).
     fields : number or array
-        Scan (field) angles in radians.
+        Scan (field) angles in y, in radians.
 
     Returns
     -------

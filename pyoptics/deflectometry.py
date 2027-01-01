@@ -76,6 +76,7 @@ import numpy as np
 from scipy.interpolate import RegularGridInterpolator, griddata
 
 from .freeform import integrate_gradient
+from .geometry import reflect
 from .structured_light import intersect_depth
 
 
@@ -159,23 +160,6 @@ class Screen:
         """
 
         return (u >= 0) & (u <= self.size[0] - 1) & (v >= 0) & (v <= self.size[1] - 1)
-
-
-def reflect(d, n):
-    """Mirror directions d at surfaces with the unit normals n.
-
-    Parameters
-    ----------
-    d, n : arrays, shape (..., 3)
-
-    Returns
-    -------
-    array, shape (..., 3)
-    """
-
-    d = np.asarray(d, dtype=float)
-    n = np.asarray(n, dtype=float)
-    return d - 2*np.sum(d*n, axis=-1, keepdims=True)*n
 
 
 def normals_from_slopes(gx, gy):

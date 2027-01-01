@@ -73,6 +73,7 @@ from collections import namedtuple
 
 import numpy as np
 from . import fft as _fft
+from .nonlinear import extraordinary_index
 
 
 __all__ = ["pixel_mtf", "diffraction_mtf", "nyquist", "zone_plate", "zone_plate_position",
@@ -370,13 +371,6 @@ def false_colour(rgb):
 
 
 # --- birefringent low pass filters ---
-
-def extraordinary_index(n_o, n_e, theta):
-    """Index of the extraordinary wave whose wave vector makes the angle
-    theta with the optic axis: 1/n**2 = cos**2/n_o**2 + sin**2/n_e**2."""
-
-    return 1/np.sqrt(np.cos(theta)**2/n_o**2 + np.sin(theta)**2/n_e**2)
-
 
 def walkoff_angle(n_o, n_e, theta=np.pi/4):
     """Walk-off angle between the wave vector and the Poynting vector of the

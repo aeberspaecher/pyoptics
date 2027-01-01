@@ -45,6 +45,8 @@ Technical Report 854 (1989).
 
 import numpy as np
 
+from .utils import quantize_phase
+
 __all__ = ["hyperbolic_phase", "pillar_library", "assign_pillars", "quantize_phase", "scalar_efficiency",
            "encircled_power", "diffractive_focal_length", "nyquist_period"]
 
@@ -132,13 +134,6 @@ def assign_pillars(phase, library_t):
     d = np.abs(lib[None, :] - target.reshape(-1, 1))
     index = np.argmin(d, axis=1).reshape(np.shape(phase))
     return index, lib[index]
-
-
-def quantize_phase(phase, levels):
-    """Round a phase to `levels` equally spaced values in [0, 2 pi)."""
-
-    step = 2*np.pi/levels
-    return np.mod(np.round(np.asarray(phase)/step)*step, 2*np.pi)
 
 
 def scalar_efficiency(levels):

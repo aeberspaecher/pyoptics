@@ -107,33 +107,15 @@ import numpy as np
 from scipy.interpolate import CubicSpline
 from scipy.optimize import least_squares
 
+from .optical_constants import HC_EV_UM, photon_energy  # noqa: F401 (part of this module)
 from .thin_films import _r_t
 from .polarization.mueller import M_linear_polarizer, M_retarder
 
-
-HC_EV_UM = 1.2398419843320026  # photon energy (eV) times wavelength (um)
 
 
 # --------------------------------------------------------------------------
 # conventions and conversions
 # --------------------------------------------------------------------------
-
-def photon_energy(wavelength):
-    """Photon energy in eV of a vacuum wavelength in um.
-
-    Parameters
-    ----------
-    wavelength : number or array
-        Vacuum wavelength (um).
-
-    Returns
-    -------
-    number or array
-        E = 1.23984 eV um/wavelength.
-    """
-
-    return HC_EV_UM/np.asarray(wavelength, dtype=float)
-
 
 def rho_from_coefficients(r_p, r_s):
     """Ellipsometric ratio rho in the Nebraska convention from the

@@ -84,7 +84,7 @@ __all__ = ["HC_EV_UM", "HBAR_EV_FS", "METALS", "photon_energy", "lorentz_oscilla
            "permittivity_to_index", "normal_reflectance", "lorentz_response", "kramers_kronig_real",
            "kramers_kronig_imag", "effective_electrons", "single_oscillator_fit", "fit_drude"]
 
-HC_EV_UM = 1.239841984      # h c in eV um
+HC_EV_UM = 1.2398419843320026  # h c in eV um
 HBAR_EV_FS = 0.6582119569   # hbar in eV fs
 _EPS0_M_E2 = 8.8541878128e-12*9.1093837015e-31/1.602176634e-19**2   # eps_0 m/e**2 (SI)
 

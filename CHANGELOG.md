@@ -23,6 +23,18 @@ here, with the module and the notebook (number and name) that shows it.
   interferometry), 552 (CSI in practice) and 559 (measurement uncertainty); current editions of the standards in notebook
   514 (roughness metrology), `csi` and `roughness`; no stray return values
   in the output of the notebooks.
+* Fixed: `spectroscopy.fwhm()` returns NaN for a peak that is cut off by the
+  window (it returned a negative width). `utils.get_length_scales()` takes
+  the full cone into account in the depth of focus unless `use_small_NA=True`,
+  which was ignored. `ifta.digitize_phase()` left a phase of exactly pi at 0.
+  `ifta.norm_to_E()` and the iterations are documented, the parameters
+  `beta` and `limits` of the variants can be set. `TIE.enhanced_tie_solve()`
+  returns the errors against a known phase instead of printing them, and
+  `TIE.desymmetrize_stack()` exists.
+* One implementation each of `utils.fwhm()`, `utils.quantize_phase()`,
+  `geometry.reflect()`, `optical_constants.photon_energy()`,
+  `nonlinear.extraordinary_index()` and `scan_lenses.chief_ray_heights()`;
+  the other modules import them, the old names still work.
 * New module `litho.element_heating` and `litho.heating.LensHeating(fem=...)`:
   lens heating with 3D finite elements of the real lens shapes instead of flat
   plates, with the thermal expansion of the surfaces (scikit-fem). Notebook

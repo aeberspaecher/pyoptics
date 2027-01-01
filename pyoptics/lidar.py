@@ -130,7 +130,7 @@ from scipy.special import erfc
 
 from .radiometry import planck_radiance, SOLAR_CONSTANT, blackbody_radiance
 from .detectors import excess_noise
-from .geometry import refract
+from .geometry import reflect, refract
 
 
 __all__ = ["C", "Q_E", "K_B", "H", "lambertian_return", "extinction_coefficient",
@@ -879,10 +879,6 @@ def _rot(axis, angle):
     return np.eye(3) + np.sin(angle)*K + (1 - np.cos(angle))*K @ K
 
 
-def _reflect(d, n):
-    return d - 2*np.sum(d*n, axis=-1, keepdims=True)*n
-
-
 def galvo_beam(theta_x, theta_y, separation):
     """Beam leaving a two-mirror galvanometer scanner.
 
@@ -916,11 +912,11 @@ def galvo_beam(theta_x, theta_y, separation):
     directions = np.empty(tx.shape + (3,))
     for idx in np.ndindex(tx.shape):
         n1 = _rot([0, 0, 1], -tx[idx]) @ n1_0
-        d1 = _reflect(d0, n1)
+        d1 = reflect(d0, n1)
         n2 = _rot([1, 0, 0], ty[idx]) @ n2_0
         s = np.dot(p2, n2)/np.dot(d1, n2)          # hit the second mirror plane
         points[idx] = s*d1
-        directions[idx] = _reflect(d1, n2)
+        directions[idx] = reflect(d1, n2)
     return points, directions
 
 

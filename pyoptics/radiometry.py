@@ -169,12 +169,6 @@ def wien_peak(T):
 
 
 # photometry:
-def _g(lam, mu, s1, s2):
-    s = np.where(lam < mu, s1, s2)
-
-    return np.exp(-0.5*(lam - mu)**2/s**2)
-
-
 def V_photopic(wavelength_nm):
     """Spectral luminous efficiency V(lambda) of daylight vision (peak 1 near
     555 nm): the CIE 1931 ybar, which is V(lambda) by definition, from the
@@ -208,7 +202,7 @@ def V_scotopic(wavelength_nm):
 
     lam = np.asarray(wavelength_nm, float)
 
-    return 0.770*_g(lam, 512.15, 31.52, 32.95) + 0.370*_g(lam, 457.1, 21.71, 54.26)
+    return 0.770*colour._g(lam, 512.15, 31.52, 32.95) + 0.370*colour._g(lam, 457.1, 21.71, 54.26)
 
 
 def luminous_flux(wavelength_nm, spectrum, scotopic=False, axis=-1):

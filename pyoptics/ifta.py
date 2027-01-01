@@ -7,10 +7,10 @@ object space, "there" will be called image space.
 2. For each space, a method that enforces constraints needs to be given.
 3. An error condition needs to be supplied.
 
-Both the constraint enforcers and the error condition will be given these
-arguments:
+The transforms, the constraint enforcers and the stopping condition are all
+called with these arguments:
 
-curr_obj, curr_img, num_iter.
+curr_obj, curr_img, old_obj, old_img, i.
 
 References
 ----------
@@ -32,25 +32,40 @@ import numpy as np
 from .fft import FT_unitary, inv_FT_unitary
 
 
-img_E = lambda img: np.sum(np.abs(img)**2)
-norm_to_E = lambda img, E : img*np.sqrt(E)/np.sqrt(img_E(img))
+def img_E(img):
+    """Energy of a field, the sum of ``|img|**2`` over all pixels."""
+
+    return np.sum(np.abs(img)**2)
 
 
-# FIXME: implement an energy rescaling step in the constrainer function? or add assert statements for the image energy in the first place?
+def norm_to_E(img, E):
+    """Scale a field to the energy E, see `img_E()`."""
+
+    return img*np.sqrt(E)/np.sqrt(img_E(img))
 
 
 class IFTABase:
     """Base class for IFTA-style algorithms.
 
-    Derived class take everything it needs to construct a forward and a backward
-    transform as the constructor's argument, build the transforms, the
-    constraint enforcing routines and the error estimate and finally pass those
-    routines up to the IFTA base class, which implements the iteration itself.
+    Derived classes take everything they need to construct a forward and a
+    backward transform as the constructor's arguments, build the transforms,
+    the routines that enforce the constraints and the stopping condition, and
+    pass these to this base class, which implements the iteration itself. The
+    transforms need not be Fourier transforms: near-field beam shaping works
+    with a pair of propagators.
 
-    This approach allows easy and quick implementation of the Gerchberg-Saxton
-    algorithm as well as Fienup-style Hybrid-Input-Output algorithms.
-    In principle, it should also be possible to devise classes that handle
-    e.g. near-field beam shaping elements.
+    The target images are not rescaled. Give `obj_I` and `img_I` the same
+    energy (`norm_to_E()`), otherwise the amplitude constraint of one space
+    changes the energy in each iteration.
+
+    Parameters
+    ----------
+    to_image_space, to_object_space : callables
+        Transforms, called as f(curr_obj, curr_img, old_obj, old_img, i).
+    image_space_constrainer, object_space_constrainer : callables
+        Return the constrained field, same arguments.
+    stopping_condition : callable
+        Returns True to end the iteration, same arguments.
     """
 
     def __init__(self, to_image_space, to_object_space, image_space_constrainer,
@@ -63,162 +78,165 @@ class IFTABase:
         self.stopping_condition = stopping_condition
 
     def iterate(self, start_img):
+        """Run the iteration.
+
+        Parameters
+        ----------
+        start_img : 2d array
+            Complex start field in the image space.
+
+        Returns
+        -------
+        obj, img : 2d arrays
+            Object field (constrained) and its image (not constrained).
+        i : int
+            Counter at the end, one more than the number of iterations.
+        """
+
         i = 1
         curr_img = start_img.copy()
-        curr_obj = self.to_object_space(np.zeros_like(start_img), start_img, np.zeros_like(start_img), curr_img, i)  # TODO: how to deal with the initial obj?
+        # there is no object before the first transform, zeros stand in for it:
+        curr_obj = self.to_object_space(np.zeros_like(start_img), start_img, np.zeros_like(start_img), curr_img, i)
         old_obj = curr_obj.copy()
         old_img = start_img.copy()
 
-        while(not self.stopping_condition(curr_obj, curr_img, old_obj, old_img, i)):
+        while not self.stopping_condition(curr_obj, curr_img, old_obj, old_img, i):
             old_obj = curr_obj.copy()
             old_img = curr_img.copy()
 
-            curr_obj =  self.to_object_space(curr_obj, curr_img,  old_obj, old_img, i)
-            curr_obj = self.object_space_constrainer(curr_obj, curr_img,  old_obj, old_img, i)
+            curr_obj = self.to_object_space(curr_obj, curr_img, old_obj, old_img, i)
+            curr_obj = self.object_space_constrainer(curr_obj, curr_img, old_obj, old_img, i)
 
             curr_img = self.to_image_space(curr_obj, curr_img, old_obj, old_img, i)
             curr_img = self.image_space_constrainer(curr_obj, curr_img, old_obj, old_img, i)
 
             i += 1
 
-        curr_obj =  self.to_object_space(curr_obj, curr_img,  old_obj, old_img, i)
-        curr_obj = self.object_space_constrainer(curr_obj, curr_img,  old_obj, old_img, i)
+        curr_obj = self.to_object_space(curr_obj, curr_img, old_obj, old_img, i)
+        curr_obj = self.object_space_constrainer(curr_obj, curr_img, old_obj, old_img, i)
         curr_img = self.to_image_space(curr_obj, curr_img, old_obj, old_img, i)
 
         return curr_obj, curr_img, i
 
 
-class GS(IFTABase):
-    """Simple Gerchberg-Saxton.
+class _FourierIFTA(IFTABase):
+    """IFTA between two Fourier planes with a given object intensity.
+
+    Derived classes give the image space constraint as `_img_enforcer()`.
+
+    Parameters
+    ----------
+    obj_I, img_I : 2d arrays
+        Intensities in the object and in the image space.
+    N_max : int
+        Number of iterations.
     """
 
-    # TODO: implement smarter stopping condition!
     def __init__(self, obj_I, img_I, N_max):
-        to_img = lambda curr_obj, curr_img, old_obj, old_img, i : FT_unitary(curr_obj)
-        to_obj = lambda curr_obj, curr_img, old_obj, old_img, i : inv_FT_unitary(curr_img)
-        stop_con = lambda curr_obj, curr_img, old_obj, old_img, i : i > N_max
-        obj_enforcer = lambda curr_obj, curr_img, old_obj, old_img, i : np.sqrt(obj_I)*np.exp(1j*np.angle(curr_obj))
-        img_enforcer = lambda curr_obj, curr_img, old_obj, old_img, i : np.sqrt(img_I)*np.exp(1j*np.angle(curr_img))
-        super(self.__class__, self).__init__(to_img, to_obj, img_enforcer, obj_enforcer, stop_con)
 
+        self.obj_A = np.sqrt(obj_I)
+        self.img_A = np.sqrt(img_I)
+        super().__init__(
+            lambda curr_obj, curr_img, old_obj, old_img, i: FT_unitary(curr_obj),
+            lambda curr_obj, curr_img, old_obj, old_img, i: inv_FT_unitary(curr_img),
+            self._img_enforcer, self._obj_enforcer,
+            lambda curr_obj, curr_img, old_obj, old_img, i: i > N_max)
 
-#class IFTA_HIO(IFTABase):
-    ## FIXME: is this all correct and still needed?
+    def _obj_enforcer(self, curr_obj, curr_img, old_obj, old_img, i):
+        """Keep the phase, replace the amplitude by the given one."""
 
-    #def _img_enforcer(self, curr_obj, curr_img, old_obj, old_img, i):
-        #"""Fourier-plane to object space transform including the HIO correction
-        #step.
-        #"""
-
-        ## NOTE: on entry, img is the current unconstrained object!
-
-        #constrained_img = np.zeros_like(curr_img)
-
-        ## generate mask of idices for which the current image is not close to the target image:
-        #curr_A_img = np.abs(curr_img)
-        ##mask = (curr_A_img > 1E-6) & (~self.img_support)  # current intensity non-zero outside original image's support?
-        #mask = self.img_support
-        ##mask = (np.abs(curr_A_img - self.img_A) > 0.1*np.max(self.img_A)) & ~self.img_support
-
-        #delta = self.img_A*(2*np.exp(1j*np.angle(curr_img)) - np.exp(1j*np.angle(old_img))) - old_img
-
-        ##constrained_img[~mask] = curr_img[~mask]  #self.img_A[~mask]*np.exp(1j*np.angle(curr_img[~mask]))
-        ##constrained_img[mask] = curr_img[mask] + self.beta*delta[mask]
-        #constrained_img = curr_img + self.beta*delta
-        ##constrained_img[mask] = (old_img - self.beta*curr_img)[mask]
-
-        ##plt.imshow(np.abs(constrained_img)**2); plt.show()
-        ##plt.imshow(mask); plt.show()
-
-        #return constrained_img
-
-
-    #def __init__(self, obj_I, img_I, N_max):
-        #self.beta = 0.8
-
-        #self.obj_A = np.sqrt(obj_I)
-        #self.img_A = np.sqrt(img_I)
-
-        #self.img_support = self.img_A > 1E-12
-
-        #to_img = lambda curr_obj, curr_img, old_obj, old_img, i : FT_unitary(curr_obj)
-        #to_obj = lambda curr_obj, curr_img, old_obj, old_img, i : inv_FT_unitary(curr_img)
-        #stop_con = lambda curr_obj, curr_img, old_obj, old_img, i : i > N_max
-        #img_enforcer = self._img_enforcer
-        #obj_enforcer = lambda curr_obj, curr_img, old_obj, old_img, i : self.obj_A*np.exp(1j*np.angle(curr_obj))
-        #super(self.__class__, self).__init__(to_img, to_obj, img_enforcer, obj_enforcer, stop_con)
-
-
-class IFTA_HOO(IFTABase):
-    # Output-Output according to "Review of iterative Fourier-transform algorithms for beam shaping applicaitons"
+        return self.obj_A*np.exp(1j*np.angle(curr_obj))
 
     def _img_enforcer(self, curr_obj, curr_img, old_obj, old_img, i):
-        """Fourier-plane to object space transform including the HIO-HOO
-        correction step.
-        """
+        raise NotImplementedError
 
-        #mask = self.img_A > 0.05*np.max(self.img_A)
+
+class GS(_FourierIFTA):
+    """Gerchberg-Saxton: the amplitudes are replaced in both spaces.
+
+    Parameters
+    ----------
+    obj_I, img_I : 2d arrays
+        Intensities in the object and in the image space.
+    N_max : int
+        Number of iterations.
+    """
+
+    def _img_enforcer(self, curr_obj, curr_img, old_obj, old_img, i):
+        """Keep the phase, replace the amplitude by the target."""
+
+        return self.img_A*np.exp(1j*np.angle(curr_img))
+
+
+class IFTA_HOO(_FourierIFTA):
+    """Hybrid output-output algorithm (Ripoll et al. 2004).
+
+    Parameters
+    ----------
+    obj_I, img_I : 2d arrays
+        Intensities in the object and in the image space.
+    N_max : int
+        Number of iterations.
+    beta : number, optional
+        Strength of the feedback.
+    """
+
+    def __init__(self, obj_I, img_I, N_max, beta=0.9):
+
+        self.beta = beta
+        super().__init__(obj_I, img_I, N_max)
+
+    def _img_enforcer(self, curr_obj, curr_img, old_obj, old_img, i):
+        """Add beta times the output-output correction to the image."""
 
         delta = self.img_A*(2*np.exp(1j*np.angle(curr_img)) - np.exp(1j*np.angle(old_img))) - old_img
-        #constrained_img = np.zeros_like(curr_img)
-        #constrained_img[mask] = (curr_img + self.beta*delta)[mask]
-        constrained_img = (curr_img + self.beta*delta)
 
-        return constrained_img
+        return curr_img + self.beta*delta
 
 
-    def __init__(self, obj_I, img_I, N_max):
-        self.beta = 0.9
+class IFTA_OverCompensation(_FourierIFTA):
+    """Over-compensation: pixels that are too dark get more than the target.
 
-        self.obj_A = np.sqrt(obj_I)
-        self.img_A = np.sqrt(img_I)
+    The amplitude of the previous constrained image is multiplied by the ratio
+    of the target to the current amplitude. Only pixels with an amplitude
+    within `limits` are changed; the others stay free, so that noise can move
+    outside the signal window.
 
-        to_img = lambda curr_obj, curr_img, old_obj, old_img, i : FT_unitary(curr_obj)
-        to_obj = lambda curr_obj, curr_img, old_obj, old_img, i : inv_FT_unitary(curr_img)
-        stop_con = lambda curr_obj, curr_img, old_obj, old_img, i : i > N_max
-        img_enforcer = self._img_enforcer
-        obj_enforcer = lambda curr_obj, curr_img, old_obj, old_img, i : self.obj_A*np.exp(1j*np.angle(curr_obj))
-        super(self.__class__, self).__init__(to_img, to_obj, img_enforcer, obj_enforcer, stop_con)
+    Parameters
+    ----------
+    obj_I, img_I : 2d arrays
+        Intensities in the object and in the image space.
+    N_max : int
+        Number of iterations.
+    limits : tuple of two numbers, optional
+        Range of amplitudes that are corrected, in units of the largest target
+        amplitude.
+    """
 
+    def __init__(self, obj_I, img_I, N_max, limits=(0.4, 1.4)):
 
-class IFTA_OverCompensation(IFTABase):
+        self.limits = limits
+        super().__init__(obj_I, img_I, N_max)
 
     def _img_enforcer(self, curr_obj, curr_img, old_obj, old_img, i):
-        """Fourier-plane to object space transform including the HIO correction
-        step.
-        """
+        """Correct the amplitudes within the limits, keep their sum."""
 
         curr_ampl = np.abs(curr_img)
-        old_ampl_sum = np.sum(curr_ampl)
-        mask = (curr_ampl > 0.4*np.max(self.img_A)) &  (curr_ampl < 1.4*np.max(self.img_A))  # TODO: make adjustable
-        constrained_img = np.zeros_like(curr_img)
-        constrained_img[~mask] = curr_img[~mask]
-        constrained_img[mask] = (np.abs(old_img)*self.img_A/curr_ampl*np.exp(1j*np.angle(curr_img)))[mask]
-        constrained_img *= old_ampl_sum/np.sum(np.abs(constrained_img))
+        low, high = (c*np.max(self.img_A) for c in self.limits)
+        mask = (curr_ampl > low) & (curr_ampl < high)
+        constrained_img = curr_img.copy()
+        constrained_img[mask] = (np.abs(old_img[mask])*self.img_A[mask]/curr_ampl[mask]
+                                 *np.exp(1j*np.angle(curr_img[mask])))
+        constrained_img *= np.sum(curr_ampl)/np.sum(np.abs(constrained_img))
 
         return constrained_img
-
-
-    def __init__(self, obj_I, img_I, N_max):
-
-        self.obj_A = np.sqrt(obj_I)
-        self.img_A = np.sqrt(img_I)
-
-        self.img_support = self.img_A > 0.05*np.max(self.img_A)
-
-        to_img = lambda curr_obj, curr_img, old_obj, old_img, i : FT_unitary(curr_obj)
-        to_obj = lambda curr_obj, curr_img, old_obj, old_img, i : inv_FT_unitary(curr_img)
-        stop_con = lambda curr_obj, curr_img, old_obj, old_img, i : i > N_max
-        img_enforcer = self._img_enforcer
-        obj_enforcer = lambda curr_obj, curr_img, old_obj, old_img, i : self.obj_A*np.exp(1j*np.angle(curr_obj))
-        super(self.__class__, self).__init__(to_img, to_obj, img_enforcer, obj_enforcer, stop_con)
 
 
 def digitize_phase(field, levels):
     """Quantize the phase of a field to a given number of levels.
 
-    Useful for e.g. multi-level beam shaping elements; each phase in a bin of
-    (-pi, pi] is replaced by the bin center.
+    Useful for e.g. multi-level beam shaping elements; the range from -pi to pi
+    is divided into bins, and each phase is replaced by the center of its bin.
 
     Parameters
     ----------
@@ -233,17 +251,8 @@ def digitize_phase(field, levels):
         Field with the original amplitude and the quantized phase.
     """
 
-    ampl = np.abs(field)
+    step = 2*np.pi/levels
     phase = np.angle(field)
+    bins = np.minimum(np.floor((phase + np.pi)/step), levels - 1)  # a phase of exactly pi: last bin
 
-    phase_quantized = np.zeros_like(phase)
-    bins = np.linspace(-np.pi, +np.pi, levels+1, endpoint=True)
-
-    for i in range(0, levels):
-        bin_left = bins[i]
-        bin_right = bins[i+1]
-        phase_quantized[(bin_left <= phase) & (phase < bin_right)] = (bin_left + bin_right)/2.0
-
-    new_field = ampl*np.exp(1j*phase_quantized)
-
-    return new_field
+    return np.abs(field)*np.exp(1j*(-np.pi + (bins + 0.5)*step))

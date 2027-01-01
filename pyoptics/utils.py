@@ -397,18 +397,25 @@ def get_length_scales(wavelength, NA, n=1.0, use_small_NA=False):
         Refractive index of the medium. Defaults to 1 (air/vacuum).
     use_small_NA : boolean, optional
         If True, use the small NA approximation commonly used in microscopy for
-        the DOF.
+        the DOF, n*wavelength/NA**2. By default the DOF is
+        wavelength/(2*n*(1 - cos(alpha))), which takes the full angle of the
+        cone into account and is smaller (at NA = 0.9 in air by 28 %).
 
     Returns
     -------
     airy : double
         The Airy *diameter* (not radius!).
     DOF : double
-        The Rayleigh unit.
+        The Rayleigh unit (full range, from -DOF/2 to DOF/2).
     """
 
     airy_diameter = 1.22*wavelength/NA
-    DOF = n*wavelength/NA**2  # TODO: better formula for DOF, case distinction
+    if use_small_NA:
+        DOF = n*wavelength/NA**2
+    else:
+        # the phase of the marginal ray against that of the axial ray changes
+        # by a quarter wave over DOF/2 (Rayleigh):
+        DOF = wavelength/(2*(n - np.sqrt(n**2 - NA**2)))
 
     return airy_diameter, DOF
 
@@ -811,6 +818,25 @@ def fwhm(x, y, outermost=False):
     xr = np.interp(half, [y[right + 1], y[right]], [x[right + 1], x[right]])
 
     return xr - xl
+
+
+def quantize_phase(phase, levels):
+    """Round a phase map to equally spaced levels.
+
+    Parameters
+    ----------
+    phase : array
+        Phase in radians.
+    levels : int
+        Number of phase levels over 2 pi (2 for 0 and pi).
+
+    Returns
+    -------
+    array
+        The phase rounded to multiples of 2 pi/levels, in [0, 2 pi).
+    """
+
+    return np.mod(np.round(np.asarray(phase)*levels/(2*pi)), levels)*(2*pi/levels)
 
 
 def set_threads(n=None):

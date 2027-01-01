@@ -154,6 +154,27 @@ def unit(v):
     return v/np.linalg.norm(v, axis=-1, keepdims=True)
 
 
+def reflect(d, normal):
+    """Law of reflection in vector form, d - 2 (d.normal) normal.
+
+    Parameters
+    ----------
+    d : array (..., k)
+        Directions of the incident rays (k = 2 or 3).
+    normal : array (..., k)
+        Unit normals, of either sign; broadcasts against d.
+
+    Returns
+    -------
+    array (..., k)
+        Directions of the reflected rays.
+    """
+
+    d, normal = np.asarray(d, dtype=float), np.asarray(normal, dtype=float)
+
+    return d - 2*np.sum(d*normal, axis=-1, keepdims=True)*normal
+
+
 def refract(d, normal, n1, n2):
     """Snell's law in vector form.
 

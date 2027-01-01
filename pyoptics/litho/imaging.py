@@ -277,7 +277,7 @@ class LithoSimulation:
             return self.stack.region_jones(s_x, s_y, P.NA, P.wavelength, P.magnification)
         try:
             J_clear, J_abs = self.stack.jones(s_x, s_y, P.NA, P.wavelength, P.magnification)
-        except Exception:  # a stack for single points only; errors reappear below
+        except (TypeError, ValueError, IndexError, AssertionError):  # a stack for single points only
             J_clear = None
         if np.shape(J_clear) != np.shape(s_x) + (2, 2):
             J_clear, J_abs = (np.array(J) for J in zip(*[

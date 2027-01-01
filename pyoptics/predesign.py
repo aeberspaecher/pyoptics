@@ -94,8 +94,9 @@ Solution.__doc__ = """A solution of `solve()`: the `ThinLenses`, its merit
 targets by name and how many starts ended in it."""
 
 
-def _model(material):
-    """(n, V) source: a number, a pair (n_d, V_d), a callable or a Material."""
+def _surface_medium(material):
+    """Keyword arguments of `raytrace.Surface` for a medium: a number, a pair
+    (n_d, V_d), a callable or a Material."""
 
     if np.isscalar(material):
         return {"n_after": float(material)}
@@ -103,7 +104,7 @@ def _model(material):
 
 
 def _index(material, wavelength_nm):
-    return raytrace.Surface(**_model(material)).index(wavelength_nm, 1.0)
+    return raytrace.Surface(**_surface_medium(material)).index(wavelength_nm, 1.0)
 
 
 class ThinLenses:
@@ -455,7 +456,7 @@ class ThinLenses:
             stop_index = 0
         for k in range(L):
             lens = [raytrace.Surface(radius(curv[k][0]), t[k], label=self.labels[k] + "a",
-                                     **_model(self.materials[k])),
+                                     **_surface_medium(self.materials[k])),
                     raytrace.Surface(radius(curv[k][1]), 0.0, n_after=1.0,
                                      label=self.labels[k] + "b")]
             after = air[k] if k < L - 1 else 0.0

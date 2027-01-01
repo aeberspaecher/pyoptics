@@ -88,7 +88,7 @@ import numpy as np
 from .coatings import Coating
 from .materials import complex_index
 from . import fft as _fft
-from .geometry import unit as _unit
+from .geometry import reflect, unit as _unit
 
 
 class Face:
@@ -486,10 +486,6 @@ def glass_path(prisms, wavelength=550e-6, ray=((1e-3, 1e-3, -10.0), (0.0, 0.0, 1
 
 # --- 2D: principal section and unfolding ------------------------------------------------
 
-def _reflect2(v, n):
-    return v - 2*np.dot(v, n)*n
-
-
 def _edges(V):
     area = 0.5*np.sum(V[:, 0]*np.roll(V[:, 1], -1) - np.roll(V[:, 0], -1)*V[:, 1])
     sign = 1.0 if area > 0 else -1.0
@@ -576,7 +572,7 @@ def section_trace(sections, start, direction, n=1.5688, max_events=12, mirrors=(
             nn = edges[kb][1]
             ci = np.dot(d, nn)
             if n**2*(1 - ci**2) >= 1 or (ip, kb) in mirrors:
-                d = _reflect2(d, nn)
+                d = reflect(d, nn)
                 refl.append((ip, kb))
                 events.append(("reflect", ip, kb))
             else:

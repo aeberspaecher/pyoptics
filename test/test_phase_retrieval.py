@@ -333,3 +333,21 @@ def test_digitize_phase():
     assert np.allclose(np.abs(quantized), 2.0)
     assert np.allclose(np.unique(np.round(np.angle(quantized), 12)),
                        np.round(np.array([-3, -1, 1, 3])*np.pi/4, 12))
+
+
+def test_digitize_phase_at_pi():
+    """A phase of exactly pi (every negative real number) belongs to the last bin."""
+    phase = np.array([-np.pi + 1e-9, -2.0, -0.1, 0.1, 3.0, np.pi])
+    q = ifta.digitize_phase(2.0*np.exp(1j*phase), 4)
+    np.testing.assert_allclose(np.abs(q), 2.0)
+    np.testing.assert_allclose(np.angle(q)/(np.pi/4), [-3, -3, -1, 1, 3, 3])
+
+
+def test_overcompensation_limits():
+    """Without any amplitude inside the limits the image stays as it is."""
+    from pyoptics.ifta import IFTA_OverCompensation
+
+    A = np.random.default_rng(1).random((8, 8))
+    it = IFTA_OverCompensation(A, A, 3, limits=(10.0, 11.0))
+    field = A*np.exp(1j*A)
+    np.testing.assert_allclose(it._img_enforcer(None, field, None, field, 1), field)
