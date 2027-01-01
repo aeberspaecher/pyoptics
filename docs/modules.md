@@ -1666,8 +1666,12 @@ been around; the tier says what to build on.
   `mzm_power()`, `mzm_extinction()`, `mzm_chirp()`), NRZ transmitters
   with chirp and finite extinction in the conventions of `fibrecomm`
   (`mzm_nrz()`) and the travelling-wave response with velocity mismatch
-  and electrode loss (`travelling_wave_response()`, `bandwidth_3db()`)
-  (notebook 212, electro-optic modulators)
+  and electrode loss (`travelling_wave_response()`, `bandwidth_3db()`);
+  the field of coplanar electrodes on LiNbO₃ with a buffer layer and thick
+  metal, its microwave index and impedance (`CoplanarElectrodes`), the
+  mode of a Ti diffused waveguide (`DiffusedWaveguide`) and their
+  `overlap()` by finite elements (scikit-fem), checked against conformal
+  mapping and finite differences (notebook 212, electro-optic modulators)
 - `liquid_crystals`: new, tested: nematic cells. E7 constants and
   indices, the Fréedericksz threshold, director profiles minimizing the
   Frank and dielectric energy at a fixed voltage with an analytic
